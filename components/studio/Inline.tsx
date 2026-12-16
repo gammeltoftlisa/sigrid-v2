@@ -31,7 +31,7 @@ export function InlineText({
   label: string
   placeholder?: string
   className?: string
-  /** Needed before the pattern can be sold: shows a basting line while empty */
+  /** Needed before the pattern can be sold: filled grey while empty */
   required?: boolean
   /** Lets the "Still to fill in" bar jump here */
   todo?: string

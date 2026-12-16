@@ -143,7 +143,7 @@ export default function CompletionDialog({ garment, open, onClose }: Props) {
 
                 {/* Photo */}
                 <h3 className="eyebrow text-muted-foreground mt-6 mb-2">Keep a record</h3>
-                <button data-slot="inset" className="glass-inset-hover press w-full rounded-(--radius) h-32 flex flex-col items-center justify-center gap-2 border border-dashed">
+                <button data-slot="inset" className="glass-inset-hover press w-full rounded-(--radius) h-32 flex flex-col items-center justify-center gap-2 border border-(--stroke)">
                   <IconCamera size={28} className="text-muted-foreground" stroke={1.5} aria-hidden />
                   <p className="text-sm font-medium">Add a photo</p>
                   <p className="text-xs text-muted-foreground -mt-1.5">Remember what you made, and how far you’ve come</p>

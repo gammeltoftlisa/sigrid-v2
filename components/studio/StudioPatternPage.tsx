@@ -37,7 +37,7 @@ function EditRow({ leading, title, detail }: { leading: React.ReactNode; title: 
   )
 }
 
-/** A PanelRow that opens something in the studio; a stitched edge while it still needs something */
+/** A PanelRow that opens something in the studio; filled grey while it still needs something */
 function OpenRow(props: React.ComponentProps<typeof PanelRow> & { onOpen: () => void; action: string; todo?: boolean }) {
   const { onOpen, action, todo, ...row } = props
   return (

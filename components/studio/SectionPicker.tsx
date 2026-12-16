@@ -33,7 +33,7 @@ export function SectionPicker({
         aria-label={`Section icon and title: ${title}. Change`}
         title="Change icon and title"
         data-control
-        className="flex size-7 shrink-0 items-center justify-center rounded-full border border-dashed bg-glass text-foreground transition-colors"
+        className="flex size-7 shrink-0 items-center justify-center rounded-full border border-(--stroke) bg-(--app-panel) text-foreground transition-colors"
       >
         <Current size={15} aria-hidden />
       </PopoverTrigger>
@@ -54,7 +54,7 @@ export function SectionPicker({
                     }}
                     data-control
                     aria-pressed={chosen}
-                    className="flex w-full items-center gap-2 rounded-(--control-radius) border border-dashed border-transparent px-1.5 py-1.5 text-left text-sm transition-colors"
+                    className="flex w-full items-center gap-2 rounded-(--control-radius) border border-transparent px-1.5 py-1.5 text-left text-sm transition-colors"
                   >
                     <span className="icon-bubble size-8">
                       <P size={15} aria-hidden />
@@ -86,7 +86,7 @@ export function SectionPicker({
                   title={label}
                   onClick={() => onChange({ icon: key })}
                   data-control
-                  className="flex aspect-square items-center justify-center rounded-(--control-radius) border border-dashed bg-glass text-foreground transition-colors"
+                  className="flex aspect-square items-center justify-center rounded-(--control-radius) border border-(--stroke) bg-(--app-panel) text-foreground transition-colors"
                 >
                   <Icon size={16} aria-hidden />
                 </button>

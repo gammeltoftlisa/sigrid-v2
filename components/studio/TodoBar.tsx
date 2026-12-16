@@ -28,7 +28,7 @@ export function todoItems(p: StudioPattern): Item[] {
 
 /**
  * "Still to fill in": every missing part as a chip that takes you to it, and one line
- * saying what the brown dashed lines on the page mean. Hidden once everything is filled in.
+ * saying what the grey marks on the page mean. Hidden once everything is filled in.
  */
 export function TodoBar({
   pattern,
@@ -48,15 +48,15 @@ export function TodoBar({
   }
 
   return (
-    <section aria-label="Still to fill in" className="todo-bar flex flex-col gap-2 rounded-(--control-radius) px-3 py-2.5">
+    <section aria-label="Still to fill in" className="todo-bar flex flex-col gap-2 p-(--container-pad)">
       <div className="flex items-baseline justify-between gap-3">
         <TodoMark>{items.length === 1 ? '1 thing still to fill in' : `${items.length} things still to fill in`}</TodoMark>
-        <span className="hidden text-xs text-muted-foreground sm:block">Brown dashed lines mark them on the page</span>
+        <span className="hidden text-xs text-muted-foreground sm:block">They’re marked in grey on the page</span>
       </div>
       <ul className="flex flex-wrap gap-2">
         {items.map((it) => (
           <li key={it.label}>
-            <Button variant="outline" size="xs" onClick={() => go(it.target)}>
+            <Button variant="outline" size="sm" onClick={() => go(it.target)}>
               {it.label}
             </Button>
           </li>
