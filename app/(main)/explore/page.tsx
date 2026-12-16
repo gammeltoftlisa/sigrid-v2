@@ -24,7 +24,7 @@ import { CategoryBubble } from '@/components/patterns/category-bubble'
 import { useMounted } from '@/hooks/use-mounted'
 import { catalogGarments, creators, getGuideOutline, getPatternsByCreator } from '@/lib/data'
 import { listPublishedGarments } from '@/lib/published'
-import { allPatternsIcon, exploreHref, kindBySlug, kindOf, patternKinds, subOf } from '@/lib/pattern-types'
+import { exploreHref, kindBySlug, kindOf, patternKinds, subOf } from '@/lib/pattern-types'
 import type { Difficulty, Garment } from '@/lib/types'
 
 const views = ['Patterns', 'Makers'] as const
@@ -89,7 +89,8 @@ export default function ExplorePage({ searchParams }: { searchParams: Promise<{ 
   // The way in, like the shop's front: no kind chosen and nothing searched shows a row per kind (Tops, Blouses,
   // Skirts…), each with Show all. Choosing a kind, or searching, shows everything in a grid
   const front = view === 'Patterns' && !kind && !query
-  const rows = kinds.map((k) => ({ kind: k, items: patterns.filter((g) => kindOf(g).slug === k.slug) })).filter((r) => r.items.length > 0)
+  // The way in never filters (no level here), so the rows show every pattern of each kind
+  const rows = kinds.map((k) => ({ kind: k, items: everything.filter((g) => kindOf(g).slug === k.slug) })).filter((r) => r.items.length > 0)
 
   // As you type: the patterns and makers that match, whatever the filters, each opening its own page
   const typed = matcher(search)
@@ -140,11 +141,12 @@ export default function ExplorePage({ searchParams }: { searchParams: Promise<{ 
   const otherView: View = view === 'Patterns' ? 'Makers' : 'Patterns'
   const otherCount = view === 'Patterns' ? makers.length : patterns.length
 
-  // The bubbles under the bar, like the shop's. On the way in: All patterns and every kind. Inside a kind that splits
-  // further: "All tops" and the kinds inside it, with the breadcrumbs above as the way back up
+  // The bubbles under the bar, exactly like the shop's. On the way in: one per kind of garment, none chosen (there is
+  // no "All patterns": the way in is already everything). Inside a kind: "All tops" and the kinds inside it, with the
+  // breadcrumbs above as the way back up
   const kindBubbles = (
-    <CategoryRow label={kind && subs.length > 0 ? kind.name : 'Kinds of garment'}>
-      {kind && subs.length > 0 ? (
+    <CategoryRow label={kind ? kind.name : 'Kinds of garment'}>
+      {kind ? (
         <>
           <CategoryBubble href={exploreHref(kind)} active={!sub} icon={kind.icon}>All {kind.name.toLowerCase()}</CategoryBubble>
           {subs.map((x) => (
@@ -152,12 +154,9 @@ export default function ExplorePage({ searchParams }: { searchParams: Promise<{ 
           ))}
         </>
       ) : (
-        <>
-          <CategoryBubble href={exploreHref()} active={!kind} icon={allPatternsIcon}>All patterns</CategoryBubble>
-          {kinds.map((k) => (
-            <CategoryBubble key={k.slug} href={exploreHref(k)} active={k.slug === kind?.slug} icon={k.icon}>{k.name}</CategoryBubble>
-          ))}
-        </>
+        kinds.map((k) => (
+          <CategoryBubble key={k.slug} href={exploreHref(k)} icon={k.icon}>{k.name}</CategoryBubble>
+        ))
       )}
     </CategoryRow>
   )
@@ -209,7 +208,8 @@ export default function ExplorePage({ searchParams }: { searchParams: Promise<{ 
         />
       }
       actions={
-        view === 'Patterns' && (
+        // Like the shop, nothing narrows the way in: the level comes once you're in a kind or a search
+        view === 'Patterns' && !front && (
           <>
             <div className="hidden items-center gap-2 md:flex">
               {levelSelect('w-40')}
@@ -237,7 +237,7 @@ export default function ExplorePage({ searchParams }: { searchParams: Promise<{ 
     >
       <div className="flex flex-col gap-3">
         <KeepHeight>
-          {(view === 'Patterns' ? patterns.length : makers.length) === 0 ? (
+          {!front && (view === 'Patterns' ? patterns.length : makers.length) === 0 ? (
             <Empty className="border">
               <EmptyHeader>
                 <EmptyMedia variant="icon">
