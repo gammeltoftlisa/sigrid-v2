@@ -1,8 +1,8 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 
-import { Fluid } from '@/components/patterns/fluid'
+import { ClothStage, supportsCloth, type ClothPiece, type ClothKind } from '@/components/patterns/cloth'
 
 /**
  * The login's pictures: garments drawn as fashion illustrations in white line, each in its own shape of
@@ -259,39 +259,129 @@ function babyRomper(): Garment {
 const GARMENTS = { blouse, slipDress, wrapSkirt, trousers, halterTop, peplumTop, babyRomper } as const
 export type SketchId = keyof typeof GARMENTS
 
-type Tone = 'rose' | 'blue' | 'green' | 'teal' | 'lilac'
-type Piece = { id: SketchId; col: number; row: number; tone: Tone }
+type Tone = 'sky' | 'rose' | 'mint' | 'aqua' | 'lilac'
+/** A square of the mat, by its column and row in the grid (from 1) */
+type Cell = { col: number; row: number }
+/** Something lying on the mat: a cloth with the `turn`-th garment drawn on it, or a garment's photo */
+type Placed = { n: number; cell: Cell; life: number; turn?: number; photo?: string }
+type Fit = Cell & { area: number; good: boolean }
 
-/** Strong, clear colours, one per square: the shader's colour, and the thin wash laid over it */
-const TONES: Record<Tone, string> = {
-  rose: '#F6B8D3', blue: '#86C3F1', green: '#D1EFB5', teal: '#A3E4DB', lilac: '#C6BCF5',
+/** Light, happy cotton, one per square: sky blue, candy pink, mint, butter yellow and lilac. Pastel, never neon,
+    each with a deeper tone of itself behind the drawing so the white lines read */
+const TONES: Record<Tone, { colour: string; deep: string }> = {
+  sky: { colour: '#9CCBEB', deep: '#5E9FCC' },
+  rose: { colour: '#EEA9C8', deep: '#C96A97' },
+  mint: { colour: '#A9DDB8', deep: '#6DB585' },
+  aqua: { colour: '#9FD8D3', deep: '#4FA39C' },
+  lilac: { colour: '#C7B8F0', deep: '#9480D6' },
 }
 
-/** The places on the mat where a piece can lie: in full view, clear of the form */
-const SLOTS: { col: number; row: number }[] = [
-  { col: 18, row: 26 },
-  { col: 22, row: 26 },
-  { col: 19, row: 28 },
-  { col: 22, row: 24 },
-]
-
 /** What lies there, in turn: a dress, something for a baby, trousers, a blouse, a skirt */
-const GARMENT_TURNS: { id: SketchId; tone: Tone }[] = [
-  { id: 'slipDress', tone: 'rose' },
-  { id: 'babyRomper', tone: 'blue' },
-  { id: 'trousers', tone: 'green' },
-  { id: 'blouse', tone: 'teal' },
-  { id: 'wrapSkirt', tone: 'lilac' },
+const GARMENT_TURNS: { id: SketchId; tone: Tone; kind: ClothKind }[] = [
+  { id: 'slipDress', tone: 'rose', kind: 'plain' },
+  { id: 'babyRomper', tone: 'sky', kind: 'gingham' },
+  { id: 'trousers', tone: 'mint', kind: 'stripes' },
+  { id: 'blouse', tone: 'aqua', kind: 'dots' },
+  { id: 'wrapSkirt', tone: 'lilac', kind: 'gingham' },
 ]
 
-/** Five garments over four places, so each comes back somewhere new */
-/** The row nearest the camera among the places */
-const NEAREST_ROW = Math.max(...SLOTS.map((s) => s.row))
-const TURNS = GARMENT_TURNS.length * SLOTS.length
-const pieceAt = (n: number): Piece => ({ ...GARMENT_TURNS[n % GARMENT_TURNS.length], ...SLOTS[n % SLOTS.length] })
+/** Photos of garments, as in the first Sigrid. They come and go on their own, a few at a time, at random,
+    while the cloths keep their steady turn, one at a time */
+const PHOTOS = [
+  '/garments/lace-waist-skirt.jpg',
+  '/garments/fold-waist-linen-trousers.jpg',
+  '/garments/smocked-stripe-blouse.jpg',
+  '/garments/cap-sleeve-button-top.jpg',
+  '/garments/fitted-stripe-shirt.jpg',
+  '/garments/two-tone-wide-jeans.jpg',
+]
+/** How much of a photo's square must show on screen, at least */
+const PHOTO_SEEN = 0.4
+/** At most this many photos at once, always leaving room for the next cloth */
+const MAX_PHOTOS = 3
+/** A photo stays somewhere between these (ms), and the next may come after a pause between these */
+const PHOTO_LIFE: [number, number] = [5500, 9500]
+const PHOTO_PAUSE: [number, number] = [900, 3200]
+/** How long a cloth and the next share the table while one lies down and the other rises (as in cloth.tsx) */
+const OVERLAP_MS = 1300
+const between = ([a, b]: [number, number]) => a + Math.random() * (b - a)
 
 /** How long each piece stays, from the first light to gone */
 const SHOW_MS = 7600
+/** On arrival the mat fades in (.table-reveal), then the form rises (AuthShell), and only then does the first piece come */
+const MAT_IN_MS = 2500
+/** Pieces lie only below this share of the screen, where the mat has faded in (--clear-top, beside .cutting-table's mask) */
+const CLEAR_TOP = 0.22
+/** Room kept between a piece and the form, the consent question and the screen's edges */
+const GAP = 12
+/** The mat's squares, as the CSS lays them out (.table-plane) */
+const SIDE = 36
+/** A piece needs a square at least this many pixels across and deep on screen, so its garment can be seen */
+const MIN_SIZE = 110
+const MIN_DEPTH = 64
+/** Squares that are deep enough for their width, so the drawing reads well, are chosen first */
+const GOOD_DEPTH = 90
+const GOOD_RATIO = 0.42
+/** Of the places that fit, pieces go to the few nearest the camera, where they're largest */
+const NEAREST = 9
+
+/**
+ * The squares where a whole piece can be seen: on the screen, where the mat is in, clear of everything over it.
+ * Measured as the browser draws them: a stand-in is laid on every square at once, read in one go, and taken away.
+ */
+/**
+ * The squares a piece may lie on, nearest first. A cloth (`anywhere` false) needs its whole square in view, clear
+ * of the form, the wordmark and the consent question. A photo (`anywhere` true) may lie on any square that shows
+ * enough, even one cut off by the screen's edge or partly under the form, as long as at least PHOTO_SEEN of it
+ * shows, it isn't tiny far away, and nothing to read sits on it.
+ */
+function freeCells(table: HTMLElement, plane: HTMLElement, anywhere = false): Fit[] {
+  const { width: w, height: h } = table.getBoundingClientRect()
+  const clearTop = parseFloat(getComputedStyle(table).getPropertyValue('--clear-top')) || CLEAR_TOP
+  const covers = ['.auth-sheet', '.consent-banner', '.auth-brand']
+    .map((q) => document.querySelector(q)?.getBoundingClientRect())
+    .filter((r): r is DOMRect => !!r && r.width > 0)
+  const probes: HTMLElement[] = []
+  const frag = document.createDocumentFragment()
+  for (let row = 1; row <= SIDE; row++) {
+    for (let col = 1; col <= SIDE; col++) {
+      const el = document.createElement('div')
+      el.style.gridArea = `${row} / ${col}`
+      el.dataset.cell = `${col},${row}`
+      probes.push(el)
+      frag.append(el)
+    }
+  }
+  plane.append(frag)
+  const free: Fit[] = []
+  const readable = covers.filter((_, i) => i > 0)
+  for (const el of probes) {
+    const r = el.getBoundingClientRect()
+    if (anywhere) {
+      if (r.width < MIN_SIZE * 0.7) continue
+      // At least this much of the photo must show: inside the screen, below the faded top, not under the form
+      const overlap = (a: { left: number; right: number; top: number; bottom: number }, b: typeof a) =>
+        Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top))
+      const seen = overlap(r, { left: 0, right: w, top: h * clearTop, bottom: h }) - (covers[0] ? overlap(r, covers[0]) : 0)
+      if (seen < r.width * r.height * PHOTO_SEEN) continue
+      if (readable.some((c) => r.left < c.right + GAP && r.right > c.left - GAP && r.top < c.bottom + GAP && r.bottom > c.top - GAP)) continue
+      const [col, row] = el.dataset.cell!.split(',').map(Number)
+      free.push({ col, row, area: r.width * r.height, good: true })
+      continue
+    }
+    // Loose, the cloth lifts and waves a little beyond its square, so it needs more room the deeper it is on screen
+    const room = GAP + r.height * 0.12
+    if (r.width < MIN_SIZE || r.height < MIN_DEPTH || r.left < room || r.right > w - room || r.top < h * clearTop || r.bottom > h - room) continue
+    if (covers.some((c) => r.left < c.right + room && r.right > c.left - room && r.top < c.bottom + room && r.bottom > c.top - room)) continue
+    const [col, row] = el.dataset.cell!.split(',').map(Number)
+    free.push({ col, row, area: r.width * r.height, good: r.height >= GOOD_DEPTH && r.height >= r.width * GOOD_RATIO })
+  }
+  probes.forEach((el) => el.remove())
+  if (anywhere) return free
+  // The well-proportioned ones if there are any, else whatever fits; largest (nearest) first
+  const good = free.filter((f) => f.good)
+  return (good.length ? good : free).sort((a, b) => b.area - a.area).slice(0, NEAREST)
+}
 
 function Drawing({ id }: { id: SketchId }) {
   const g = GARMENTS[id]()
@@ -310,39 +400,127 @@ function Drawing({ id }: { id: SketchId }) {
   )
 }
 
-function TablePiece({ piece, index }: { piece: Piece; index: number }) {
+/** Without WebGL 2: a cloth as a flat square of its colour, with the garment drawn on it, or a photo filling its square */
+function FlatPiece({ cell, turn, photo }: Placed) {
+  if (photo) {
+    return <div className="table-piece table-photo" style={{ gridColumn: cell.col, gridRow: cell.row, backgroundImage: `url(${photo})` }} />
+  }
+  const t = GARMENT_TURNS[(turn ?? 0) % GARMENT_TURNS.length]
   return (
-    <div
-      className={`table-piece tone-${piece.tone}`}
-      // How far up the mat it lies (0 nearest, 1 farthest), so the lines can be drawn bolder further away
-      style={{ gridColumn: piece.col, gridRow: piece.row, ['--far' as string]: (NEAREST_ROW - piece.row) / 4 }}
-    >
-      <Fluid colour={TONES[piece.tone]} seed={index + 1} />
+    <div className={`table-piece tone-${t.tone}`} style={{ gridColumn: cell.col, gridRow: cell.row }}>
       <span className="piece-wash" />
       <div className="piece-garment">
-        <Drawing id={piece.id} />
+        <Drawing id={t.id} />
       </div>
     </div>
   )
 }
 
+/** What the canvas needs to draw a piece: where it lies, how long, its colours, and its garment's lines or photo */
+function clothPiece({ n, cell, life, turn, photo }: Placed): ClothPiece {
+  const t = GARMENT_TURNS[(turn ?? 0) % GARMENT_TURNS.length]
+  const g = GARMENTS[t.id]()
+  return {
+    key: n, col: cell.col, row: cell.row, life, ...TONES[t.tone], kind: t.kind, seed: (n % 7) + 1,
+    drawing: photo ? { lines: [], thin: [], folds: [] } : { lines: g.lines, thin: g.thin ?? [], folds: g.folds.map(foldPath) },
+    photo,
+  }
+}
+
 /**
- * The cutting table: a mat lying flat, seen from low down and fading towards the horizon. One square at
- * a time fades in somewhere on it, a moving colour, the garment drawn on it line by line in white, rests a while,
- * then fades out, and the next fades in somewhere else.
+ * The cutting table: a mat of square tiles lying flat, tilted away to the top right and fading out towards the top.
+ * One cloth at a time rises on a square with a garment drawn on it in white, rests a while, then lies down and
+ * fades as the next rises somewhere else. Meanwhile photos of garments come and go on their own, a few at a time,
+ * at random. Everything goes only where its whole square can be seen on this screen, never under the form, the
+ * wordmark or the consent question, and never on a square that's taken.
  */
 export function CuttingTable() {
-  const [current, setCurrent] = useState(0)
+  const ref = useRef<HTMLDivElement>(null)
+  const revealRef = useRef<HTMLDivElement>(null)
+  const planeRef = useRef<HTMLDivElement>(null)
+  // Real cloth where the browser can draw it (WebGL 2), a flat square where it can't
+  const [cloth, setCloth] = useState<boolean | null>(null)
+  useEffect(() => setCloth(supportsCloth()), [])
+  // Nothing lies on the mat until it has been laid out and the form is up (MAT_IN_MS)
+  const [placed, setPlaced] = useState<Placed[]>([])
+  // Bumped when the screen changes size: everything leaves the table at once
+  const [epoch, setEpoch] = useState(0)
+  const pieces = useMemo(() => (cloth ? placed.map(clothPiece) : []), [placed, cloth])
   useEffect(() => {
-    const id = window.setInterval(() => setCurrent((n) => (n + 1) % TURNS), SHOW_MS)
-    return () => window.clearInterval(id)
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    let n = 0
+    let turn = 0
+    let live: Placed[] = []
+    let lastCloth: Cell | null = null
+    const timers = new Set<number>()
+    const later = (fn: () => void, ms: number) => { const id = window.setTimeout(() => { timers.delete(id); fn() }, ms); timers.add(id) }
+    const commit = () => setPlaced([...live])
+    // A square is taken if anything lies on it or right beside it, diagonals too: there's always a square between
+    // (A new cloth may take the very square of the cloth that's leaving: it waits there until that one is gone.)
+    const near = (p: Placed, c: Cell) => Math.abs(p.cell.col - c.col) <= 1 && Math.abs(p.cell.row - c.row) <= 1
+    const same = (p: Placed, c: Cell) => p.cell.col === c.col && p.cell.row === c.row
+    const taken = (c: Cell, forCloth = false) => live.some((p) => near(p, c) && !(forCloth && p.photo === undefined && same(p, c)))
+    const open = (anywhere = false) => {
+      const table = ref.current, plane = planeRef.current
+      return table && plane ? freeCells(table, plane, anywhere).filter((c) => !taken(c, !anywhere)) : []
+    }
+    const put = (p: Placed) => {
+      live.push(p)
+      commit()
+      later(() => { live = live.filter((q) => q !== p); commit() }, p.life)
+    }
+
+    // The cloths: one at a time, on a steady beat, somewhere new each time when there's a choice
+    const nextCloth = () => {
+      const free = open()
+      // Somewhere new each time, when there's a choice
+      const fresh = lastCloth ? free.filter((c) => c.col !== lastCloth!.col || c.row !== lastCloth!.row) : free
+      const choices = fresh.length ? fresh : free
+      const pick = choices[Math.floor(Math.random() * choices.length)]
+      if (pick) {
+        lastCloth = { col: pick.col, row: pick.row }
+        put({ n: n++, cell: lastCloth, life: SHOW_MS + OVERLAP_MS, turn: turn++ })
+      }
+      later(nextCloth, SHOW_MS)
+    }
+    // The photos: on their own, at random, a few at a time, each a different one, anywhere on the mat that shows,
+    // always leaving a square for a cloth
+    const nextPhoto = () => {
+      const shown = live.filter((p) => p.photo)
+      const free = open(true)
+      // Never on the last square a cloth could have
+      const forCloth = open()
+      const spare = forCloth.length >= 2 ? free : free.filter((c) => !forCloth.some((f) => f.col === c.col && f.row === c.row))
+      if (shown.length < MAX_PHOTOS && spare.length) {
+        const pick = spare[Math.floor(Math.random() * spare.length)]
+        const unused = PHOTOS.filter((src) => !shown.some((p) => p.photo === src))
+        const photo = unused[Math.floor(Math.random() * unused.length)]
+        put({ n: n++, cell: { col: pick.col, row: pick.row }, life: between(PHOTO_LIFE), photo })
+      }
+      later(nextPhoto, between(PHOTO_PAUSE))
+    }
+    later(nextCloth, still ? 0 : MAT_IN_MS)
+    later(nextPhoto, still ? 0 : MAT_IN_MS + 1400)
+
+    // When the window changes size the squares move, so everything goes at once; the next turns find new places
+    const onResize = () => {
+      live = []
+      lastCloth = null
+      commit()
+      setEpoch((e) => e + 1)
+    }
+    window.addEventListener('resize', onResize)
+    return () => { timers.forEach((id) => window.clearTimeout(id)); window.removeEventListener('resize', onResize) }
   }, [])
 
   return (
-    <div aria-hidden className="cutting-table">
-      <div className="table-plane">
-        <TablePiece key={current} piece={pieceAt(current)} index={current % GARMENT_TURNS.length} />
+    <div ref={ref} aria-hidden className="cutting-table">
+      <div ref={revealRef} className="table-reveal">
+        <div ref={planeRef} className="table-plane">
+          {cloth === false && placed.map((p) => <FlatPiece key={p.n} {...p} />)}
+        </div>
       </div>
+      {cloth && <ClothStage pieces={pieces} epoch={epoch} reveal={revealRef} plane={planeRef} />}
     </div>
   )
 }

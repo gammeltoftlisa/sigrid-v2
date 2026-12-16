@@ -946,8 +946,8 @@ body { background: transparent !important; isolation: isolate; }
   --font-body-face: -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-auth), system-ui, sans-serif;
   --font-heading-face: -apple-system, BlinkMacSystemFont, "SF Pro Display", var(--font-auth), system-ui, sans-serif;
   --paper: #FFFFFF;
-  --ink: #1E2320;
-  --ink-soft: #69706B;
+  --ink: #1C2026;           /* a cool near-black, a breath of the mat's blue in it; the wordmark is the same */
+  --ink-soft: #676D75;      /* 5.2:1 on white */
   --sheet: #FFFFFF;
   --sheet-line: #E3E5E1;
   --sheet-field: #F3F4F2;
@@ -957,8 +957,8 @@ body { background: transparent !important; isolation: isolate; }
   --seam: #FFFFFF;          /* the chalk-white line between squares */
   --field-line: #DCE3EC;    /* a field's edge */
   --field-line-hover: #BCC8D6;
-  --tile-radius: 10px;      /* a square's corner, for every control */
-  --sheet-radius: 18px;     /* the form: a larger square, the same curve */
+  --tile-radius: 9999px;    /* every control on the form is a full pill */
+  --sheet-radius: 28px;     /* the form's top corners: it rises from the bottom edge, so only the top is rounded */
   position: relative; isolation: isolate; height: 100svh; overflow: hidden;
   display: flex; justify-content: center; padding-inline: 1.25rem;
   background: var(--paper); color: var(--ink); font-family: var(--font-body-face);
@@ -971,43 +971,71 @@ body { background: transparent !important; isolation: isolate; }
 /* One faint azure for the mat, the fields and the consent question; it stays the same whichever square is lit */
 body:has(.auth-shell) {
   overflow: hidden;
-  --mat-tone: #86C3F1;
-  --mat: color-mix(in srgb, var(--mat-tone) 9%, #FFFFFF);
+  --mat-tone: #8E949B;      /* a neutral, slightly cool grey, beside the ink */
+  --mat: color-mix(in srgb, var(--mat-tone) 7%, #FFFFFF);
   --tile-hover: color-mix(in srgb, var(--mat-tone) 20%, #FFFFFF);
 }
 body:has(.auth-shell) .atmosphere { display: none; }
 .auth-shell :is(h1, h2, .cl-headerTitle) { font-family: var(--font-heading-face) !important; }
 
-/* The cutting table: a grid of rounded squares lying flat and running away to the top right, fading out
-   towards the top. Squares of the faintest azure, a chalk-white seam between them.
-   A few squares hold a whole piece of cloth with a garment on it, the same shape as the square. */
+/* The cutting table: a table top of square tiles in real perspective, as if you stood at its near left
+   corner looking out over it to the right. It lies well down, runs away to the top right and fades out along
+   the horizon. Close in, so what lies on a square can be seen. The squares' size and the camera follow the screen.
+   sketchbook.tsx measures the squares as drawn to find where a piece fits. */
 .cutting-table {
+  --tile: 190px; --pivot-y: 42%; --clear-top: 0.22; /* pieces lie only below this share of the height, where the mat is fully in */
   position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
-  perspective: 1100px; perspective-origin: 50% 0%;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 2%, rgb(0 0 0 / 0.65) 22%, #000 46%);
-  mask-image: linear-gradient(to bottom, transparent 2%, rgb(0 0 0 / 0.65) 22%, #000 46%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 4%, rgb(0 0 0 / 0.6) 16%, #000 30%);
+  mask-image: linear-gradient(to bottom, transparent 4%, rgb(0 0 0 / 0.6) 16%, #000 30%);
 }
+@media (min-width: 640px) { .cutting-table { --tile: 270px; --pivot-y: 50%; } }
+@media (min-width: 1024px) { .cutting-table { --tile: 320px; --pivot-y: 56%; } }
+/* Very large screens see further along the table: the horizon fades out lower, so its far edge never shows */
+@media (min-width: 1800px) {
+  .cutting-table {
+    --clear-top: 0.4;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 18%, rgb(0 0 0 / 0.6) 30%, #000 42%);
+    mask-image: linear-gradient(to bottom, transparent 18%, rgb(0 0 0 / 0.6) 30%, #000 42%);
+  }
+}
+/* On arrival, first of all, the mat fades in from the bottom left up to the top right, once.
+   It also holds the camera: perspective works only on its own children, so it sits here, right above the mat */
+.table-reveal {
+  position: absolute; inset: 0;
+  perspective: 800px; perspective-origin: 65% 40%;
+  -webkit-mask-image: linear-gradient(to top right, #000 0%, #000 40%, transparent 60%, transparent 100%);
+  mask-image: linear-gradient(to top right, #000 0%, #000 40%, transparent 60%, transparent 100%);
+  -webkit-mask-size: 300% 300%; mask-size: 300% 300%;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  animation: mat-in 1.8s cubic-bezier(0.45, 0, 0.2, 1) 0.05s both;
+}
+@media (min-width: 640px) { .table-reveal { perspective: 1000px; perspective-origin: 65% 45%; } }
+@keyframes mat-in {
+  from { -webkit-mask-position: 100% 0%; mask-position: 100% 0%; }
+  to { -webkit-mask-position: 0% 100%; mask-position: 0% 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .table-reveal { animation: none; -webkit-mask-image: none; mask-image: none; } }
+/* 36 × 36 squares turning about a point 26 rows from the far edge: most of the table lies away from you, so its
+   far edge is past the horizon, and the layer stays small enough for the browser to draw on any screen */
 .table-plane {
-  position: absolute; left: 50%; bottom: -7920px; width: 17600px; height: 20240px; margin-left: -8800px;
-  transform-origin: 50% 12320px; transform: rotateX(77deg) rotateZ(14deg);
-  display: grid; grid-template-columns: repeat(40, 440px); grid-template-rows: repeat(46, 440px);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='440' height='440'%3E%3Cpath fill-rule='evenodd' fill='%23FFFFFF' d='M0 0H440V440H0ZM11.5 1.5H428.5A10 10 0 0 1 438.5 11.5V428.5A10 10 0 0 1 428.5 438.5H11.5A10 10 0 0 1 1.5 428.5V11.5A10 10 0 0 1 11.5 1.5Z'/%3E%3C/svg%3E");
+  position: absolute; left: calc(50% - 18 * var(--tile)); top: calc(var(--pivot-y) - 26 * var(--tile));
+  width: calc(36 * var(--tile)); height: calc(36 * var(--tile));
+  transform-origin: 50% calc(26 * var(--tile)); transform: rotateX(64deg) rotateZ(20deg);
+  display: grid; grid-template-columns: repeat(36, var(--tile)); grid-template-rows: repeat(36, var(--tile));
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cpath fill-rule='evenodd' fill='%23FFFFFF' d='M0 0H200V200H0ZM10 1.5H190A8.5 8.5 0 0 1 198.5 10V190A8.5 8.5 0 0 1 190 198.5H10A8.5 8.5 0 0 1 1.5 190V10A8.5 8.5 0 0 1 10 1.5Z'/%3E%3C/svg%3E");
   background-color: var(--mat);
-  background-size: 440px 440px;
+  background-size: var(--tile) var(--tile);
 }
-@media (max-width: 719.98px) { .table-plane { transform: rotateX(77deg) rotateZ(14deg) scale(0.55); } }
-:root[data-theme="dark"] .table-plane { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='440' height='440'%3E%3Cpath fill-rule='evenodd' fill='%230B0D0C' d='M0 0H440V440H0ZM11.5 1.5H428.5A10 10 0 0 1 438.5 11.5V428.5A10 10 0 0 1 428.5 438.5H11.5A10 10 0 0 1 1.5 428.5V11.5A10 10 0 0 1 11.5 1.5Z'/%3E%3C/svg%3E"); }
+:root[data-theme="dark"] .table-plane { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cpath fill-rule='evenodd' fill='%230B0D0C' d='M0 0H200V200H0ZM10 1.5H190A8.5 8.5 0 0 1 198.5 10V190A8.5 8.5 0 0 1 190 198.5H10A8.5 8.5 0 0 1 1.5 190V10A8.5 8.5 0 0 1 10 1.5Z'/%3E%3C/svg%3E"); }
 .table-piece {
-  position: relative; overflow: hidden; margin: 1.5px; border-radius: 10px; background: var(--c);
+  position: relative; overflow: hidden; margin: calc(var(--tile) * 1.5 / 200); border-radius: calc(var(--tile) * 8.5 / 200); background: var(--c);
   animation: piece-life var(--show, 7.6s) linear both;
 }
-/* Over the moving colour: a clearer, mid tone of the same colour right behind the garment, so its white lines
-   always read, fading out to the lighter, moving edges. Then Biograph's thin wash, the colour at the bottom at 20% */
+/* Over the cloth: a faint, deeper tone of its own colour right behind the garment, so the white lines read,
+   while the weave and the folds still show through */
 .piece-wash {
-  position: absolute; inset: 0;
-  background:
-    radial-gradient(ellipse 58% 64% at 50% 50%, color-mix(in srgb, var(--core) 90%, transparent) 0%, color-mix(in srgb, var(--core) 70%, transparent) 40%, transparent 85%),
-    linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--c) 20%, transparent) 100%);
+  position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse 52% 58% at 50% 50%, color-mix(in srgb, var(--core) 38%, transparent) 0%, color-mix(in srgb, var(--core) 18%, transparent) 50%, transparent 85%);
 }
 /* Fade in, rest, fade out. Nothing grows or moves */
 @keyframes piece-life {
@@ -1025,11 +1053,17 @@ body:has(.auth-shell) .atmosphere { display: none; }
   .table-piece, .table-piece .sk-line, .table-piece .sk-thin, .table-piece .sk-fold { animation: none; stroke-dashoffset: 0; opacity: 1; }
 }
 
-.table-piece .fluid { position: absolute; inset: -8%; width: 116%; height: 116%; filter: blur(5px); }
-.tone-rose { --c: #F6B8D3; --core: #F2A6C7; } .tone-blue { --c: #86C3F1; --core: #74B7EC; }
-.tone-green { --c: #D1EFB5; --core: #B9E295; } .tone-teal { --c: #A3E4DB; --core: #88D8CD; }
-.tone-lilac { --c: #C6BCF5; --core: #B3A7F1; }
+/* The cloth itself (cloth.tsx): one canvas over the whole table, drawing the piece in 3D with the mat's camera */
+.cloth-stage { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+:root[data-theme="dark"] .cloth-stage { filter: saturate(0.85) brightness(0.82); }
+/* Light, happy cotton (TONES in sketchbook.tsx): the colour, and a deeper tone behind the drawing.
+   These colour the flat square shown where the browser can't draw the cloth */
+.tone-sky { --c: #9CCBEB; --core: #5E9FCC; } .tone-rose { --c: #EEA9C8; --core: #C96A97; }
+.tone-mint { --c: #A9DDB8; --core: #6DB585; } .tone-aqua { --c: #9FD8D3; --core: #4FA39C; }
+.tone-lilac { --c: #C7B8F0; --core: #9480D6; }
 :root[data-theme="dark"] .table-piece { filter: saturate(0.85) brightness(0.82); }
+/* Without WebGL 2, a photo lies as a flat print in its square */
+.table-photo { background-size: cover; background-position: center; }
 .piece-garment { position: absolute; inset: 13%; display: flex; align-items: center; justify-content: center; }
 .piece-garment .sketch { display: block; width: 100%; height: 100%; }
 
@@ -1040,31 +1074,52 @@ body:has(.auth-shell) .atmosphere { display: none; }
 .sketch .sk-fold { fill: #FFFFFF; stroke: none; }
 
 /* The column: (pictures on phones), logo, form, line. Spacing follows the screen's height */
+/* The form rises from the bottom edge of the screen, like a card looking up from below. It stands still */
 .auth-column {
-  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  width: 100%; max-width: 25rem; height: 100%; min-height: 0;
-  padding-block: clamp(1rem, 4vh, 3rem);
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+  width: 100%; max-width: 50rem; height: 100%; min-height: 0;
+  padding-top: clamp(1rem, 6vh, 4rem);
 }
+@media (max-width: 639.98px) { .auth-shell { padding-inline: 0; } }
 :root .auth-shell .wordmark { font-family: var(--font-heading-face); font-weight: 300; letter-spacing: -0.035em; }
 /* The form: a larger square of the mat, lifted off it. White with a chalk edge, the same small curve as
    the squares, and for a shadow the mat's azure, blurred, as if the light came through cloth */
-.auth-sheet { position: relative; display: flex; flex-direction: column; width: 100%; max-width: 22.5rem; min-height: 0; max-height: 100%; }
+.auth-sheet { position: relative; display: flex; flex-direction: column; width: 100%; max-width: 48rem; min-height: 0; max-height: 100%; }
+/* The shadow the form casts: a quiet grey with only a breath of the mat's azure, straight behind it */
 .auth-glow {
-  position: absolute; inset: 22% 2% -7% 2%; z-index: 0; pointer-events: none;
-  background: var(--mat-tone); border-radius: 48px; filter: blur(46px); opacity: 0.5;
+  position: absolute; inset: 0 -4% 0 -4%; z-index: 0; pointer-events: none;
+  inset: 1.5rem 1rem 0 1rem;
+  background: color-mix(in srgb, #5E6670 88%, var(--mat-tone));
+  border-radius: 48px 48px 0 0; filter: blur(22px); opacity: 0.16;
 }
-:root[data-theme="dark"] .auth-glow { opacity: 0.22; }
+:root[data-theme="dark"] .auth-glow { background: #000; opacity: 0.5; }
 .auth-card {
   position: relative; z-index: 1;
-  display: flex; flex-direction: column; gap: 1rem; width: 100%; min-height: 0; max-height: 100%;
+  display: flex; flex-direction: column; gap: 0.75rem; width: 100%; min-height: 0; max-height: 100%;
   overflow-y: auto; overflow-x: hidden; scrollbar-width: none;
-  padding: clamp(1.5rem, 4vh, 2rem) clamp(1.25rem, 5vw, 1.75rem);
-  border-radius: var(--sheet-radius); background: var(--sheet);
-  border: 1px solid var(--seam);
-  box-shadow: 0 0 0 1px rgb(40 50 90 / 0.05), 0 1px 2px rgb(40 50 90 / 0.04);
+  padding: clamp(1.25rem, 3.5vh, 2rem) clamp(1.5rem, 6vw, 2.75rem) calc(clamp(1rem, 3vh, 1.75rem) + env(safe-area-inset-bottom));
+  border-radius: var(--sheet-radius) var(--sheet-radius) 0 0; background: var(--sheet);
+  border: 0; box-shadow: none;
 }
 .auth-card::-webkit-scrollbar { display: none; }
-:root[data-theme="dark"] .auth-card { border-color: rgb(255 255 255 / 0.06); box-shadow: 0 0 0 1px rgb(0 0 0 / 0.4); }
+/* The wordmark, top and centre of the screen over the mat: ink on light, bone on dark.
+   --logo-top and --logo-w also place the consent question just under it */
+.auth-shell { --logo-top: clamp(1rem, 3.5vh, 2rem); --logo-w: clamp(6.5rem, 13vh, 8.75rem); }
+.auth-brand {
+  position: absolute; z-index: 2; top: var(--logo-top); left: 50%; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 0.375rem; width: max-content; max-width: calc(100vw - 2rem);
+  pointer-events: none;
+}
+.auth-logo { display: flex; }
+/* The line under the wordmark: the logo's serif, in italic, quiet */
+.auth-quote {
+  margin: 0; font-family: var(--font-heading); font-style: italic; font-weight: 400;
+  font-size: var(--text-sm); line-height: 1.4; letter-spacing: 0.005em; color: var(--ink-soft); text-align: center;
+}
+.auth-logo img { width: var(--logo-w); height: auto; }
+.auth-logo .auth-logo-bone { display: none; }
+:root[data-theme="dark"] .auth-logo .auth-logo-ink { display: none; }
+:root[data-theme="dark"] .auth-logo .auth-logo-bone { display: block; }
 .auth-card > .auth-back { align-self: flex-start; }
 /* The way back: a quiet text link, not a second button */
 :root:root:root:root:root .auth-card > .auth-back {
@@ -1082,25 +1137,28 @@ body:has(.auth-shell) .atmosphere { display: none; }
   width: 100% !important; max-width: none !important; min-width: 0 !important; margin: 0 !important;
   overflow: visible !important; background: transparent !important; box-shadow: none !important; border: 0 !important; border-radius: 0 !important;
 }
-.auth-card .cl-card { padding: 0 !important; gap: clamp(1.25rem, 3vh, 1.5rem); }
-.auth-card .cl-main { gap: 0.875rem; }
+.auth-card .cl-card { padding: 0 !important; gap: clamp(0.875rem, 2vh, 1.125rem); }
+.auth-card .cl-main { gap: 0.75rem; }
+.auth-card .cl-form { gap: 0.75rem !important; }
+/* No "Last used" badge on Google */
+:root:root:root:root:root .auth-card [class*="lastAuthenticationStrategyBadge"] { display: none !important; }
 .auth-card .cl-header { text-align: left; align-items: flex-start; }
-:root .auth-card .cl-headerTitle { font-weight: 500; letter-spacing: -0.022em; font-size: 1.5rem; line-height: 1.15; text-align: left; color: var(--ink); }
+:root .auth-card .cl-headerTitle { font-weight: 500; letter-spacing: -0.024em; font-size: clamp(1.75rem, 4.2vh, 2.125rem); line-height: 1.15; text-align: left; color: var(--ink); }
 .auth-card .cl-headerSubtitle { display: none; }
 
 /* Google, then a seam with "or" in it, then the email */
-.auth-card .cl-socialButtonsBlockButtonText { font-size: var(--text-sm); font-weight: 500; color: var(--ink); }
+.auth-card .cl-socialButtonsBlockButtonText { font-size: var(--text-base); font-weight: 500; color: var(--ink); }
 :root:root:root:root:root .auth-card .cl-dividerLine { visibility: visible; height: 1px; border: 0; background: var(--tile-hover) !important; }
 .auth-card .cl-dividerText { font-size: var(--text-xs); color: var(--ink-soft); padding-inline: 0.25rem; }
-.auth-card .cl-formFieldLabel { font-size: var(--text-xs); font-weight: 500; color: var(--ink-soft); }
-.auth-card .cl-formFieldLabelRow { margin-bottom: 0.375rem; }
+.auth-card .cl-formFieldLabel { font-size: var(--text-sm); font-weight: 500; color: var(--ink-soft); }
+.auth-card .cl-formFieldLabelRow { margin-bottom: 0.25rem; }
 
 /* Fields and Google: white, one fine line round them, the squares' small curve. Typing turns the line
    ink with a breath of azure, the mat's blue */
 :root:root:root:root:root .auth-card :is(.cl-socialButtonsBlockButton, .cl-formFieldInput:not([type="checkbox"])) {
-  height: 2.75rem; min-height: 2.75rem; padding-inline: 0.875rem; background: var(--sheet) !important;
+  height: 3rem; min-height: 3rem; padding-inline: 1.375rem !important; background: var(--sheet) !important;
   border: 0 !important; box-shadow: inset 0 0 0 1px var(--field-line) !important;
-  border-radius: var(--tile-radius) !important; font-size: var(--text-sm); color: var(--ink);
+  border-radius: var(--tile-radius) !important; font-size: var(--text-base); color: var(--ink);
   transition: box-shadow 0.2s ease, background-color 0.2s ease;
 }
 :root:root:root:root:root .auth-card .cl-socialButtonsBlockButton:hover,
@@ -1114,7 +1172,7 @@ body:has(.auth-shell) .atmosphere { display: none; }
 
 /* The one button: solid ink, the same square curve, no gradient, no sheen */
 :root:root:root:root:root .auth-card .cl-formButtonPrimary {
-  height: 2.75rem; min-height: 2.75rem; margin-top: 0.375rem; font-size: var(--text-sm); font-weight: 500;
+  height: 3rem; min-height: 3rem; margin-top: 0.25rem; font-size: var(--text-base); font-weight: 500;
   background: var(--ink) !important; background-image: none !important; color: var(--sheet) !important;
   border: 0 !important; border-radius: var(--tile-radius) !important; box-shadow: none !important; text-shadow: none;
   transition: background-color 0.2s ease;
@@ -1126,7 +1184,7 @@ body:has(.auth-shell) .atmosphere { display: none; }
 
 /* Under it, only the way to an account: no "Secured by", no development badge */
 :root:root:root:root:root .auth-card .cl-footerItem { display: none !important; }
-:root:root:root:root:root .auth-card .cl-footer { padding: 0 !important; margin-top: 1.25rem !important; }
+:root:root:root:root:root .auth-card .cl-footer { padding: 0 !important; margin-top: 0.75rem !important; }
 .auth-card .cl-footerAction { flex-wrap: wrap; justify-content: center; gap: 0.3125rem; padding: 0 !important; }
 .auth-card .cl-footerActionText { font-size: var(--text-xs); color: var(--ink-soft); }
 .auth-card .cl-footerActionLink { font-size: var(--text-xs); font-weight: 500; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; text-decoration-color: rgb(0 0 0 / 0.25); }
@@ -1711,14 +1769,18 @@ body:has(.auth-shell) .atmosphere { display: none; }
 :root:root:root:root .step-dot-upcoming { box-shadow: none; background: var(--control-rest); }
 
 /* The consent question on the login: the same face as the page, smaller, so the form stays in view */
+/* At the top, so it never covers the form rising from the bottom */
 :root:root:root:root:root body:has(.auth-shell) .consent-banner {
+  /* Just under the wordmark (.auth-logo) */
+  top: calc(clamp(1rem, 3.5vh, 2rem) + clamp(6.5rem, 13vh, 8.75rem) / 2.475 + 0.375rem + 1.3125rem + 0.75rem) !important; bottom: auto !important;
   max-width: 32rem; gap: 0.625rem; padding: 0.875rem 1rem;
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
-  background: #FFFFFF !important; color: #1E2320; border: 1px solid #FFFFFF !important; border-radius: 18px !important;
-  box-shadow: 0 0 0 1px rgb(40 50 90 / 0.05), 0 18px 40px -22px color-mix(in srgb, var(--mat-tone, #86C3F1) 70%, transparent) !important;
+  background: #FFFFFF !important; color: #1C2026; border: 1px solid #FFFFFF !important; border-radius: 18px !important;
+  box-shadow: 0 0 0 1px rgb(40 50 90 / 0.05), 0 18px 40px -22px rgb(60 66 74 / 0.28) !important;
 }
 :root:root:root:root:root body:has(.auth-shell) .consent-banner .title-sm { font-family: inherit; font-size: var(--text-sm); font-weight: 500; line-height: 1.3; }
-:root:root:root:root:root body:has(.auth-shell) .consent-banner p { font-size: var(--text-xs); line-height: 1.45; }
+:root:root:root:root:root body:has(.auth-shell) .consent-banner p { font-size: var(--text-xs); line-height: 1.45; color: #676D75; }
+:root:root:root:root:root[data-theme="dark"] body:has(.auth-shell) .consent-banner p { color: #A2A9A4; }
 :root:root:root:root:root body:has(.auth-shell) .consent-banner .group\/button { height: 2.25rem; font-size: var(--text-sm); background: #FFFFFF !important; border-radius: 10px !important; border: 0 !important; box-shadow: inset 0 0 0 1px #DCE3EC !important; }
 :root:root:root:root:root body:has(.auth-shell) .consent-banner .group\/button:hover { box-shadow: inset 0 0 0 1px #BCC8D6 !important; }
 :root:root:root:root:root[data-theme="dark"] body:has(.auth-shell) .consent-banner { background: #0F1110 !important; color: #F1F3F0; border-color: #2A2E2B !important; }
