@@ -3,7 +3,7 @@
 import { useState } from 'react'
 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { FabricCard } from '@/components/patterns/fabric-card'
+import { FabricCard, fabricDetails } from '@/components/patterns/fabric-card'
 import { productHref } from '@/lib/shop/href'
 import type { FabricListing } from '@/lib/fabric/types'
 import type { FacetId } from '@/lib/shop/taxonomy'
@@ -56,6 +56,28 @@ export function asListing(item: ShopItem, variant?: ShopVariant): FabricListing 
   }
 }
 
+/**
+ * Under the photo, only what someone choosing this kind of thing looks for, at most two facts:
+ * fabric and lining what they're made of and how wide; thread its brand and fibre; needles what they're for;
+ * buttons what they're made of; the rest their type and brand. Nothing the name already says.
+ */
+export function shopDetails(item: ShopItem): string[] {
+  const f = item.facets ?? {}
+  const first = (id: FacetId) => f[id]?.[0]
+  const picks =
+    item.category === 'fabric' || item.category === 'lining'
+      ? fabricDetails(item)
+      : item.category === 'thread'
+        ? [first('brand'), first('material')]
+        : item.category === 'needles'
+          ? [first('needleFor') && `For ${first('needleFor')!.toLowerCase()}`, first('brand')]
+          : item.category === 'buttons'
+            ? [first('material'), first('brand')]
+            : [item.sub, first('brand')]
+  const title = item.title.toLowerCase()
+  return [...new Set(picks.filter((d): d is string => !!d && !title.includes(d.toLowerCase())))].slice(0, 2)
+}
+
 /** A product in the store. When it comes in several sizes or colours, you choose here, since the bag holds one exact thing. */
 export function ShopCard({
   item,
@@ -77,15 +99,15 @@ export function ShopCard({
   const shown = { ...listing, title: item.title, id: item.id }
 
   return (
-    <FabricCard listing={shown} href={productHref(item, item.variants ? variant?.id : undefined) ?? undefined} eager={eager} priceUnit={item.priceUnit} inBag={inBag(listing.id)} onToggleBag={() => onToggleBag(listing)}>
+    <FabricCard listing={shown} href={productHref(item, item.variants ? variant?.id : undefined) ?? undefined} eager={eager} priceUnit={item.priceUnit} details={shopDetails(item)} inBag={inBag(listing.id)} onToggleBag={() => onToggleBag(listing)}>
       {item.variants && variant && (
-        <div className="relative z-10 mt-2">
+        <div className="relative z-10">
           <Select
             items={item.variants.map((v) => ({ value: String(v.id), label: v.label }))}
             value={String(variant.id)}
             onValueChange={(v) => setPicked(Number(v))}
           >
-            <SelectTrigger size="sm" aria-label={`Choose ${item.title}`} className="w-full bg-background">
+            <SelectTrigger size="sm" aria-label={`Choose ${item.title}`} className="w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

@@ -1,13 +1,11 @@
 'use client'
 
 import { useClerk, useUser } from '@clerk/nextjs'
-import { toast } from 'sonner'
 
 import { Button } from '@/components/ui/button'
-import { CategoryTabs } from '@/components/patterns/category-tabs'
 import { Pill } from '@/components/patterns/profile-header'
 import { SettingsRow } from '@/components/patterns/settings'
-import { accountTypes, useAccountType, type AccountType } from '@/hooks/use-account-type'
+import { accountTypes, useAccountType } from '@/hooks/use-account-type'
 import { flushSewing } from '@/lib/sewing-sync'
 
 /**
@@ -35,38 +33,11 @@ export function AccountIdentity() {
   )
 }
 
-const typeByLabel = Object.fromEntries(
-  (Object.keys(accountTypes) as AccountType[]).map((t) => [accountTypes[t].label, t]),
-) as Record<string, AccountType>
-const typeLabels = Object.keys(typeByLabel)
-
-/** Choose between buying and selling patterns. */
-export function AccountTypeRow() {
-  const { type, setType, ready } = useAccountType()
-  const choose = async (label: string) => {
-    try {
-      await setType(typeByLabel[label])
-    } catch {
-      toast.error(`Couldn’t switch to ${label}, so your account type is unchanged. This is usually a connection problem.`, {
-        action: { label: 'Try again', onClick: () => void choose(label) },
-      })
-    }
-  }
-  return (
-    <SettingsRow
-      title="Account type"
-      description={type === 'maker' ? 'You sell your own patterns, and can still buy other makers’.' : 'You buy patterns and sew them. Choose Pattern maker to sell your own.'}
-    >
-      {ready && <CategoryTabs label="Account type" options={typeLabels} value={accountTypes[type].label} onValueChange={choose} />}
-    </SettingsRow>
-  )
-}
-
 /** Manage the login. The account screens themselves are Clerk's (see lib/clerk-appearance). */
 export function LoginRow() {
   const { openUserProfile } = useClerk()
   return (
-    <SettingsRow title="Login and security" description="Your email, password and devices.">
+    <SettingsRow title="Login and security" description="Your password, sign-in methods and devices.">
       <Button variant="outline" onClick={() => openUserProfile()}>Manage account</Button>
     </SettingsRow>
   )

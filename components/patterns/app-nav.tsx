@@ -69,7 +69,7 @@ export function AppTabBar() {
 }
 
 /**
- * The rail's mark for the current page: one round stitched bubble that glides to whichever destination is open,
+ * The rail's mark for the current page: one round ink bubble that glides to whichever destination is open,
  * the avatar included. Round like the hover under it and the avatar, so nothing changes shape. A soft spring with a
  * little give, so it settles rather than snaps. Its layoutId is shared app-wide (MotionProvider's LayoutGroup),
  * so it glides even when the page's frame changes.
@@ -79,20 +79,23 @@ function RailMarker() {
     <motion.span
       layoutId="sidebar-marker"
       aria-hidden
-      className="control-thumb absolute inset-0 rounded-full"
+      className="rail-marker absolute inset-0 rounded-full"
       transition={{ type: 'spring', bounce: 0.22, duration: 0.5 }}
     />
   )
 }
 
-/** md and up: a slim floating glass rail with the same destinations; names show as tooltips. */
+/**
+ * md and up: the same destinations down the left edge, with no container round them. The logo and every
+ * destination are bubbles of their own that float on the page; names show as tooltips.
+ */
 export function AppSidebar() {
   const isActive = useActive()
   return (
-    <aside className="sticky top-0 hidden h-svh w-20 shrink-0 p-2 md:block">
-      <div className="glass flex h-full flex-col items-center gap-8 rounded-pane py-5 text-foreground">
-      <Link href="/home" aria-label="Sigrid home" className="rounded-md px-1 outline-none">
-        <Logomark />
+    <aside className="sticky top-0 z-10 hidden h-svh w-20 shrink-0 p-2 md:block">
+      <div className="flex h-full flex-col items-center gap-8 py-4 text-foreground">
+      <Link href="/home" aria-label="Sigrid home" className="rail-bubble flex size-12 items-center justify-center rounded-full outline-none">
+        <Logomark className="h-7" />
       </Link>
       <nav aria-label="Main">
         <ul className="flex flex-col items-center gap-2">
@@ -109,7 +112,7 @@ export function AppSidebar() {
                         aria-label={label}
                         aria-current={active ? 'page' : undefined}
                         className={cn(
-                          'nav-link rail-link relative flex size-11 items-center justify-center rounded-full outline-none',
+                          'nav-link rail-link rail-bubble relative flex size-11 items-center justify-center rounded-full outline-none',
                           active ? 'text-foreground' : 'text-muted-foreground hover:text-foreground',
                         )}
                       />
@@ -134,7 +137,7 @@ export function AppSidebar() {
               href="/profile"
               aria-label="You"
               aria-current={isActive('/profile') ? 'page' : undefined}
-              className="nav-link rail-link relative mt-auto flex size-11 items-center justify-center rounded-full outline-none"
+              className="nav-link rail-link rail-bubble relative mt-auto flex size-11 items-center justify-center rounded-full outline-none"
             />
           }
         >

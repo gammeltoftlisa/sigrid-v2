@@ -61,7 +61,7 @@ export function ShopLayout({
           {lead}
           {search && <div className="min-w-0 flex-1">{search}</div>}
           {panel && (
-            <Button variant="outline" size="lg" className="lg:hidden" aria-label={chosenCount > 0 ? `Filters, ${chosenCount} chosen` : 'Filters'} onClick={() => onSheetOpenChange?.(true)}>
+            <Button variant="outline" className="lg:hidden" aria-label={chosenCount > 0 ? `Filters, ${chosenCount} chosen` : 'Filters'} onClick={() => onSheetOpenChange?.(true)}>
               <IconAdjustmentsHorizontal data-icon="inline-start" />
               {chosenCount > 0 ? <span className="tabular-nums">{chosenCount}</span> : <span className="max-sm:sr-only">Filters</span>}
             </Button>

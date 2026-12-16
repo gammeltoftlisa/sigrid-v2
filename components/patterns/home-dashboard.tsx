@@ -57,7 +57,7 @@ function CurrentProject({ project }: { project: ProjectSummary }) {
 export function HomeDashboard({ projects }: { projects: ProjectSummary[] }) {
   if (projects.length > 1) return <ProjectGrid label="In progress" projects={projects} count />
   return (
-    <ProductGrid label="In progress">
+    <ProductGrid separate={false} label="In progress">
       <div className="p-3">
         <CurrentProject project={projects[0]} />
       </div>

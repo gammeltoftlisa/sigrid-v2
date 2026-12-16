@@ -11,8 +11,10 @@ import { Panel, PanelRow, StepDot } from '@/components/patterns/panel'
 import { Button } from '@/components/ui/button'
 import { CreatorAvatar } from '@/components/patterns/creator-avatar'
 import { GarmentGallery } from '@/components/garment/GarmentGallery'
-import { ProductFrame, ProductGrid } from '@/components/patterns/product-grid'
+import { ProductGrid } from '@/components/patterns/product-grid'
 import { GarmentCard } from '@/components/patterns/garment-card'
+import { ProductDetail, ProductFacts } from '@/components/patterns/product-detail'
+import { exploreHref, typeOf } from '@/lib/pattern-types'
 import { garmentPhoto } from '@/lib/garment-photos'
 import SizeSheet from '@/components/garment/SizeSheet'
 import { useMounted } from '@/hooks/use-mounted'
@@ -161,120 +163,96 @@ export default function GarmentDetailPage({ params }: { params: Promise<{ id: st
     </div>
   )
 
+  // The way back up, like a shop product's: Explore, its type, then the pattern
+  const breadcrumbs = <PageBreadcrumbs items={[{ label: 'Explore', href: '/explore' }, { label: typeOf(garment.category).category, href: exploreHref(typeOf(garment.category)) }, { label: garment.name }]} />
+  const facts = [
+    { label: 'Level', value: garment.difficulty },
+    { label: 'Time', value: garment.estimatedTime },
+    { label: 'Sizes', value: sizeRange },
+  ]
+
   return (
-    <main className="min-h-svh">
-      
-      <div className="shrink-0 px-4 pt-(--page-top) md:px-3">
-      <div className="top-bar flex items-center gap-2">
-        <PageBreadcrumbs
-          items={[
-            { label: 'Explore', href: '/explore' },
-            { label: garment.name },
-          ]}
-        />
-      </div>
-      </div>
-
-      <div className="md:grid md:grid-cols-12 md:gap-x-(--grid-gutter) md:px-3">
-        {/* The photos, swipeable when there are several. Top of the page on phones; from md the left half.
-            Both columns are sticky: whichever is shorter stays in view while the other scrolls, until the section below */}
-        <div className="md:sticky md:top-4 md:col-span-6 garment-photo-pane md:self-start">
-          <ProductFrame className="mx-4 mt-1 sm:mx-6 md:m-0 md:h-full">
-            <GarmentGallery
-              name={garment.name}
-              className="aspect-product rounded-(--image-radius) md:aspect-auto md:h-full"
-              sizes="(min-width: 768px) 50vw, 100vw"
-              priority
-              photoSrc={garment.photo}
-              photos={garment.photos}
-            >
-              {!garment.photo && garmentPhoto(garment.name) && <PhotoLabel className="absolute bottom-3 left-3">Inspiration photo</PhotoLabel>}
-            </GarmentGallery>
-          </ProductFrame>
-        </div>
-
-        <div className="flex flex-col md:sticky md:top-4 md:col-span-6 md:self-start">
-          <div className="flex w-full flex-1 flex-col gap-3 px-4 pt-3 pb-3 sm:px-6 md:px-0 md:pt-0">
-            <header className="flex flex-col gap-2">
-              <div className="flex items-baseline justify-between gap-4">
-                {/* Smaller than a page hero: it shares the screen with the photo */}
-                <h1 className="title-compact">{garment.name}</h1>
-                <p className="title-md tabular-nums">€{garment.price}</p>
+    <main>
+      <ProductDetail
+        breadcrumbs={breadcrumbs}
+        photo={
+          <GarmentGallery
+            name={garment.name}
+            className="product-image aspect-product rounded-(--image-radius) md:aspect-auto md:h-full"
+            sizes="(min-width: 768px) 50vw, 100vw"
+            priority
+            photoSrc={garment.photo}
+            photos={garment.photos}
+          >
+            {!garment.photo && garmentPhoto(garment.name) && <PhotoLabel className="absolute bottom-3 left-3">Inspiration photo</PhotoLabel>}
+          </GarmentGallery>
+        }
+        header={{
+          kicker: creator && (
+            <Link href={`/creator/${creator.id}`} className="flex w-fit items-center gap-2 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+              <CreatorAvatar creator={creator} size="sm" />
+              {creator.handle}
+            </Link>
+          ),
+          title: garment.name,
+          price: `€${garment.price}`,
+        }}
+        more={
+          more.length > 0 && (
+            <ProductGrid label={fromMaker.length > 0 ? `More from ${creator!.handle}` : 'You might also like'}>
+              <div className="tiles">
+                {more.map((g) => (
+                  <GarmentCard key={g.id} href={`/garment/${g.id}`} name={g.name} difficulty={g.difficulty} price={g.price} photoSrc={g.photo} photos={g.photos} />
+                ))}
               </div>
-              <p className="text-xs text-muted-foreground">
-                {garment.difficulty} · {garment.estimatedTime} · {sizeRange}
-              </p>
-              {creator && (
-                <Link href={`/creator/${creator.id}`} className="flex w-fit items-center gap-2 text-sm underline-offset-4 hover:underline">
-                  <CreatorAvatar creator={creator} />
-                  {creator.handle}
-                </Link>
-              )}
-              <p className="max-w-prose text-sm text-muted-foreground">{garment.description}</p>
-            </header>
+            </ProductGrid>
+          )
+        }
+      >
+        <ProductFacts items={facts} />
+        <p className="max-w-prose text-base text-muted-foreground">{garment.description}</p>
+        <div className="hidden md:block">{cta}</div>
 
-            {/* One container: the rows scroll inside it if needed, the main button is always visible at its bottom */}
-            <Panel
-              glass
-              footer={<div className="hidden md:block">{cta}</div>}
-              label={finished ? 'Finished' : project ? 'Your project' : 'Overview'}
-              meta={project ? `${done} / ${totalSteps}` : undefined}
-              progress={project && totalSteps ? (done / totalSteps) * 100 : undefined}
-            >
-              {project && stepsRow}
-              <PanelRow
-                href={`/fabric?garment=${id}`}
-                leading={<StepDot state="upcoming"><IconShirt className="size-3.5" /></StepDot>}
-                title={fabricNames}
-                detail={`${formatMeters(fabricMeters)}${fabricSize ? ` for ${sizeLabel(fabricSize)}` : ''} · Find fabric`}
-              />
-              {guide && guide.pieces > 0 && (
-                <PanelRow
-                  leading={<StepDot state="upcoming"><IconPrinter className="size-3.5" /></StepDot>}
-                  title={`Pattern · ${guide.pieces} pieces`}
-                  detail={project ? `Ready to print in ${sizeLabel(project.size)}` : 'Ready once you choose a size'}
-                  trailing={
-                    project && (
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        nativeButton={false}
-                        render={<a href={printHref} target="_blank" rel="noopener" />}
-                      >
-                        Print
-                      </Button>
-                    )
-                  }
-                />
-              )}
-              {!project && stepsRow}
-              {/* Everything to have ready, as pictures in a modal */}
-              <PanelRow
-                onClick={() => setNeedsOpen(true)}
-                leading={<StepDot state="upcoming"><IconChecklist className="size-3.5" /></StepDot>}
-                title="What you’ll need"
-                detail={`${supplies.special.length + supplies.basics.length + 1} things`}
-              />
-            </Panel>
+        {/* What's in it and what it takes: each row opens more, so the page itself stays short */}
+        <Panel
+          glass
+          label={finished ? 'Finished' : project ? 'Your project' : 'What’s included'}
+          meta={project ? `${done} / ${totalSteps}` : undefined}
+          progress={project && totalSteps ? (done / totalSteps) * 100 : undefined}
+        >
+          {project && stepsRow}
+          <PanelRow
+            href={`/fabric?garment=${id}`}
+            leading={<StepDot state="upcoming"><IconShirt className="size-3.5" /></StepDot>}
+            title={fabricNames}
+            detail={`${formatMeters(fabricMeters)}${fabricSize ? ` for ${sizeLabel(fabricSize)}` : ''} · Find fabric`}
+          />
+          {guide && guide.pieces > 0 && (
+            <PanelRow
+              leading={<StepDot state="upcoming"><IconPrinter className="size-3.5" /></StepDot>}
+              title={`Pattern · ${guide.pieces} pieces`}
+              detail={project ? `Ready to print in ${sizeLabel(project.size)}` : 'Ready once you choose a size'}
+              trailing={
+                project && (
+                  <Button size="sm" variant="outline" nativeButton={false} render={<a href={printHref} target="_blank" rel="noopener" />}>
+                    Print
+                  </Button>
+                )
+              }
+            />
+          )}
+          {!project && stepsRow}
+          <PanelRow
+            onClick={() => setNeedsOpen(true)}
+            leading={<StepDot state="upcoming"><IconChecklist className="size-3.5" /></StepDot>}
+            title="What you’ll need"
+            detail={`${supplies.special.length + supplies.basics.length + 1} things`}
+          />
+        </Panel>
 
-          </div>
-
-          {/* Phones: action stays reachable, just above the tab bar */}
-          <ActionBar>{cta}</ActionBar>
-        </div>
-      </div>
-
-      {more.length > 0 && (
-        <div className="px-4 pt-0 pb-44 sm:px-6 md:px-3 md:pb-3 md:pt-3">
-          <ProductGrid label={fromMaker.length > 0 ? `More from ${creator!.handle}` : 'You might also like'}>
-            <div className="tiles">
-              {more.map((g) => (
-                <GarmentCard key={g.id} href={`/garment/${g.id}`} name={g.name} difficulty={g.difficulty} price={g.price} photoSrc={g.photo} photos={g.photos} />
-              ))}
-            </div>
-          </ProductGrid>
-        </div>
-      )}
+        {/* Phones: action stays reachable, just above the tab bar */}
+        <ActionBar>{cta}</ActionBar>
+      </ProductDetail>
 
       <WhatYouNeedDialog
         open={needsOpen}

@@ -11,7 +11,7 @@ const EDGE = 2
 /**
  * Categories on one line. When they don't fit they fade out at the edge, and you can swipe or scroll sideways,
  * or press the arrows floating over the ends; touch screens just swipe. The category you're in is brought into view.
- * With `products` it holds cards instead, sized by the cards-per-row rule, and doesn't fade over the photos.
+ * With `products` it holds cards instead, sized by the cards-per-row rule, and fades them out at an edge the same way.
  */
 export function CategoryRow({ label, products, children }: { label: string; products?: boolean; children: React.ReactNode }) {
   const row = useRef<HTMLElement>(null)
@@ -43,12 +43,11 @@ export function CategoryRow({ label, products, children }: { label: string; prod
     el.scrollBy({ left: direction * el.clientWidth * 0.7, behavior: still ? 'auto' : 'smooth' })
   }
 
-  // The row fades softly at an end where there's more to see
-  const fade = products ? undefined : ({ '--fade-left': more.left ? '4rem' : '0rem', '--fade-right': more.right ? '4rem' : '0rem' } as React.CSSProperties)
+  // The row fades softly at an end where there's more to see, by its data-more-* marks (global CSS)
   const where = label.toLowerCase()
   return (
     <div className="relative">
-      <div ref={row as React.RefObject<HTMLDivElement>} role={products ? 'group' : 'navigation'} aria-label={label} className={products ? 'tiles-row' : 'category-row'} style={fade}>
+      <div ref={row as React.RefObject<HTMLDivElement>} role={products ? 'group' : 'navigation'} aria-label={label} className={products ? 'tiles-row' : 'category-row'} data-more-left={more.left || undefined} data-more-right={more.right || undefined}>
         {children}
       </div>
       {more.left && (

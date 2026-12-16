@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { IconArrowRight, IconShirt, IconZoomQuestion, type Icon as TablerIcon } from '@tabler/icons-react'
+import { IconArrowRight, IconShirt, IconZoomQuestion } from '@tabler/icons-react'
 import { toast } from 'sonner'
 
 import { Button } from '@/components/ui/button'
@@ -25,6 +25,7 @@ import type { ShopItem, ShopResponse, ShopRowsResponse, ShopSort } from '@/lib/s
 
 import { categoryIcon, subcategoryIcon } from './category-icons'
 import { CategoryRow } from './category-row'
+import { CategoryBubble } from '@/components/patterns/category-bubble'
 import { ShopCard } from './shop-card'
 import { FilterTags, type FilterTag } from './filter-tags'
 import { ShopFilters } from './shop-filters'
@@ -83,16 +84,6 @@ const hrefFor = (s: Parameters<typeof queryString>[0]) => {
 }
 const categoryHref = (id: string) => `/fabric?category=${id}`
 
-/** A category you can go into, with its picture. The one you're in is softly tinted, so it says where you are without shouting. */
-function Bubble({ href, active, icon: Icon, children }: { href: string; active?: boolean; icon: TablerIcon; children: React.ReactNode }) {
-  return (
-    <Button variant="outline" size="lg" nativeButton={false} className="category-bubble shrink-0" render={<Link href={href} scroll={false} aria-current={active ? 'page' : undefined} />}>
-      <Icon data-icon="inline-start" aria-hidden />
-      {children}
-    </Button>
-  )
-}
-
 /**
  * The way through the shop: every category as a bubble. Going into one replaces them with its
  * subcategories; the breadcrumbs above them go back up.
@@ -103,14 +94,14 @@ function CategoryBubbles({ response, state }: { response: Pick<ShopResponse, 'ca
     <CategoryRow label="Categories">
       {category ? (
         <>
-          <Bubble href={hrefFor({ ...state, sub: undefined })} active={!sub} icon={categoryIcon(category.id)}>All {category.name.toLowerCase()}</Bubble>
+          <CategoryBubble href={hrefFor({ ...state, sub: undefined })} active={!sub} icon={categoryIcon(category.id)}>All {category.name.toLowerCase()}</CategoryBubble>
           {response.subs.map((s) => (
-            <Bubble key={s.name} href={hrefFor({ ...state, sub: s.name })} active={s.name === sub} icon={subcategoryIcon(category.id, s.name)}>{subLabel(category, s.name)}</Bubble>
+            <CategoryBubble key={s.name} href={hrefFor({ ...state, sub: s.name })} active={s.name === sub} icon={subcategoryIcon(category.id, s.name)}>{subLabel(category, s.name)}</CategoryBubble>
           ))}
         </>
       ) : (
         response.categories.filter((c) => c.count > 0).map((c) => (
-          <Bubble key={c.id} href={categoryHref(c.id)} icon={categoryIcon(c.id)}>{c.name}</Bubble>
+          <CategoryBubble key={c.id} href={categoryHref(c.id)} icon={categoryIcon(c.id)}>{c.name}</CategoryBubble>
         ))
       )}
     </CategoryRow>
@@ -123,7 +114,7 @@ function Skeletons() {
       <div className="tiles">
         {Array.from({ length: 6 }, (_, i) => (
           <div key={i} className="flex flex-col gap-3">
-            <Skeleton className="aspect-product rounded-none" />
+            <Skeleton className="aspect-square rounded-(--image-radius)" />
             <Skeleton className="h-3 w-1/3" />
             <Skeleton className="h-4 w-4/5" />
             <Skeleton className="h-4 w-1/2" />
@@ -260,7 +251,7 @@ function RowSkeletons() {
         <div className="tiles-row">
           {Array.from({ length: 6 }, (_, i) => (
             <div key={i} className="flex flex-col gap-3">
-              <Skeleton className="aspect-product rounded-none" />
+              <Skeleton className="aspect-square rounded-(--image-radius)" />
               <Skeleton className="h-3 w-1/3" />
               <Skeleton className="h-4 w-4/5" />
               <Skeleton className="h-4 w-1/2" />
@@ -323,9 +314,9 @@ function ShopHome({ state }: { state: State }) {
             <section key={category.id} aria-labelledby={`shop-row-${category.id}`} className="flex flex-col gap-3">
               <div className="flex items-center justify-between gap-4 px-1">
                 <h2 id={`shop-row-${category.id}`} className="page-section-title">{category.name}</h2>
-                <Button variant="outline" size="sm" nativeButton={false} className="shrink-0" render={<Link href={categoryHref(category.id)} scroll={false} aria-label={`Show all ${category.name.toLowerCase()}, ${category.count} products`} />}>
+                <Button variant="ghost" size="sm" nativeButton={false} className="shrink-0" render={<Link href={categoryHref(category.id)} scroll={false} aria-label={`Show all ${category.name.toLowerCase()}, ${category.count} products`} />}>
                   Show all
-                  <span className="text-muted-foreground tabular-nums">{category.count.toLocaleString('en-GB')}</span>
+                  <IconArrowRight data-icon="inline-end" aria-hidden />
                 </Button>
               </div>
               <ProductGrid>
@@ -333,14 +324,6 @@ function ShopHome({ state }: { state: State }) {
                   {items.map((item, i) => (
                     <ShopCard key={item.id} item={item} filters={{}} eager={row === 0 && i < 5} inBag={(id) => inBag.has(id)} onToggleBag={toggleBag} />
                   ))}
-                  {category.count > items.length && (
-                    <div className="flex items-center justify-center">
-                      <Button variant="outline" nativeButton={false} render={<Link href={categoryHref(category.id)} scroll={false} />}>
-                        Show all
-                        <IconArrowRight data-icon="inline-end" aria-hidden />
-                      </Button>
-                    </div>
-                  )}
                 </CategoryRow>
               </ProductGrid>
             </section>
@@ -418,18 +401,25 @@ function ShopBrowse({ state }: { state: State }) {
 
   const sortAndFilters = (
     <>
-      <Select items={SORTS} value={sort} onValueChange={(v) => go({ sort: v as ShopSort })}>
-        <SelectTrigger aria-label="Sort" className="w-full bg-background">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          {SORTS.map((s) => (
-            <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+      {/* Sorting changes the order, filters change what's there: two labelled groups, never one list */}
+      <div className="flex flex-col gap-2">
+        <p className="text-xs font-medium" id="shop-sort">Sort by</p>
+        <Select items={SORTS} value={sort} onValueChange={(v) => go({ sort: v as ShopSort })}>
+          <SelectTrigger aria-labelledby="shop-sort" className="w-full">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {SORTS.map((s) => (
+              <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
       {response && (
-        <ShopFilters facets={response.facets} chosen={filters} onChoose={choose} price={response.price} priceValue={price} priceLabel={priceLabel} onPrice={(p) => go({ price: p })} />
+        <div className="flex flex-col gap-2 pt-2">
+          <p className="text-xs font-medium">Filter by</p>
+          <ShopFilters facets={response.facets} chosen={filters} onChoose={choose} price={response.price} priceValue={price} priceLabel={priceLabel} onPrice={(p) => go({ price: p })} />
+        </div>
       )}
     </>
   )
@@ -447,8 +437,8 @@ function ShopBrowse({ state }: { state: State }) {
         }
         nav={response && <CategoryBubbles response={response} state={state} />}
         actions={<FabricBagButton count={bag.length} onClick={() => setBagOpen(true)} />}
-        panelLabel="Filters"
-        panelMeta={response ? response.total.toLocaleString('en-GB') : undefined}
+        panelLabel="Sort and filter"
+        panelMeta={response ? `${response.total.toLocaleString('en-GB')} ${response.total === 1 ? 'result' : 'results'}` : undefined}
         panel={sortAndFilters}
         search={<ShopSearch category={category} q={q} onSearch={(text) => go({ q: text })} />}
         sheetOpen={filtersOpen}

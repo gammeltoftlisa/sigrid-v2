@@ -227,7 +227,7 @@ export function PatternFabric({ params }: { params: Params }) {
         value={needed}
         onValueChange={(v) => router.replace(v === 'fabric' ? hrefFor({ garment: garment.id }) : hrefFor({ garment: garment.id, supply: v as string }), { scroll: false })}
       >
-        <SelectTrigger aria-label="What you’ll need" className="w-full bg-background">
+        <SelectTrigger aria-label="What you’ll need" className="w-full">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -248,7 +248,7 @@ export function PatternFabric({ params }: { params: Params }) {
       </Select>
 
       <Select items={sizes.map((s) => ({ value: s, label: `Size ${sizeLabel(s)}` }))} value={size} onValueChange={(v) => setPickedSize(v as StandardSize)}>
-        <SelectTrigger aria-label="Your size" className="w-full bg-background tabular-nums">
+        <SelectTrigger aria-label="Your size" className="w-full tabular-nums">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -264,7 +264,7 @@ export function PatternFabric({ params }: { params: Params }) {
           value={choice?.id ?? 'all'}
           onValueChange={(v) => router.replace(hrefFor({ garment: garment.id, choice: v === 'all' ? undefined : (v as string) }), { scroll: false })}
         >
-          <SelectTrigger aria-label="Recommended fabric" className="w-full bg-background">
+          <SelectTrigger aria-label="Recommended fabric" className="w-full">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -298,7 +298,7 @@ export function PatternFabric({ params }: { params: Params }) {
         value={sort}
         onValueChange={(v) => setSort(v as Sort)}
       >
-        <SelectTrigger aria-label="Sort" className="w-full bg-background">
+        <SelectTrigger aria-label="Sort" className="w-full">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -346,7 +346,7 @@ export function PatternFabric({ params }: { params: Params }) {
               <div className="tiles">
                 {Array.from({ length: 6 }, (_, i) => (
                   <div key={i} className="flex flex-col gap-3">
-                    <Skeleton className="aspect-product rounded-none" />
+                    <Skeleton className="aspect-square rounded-(--image-radius)" />
                     <Skeleton className="h-3 w-1/3" />
                     <Skeleton className="h-4 w-4/5" />
                   </div>

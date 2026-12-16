@@ -3,7 +3,7 @@ import { cn } from 'cn'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import type { Creator } from '@/lib/types'
 
-/** A creator's initial in a round sand avatar. `profile` is the big one in their ProfileHeader. */
+/** A creator's initial in a round grey avatar. `profile` is the big one in their ProfileHeader. */
 export function CreatorAvatar({
   creator,
   size = 'default',
@@ -23,8 +23,8 @@ export function CreatorAvatar({
   }
   return (
     <Avatar size={size} className={className}>
-      {/* Sand, so it shows on white rows and cards */}
-      <AvatarFallback className="bg-glass font-medium text-foreground">{creator.name[0]}</AvatarFallback>
+      {/* The page's grey, so it shows on white rows and cards */}
+      <AvatarFallback className="bg-background font-medium text-foreground">{creator.name[0]}</AvatarFallback>
     </Avatar>
   )
 }

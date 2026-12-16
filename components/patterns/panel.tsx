@@ -42,7 +42,7 @@ export function Panel({
       {!glass && <Stipple />}
       <header className="container-head flex flex-col justify-center gap-2">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="eyebrow text-muted-foreground">{label}</h2>
+          <h2 className="title-md">{label}</h2>
           <div className="flex items-center gap-3">
             {meta !== undefined && <span className="text-xs font-medium text-brand-ink tabular-nums">{meta}</span>}
             {action}
@@ -119,7 +119,7 @@ export function PanelRow({
       data-state={state}
       {...((href || onClick) && { 'data-control': '' })}
       className={cn(
-        'flex items-center gap-3 rounded-(--control-radius) border px-2.5 py-2.5 transition-colors',
+        'panel-row flex items-center gap-3 rounded-(--control-radius) border px-2.5 py-2.5 transition-colors',
         (href || onClick) && 'press-row group/row w-full text-left outline-none',
         state === 'active' ? 'border-foreground/35 bg-background' : 'bg-card',
         state === 'done' && 'border-transparent',

@@ -72,7 +72,7 @@ export default function CreatorPage({ params }: { params: Promise<{ id: string }
         />
 
         <div className="col-main">
-          <ProductGrid label="Their patterns" meta={patterns.length}>
+          <ProductGrid label="Their patterns" meta={patterns.length} separate={patterns.length > 0}>
             {patterns.length === 0 ? (
               <p className="px-4 py-12 text-center text-sm text-muted-foreground">No patterns published yet.</p>
             ) : (

@@ -82,30 +82,43 @@
    Components read the shadcn names below (background, card, primary…), which point
    at the app surface tokens, so nothing in component code knows about themes. */
 :root {
-  --tri-primary: 33 28 22;         /* ink #211C16: accents, markers, chosen states */
-  --tri-primary-soft: 176 166 148; /* beige #B0A694: accents on dark */
-  --tri-accent: 196 186 168;       /* beige #C4BAA8: the net and dots on dark, charts */
-  --bg-light: #FFFFFF;             /* crisp white */
-  --bg-dark: #0F0E0D;              /* near black */
+  --tri-primary: 28 32 38;         /* ink #1C2026, the login's cool near-black: accents, markers, chosen states */
+  --tri-primary-soft: 162 169 164; /* #A2A9A4, the login's soft ink on dark: accents on dark */
+  --tri-accent: 142 148 155;       /* #8E949B, the mat's grey: charts */
+  /* The one light grey: exactly the login mat's squares. The page, every line, hover and chosen fill, the nav's marker,
+     rows inside containers, fields and placeholders are all this colour, nothing else */
+  --app-grey: color-mix(in srgb, #8E949B 7%, #FFFFFF);
+  --bg-light: var(--app-grey);
+  --bg-dark: #0F1110;              /* the login's dark paper */
 
   /* App surfaces, light: only the page is warm, whatever sits on it is neutral */
   --app-bg: var(--bg-light);
-  --app-panel: #F4F2F0;             /* containers: a warm light grey on the white page */
+  --app-panel: #FFFFFF;             /* containers: white, lifted off the mat like the login form */
   --app-elev: #FFFFFF;
-  --app-border: transparent;        /* no lines around or between things */
-  --app-border-strong: rgba(28, 24, 19, 0.22);
-  --app-text: #211C16;
-  --app-text-soft: #6B6052;        /* 5.1:1 on the page */
-  --app-text-faint: #9A8E7C;       /* decoration only, never text you need to read */
-  --app-hover: rgba(28, 24, 19, 0.045);
+  --app-border: transparent;        /* no lines around or between containers: they're told apart by fill and lift */
+  --app-border-strong: var(--app-grey);
+  --line: var(--app-grey);          /* a control's one fine line */
+  --line-hover: var(--app-grey);
+  --app-text: #1C2026;
+  --app-text-soft: #62686F;        /* 5.6:1 on white, 4.9:1 on the page */
+  --app-text-faint: #9AA0A6;       /* decoration only, never text you need to read */
+  --app-hover: var(--app-grey);
+  --mat-tone: #8E949B;
+  --field-line: var(--app-grey); --field-line-hover: var(--app-grey);   /* every stroke is exactly the page's colour */              /* the login's neutral, slightly cool grey */
+  --focus-halo: color-mix(in srgb, var(--mat-tone) 35%, transparent);
+  /* The lift: a soft blue shadow straight behind, the same on every side, no line round it. The blue is the
+     login's azure (its fields' edge and the sky-blue cloth), deeper so it reads as light, not as a colour */
+  --shadow-blue: 72 116 178;
+  --surface-lift: 0 0 18px -5px rgb(var(--shadow-blue) / 0.32);
+  --bar-lift: 0 0 22px -6px rgb(var(--shadow-blue) / 0.36);
   --app-shadow: none;
   --accent-ink: rgb(var(--tri-primary));   /* kickers and small accent text (6.1:1) */
   --aura: 0.28;                    /* strength of the colour behind the glass */
   /* Fills for the main button, lines and the italic headline word */
   /* Every main button (CTA) is black with light text; in dark mode it turns light, or it would vanish */
-  --cta-fill: linear-gradient(#14110F, #14110F);
-  --cta-hover: linear-gradient(#2B2622, #2B2622);
-  --cta-ink: #FAF7F2;
+  --cta-fill: linear-gradient(#1C2026, #1C2026);
+  --cta-hover: linear-gradient(#3C4046, #3C4046);
+  --cta-ink: #FFFFFF;
   --ink-fill: linear-gradient(rgb(var(--tri-primary)), rgb(var(--tri-primary)));  /* the italic headline word */
   --atmo-opacity: 1;
   /* The grid's thread: the colours of a misty meadow, top to bottom (sky, haze, grass, sage, heather, moss) */
@@ -125,11 +138,11 @@
   --popover-foreground: var(--app-text);
   --primary: rgb(var(--tri-primary));
   --primary-foreground: #FFFFFF;
-  --secondary: #E7E0D1;
+  --secondary: var(--app-grey);
   --secondary-foreground: var(--app-text);
-  --muted: #E7E0D1;
+  --muted: var(--app-grey);
   --muted-foreground: var(--app-text-soft);
-  --accent: color-mix(in srgb, rgb(var(--tri-primary)) 12%, var(--app-elev));
+  --accent: var(--app-grey);
   --accent-foreground: var(--app-text);
   /* Status colours: functional only. Base = deep tone for text (AA), -solid = the accent */
   --destructive: #A2382A;
@@ -147,13 +160,14 @@
   /* Surfaces 22px, controls 14px (buttons are pills), photos 16px */
   --radius: 22px;
 
-  /* Typography: Fraunces for display, Be Vietnam Pro for text, JetBrains Mono for kickers */
-  --font-heading-face: var(--font-display-face-src), Georgia, serif;
-  --font-body-face: var(--font-text-face-src), ui-sans-serif, system-ui, sans-serif;
-  --heading-weight: 360;
+  /* Typography: the login's face. Apple's own where it's there (Mac, iPhone, iPad), Inter, its close cousin,
+     everywhere else. Headings are the same family at 500, set tight */
+  --font-heading-face: -apple-system, BlinkMacSystemFont, "SF Pro Display", var(--font-auth), system-ui, sans-serif;
+  --font-body-face: -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-auth), system-ui, sans-serif;
+  --heading-weight: 500;
   --heading-transform: none;
-  --heading-tracking: -0.025em;
-  --h1-size: clamp(2.75rem, 6.2vw, 5.75rem);
+  --heading-tracking: -0.03em;
+  --h1-size: clamp(2.125rem, 3.6vw, 3rem);
   --control-radius: 14px;
   /* Fields and dropdowns. CSS caps a radius at half the height, so anything one line tall is a full pill
      and taller boxes (notes, open lists) keep the same curve without cutting into their text. */
@@ -171,25 +185,25 @@
      tooltips, chips on photos. These five tokens are the whole material; nothing sets its own. What sits
      inside glass adds no fill of its own (--glass-inset), so a button in a panel looks the same as a button
      on the page. It's white and clearly there, so it reads over the page and over photos alike. */
-  --glass-fill: var(--app-panel);   /* no glass: every surface is solid */
+  --glass-fill: var(--app-panel);   /* no glass: every surface is solid white */
   --glass-blur: none;
   --glass-border: 0 solid transparent;
   /* The stitch: only on things you act on (buttons, fields, the chosen control) */
   --stitch-border: 0 solid transparent;
   /* Rows, tips, labels and bubbles inside a container: a soft fill, no line */
-  --soft-fill: rgba(28, 24, 19, 0.045);
+  --soft-fill: var(--app-grey);     /* rows, tips and bubbles inside a white container: a square of the mat */
   --glass-edge: none;
   --glass-inset: transparent;
   /* Every control that isn't the black primary button has the same three states: frosted at rest, a bit
      lighter on hover, lighter still when it's the chosen one (pressed, selected, current). Chosen looks like
      a stronger hover, never a colour or ink fill, and hovering a chosen control keeps it chosen. */
-  --overlay-fill: rgb(255 255 255 / 0.86);
+  --overlay-fill: color-mix(in srgb, var(--app-grey) 88%, transparent);
   --overlay-blur: none;
-  --control-rest: #ECE9E5;          /* buttons, fields, chips: a step darker than a container */
-  --control-hover: #E4E0DB;
-  --control-active: #DAD5CF;
+  --control-rest: #FFFFFF;          /* buttons, fields, chips: white with one fine line, like the login */
+  --control-hover: var(--app-grey); /* the mat's grey */
+  --control-active: var(--app-grey); /* chosen: the same grey; a picked size or filter also gets an ink line */
   --menu-fill: #FFFFFF;             /* menus and popovers float over containers, so they're white */
-  --menu-lift: 0 12px 32px -10px rgb(20 16 12 / 0.22);
+  --menu-lift: 0 0 28px -6px rgb(var(--shadow-blue) / 0.4);
   --control-border-hover: color-mix(in srgb, var(--app-text) 32%, transparent);
   --control-border-active: color-mix(in srgb, var(--app-text) 45%, transparent);
   --glass-hover: var(--control-hover);
@@ -201,27 +215,34 @@
   --data-3: color-mix(in oklch, rgb(var(--tri-primary)) 75%, black);
   --data-4: color-mix(in oklch, rgb(var(--tri-primary)) 45%, black);
   /* Inactive step marks: 3:1 on the page */
-  --indicator: #8A7F70;
+  --indicator: #8E949B;
 }
 
 /* Dark: warm obsidian, a richer aura, light text. Set by next-themes on <html data-theme>. */
 :root[data-theme="dark"] {
-  --app-bg: var(--bg-dark);
-  --app-panel: #201D1C;
-  --app-elev: #2B2826;
-  --control-rest: #2B2826;
-  --control-hover: #35322F;
-  --control-active: #403C38;
-  --menu-fill: #2B2826;
-  --menu-lift: 0 12px 32px -10px rgb(0 0 0 / 0.6);
-  --overlay-fill: rgb(15 14 13 / 0.86);
+  --field-line: var(--app-grey); --field-line-hover: var(--app-grey);
+  --app-grey: color-mix(in srgb, #8E949B 8%, #121514);  /* the login's dark mat */
+  --app-bg: var(--app-grey);
+  --app-panel: #151816;
+  --app-elev: #1C1F1D;
+  --control-rest: #151816;
+  --control-hover: var(--app-grey);
+  --control-active: var(--app-grey);
+  --menu-fill: #1C1F1D;
+  --shadow-blue: 40 78 140;         /* on dark, a deep night blue */
+  --menu-lift: 0 0 28px -6px rgb(var(--shadow-blue) / 0.6);
+  --surface-lift: 0 0 18px -5px rgb(var(--shadow-blue) / 0.45);
+  --bar-lift: 0 0 22px -6px rgb(var(--shadow-blue) / 0.55);
+  --overlay-fill: color-mix(in srgb, var(--app-grey) 88%, transparent);
   --app-border: transparent;
-  --app-border-strong: rgba(243, 238, 227, 0.20);
-  --app-text: #F0ECE1;
-  --app-text-soft: #A79C8C;        /* 6.9:1 on the page */
-  --app-text-faint: #6B6052;
-  --app-hover: rgba(243, 238, 227, 0.055);
-  --soft-fill: rgba(243, 238, 227, 0.06);
+  --app-border-strong: var(--app-grey);
+  --line: var(--app-grey);
+  --line-hover: var(--app-grey);
+  --app-text: #F1F3F0;
+  --app-text-soft: #A2A9A4;        /* 7:1 on the page */
+  --app-text-faint: #6A706C;
+  --app-hover: var(--app-grey);
+  --soft-fill: var(--app-grey);
   --app-shadow: none;
   --accent-ink: rgb(var(--tri-primary-soft));
   --ink-fill: linear-gradient(rgb(var(--tri-primary-soft)), rgb(var(--tri-primary-soft)));
@@ -230,16 +251,16 @@
   --mat-line-opacity: 0.16;
   --mat-dot: transparent;
   --sheen: transparent;
-  --tri-primary: 240 236 225;      /* on dark the ink would vanish: bone instead */
-  --primary-foreground: #15110D;
-  --cta-fill: linear-gradient(#F3EEE6, #F3EEE6);
+  --tri-primary: 241 243 240;      /* on dark the ink would vanish: the login's light ink instead */
+  --primary-foreground: #0F1110;
+  --cta-fill: linear-gradient(#F1F3F0, #F1F3F0);
   --cta-hover: linear-gradient(#FFFFFF, #FFFFFF);
-  --cta-ink: #14110F;
+  --cta-ink: #0F1110;
   color-scheme: dark;
 
-  --secondary: var(--app-elev);
-  --muted: var(--app-elev);
-  --accent: color-mix(in srgb, rgb(var(--tri-primary-soft)) 18%, var(--app-elev));
+  --secondary: var(--app-grey);
+  --muted: var(--app-grey);
+  --accent: var(--app-grey);
   --destructive: #F08A78;
   --success: #7CC492;
   --warning: #E9B85A;
@@ -249,7 +270,7 @@
   --data-2: color-mix(in oklch, rgb(var(--tri-primary-soft)) 65%, var(--bg-dark));
   --data-3: rgb(var(--tri-primary-soft));
   --data-4: color-mix(in oklch, rgb(var(--tri-primary-soft)) 55%, white);
-  --indicator: #857A6A;
+  --indicator: #6A706C;
 }
 @layer base {
   * {
@@ -585,7 +606,7 @@
   color: var(--muted-foreground);
   transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
-:root [data-slot="breadcrumb-link"]:hover { color: var(--foreground); background-color: color-mix(in srgb, var(--app-elev) 60%, transparent); box-shadow: inset 0 1px 0 var(--sheen); }
+:root [data-slot="breadcrumb-link"]:hover { color: var(--foreground); background-color: var(--app-grey); box-shadow: inset 0 1px 0 var(--sheen); }
 :root [data-slot="breadcrumb-link"]:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--field-focus-ring); color: var(--foreground); }
 :root [data-slot="breadcrumb-page"] { color: var(--foreground); font-weight: 500; padding-inline: 0.375rem; }
 :root [data-slot="breadcrumb-separator"] { color: var(--app-text-faint); }
@@ -808,7 +829,7 @@ body { background: transparent !important; isolation: isolate; }
 :root[data-theme="dark"] :is(.product-image, [data-slot="aspect-ratio"]) img { filter: brightness(0.9) saturate(0.95); }
 
 /* ─── Spacing: one job per space, from these tokens only ───────────────────────────────
-     --page-top      top of every page, above its title or breadcrumbs        24px · 32px from md
+     --page-top      top of every page, above its title or breadcrumbs: 24px, level with the rail's logo bubble
      --title-gap     the page's title block to its first container            24px · 32px
      --section-gap   before a new titled section further down the page        40px · 48px
      --grid-gutter   between containers, in every direction                   12px
@@ -817,7 +838,7 @@ body { background: transparent !important; isolation: isolate; }
      --page-bottom   below the last container                                 32px · 48px
    Pages never add their own top padding or margins between blocks. */
 :root { --page-top: 1.5rem; --page-bottom: 2rem; --title-gap: 1.5rem; --section-gap: 2.5rem; }
-@media (min-width: 768px) { :root { --page-top: 2rem; --page-bottom: 3rem; --title-gap: 2rem; --section-gap: 3rem; } }
+@media (min-width: 768px) { :root { --page-top: 1.5rem; --page-bottom: 3rem; --title-gap: 2rem; --section-gap: 3rem; } }
 :root .page { row-gap: var(--grid-gutter); padding-top: var(--page-top); padding-bottom: var(--page-bottom); }
 :root .page-header { margin-bottom: calc(var(--title-gap) - var(--grid-gutter)); }
 /* Breadcrumbs and back: a 40px line, 16px above what follows */
@@ -870,7 +891,27 @@ body { background: transparent !important; isolation: isolate; }
 .solid-panel .bg-card { background-color: var(--soft-fill); }
 
 /* Screen-height panes: the garment photo beside its details, the guide's picture above its steps on phones */
-@media (min-width: 768px) { .garment-photo-pane { height: calc(100svh - 5rem); } }
+/* The garment page: on phones the photo, then the details. From md, two halves: the photo runs from the top of the
+   rail to its bottom (level with the logo bubble and your picture), the details beside it, both staying in view */
+/* A product page (ProductDetail): a pattern and a shop product share every edge */
+.product-detail { padding-bottom: 11rem; }
+.product-detail-top { padding: var(--page-top) 1rem 0.75rem; }
+.product-detail-layout { display: flex; flex-direction: column; gap: 1.5rem; padding-inline: 1rem; }
+.product-detail-info { display: flex; flex-direction: column; gap: 2rem; }
+.product-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; padding-block: 1rem; border-block: 1px solid var(--field-line); }
+.product-detail-more { padding: var(--section-gap) 1rem 0; }
+@media (min-width: 640px) { .product-detail-top, .product-detail-layout, .product-detail-more { padding-inline: 1.5rem; } }
+@media (min-width: 768px) {
+  .product-detail { padding-bottom: var(--page-bottom); }
+  .product-detail-layout { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 2.5rem; align-items: start; padding: var(--rail-inset) 1.5rem 0 0.75rem; }
+  .product-detail-photo { grid-column: span 6; position: sticky; top: var(--rail-inset); height: calc(100svh - 2 * var(--rail-inset)); }
+  .product-detail-info { grid-column: span 6; position: sticky; top: var(--rail-inset); padding-bottom: var(--page-bottom); }
+  .product-detail-more { padding: var(--section-gap) 1.5rem 0 0.75rem; }
+}
+@media (min-width: 1280px) {
+  .product-detail-photo { grid-column: span 7; }
+  .product-detail-info { grid-column: span 5; }
+}
 /* A pattern's photos, side by side: swipe or use the arrows, one photo at a time */
 .gallery-track { display: flex; height: 100%; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .gallery-track::-webkit-scrollbar { display: none; }
@@ -890,19 +931,24 @@ body { background: transparent !important; isolation: isolate; }
 /* The shop scrolls inside its own area, which reaches the screen's edges: products run up to the top edge, out to
    the right and, on phones, down under the floating tab bar, instead of being cut at a padded line. The page's
    padding moves inside the scroll area, so everything still lines up with other pages. */
-:root { --rail-inset: 0.5rem; --tabbar-room: calc(4.5rem + max(0.75rem, env(safe-area-inset-bottom))); }
+:root { --rail-inset: 1.5rem; --tabbar-room: calc(4.5rem + max(0.75rem, env(safe-area-inset-bottom))); }
 :root .page.fit-screen { height: 100svh; margin-bottom: calc(-1 * var(--tabbar-room)); overflow: hidden; padding: 0; }
 @media (min-width: 768px) { :root .page.fit-screen { margin-bottom: 0; } }
 .shop-body {
-  --bar-height: 3.25rem;
-  flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--grid-gutter);
+  --bar-height: 3.25rem; --bar-gap: 1.5rem;   /* air between the bar and what's under it */
+  flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--bar-gap);
   /* The bar sits as far from the top as the rail sits from the side. Sticky offsets count from inside this
      padding, so the bar's own top is 0 and it stays 8px from the edge while the products scroll under it */
   padding: var(--rail-inset) 1rem calc(var(--tabbar-room) + var(--grid-gutter));
   overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
 }
 @media (min-width: 640px) { .shop-body { padding-inline: 1.5rem; } }
-@media (min-width: 768px) { .shop-body { padding: var(--rail-inset) 0.75rem var(--page-bottom); } }
+/* From md the scroll area reaches 2rem in under the rail, which has no container any more, so the shadows of what
+   scrolls are never cut at a line beside it: everything floats on the page */
+@media (min-width: 768px) {
+  :root .page.fit-screen { margin-left: -2rem; width: calc(100% + 2rem); max-width: none; }
+  .shop-body { padding: var(--rail-inset) 1.5rem var(--page-bottom) calc(1rem + 2rem); }
+}
 .shop-body::-webkit-scrollbar { display: none; }
 /* Floats over the products as they pass under it: nothing behind it but them */
 .shop-bar { position: sticky; top: 0; z-index: 30; flex-shrink: 0; display: flex; align-items: center; gap: 0.5rem; height: var(--bar-height); padding: 0.375rem; border-radius: 9999px; }
@@ -913,10 +959,10 @@ body { background: transparent !important; isolation: isolate; }
 :root .shop-bar .glass-control { padding: 0.125rem; }
 :root .shop-bar [data-slot="toggle-group-item"][data-segment] { height: 2.25rem; }
 /* The filters stay in view while the products pass, and scroll inside themselves if they're taller than the room */
-:root .grid-12 > .shop-side { position: sticky; top: calc(var(--bar-height) + var(--grid-gutter)); align-self: start; max-height: calc(100svh - var(--rail-inset) * 2 - var(--bar-height) - var(--grid-gutter)); }
+:root .grid-12 > .shop-side { position: sticky; top: calc(var(--bar-height) + var(--bar-gap)); align-self: start; max-height: calc(100svh - var(--rail-inset) * 2 - var(--bar-height) - var(--bar-gap)); }
 :root h1.shop-title { --h1-size: 1.75rem; line-height: 1.1; }
 /* Categories on one line that fades out softly where there's more: swipe or scroll sideways, or use the arrows over the ends */
-.category-row { display: flex; gap: 0.5rem; overflow-x: auto; padding-block: 0.125rem; scrollbar-width: none; overscroll-behavior-x: contain; mask-image: linear-gradient(to right, transparent calc(var(--fade-left, 0rem) * 0.3), black var(--fade-left, 0rem), black calc(100% - var(--fade-right, 0rem)), transparent calc(100% - var(--fade-right, 0rem) * 0.3)); }
+.category-row { display: flex; gap: 0.5rem; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
 :root .category-bubble { height: 2.75rem !important; padding-inline: 1rem !important; gap: 0.5rem; }
 /* Solid, so nothing shows through it as the row passes under */
 :root .category-arrow, :root .product-grid .group\/button.category-arrow { background-color: var(--app-elev) !important; -webkit-backdrop-filter: none; backdrop-filter: none; opacity: 1; }
@@ -971,7 +1017,7 @@ body { background: transparent !important; isolation: isolate; }
 /* One faint azure for the mat, the fields and the consent question; it stays the same whichever square is lit */
 body:has(.auth-shell) {
   overflow: hidden;
-  --mat-tone: #8E949B;      /* a neutral, slightly cool grey, beside the ink */
+  --mat-tone: #8E949B;
   --mat: color-mix(in srgb, var(--mat-tone) 7%, #FFFFFF);
   --tile-hover: color-mix(in srgb, var(--mat-tone) 20%, #FFFFFF);
 }
@@ -1088,11 +1134,11 @@ body:has(.auth-shell) .atmosphere { display: none; }
 /* The shadow the form casts: a quiet grey with only a breath of the mat's azure, straight behind it */
 .auth-glow {
   position: absolute; inset: 0 -4% 0 -4%; z-index: 0; pointer-events: none;
-  inset: 1.5rem 1rem 0 1rem;
-  background: color-mix(in srgb, #5E6670 88%, var(--mat-tone));
-  border-radius: 48px 48px 0 0; filter: blur(22px); opacity: 0.16;
+  inset: 0;
+  background: rgb(72 116 178);
+  border-radius: 48px 48px 0 0; filter: blur(22px); opacity: 0.28;
 }
-:root[data-theme="dark"] .auth-glow { background: #000; opacity: 0.5; }
+:root[data-theme="dark"] .auth-glow { background: rgb(40 78 140); opacity: 0.45; }
 .auth-card {
   position: relative; z-index: 1;
   display: flex; flex-direction: column; gap: 0.75rem; width: 100%; min-height: 0; max-height: 100%;
@@ -1111,10 +1157,10 @@ body:has(.auth-shell) .atmosphere { display: none; }
   pointer-events: none;
 }
 .auth-logo { display: flex; }
-/* The line under the wordmark: the logo's serif, in italic, quiet */
+/* The line under the wordmark: the form's own face, upright and quiet */
 .auth-quote {
-  margin: 0; font-family: var(--font-heading); font-style: italic; font-weight: 400;
-  font-size: var(--text-sm); line-height: 1.4; letter-spacing: 0.005em; color: var(--ink-soft); text-align: center;
+  margin: 0; font-family: var(--font-body-face); font-style: normal; font-weight: 400;
+  font-size: var(--text-sm); line-height: 1.4; letter-spacing: -0.01em; color: var(--ink-soft); text-align: center;
 }
 .auth-logo img { width: var(--logo-w); height: auto; }
 .auth-logo .auth-logo-bone { display: none; }
@@ -1688,65 +1734,120 @@ body:has(.auth-shell) .atmosphere { display: none; }
 .step-next { display: flex; width: 100%; align-items: center; gap: 0.75rem; padding: 0.625rem 0.75rem; background: var(--soft-fill); border-radius: var(--control-radius); font-size: var(--text-sm); text-align: left; }
 @media (prefers-reduced-motion: reduce) { .stage-segment-fill { transition: none; } }
 
-/* ─── Flat atelier ───────────────────────────────────────────────────────────────────
-   No glass, no strokes. A crisp white page over a pistachio cutting-mat grid; containers are a solid warm
-   light grey (--app-panel); buttons, fields and chips are one step darker (--control-rest) and get darker
-   still on hover and when chosen. Nothing has a line around it or between it: things are told apart by
-   their fills. Lines that remain carry meaning: the focus ring, a field you're typing in, an error, the
-   studio's to-do marks and the photo drop zone. Keep this block last: it wins on order. */
+/* ─── The portal: the login's language, signed in ────────────────────────────────────────
+   The login is the reference. A calm light-grey page (the mat's colour, --app-bg); containers are white and
+   lifted off it the way the login form is, by a soft grey shadow straight under them and no line round them
+   (--surface-lift). Buttons, fields and chips are white pills with one fine line (--line) that darkens on
+   hover (--line-hover); the main button is solid ink. Chosen is a deeper square of the mat, and a picked size
+   or filter gets an ink line. Text and headings are the login's face (SF Pro, Inter elsewhere), headings 500.
+   No glass, no stitches, no texture behind the page: no cloth, no grid. Keep this block last: it wins on order. */
 :root:root:root:root *, :root:root:root:root ::before, :root:root:root:root ::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
-:root:root:root:root .stipple { display: none; }
+:root:root:root:root :is(.stipple, .atmosphere) { display: none; }
+/* The logo keeps its own serif, whatever the headings are set in */
+:root:root:root:root .wordmark { font-family: var(--font-display-face-src), Georgia, serif; }
 
-/* Buttons and chips: a fill, no edge */
-:root:root:root:root .group\/button { border-color: transparent !important; box-shadow: none !important; outline: none; }
-:root:root:root:root .group\/button:is([data-variant="outline"], [data-variant="secondary"]) { background-color: var(--control-rest) !important; }
-:root:root:root:root .group\/button[data-variant="default"] { border: 0 !important; }
-:root:root:root:root .group\/button.bg-destructive\/10 { background: color-mix(in oklch, var(--destructive) 10%, transparent); }
-:root:root:root:root .group\/button[data-variant="default"]:disabled { background: var(--control-rest); }
-
-/* Fields: a fill at rest; white with a crisp ink edge while you type (so you can see where you are) */
-:root:root:root:root :is([data-slot="input"], [data-slot="select-trigger"], [data-slot="input-group"], [data-slot="textarea"]) {
-  background-color: var(--control-rest) !important; border: 1px solid transparent !important; box-shadow: none !important;
+/* Type: the login's title is SF Pro 500, set tight; the page title is the same, larger */
+:root:root:root:root body { letter-spacing: -0.006em; font-feature-settings: normal; }
+:root:root:root:root :where(.font-heading, h1, h2, .page-section-title, .title-xl, .title-lg, .title-md, .title-sm) { font-weight: 500; letter-spacing: -0.022em; }
+:root:root:root:root h1 { line-height: 1.06; letter-spacing: var(--heading-tracking); }
+:root:root:root:root h1.title-compact { --h1-size: clamp(1.875rem, 2.8vw, 2.5rem); }
+:root:root:root:root .page-section-title { font-size: clamp(1.375rem, 2vw, 1.75rem); line-height: 1.2; font-weight: 500; }
+:root:root:root:root :is(.title-xl, .title-lg, .title-md, .title-sm, [data-slot="card-title"], [data-slot="dialog-title"], [data-slot="alert-dialog-title"], [data-slot="sheet-title"], [data-slot="drawer-title"], [data-slot="empty-title"]) { font-weight: 500; letter-spacing: -0.02em; }
+:root:root:root:root .title-xl { font-size: 2rem; line-height: 2.375rem; letter-spacing: -0.03em; }
+:root:root:root:root .title-lg { font-size: 1.5rem; line-height: 1.875rem; }
+:root:root:root:root .title-md { font-size: 1.1875rem; line-height: 1.5rem; }
+:root:root:root:root :is(.title-sm, [data-slot="card-title"], [data-slot="dialog-title"], [data-slot="alert-dialog-title"], [data-slot="sheet-title"], [data-slot="drawer-title"], [data-slot="empty-title"]) { font-size: 1.0625rem; line-height: 1.5rem; }
+:root:root:root:root .hero-title { font-weight: 500; letter-spacing: -0.04em; }
+/* The headline's second line: the same face, upright, in the soft ink. Two tones instead of an italic */
+:root:root:root:root .display-italic { font-style: normal; background: none; -webkit-text-fill-color: currentColor; color: var(--muted-foreground); padding-right: 0; }
+/* Labels: the login's field label. Quiet sentence-sized text, no mono, no capitals */
+:root:root:root:root :is(.eyebrow, .kicker, [data-slot="select-label"], .todo-mark) {
+  font-family: var(--font-sans); font-size: var(--text-xs); line-height: 1.125rem; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--muted-foreground);
 }
-:root:root:root:root :is([data-slot="input"], [data-slot="select-trigger"], [data-slot="input-group"], [data-slot="textarea"]):hover:not(:focus-visible, :focus-within, [data-popup-open]) { background-color: var(--control-hover) !important; }
+:root:root:root:root [data-slot="badge"] { font-family: var(--font-sans); font-size: var(--text-2xs); line-height: 1rem; font-weight: 500; letter-spacing: 0; text-transform: none; }
+:root:root:root:root .cl-userProfile-root .cl-profileSectionTitleText { font-family: var(--font-sans); font-size: var(--text-xs); letter-spacing: 0; text-transform: none; }
+:root:root:root:root .cl-userProfile-root :is(.cl-navbar h1, .cl-actionCard .cl-headerTitle) { font-weight: 500; letter-spacing: -0.02em; }
+
+/* Buttons. The main one is solid ink; the rest are white pills with one fine line, like Continue with Google */
+:root:root:root:root .group\/button { border-color: transparent !important; box-shadow: none !important; outline: none; }
+:root:root:root:root .group\/button:hover:not(:disabled) { transform: none; }
+:root:root:root:root .group\/button[data-variant="default"] { border: 0 !important; background: var(--cta-fill); color: var(--cta-ink); }
+:root:root:root:root .group\/button[data-variant="default"]:hover:not(:disabled) { background: var(--cta-hover); }
+:root:root:root:root .group\/button[data-variant="default"]:disabled { background: var(--control-hover); color: var(--app-text-faint); }
+:root:root:root:root .group\/button:is([data-variant="outline"], [data-variant="secondary"]) { background-color: var(--control-rest) !important; box-shadow: inset 0 0 0 1px var(--line) !important; color: var(--foreground); }
+:root:root:root:root .group\/button[data-variant="ghost"] { background-color: transparent; }
+:root:root:root:root .group\/button.bg-destructive\/10 { background: transparent; color: var(--destructive); box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--destructive) 35%, transparent) !important; }
+:root:root:root:root .group\/button.bg-destructive\/10:hover:not(:disabled) { background: color-mix(in oklch, var(--destructive) 7%, transparent); }
+
+/* Fields: white, one fine line; the line darkens on hover; typing gives an ink line and a soft grey halo */
+:root:root:root:root :is([data-slot="input"], [data-slot="select-trigger"], [data-slot="input-group"], [data-slot="textarea"]) {
+  background-color: var(--app-grey) !important; border: 0 !important; box-shadow: none !important;
+  transition: box-shadow 0.2s ease, background-color 0.2s ease;
+}
+:root:root:root:root :is([data-slot="input"], [data-slot="select-trigger"], [data-slot="input-group"], [data-slot="textarea"]):hover:not(:focus-visible, :focus-within, [data-popup-open], :disabled) { background-color: var(--app-grey) !important; box-shadow: inset 0 0 0 1px var(--app-text-faint) !important; }
+:root:root:root:root :is([data-slot="select-trigger"], [data-slot="input-group"]) { background-color: var(--app-panel) !important; box-shadow: inset 0 0 0 1px var(--field-line) !important; }
+:root:root:root:root :is([data-slot="select-trigger"], [data-slot="input-group"]):hover:not(:focus-visible, :focus-within, [data-popup-open], :disabled) { background-color: var(--app-grey) !important; box-shadow: inset 0 0 0 1px var(--field-line-hover) !important; }
 :root:root:root:root :is([data-slot="input"], [data-slot="textarea"]):focus-visible,
 :root:root:root:root [data-slot="select-trigger"]:is(:focus-visible, [data-popup-open]),
-:root:root:root:root [data-slot="input-group"]:focus-within { background-color: var(--app-elev) !important; border-color: rgb(var(--tri-primary)) !important; }
+:root:root:root:root [data-slot="input-group"]:focus-within { background-color: var(--app-elev) !important; box-shadow: inset 0 0 0 1px var(--foreground), 0 0 0 4px var(--focus-halo) !important; outline: none !important; }
 :root:root:root:root :is([data-slot="input"], [data-slot="select-trigger"], [data-slot="textarea"])[aria-invalid="true"],
-:root:root:root:root [data-slot="input-group"]:has([aria-invalid="true"]) { border-color: var(--destructive) !important; }
-:root:root:root:root [data-slot="input-group"] :is([data-slot="input-group-control"], [data-slot="input"]) { background: transparent !important; border: 0 !important; }
+:root:root:root:root [data-slot="input-group"]:has([aria-invalid="true"]) { box-shadow: inset 0 0 0 1px var(--destructive) !important; }
+:root:root:root:root [data-slot="input-group"] :is([data-slot="input-group-control"], [data-slot="input"]) { background: transparent !important; border: 0 !important; box-shadow: none !important; }
+:root:root:root:root [data-slot="field-label"] { color: var(--muted-foreground); }
+:root:root:root:root :is([data-slot="checkbox"], [data-slot="radio-group-item"]):not([data-checked]) { border-color: var(--indicator) !important; background: var(--app-elev); }
+/* What has to be seen to be used keeps the mat's own tone, not the light grey: a switch that's off, a checkbox's edge */
+:root:root:root:root [data-slot="switch"]:not([data-checked]) { background-color: var(--indicator); }
 
-/* Every surface is solid and has no edge or lift */
-:root:root:root:root :is(.glass-surface, .glass-panel, .glass-control, .glass, .glass-bar, .glass-surface-soft, .guide-sheet, .done-dialog, .glass-chip, .glass-strong, .product-grid, .solid-panel,
-  [data-slot="card"]:not([data-variant="product"]), [data-slot="alert"], [data-slot="empty"].border,
-  [data-slot="sheet-content"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="drawer-content"],
-  .auth-page .cl-cardBox, .cl-userProfile-root .cl-cardBox) {
-  background-color: var(--app-panel) !important; border: 0 !important; box-shadow: none !important;
+/* Containers: white, lifted off the page like the login form */
+:root:root:root:root :is(.glass-surface, .glass-panel, .glass-control, .glass, .glass-surface-soft, .glass-chip, .glass-strong, .product-grid, .solid-panel,
+  [data-slot="card"]:not([data-variant="product"]), [data-slot="alert"], [data-slot="empty"].border, .cl-userProfile-root .cl-cardBox) {
+  background-color: var(--app-panel) !important; border: 0 !important; box-shadow: var(--surface-lift) !important;
 }
-/* Menus, popovers, toasts and tooltips float over containers: white, with a soft lift so they read */
+/* What floats: the rail, the tab bar, the shop bar and the action bar, a touch more lift */
+:root:root:root:root :is(.glass-bar, .shop-bar, aside .glass, nav.glass) { background-color: var(--app-panel) !important; box-shadow: var(--bar-lift) !important; }
+/* Pop-ups and the guide sheet: white with the menus' deeper lift */
+:root:root:root:root :is(.guide-sheet, .done-dialog, [data-slot="sheet-content"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="drawer-content"]) {
+  background-color: var(--app-panel) !important; border: 0 !important; box-shadow: var(--menu-lift) !important;
+}
 :root:root:root:root :is(.glass-menu, .search-suggest, [data-slot="tooltip-content"], [data-slot="select-content"], [data-slot="popover-content"], [data-slot="dropdown-menu-content"], [data-sonner-toast]) {
   background-color: var(--menu-fill) !important; border: 0 !important; box-shadow: var(--menu-lift) !important;
 }
-:root:root:root:root .search-see-all { background: var(--menu-fill); border-top: 0; }
+/* Tooltips: the ink, like the main button */
+:root:root:root:root [data-slot="tooltip-content"] { background-color: var(--foreground) !important; color: var(--background) !important; box-shadow: none !important; }
+:root:root:root:root .search-see-all { background: var(--menu-fill); border-top: 1px solid var(--app-border); }
+/* Inside a container, nothing gets a lift of its own: a container in a container is a square of the mat */
+:root:root:root:root :is(.glass-surface, .glass-panel, .glass, .product-grid, .solid-panel, [data-slot="card"], [data-slot="sheet-content"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="drawer-content"], .guide-sheet)
+  :is(.glass-surface, .glass-panel, .glass-control, .glass-chip, .solid-panel, [data-slot="card"]:not([data-variant="product"]), [data-slot="alert"], [data-slot="empty"].border) {
+  background-color: var(--soft-fill) !important; box-shadow: none !important;
+}
+/* …except a segmented control, which keeps its fine line so it reads as one control */
+:root:root:root:root .glass-control { background-color: var(--soft-fill) !important; box-shadow: none !important; }
 
-/* Inside a container: rows, tiles and insets are a soft fill; buttons and fields keep their own fill */
+/* Rows, tips, bubbles and insets inside a container: a square of the mat, no line */
 :root:root:root:root :is(.bg-card, [data-slot="inset"], .press-row, .step-tip, .step-next, .step-fact, .icon-bubble, .cl-actionCard) { border: 0 !important; box-shadow: none !important; }
 :root:root:root:root .product-grid :is(.tiles, .tiles-row, .maker-rows) > * { border-width: 0; }
-:root:root:root:root :is(hr, [data-slot="separator"]) { background: transparent !important; }
-:root:root:root:root :is(.settings-group, .product-grid-header, [data-slot="card-footer"], [data-slot="dialog-footer"], [data-slot="alert-dialog-footer"]) { border: 0 !important; }
-:root:root:root:root :is(.auth-page .cl-dividerLine) { border-top: 1px solid rgb(var(--tri-primary) / 0.1); }
-:root:root:root:root :is(.auth-page .cl-footer, .cl-userProfile-root .cl-footer, .cl-userProfile-root .cl-profileSection, .cl-userProfile-root .cl-header) { border: 0 !important; }
-:root:root:root:root :is(.cl-formButtonPrimary, .cl-formButtonReset, .cl-profileSectionPrimaryButton, .cl-socialButtonsBlockButton, .cl-userProfile-root .cl-menuButton.cl-button) { border: 0 !important; box-shadow: none !important; }
-:root:root:root:root :is(.cl-formButtonReset, .cl-profileSectionPrimaryButton, .cl-socialButtonsBlockButton, .cl-userProfile-root .cl-menuButton.cl-button) { background-color: var(--control-rest) !important; }
-:root:root:root:root .cl-formFieldInput { background-color: var(--control-rest) !important; border: 1px solid transparent !important; box-shadow: none !important; }
-:root:root:root:root .cl-formFieldInput:focus { background-color: var(--app-elev) !important; border-color: rgb(var(--tri-primary)) !important; }
+/* No lines between things either */
+:root:root:root:root :is(hr, [data-slot="separator"]) { background: var(--app-border) !important; }
+:root:root:root:root :is(.settings-group, .product-grid-header, [data-slot="card-footer"]) { border-color: var(--app-border) !important; }
+:root:root:root:root :is([data-slot="dialog-footer"], [data-slot="alert-dialog-footer"]) { border: 0 !important; }
+:root:root:root:root :is(.cl-userProfile-root .cl-footer, .cl-userProfile-root .cl-profileSection, .cl-userProfile-root .cl-header) { border-color: var(--app-border) !important; }
 :root:root:root:root .status-message { box-shadow: none; }
 
-/* Progress: a plain line, not a stitch */
-:root:root:root:root :is([data-slot="progress-indicator"], .panel-progress) { -webkit-mask-image: none; mask-image: none; transform: none; }
-:root:root:root:root :is([data-slot="progress-track"], [data-slot="slider-track"], .stitch-track) { background: rgb(var(--tri-primary) / 0.12) !important; }
+/* Clerk's controls in Manage account: the same white pills and fields */
+:root:root:root:root .cl-formButtonPrimary { background: var(--cta-fill) !important; color: var(--cta-ink) !important; border: 0 !important; box-shadow: none !important; }
+:root:root:root:root .cl-formButtonPrimary:hover { background: var(--cta-hover) !important; }
+:root:root:root:root :is(.cl-formButtonReset, .cl-profileSectionPrimaryButton, .cl-socialButtonsBlockButton, .cl-userProfile-root .cl-menuButton.cl-button) { background-color: var(--control-rest) !important; border: 0 !important; box-shadow: inset 0 0 0 1px var(--line) !important; }
+:root:root:root:root .cl-formFieldInput { background-color: var(--app-grey) !important; border: 0 !important; box-shadow: none !important; }
+:root:root:root:root .cl-formFieldInput:focus { background-color: var(--app-elev) !important; box-shadow: inset 0 0 0 1px var(--foreground), 0 0 0 4px var(--focus-halo) !important; }
+:root:root:root:root .cl-userProfile-root .cl-navbarButton.cl-active { background: var(--control-active) !important; box-shadow: none !important; }
 
-/* Control states: hover darkens the fill, chosen darkens it more. No lines */
+/* Progress: a plain ink line on a faint track */
+:root:root:root:root :is([data-slot="progress-indicator"], .panel-progress) { -webkit-mask-image: none; mask-image: none; transform: none; }
+:root:root:root:root :is([data-slot="progress-track"], [data-slot="slider-track"], .stitch-track, .stage-segment) { background: var(--app-grey) !important; }
+:root:root:root:root [data-slot="progress-indicator"] { background: var(--foreground); }
+:root:root:root:root [data-slot="slider-thumb"] { background: var(--app-elev); box-shadow: inset 0 0 0 1px var(--indicator), 0 0 6px -1px rgb(var(--shadow-blue) / 0.35); }
+
+/* Control states. Hover: the mat's grey, and a line that has one darkens. Chosen: a deeper square of the mat */
 :root:root:root:root :is(
   .group\/button:is([data-variant="outline"], [data-variant="secondary"], [data-variant="ghost"]),
   [data-slot="toggle-group-item"][data-shape="tile"], [data-slot="toggle-group-item"][data-segment],
@@ -1754,19 +1855,78 @@ body:has(.auth-shell) .atmosphere { display: none; }
 ):is(:hover, [data-preview="hover"]):not(:disabled, [aria-pressed="true"], [data-pressed], [aria-current]:not([aria-current="false"])) {
   background-color: var(--control-hover) !important; outline: none;
 }
+:root:root:root:root :is(.group\/button:is([data-variant="outline"], [data-variant="secondary"]), [data-slot="toggle-group-item"][data-shape="tile"], .category-bubble):is(:hover, [data-preview="hover"]):not(:disabled, [aria-pressed="true"], [data-pressed], [aria-current]:not([aria-current="false"])) {
+  box-shadow: inset 0 0 0 1px var(--line-hover) !important;
+}
 :root:root:root:root :is(
   .group\/button:is([data-variant="outline"], [data-variant="secondary"], [data-variant="ghost"])[aria-pressed="true"],
-  [data-slot="toggle-group-item"][data-shape="tile"][data-pressed],
   .category-bubble[aria-current="page"], .guide-step[aria-current]:not([aria-current="false"]),
   [data-control]:is([aria-pressed="true"], [aria-expanded="true"], [aria-current]:not([aria-current="false"]), [data-on]),
   .segment-thumb, .control-thumb
 ) {
   background-color: var(--control-active) !important; border-color: transparent !important; box-shadow: none !important; outline: none;
 }
-:root:root:root:root [data-slot="toggle-group-item"][data-shape="tile"]:not([data-pressed]) { background-color: var(--control-rest) !important; }
+/* Sizes and filter chips: white with the fine line at rest; picked, the line turns ink, like a field you're in */
+:root:root:root:root [data-slot="toggle-group-item"][data-shape="tile"] { border: 0 !important; }
+:root:root:root:root [data-slot="toggle-group-item"][data-shape="tile"]:not([data-pressed]) { background-color: var(--app-grey) !important; box-shadow: none; }
+:root:root:root:root [data-slot="toggle-group-item"][data-shape="tile"][data-pressed] { background-color: var(--control-hover) !important; box-shadow: inset 0 0 0 1.5px var(--foreground) !important; color: var(--foreground) !important; font-weight: 500; }
+/* Shop categories: white pills with the line, like every other control on the page */
+:root:root:root:root .category-bubble:not([aria-current="page"]) { box-shadow: inset 0 0 0 1px var(--line) !important; }
 :root:root:root:root .step-row-open { outline: none; box-shadow: none; background-color: var(--control-active) !important; }
-:root:root:root:root .step-row-active { box-shadow: none; }
-:root:root:root:root .step-dot-upcoming { box-shadow: none; background: var(--control-rest); }
+:root:root:root:root .step-row-active { box-shadow: none; background: var(--control-hover); }
+:root:root:root:root .step-dot-upcoming { box-shadow: none; background: var(--app-grey); }
+:root:root:root:root .step-dot-active { box-shadow: 0 0 0 4px var(--focus-halo); }
+
+/* Menus: rows are pills in the mat's grey on hover, deeper when chosen */
+:root:root:root:root :is([data-slot="select-item"], [data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-checkbox-item"], [data-slot="dropdown-menu-radio-item"], [data-slot="dropdown-menu-sub-trigger"], .menu-option):is(:hover, :focus, [data-highlighted]):not([data-variant="destructive"]) { background-color: var(--control-hover) !important; }
+
+/* Links read like the login's: ink, a thin underline that firms up on hover */
+:root:root:root:root :is(main, [data-slot="dialog-content"], [data-slot="sheet-content"]) p a:not(.group\/button) { color: var(--foreground); text-decoration-color: color-mix(in srgb, currentColor 30%, transparent); text-underline-offset: 3px; }
+:root:root:root:root :is(main, [data-slot="dialog-content"], [data-slot="sheet-content"]) p a:not(.group\/button):hover { text-decoration-color: currentColor; }
+
+/* The shop: each product's photo on its own, and under it, after the gutter, its details in a white container.
+   The products sit apart with the gutter between them, nothing shared round them */
+:root:root:root:root .product-grid.product-grid-separate.product-grid-separate { background: transparent !important; box-shadow: none !important; border-radius: 0; overflow: visible; }
+:root:root:root:root .product-grid-separate > .product-grid-header { padding-inline: 0.25rem; }
+:root:root:root:root .product-grid-separate :is(.tiles, .tiles-row, .maker-rows) { gap: var(--grid-gutter); margin: 0; }
+:root:root:root:root .product-grid-separate .tiles { row-gap: calc(var(--grid-gutter) * 2); }
+/* The photo and its details belong together: closer to each other (8px) than one product is to the next */
+:root:root:root:root .product-grid-separate :is(.tiles, .tiles-row, .maker-rows) > * { padding: 0; border-radius: 0; background: transparent !important; box-shadow: none !important; gap: 0.5rem; overflow: visible; }
+:root:root:root:root .product-grid-separate .product-image { box-shadow: var(--surface-lift); }
+:root:root:root:root .product-grid-separate .product-info { padding: 0.875rem 0.875rem 0.75rem; border-radius: var(--radius); background-color: var(--app-panel); box-shadow: var(--surface-lift); }
+/* A row that scrolls sideways (products, and the category bubbles) would cut the shadows off: room for them inside (--row-room), the same
+   pulled back outside. At an end where there's more, the products themselves turn see-through over a short, eased
+   stretch from the row's edge, so they genuinely fade into the page. The fade comes and goes with a short ease of its
+   own (--fade-in-l/-r, 0 → 1), so it slides in as you start scrolling instead of appearing at once */
+@property --fade-in-l { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --fade-in-r { syntax: "<number>"; inherits: false; initial-value: 0; }
+:root:root:root:root :is(.product-grid-separate .tiles-row, .category-row) {
+  --row-room: 1.5rem; --row-fade: 1.5rem;
+  --fade-l: linear-gradient(to right,
+    rgb(0 0 0 / calc(1 - var(--fade-in-l))) var(--row-room),
+    rgb(0 0 0 / calc(1 - var(--fade-in-l) * 0.85)) calc(var(--row-room) + var(--row-fade) * 0.2),
+    rgb(0 0 0 / calc(1 - var(--fade-in-l) * 0.55)) calc(var(--row-room) + var(--row-fade) * 0.45),
+    rgb(0 0 0 / calc(1 - var(--fade-in-l) * 0.22)) calc(var(--row-room) + var(--row-fade) * 0.72),
+    black calc(var(--row-room) + var(--row-fade)));
+  --fade-r: linear-gradient(to left,
+    rgb(0 0 0 / calc(1 - var(--fade-in-r))) var(--row-room),
+    rgb(0 0 0 / calc(1 - var(--fade-in-r) * 0.85)) calc(var(--row-room) + var(--row-fade) * 0.2),
+    rgb(0 0 0 / calc(1 - var(--fade-in-r) * 0.55)) calc(var(--row-room) + var(--row-fade) * 0.45),
+    rgb(0 0 0 / calc(1 - var(--fade-in-r) * 0.22)) calc(var(--row-room) + var(--row-fade) * 0.72),
+    black calc(var(--row-room) + var(--row-fade)));
+  padding: var(--row-room); margin: calc(-1 * var(--row-room)); scroll-padding-inline: var(--row-room);
+  -webkit-mask-image: var(--fade-l), var(--fade-r); mask-image: var(--fade-l), var(--fade-r);
+  -webkit-mask-composite: source-in; mask-composite: intersect;
+  transition: --fade-in-l .45s var(--ease-out-soft), --fade-in-r .45s var(--ease-out-soft);
+}
+:root:root:root:root :is(.product-grid-separate .tiles-row, .category-row)[data-more-left] { --fade-in-l: 1; }
+:root:root:root:root :is(.product-grid-separate .tiles-row, .category-row)[data-more-right] { --fade-in-r: 1; }
+@media (prefers-reduced-motion: reduce) { :root:root:root:root :is(.product-grid-separate .tiles-row, .category-row) { transition: none; } }
+/* The rows' card width counts the gutter, so the same number of cards still fit */
+.product-grid-separate .tiles-row { grid-auto-columns: calc((100% - (var(--cards) - 1) * var(--grid-gutter)) / var(--cards)); }
+@media (pointer: coarse) { .product-grid-separate .tiles-row { grid-auto-columns: calc((100% - var(--cards) * var(--grid-gutter)) / (var(--cards) + 0.2)); } }
+/* The arrows sit over the fade, inside the row's ends */
+.product-grid-separate .category-arrow { margin-inline: 0.25rem; }
 
 /* The consent question on the login: the same face as the page, smaller, so the form stays in view */
 /* At the top, so it never covers the form rising from the bottom */
@@ -1775,13 +1935,142 @@ body:has(.auth-shell) .atmosphere { display: none; }
   top: calc(clamp(1rem, 3.5vh, 2rem) + clamp(6.5rem, 13vh, 8.75rem) / 2.475 + 0.375rem + 1.3125rem + 0.75rem) !important; bottom: auto !important;
   max-width: 32rem; gap: 0.625rem; padding: 0.875rem 1rem;
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
-  background: #FFFFFF !important; color: #1C2026; border: 1px solid #FFFFFF !important; border-radius: 18px !important;
-  box-shadow: 0 0 0 1px rgb(40 50 90 / 0.05), 0 18px 40px -22px rgb(60 66 74 / 0.28) !important;
+  background: #FFFFFF !important; color: #1C2026; border: 0 !important; border-radius: 18px !important;
+  box-shadow: 0 0 24px -6px rgb(72 116 178 / 0.36) !important;
 }
 :root:root:root:root:root body:has(.auth-shell) .consent-banner .title-sm { font-family: inherit; font-size: var(--text-sm); font-weight: 500; line-height: 1.3; }
 :root:root:root:root:root body:has(.auth-shell) .consent-banner p { font-size: var(--text-xs); line-height: 1.45; color: #676D75; }
 :root:root:root:root:root[data-theme="dark"] body:has(.auth-shell) .consent-banner p { color: #A2A9A4; }
 :root:root:root:root:root body:has(.auth-shell) .consent-banner .group\/button { height: 2.25rem; font-size: var(--text-sm); background: #FFFFFF !important; border-radius: 10px !important; border: 0 !important; box-shadow: inset 0 0 0 1px #DCE3EC !important; }
 :root:root:root:root:root body:has(.auth-shell) .consent-banner .group\/button:hover { box-shadow: inset 0 0 0 1px #BCC8D6 !important; }
-:root:root:root:root:root[data-theme="dark"] body:has(.auth-shell) .consent-banner { background: #0F1110 !important; color: #F1F3F0; border-color: #2A2E2B !important; }
+:root:root:root:root:root[data-theme="dark"] body:has(.auth-shell) .consent-banner { background: #151816 !important; color: #F1F3F0; }
 :root:root:root:root:root[data-theme="dark"] body:has(.auth-shell) .consent-banner .group\/button { background: #232A31 !important; }
+
+/* The rail: no container, only bubbles. The logo and each destination float on the page as white bubbles with
+   the blue lift; the current one is the ink bubble that glides between them */
+:root:root:root:root .rail-bubble { background-color: var(--app-panel); box-shadow: var(--surface-lift); }
+:root:root:root:root .rail-marker { background-color: var(--foreground); }
+:root:root:root:root .rail-link[aria-current="page"] { color: var(--background); }
+/* An initial avatar: the login's field line round it, so it shows on white */
+:root:root:root:root [data-slot="avatar-fallback"] { box-shadow: inset 0 0 0 1px var(--field-line); }
+
+/* Home's welcome for a new sewer: one white container, the words and the way in on the left, three of the
+   patterns you could make as one picture on the right (on top, and shorter, on phones) */
+.home-hero { display: grid; overflow: hidden; border-radius: var(--radius); background-color: var(--app-panel); box-shadow: var(--surface-lift); margin-bottom: var(--title-gap); }
+.home-hero-text { display: flex; flex-direction: column; justify-content: center; gap: 1.5rem; padding: 1.5rem; }
+.home-hero-photos { display: flex; gap: 2px; order: -1; aspect-ratio: 2 / 1; overflow: hidden; }
+@media (min-width: 768px) {
+  .home-hero { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .home-hero-text { grid-column: span 7; padding: 2.5rem; gap: 2rem; }
+  .home-hero-photos { grid-column: span 5; order: 0; aspect-ratio: auto; min-height: 26rem; }
+}
+
+/* ─── The control system ──────────────────────────────────────────────────────────────────────────────────
+   Five kinds of control, each with one look, one size and the same three states everywhere (DESIGN.md §6).
+     Button        does something.         Primary ink; secondary white; quiet text. 40px (44px the one main action, 32px small)
+     Field         you type or pick from a list: input, textarea, search, every dropdown. 40px
+     Choice chip   picks one or more of a few options on the page: categories, types, sizes, segments. 40px
+     Filter tag    a chosen filter you can take off again (with ×). 32px
+     Tag           says something, does nothing: Coming soon, Draft, a level, your account type. 24px, never lifted
+   States. Rest: white with a stroke in the page's colour; on the page itself, also the blue lift.
+           Hover: the page's grey.   Chosen: ink, with white text: one look, so it's never lost against the page.
+   Inside a white container a control stays white; its stroke is one step deeper than the page, so it shows on white.
+   Keep this block last. */
+:root {
+  --chosen-fill: var(--foreground); --chosen-ink: var(--app-panel); --chosen-hover: color-mix(in srgb, var(--foreground) 84%, var(--app-panel));
+  --field-line-in: color-mix(in srgb, var(--mat-tone) 24%, var(--app-panel)); /* a control's stroke inside a white container */
+  --hover-in: color-mix(in srgb, var(--mat-tone) 14%, var(--app-panel)); /* …and when you point at it there */
+}
+:root[data-theme="dark"] { --field-line-in: color-mix(in srgb, var(--mat-tone) 22%, var(--app-panel)); --hover-in: color-mix(in srgb, var(--mat-tone) 16%, var(--app-panel)); }
+
+/* Sizes: buttons 40 (lg 44, sm 32), fields 40, choice chips 40, filter tags 32, tags 24 */
+:root:root:root:root:root :is([data-slot="input"], [data-slot="input-group"], [data-slot="select-trigger"][data-size="default"]) { height: 2.5rem !important; }
+:root:root:root:root:root [data-slot="select-trigger"][data-size="sm"] { height: 2rem !important; }
+@media (pointer: coarse) { :root:root:root:root:root :is([data-slot="input"], [data-slot="input-group"], [data-slot="select-trigger"][data-size="default"]) { height: 2.75rem !important; } }
+:root:root:root:root:root .category-bubble { height: 2.5rem !important; padding-inline: 0.875rem 1rem !important; }
+:root:root:root:root:root [data-slot="toggle-group-item"][data-shape="tile"]:not([data-size-picker]) { height: 2.5rem; padding-inline: 1rem; border-radius: 9999px; }
+:root:root:root:root:root :is([data-slot="badge"], .pill) { height: 1.5rem; display: inline-flex; align-items: center; padding-inline: 0.625rem; border-radius: 9999px; font-size: var(--text-2xs); font-weight: 500; }
+
+/* Rest: white with the page-coloured stroke */
+:root:root:root:root:root :is(
+  .group\/button:is([data-variant="outline"], [data-variant="secondary"]), [data-slot="input"], [data-slot="textarea"], [data-slot="input-group"], [data-slot="select-trigger"],
+  .category-bubble, [data-slot="toggle-group-item"][data-shape="tile"], .glass-control
+) { background-color: var(--app-panel) !important; box-shadow: inset 0 0 0 1px var(--field-line) !important; border: 0 !important; }
+/* …on the page itself, lifted like everything that sits on it */
+:root:root:root:root:root :is(
+  .group\/button:is([data-variant="outline"], [data-variant="secondary"]), [data-slot="input"], [data-slot="textarea"], [data-slot="input-group"], [data-slot="select-trigger"], .category-bubble, [data-slot="toggle-group-item"][data-shape="tile"], .glass-control
+):not(:is(.shop-bar, .product-info, .solid-panel, .glass-panel, .product-grid, .settings-list, .form-panel, .home-hero, [data-slot="card"], [data-slot="alert"], [data-slot="empty"],
+  [data-slot="sheet-content"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="drawer-content"], [data-slot="popover-content"], .glass-menu, .garment-image, .product-image, .action-bar, nav.glass) *) {
+  box-shadow: inset 0 0 0 1px var(--field-line), var(--surface-lift) !important;
+}
+/* …inside a white container: still white, with the stroke one step deeper than the page so it shows on white */
+:root:root:root:root:root:root :is(.solid-panel, .glass-panel, .settings-list, .form-panel, .product-info, [data-slot="card"]:not([data-variant="product"]), [data-slot="sheet-content"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="drawer-content"], [data-slot="popover-content"])
+  :is([data-slot="input"], [data-slot="textarea"], [data-slot="input-group"], [data-slot="select-trigger"], [data-slot="toggle-group-item"][data-shape="tile"], .category-bubble, .glass-control, .group\/button:is([data-variant="outline"], [data-variant="secondary"])) {
+  background-color: var(--app-panel) !important; box-shadow: inset 0 0 0 1px var(--field-line-in) !important;
+}
+
+/* Button sizes, one rule: 44 the one main action (lg) and a button paired beside it, 40 every other button and every
+   icon button in a bar (icon-lg), 32 small buttons and icon buttons inside rows and cards (sm, icon, icon-sm, icon-xs) */
+:root:root:root:root:root .group\/button.h-6 { height: 2rem; padding-inline: 0.875rem; font-size: var(--text-xs); }
+:root:root:root:root:root .group\/button.size-9 { width: 2.5rem; height: 2.5rem; }
+:root:root:root:root:root .group\/button:is(.size-8, .size-7, .size-6) { width: 2rem; height: 2rem; }
+@media (pointer: coarse) { :root:root:root:root:root .group\/button:is(.size-8, .size-7, .size-6, .h-6) { min-width: 2.5rem; height: 2.5rem; } }
+
+/* Hover: the page's grey (a shade deeper inside a container) */
+:root:root:root:root:root :is(
+  .group\/button:is([data-variant="outline"], [data-variant="secondary"], [data-variant="ghost"]), [data-slot="input"], [data-slot="textarea"], [data-slot="input-group"], [data-slot="select-trigger"],
+  .category-bubble, [data-slot="toggle-group-item"]
+):hover:not(:disabled, :focus-visible, :focus-within, [data-popup-open], [aria-pressed="true"], [data-pressed], [aria-current]:not([aria-current="false"])) { background-color: var(--app-grey) !important; }
+:root:root:root:root:root :is(.solid-panel, .glass-panel, .settings-list, .form-panel, .shop-bar, [data-slot="card"]:not([data-variant="product"]), [data-slot="sheet-content"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="drawer-content"], [data-slot="popover-content"])
+  :is(.group\/button:is([data-variant="outline"], [data-variant="secondary"], [data-variant="ghost"]), [data-slot="input"], [data-slot="textarea"], [data-slot="input-group"], [data-slot="select-trigger"], [data-slot="toggle-group-item"]):hover:not(:disabled, :focus-visible, :focus-within, [data-popup-open], [aria-pressed="true"], [data-pressed], [aria-current]:not([aria-current="false"])) {
+  background-color: var(--hover-in) !important;
+}
+
+/* Typing or open: white, a crisp ink edge and a soft halo, wherever the field is */
+:root:root:root:root:root :is([data-slot="input"], [data-slot="textarea"]):focus-visible,
+:root:root:root:root:root [data-slot="select-trigger"]:is(:focus-visible, [data-popup-open]),
+:root:root:root:root:root [data-slot="input-group"]:focus-within { background-color: var(--app-elev) !important; box-shadow: inset 0 0 0 1px var(--foreground), 0 0 0 4px var(--focus-halo) !important; }
+:root:root:root:root:root :is([data-slot="input"], [data-slot="select-trigger"], [data-slot="textarea"])[aria-invalid="true"],
+:root:root:root:root:root [data-slot="input-group"]:has([aria-invalid="true"]) { box-shadow: inset 0 0 0 1px var(--destructive) !important; }
+:root:root:root:root:root [data-slot="input-group"] :is([data-slot="input-group-control"], [data-slot="input"]) { background: transparent !important; box-shadow: none !important; height: auto !important; }
+:root:root:root:root:root :is([data-slot="input"], [data-slot="textarea"]):is(:disabled, [readonly]) { color: var(--muted-foreground); }
+
+/* Chosen: ink with white text, the same for every chip, tile, segment, toggle and filter tag, on the page or in a container */
+:root:root:root:root:root:root:root:root:root :is(
+  .category-bubble[aria-current="page"], .category-bubble[aria-pressed="true"],
+  [data-slot="toggle-group-item"][data-shape="tile"][data-pressed],
+  .group\/button:is([data-variant="outline"], [data-variant="secondary"], [data-variant="ghost"])[aria-pressed="true"],
+  .filter-tag
+) { background-color: var(--chosen-fill) !important; color: var(--chosen-ink) !important; box-shadow: none !important; font-weight: 500; }
+:root:root:root:root:root:root:root:root:root :is(.category-bubble[aria-current="page"], .category-bubble[aria-pressed="true"], [data-slot="toggle-group-item"][data-shape="tile"][data-pressed], .filter-tag):hover { background-color: var(--chosen-hover) !important; }
+:root:root:root:root:root :is(.category-bubble[aria-current="page"], .category-bubble[aria-pressed="true"], [data-slot="toggle-group-item"][data-pressed]) svg { color: currentColor; }
+/* The segmented control: a stroked track, the chosen segment an ink thumb that slides */
+:root:root:root:root:root .glass-control { padding: 0.1875rem; }
+:root:root:root:root:root .glass-control .segment-thumb { background-color: var(--chosen-fill) !important; box-shadow: none !important; border: 0 !important; }
+:root:root:root:root:root .glass-control [data-slot="toggle-group-item"][data-segment] { background: transparent !important; color: var(--muted-foreground); }
+:root:root:root:root:root .glass-control [data-slot="toggle-group-item"][data-segment]:is([data-pressed], [aria-pressed="true"]) { color: var(--chosen-ink) !important; font-weight: 500; }
+:root:root:root:root:root .glass-control [data-slot="toggle-group-item"][data-segment]:hover:not([data-pressed]) { color: var(--foreground); background: transparent !important; }
+
+/* Tags: say something, do nothing. The page's grey on white, white on the page; never a stroke or a lift */
+:root:root:root:root:root :is([data-slot="badge"]:not([data-status]):not([data-variant="outline"]), [data-slot="badge"][data-status="neutral"], .pill) { background-color: var(--app-grey) !important; color: var(--foreground) !important; box-shadow: none !important; border: 0 !important; }
+:root:root:root:root:root [data-slot="badge"][data-status="neutral"] { color: var(--muted-foreground) !important; }
+/* …a tag straight on the page is white instead, so it doesn't sink into it */
+:root:root:root:root:root :is([data-slot="badge"]:not([data-status]):not([data-variant="outline"]), [data-slot="badge"][data-status="neutral"], .pill):not(:is(.solid-panel, .glass-panel, .product-grid, .settings-list, .form-panel, .product-info, .home-hero, [data-slot="card"], [data-slot="sheet-content"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="drawer-content"], [data-slot="popover-content"], .shop-bar) *) { background-color: var(--app-panel) !important; }
+
+/* A container you fill in and save (FormPanel): white, a real title, the fields, Save at the bottom right */
+.form-panel { display: flex; flex-direction: column; gap: 1.5rem; padding: 1rem; border-radius: var(--radius); background-color: var(--app-panel); box-shadow: var(--surface-lift); }
+
+/* Label–value rows: a hairline between, nothing filled */
+.detail-list > div + div { border-top: 1px solid var(--field-line-in); }
+.detail-list > div:first-child { padding-top: 0.25rem; }
+/* Rows in a panel: nothing filled, a hairline between, the hover grey when you can press them. The current one (a guide's
+   step) keeps a stroke */
+:root:root:root:root:root:root .panel-row { position: relative; background-color: transparent !important; box-shadow: none !important; }
+:root:root:root:root:root:root .panel-row + .panel-row::before { content: ""; position: absolute; inset-inline: 0.625rem; top: -0.3125rem; border-top: 1px solid var(--field-line-in); pointer-events: none; }
+:root:root:root:root:root:root .panel-row.press-row:hover { background-color: var(--hover-in) !important; }
+:root:root:root:root:root:root .panel-row[data-state="active"] { box-shadow: inset 0 0 0 1px var(--foreground) !important; }
+:root:root:root:root:root:root .panel-row:is(:hover, [data-state="active"]) + .panel-row::before, :root:root:root:root:root:root .panel-row:is(:hover, [data-state="active"])::before { border-color: transparent; }
+/* Every container names itself with a real title (title-md), like FormPanel; rows line up under it */
+:root:root:root:root:root .container-head { min-height: 3.25rem; padding: 1rem 1rem 0.5rem; }
+:root:root:root:root:root .panel-row { padding-inline: 0.25rem; }
+:root:root:root:root:root .panel-row.press-row { padding-inline: 0.5rem; margin-inline: -0.25rem; width: calc(100% + 0.5rem); }

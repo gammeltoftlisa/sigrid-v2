@@ -1,12 +1,8 @@
 import * as motion from 'motion/react-client'
 import Image from 'next/image'
-import { Inter } from 'next/font/google'
 
 import { AuthBack } from '@/components/patterns/auth-back'
 import { CuttingTable } from '@/components/patterns/sketchbook'
-
-// Apple's own face where it's there (Mac, iPhone, iPad); Inter, its close cousin, everywhere else
-const inter = Inter({ variable: '--font-auth', subsets: ['latin', 'latin-ext'], display: 'swap' })
 
 /**
  * Logging in and signing up: one white form, built like a square of the mat, lifted off it and casting
@@ -16,7 +12,7 @@ const inter = Inter({ variable: '--font-auth', subsets: ['latin', 'latin-ext'], 
  */
 export function AuthShell({ children }: { children: React.ReactNode }) {
   return (
-    <main className={`auth-shell ${inter.variable}`}>
+    <main className="auth-shell">
       <CuttingTable />
       {/* The wordmark, top and centre over the mat (in ink, or in bone on dark), and one line under it */}
       <div className="auth-brand">

@@ -3,7 +3,8 @@ import Link from 'next/link'
 import { IconCheck, IconPlus, IconShirt } from '@tabler/icons-react'
 import { cn } from 'cn'
 
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Card, CardTitle } from '@/components/ui/card'
 import { StatusBadge } from '@/components/patterns/status-badge'
 import { coversLength, formatMeters, formatMoney, pricePerMeter, unitsFor } from '@/lib/fabric/pricing'
 import type { FabricCondition, FabricListing } from '@/lib/fabric/types'
@@ -15,9 +16,16 @@ const conditionTag: Record<FabricCondition, string | null> = {
   secondhand: 'Secondhand',
 }
 
+/** What matters most about a fabric when you browse: what it's made of and how wide it is */
+export function fabricDetails(listing: FabricListing): string[] {
+  return [listing.composition, listing.widthCm ? `${listing.widthCm} cm wide` : undefined].filter((d): d is string => !!d)
+}
+
 /**
- * A fabric (or notion) for sale, styled like a store tile: photo, shop, name, fibre and width,
- * then one price: for the length your size needs, or per metre when browsing. The name links to the product's
+ * A fabric (or notion) for sale, styled like a store tile: the photo on its own, then under it a container with
+ * the name, only what matters most for this kind of thing (`details`, at most two short facts), and the one
+ * price with a + beside it to add it to the bag.
+ * The price is for the length your size needs, or per metre when browsing. The name links to the product's
  * page in Sigrid when there is one (`href`), else to the shop's own page.
  */
 export function FabricCard({
@@ -29,6 +37,7 @@ export function FabricCard({
   eager,
   priceUnit,
   href,
+  details = fabricDetails(listing),
   children,
   className,
 }: {
@@ -45,7 +54,9 @@ export function FabricCard({
   priceUnit?: string
   /** The product's own page in Sigrid. Without it, the name opens the shop's page in a new tab. */
   href?: string
-  /** A choice under the price, such as a zip's length */
+  /** The one or two facts that matter most for this kind of thing; fibre and width by default */
+  details?: string[]
+  /** A choice under the details, such as a zip's length */
   children?: React.ReactNode
   className?: string
 }) {
@@ -56,7 +67,8 @@ export function FabricCard({
 
   return (
     <Card data-variant="product" className={cn('group/tile relative gap-3 pt-0', className)}>
-      <div className="product-image relative aspect-product overflow-hidden bg-muted">
+      {/* The photo on its own, then the details in a container under it */}
+      <div className="product-image relative aspect-square overflow-hidden bg-muted">
         {listing.image ? (
           <Image
             src={listing.image}
@@ -70,66 +82,64 @@ export function FabricCard({
           <IconShirt className="absolute inset-0 m-auto size-8 text-muted-foreground" aria-hidden />
         )}
         {tag && <PhotoLabel className="absolute top-3 left-3">{tag}</PhotoLabel>}
-        <button
-          type="button"
-          aria-pressed={inBag}
-          onClick={onToggleBag}
-          className={cn(
-            'glass-chip absolute right-3 bottom-3 z-10 inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium outline-none transition-transform press pointer-coarse:h-10',
-            inBag && 'bg-foreground! bg-none! text-background!',
-          )}
-        >
-          {inBag ? <IconCheck className="size-4" aria-hidden /> : <IconPlus className="size-4" aria-hidden />}
-          {inBag ? 'In bag' : 'Add'}
-          <span className="sr-only"> {listing.title} {inBag ? '(remove from your bag)' : 'to your bag'}</span>
-        </button>
       </div>
 
-      <CardHeader className="gap-0.5">
-        <p className="eyebrow mb-0.5 truncate text-muted-foreground">{listing.sourceName}</p>
-        <CardTitle className="line-clamp-2">
-          {href ? (
-            <Link href={href} className="outline-none after:absolute after:inset-0">
-              {listing.title}
-            </Link>
-          ) : (
-            <a href={listing.url} target="_blank" rel="noopener" className="outline-none after:absolute after:inset-0">
-              {listing.title}
-              <span className="sr-only"> (opens {listing.sourceName} in a new tab)</span>
-            </a>
-          )}
-        </CardTitle>
-        {listing.composition && <p className="line-clamp-1 text-xs text-muted-foreground">{listing.composition}</p>}
-      </CardHeader>
-
-      <CardContent className="flex flex-1 flex-col">
-        <div className="flex flex-col items-start gap-2 text-sm tabular-nums">
-          {listing.kind === 'notion' ? (
-            <span>
-              {formatMoney(listing.unitPrice, listing.currency)}
-              {priceUnit && <span className="text-muted-foreground"> {priceUnit}</span>}
-            </span>
-          ) : perMeter !== null && meters ? (
-            <span>
-              {formatMoney(units * listing.unitPrice, listing.currency)}
-              <span className="text-muted-foreground"> for {formatMeters(units * listing.unitMeters!)}</span>
-            </span>
-          ) : perMeter !== null ? (
-            <span>
-              {formatMoney(perMeter, listing.currency)}
-              <span className="text-muted-foreground"> / m</span>
-            </span>
-          ) : (
-            <span>
-              {formatMoney(listing.unitPrice, listing.currency)}
-              <span className="text-muted-foreground">{listing.pieceMeters ? ` for ${formatMeters(listing.pieceMeters)}` : ''}</span>
-            </span>
-          )}
-          {meters && covers === false && <StatusBadge status="warning">Too short for {size}</StatusBadge>}
+      <div className="product-info flex flex-1 flex-col gap-2">
+        <div className="flex flex-col gap-0.5">
+          <CardTitle className="line-clamp-2">
+            {href ? (
+              <Link href={href} className="outline-none after:absolute after:inset-0">
+                {listing.title}
+              </Link>
+            ) : (
+              <a href={listing.url} target="_blank" rel="noopener" className="outline-none after:absolute after:inset-0">
+                {listing.title}
+                <span className="sr-only"> (opens {listing.sourceName} in a new tab)</span>
+              </a>
+            )}
+          </CardTitle>
+          {details.length > 0 && <p className="line-clamp-2 text-xs text-muted-foreground">{details.join(' · ')}</p>}
         </div>
+        {meters && covers === false && <StatusBadge status="warning" className="self-start">Too short for {size}</StatusBadge>}
         {children}
 
-      </CardContent>
+        {/* The price, and + right beside it */}
+        <div className="mt-auto flex items-center justify-between gap-2">
+          <p className="min-w-0 text-sm tabular-nums">
+            {listing.kind === 'notion' ? (
+              <>
+                {formatMoney(listing.unitPrice, listing.currency)}
+                {priceUnit && <span className="whitespace-nowrap text-muted-foreground"> {priceUnit}</span>}
+              </>
+            ) : perMeter !== null && meters ? (
+              <>
+                {formatMoney(units * listing.unitPrice, listing.currency)}
+                <span className="whitespace-nowrap text-muted-foreground"> for {formatMeters(units * listing.unitMeters!)}</span>
+              </>
+            ) : perMeter !== null ? (
+              <>
+                {formatMoney(perMeter, listing.currency)}
+                <span className="whitespace-nowrap text-muted-foreground"> / m</span>
+              </>
+            ) : (
+              <>
+                {formatMoney(listing.unitPrice, listing.currency)}
+                <span className="whitespace-nowrap text-muted-foreground">{listing.pieceMeters ? ` for ${formatMeters(listing.pieceMeters)}` : ''}</span>
+              </>
+            )}
+          </p>
+          <Button
+            variant="outline"
+            size="icon-lg"
+            aria-pressed={inBag}
+            aria-label={inBag ? `Remove ${listing.title} from your bag` : `Add ${listing.title} to your bag`}
+            onClick={onToggleBag}
+            className="relative z-10"
+          >
+            {inBag ? <IconCheck aria-hidden /> : <IconPlus aria-hidden />}
+          </Button>
+        </div>
+      </div>
     </Card>
   )
 }

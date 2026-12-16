@@ -30,7 +30,7 @@ export function FilterDropdown({ label, options, value, onChange }: { label: str
   const labelOf = (v: string) => options.find((o) => o.value === v)?.label ?? v
   return (
     <Select multiple items={options.map((o) => ({ value: o.value, label: o.label ?? o.value }))} value={value} onValueChange={(v) => onChange(v as string[])}>
-      <SelectTrigger aria-label={label} className="w-full bg-background">
+      <SelectTrigger aria-label={label} className="w-full">
         <SelectValue>{(v: string[]) => (v.length === 0 ? <span className="text-muted-foreground">{label}</span> : summary(v, labelOf))}</SelectValue>
       </SelectTrigger>
       <SelectContent>

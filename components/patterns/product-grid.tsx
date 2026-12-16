@@ -10,19 +10,23 @@ export function Stipple() {
 }
 
 /**
- * The one container for products: a solid fill a little lighter than the page, with the page's dots and a
- * stroke between products instead of a box around each. A page shares one of these for all its
- * products. Put a `tiles` grid of GarmentCard, FabricCard or MakerCard inside, or use ProjectGrid for projects.
+ * Products, everywhere the same as in the shop: each a photo on its own with a white container of details under it,
+ * the gutter between them and nothing shared round them. With `separate={false}` it's one shared white container,
+ * for what isn't a grid of product tiles. Put a `tiles` grid of GarmentCard, FabricCard or MakerCard inside, or use ProjectGrid for projects.
  * Products never sit directly on the background, and never go in a glass Panel.
  */
 export function ProductGrid({
   label,
   meta,
   action,
+  separate = true,
   children,
   className,
   ...props
 }: {
+  /** Each product in a container of its own, with the gutter between them (the default, everywhere). `false` keeps one
+   *  shared container, for what isn't a grid of products: an empty state, the one project on Home, the makers */
+  separate?: boolean
   /** Small-caps label, e.g. "In progress" */
   label?: string
   /** Right side of the label row, e.g. a count */
@@ -33,11 +37,11 @@ export function ProductGrid({
   className?: string
 } & React.ComponentProps<'section'>) {
   return (
-    <section className={cn('product-grid', className)} {...props}>
-      <Stipple />
+    <section className={cn('product-grid', separate && 'product-grid-separate', className)} {...props}>
+      {!separate && <Stipple />}
       {label && (
         <header className="product-grid-header container-head flex items-center justify-between gap-3">
-          <h2 className="eyebrow text-muted-foreground">{label}</h2>
+          <h2 className="title-md">{label}</h2>
           <div className="flex items-center gap-3">
             {meta !== undefined && <span className="text-xs font-medium text-brand-ink tabular-nums">{meta}</span>}
             {action}

@@ -53,7 +53,7 @@ export function OwnedPatterns({ primary = true }: { primary?: boolean }) {
         <div className="tiles">
           {Array.from({ length: 3 }, (_, i) => (
             <div key={i} className="flex flex-col gap-3">
-              <Skeleton className="aspect-product" />
+              <Skeleton className="aspect-square rounded-(--image-radius)" />
               <Skeleton className="h-4 w-4/5" />
             </div>
           ))}
@@ -64,7 +64,7 @@ export function OwnedPatterns({ primary = true }: { primary?: boolean }) {
 
   if (owned.length === 0) {
     return (
-      <ProductGrid label="Your patterns">
+      <ProductGrid separate={false} label="Your patterns">
         <Empty>
           <EmptyHeader>
             <EmptyMedia variant="icon">
@@ -128,7 +128,7 @@ export function MadePatterns() {
 
   if (mounted && patterns.length === 0) {
     return (
-      <ProductGrid label="Made by you" action={studioLink}>
+      <ProductGrid separate={false} label="Made by you" action={studioLink}>
         <Empty>
           <EmptyHeader>
             <EmptyMedia variant="icon">

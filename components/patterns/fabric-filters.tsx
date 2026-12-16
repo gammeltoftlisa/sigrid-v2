@@ -58,7 +58,7 @@ function PriceInput({ label, initial, onCommit }: { label: string; initial: numb
     else if (n !== initial) onCommit(n)
   }
   return (
-    <InputGroup className="flex-1 bg-background">
+    <InputGroup className="flex-1">
       <InputGroupAddon>€</InputGroupAddon>
       <InputGroupInput
         aria-label={label}

@@ -17,7 +17,7 @@ import { productHref } from '@/lib/shop/href'
 /** Top-bar button that opens the bag; shows how many things are in it. */
 export function FabricBagButton({ count, onClick }: { count: number; onClick: () => void }) {
   return (
-    <Button variant="outline" size="lg" onClick={onClick} aria-label={`Bag, ${count} ${count === 1 ? 'thing' : 'things'}`}>
+    <Button variant="outline" onClick={onClick} aria-label={`Bag, ${count} ${count === 1 ? 'thing' : 'things'}`}>
       <IconShoppingBag data-icon="inline-start" />
       <span className="max-sm:sr-only">Bag</span>
       <span className="tabular-nums">{count}</span>

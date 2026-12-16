@@ -52,16 +52,16 @@ export function SewingDashboard({ activity, projects }: { activity: StepDone[]; 
   const stages = projects.reduce((n, p) => n + stagesDone(p), 0)
   const minutes = projects.reduce((n, p) => n + Math.min(p.project.completedUntil, p.totalSteps) * minutesPerStep(p.garment.estimatedTime, p.totalSteps), 0)
 
-  // A total of nothing only discourages, so "finished" waits for the first one
+  // Always all four, at zero before the first step: the page keeps its shape for a new sewer
   const totals = [
+    { label: 'Finished', value: String(finished) },
     { label: 'Stages done', value: String(stages) },
     { label: 'Steps done', value: String(stepsDone) },
-    { label: 'Time sewn', value: durationText(minutes) },
-    ...(finished > 0 ? [{ label: 'Finished', value: String(finished) }] : []),
+    { label: 'Time sewn', value: minutes > 0 ? durationText(minutes) : '0 min' },
   ]
 
   return (
-    <Panel label="This week" meta={stepsThisWeek > 0 ? `${stepsThisWeek} ${stepsThisWeek === 1 ? 'step' : 'steps'}` : undefined} bodyClassName="gap-4 px-4 pb-4">
+    <Panel label="This week" meta={`${stepsThisWeek} ${stepsThisWeek === 1 ? 'step' : 'steps'}`} bodyClassName="gap-4 px-4 pb-4">
       {/* The day's own letter is ringed when you sewed that day */}
       <ul className="flex justify-between">
         {week.map((d) => (
@@ -80,9 +80,9 @@ export function SewingDashboard({ activity, projects }: { activity: StepDone[]; 
           </li>
         ))}
       </ul>
-      <dl className="flex flex-col gap-2">
+      <dl className="detail-list flex flex-col text-sm">
         {totals.map((t) => (
-          <div key={t.label} className="flex items-baseline justify-between gap-4 rounded-(--control-radius) border bg-card px-3 py-2.5">
+          <div key={t.label} className="flex items-baseline justify-between gap-4 py-3">
             <dt className="text-sm text-muted-foreground">{t.label}</dt>
             <dd className="text-sm font-medium tabular-nums">{t.value}</dd>
           </div>

@@ -32,7 +32,7 @@ export function SizePicker({
       value={value ? [value] : []}
       onValueChange={(next) => next[0] && onValueChange(next[0] as StandardSize)}
       // Up to five sizes share one row, so none is left alone on a second; more wrap in fours, then sevens
-      className={cn('grid w-full', sizes.length <= 5 ? '' : 'grid-cols-4 @xl:grid-cols-7')}
+      className={cn('grid w-full gap-2', sizes.length <= 5 ? '' : 'grid-cols-4 @xl:grid-cols-7')}
       style={sizes.length <= 5 ? { gridTemplateColumns: `repeat(${sizes.length}, minmax(0, 1fr))` } : undefined}
     >
       {sizes.map((s) => (

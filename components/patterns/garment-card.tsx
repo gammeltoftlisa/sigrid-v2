@@ -1,15 +1,15 @@
 import Link from 'next/link'
 import { cn } from 'cn'
 
-import { Card, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardTitle } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
 import { GarmentGallery } from '@/components/garment/GarmentGallery'
 import type { Difficulty } from '@/lib/types'
 import { PhotoLabel } from '@/components/patterns/photo-label'
 
 /**
- * A garment or creator pattern in a grid, styled like a store tile.
- * Portrait image → name (small caps) → one quiet detail line → price.
+ * A garment or creator pattern in a grid, the same tile as the shop's: a square photo on its own, then under it a
+ * container with the name, one quiet detail line (who made it, how hard, how long) and the price.
  * The whole tile is one link. Progress replaces the price for started projects.
  */
 export function GarmentCard({
@@ -47,44 +47,41 @@ export function GarmentCard({
   photos?: string[]
   className?: string
 }) {
-  const details = [difficulty, time].filter(Boolean).join(' · ')
+  const details = [byline, difficulty, time].filter(Boolean).join(' · ')
   return (
-    <Card
-      data-variant="product"
-      className={cn('group/tile relative gap-3 pt-0', lead && 'tile-lead', className)}
-    >
+    <Card data-variant="product" className={cn('group/tile relative gap-3 pt-0', lead && 'tile-lead', className)}>
+      {/* The photo on its own, then the details in a container under it, as in the shop */}
       <GarmentGallery
         name={name}
         photoSrc={photoSrc}
         photos={photos}
         href={href}
         sizes={lead ? '(min-width: 1280px) 40vw, (min-width: 768px) 60vw, 100vw' : undefined}
-        className="product-image aspect-product"
+        className="product-image aspect-square"
         imageClassName="hover-zoom"
       >
-        {tag && (
-          <PhotoLabel className="absolute top-3 left-3">{tag}</PhotoLabel>
-        )}
+        {tag && <PhotoLabel className="absolute top-3 left-3">{tag}</PhotoLabel>}
       </GarmentGallery>
-      <CardHeader className="gap-0.5">
-        {lead && <p className="kicker">Featured pattern</p>}
-        <CardTitle>
-          <Link href={href} className="outline-none after:absolute after:inset-0">
-            {name}
-          </Link>
-        </CardTitle>
-        {byline && <p className="truncate text-xs">{byline}</p>}
-        {lead && description && <p className="line-clamp-2 max-w-md text-sm text-muted-foreground">{description}</p>}
-        <p className="line-clamp-1 text-xs text-muted-foreground">{details}</p>
+      <div className="product-info flex flex-1 flex-col gap-2">
+        <div className="flex flex-col gap-0.5">
+          {lead && <p className="kicker">Featured pattern</p>}
+          <CardTitle className="line-clamp-2">
+            <Link href={href} className="outline-none after:absolute after:inset-0">
+              {name}
+            </Link>
+          </CardTitle>
+          {details && <p className="line-clamp-2 text-xs text-muted-foreground">{details}</p>}
+          {lead && description && <p className="mt-1 line-clamp-2 max-w-md text-sm text-muted-foreground">{description}</p>}
+        </div>
         {progress !== undefined ? (
-          <div className="mt-1 flex items-center gap-2">
+          <div className="mt-auto flex items-center gap-2">
             <Progress value={progress} aria-label={`${name} progress`} className="flex-1" />
             <span className="text-xs text-muted-foreground tabular-nums">{progress}%</span>
           </div>
         ) : (
-          price !== undefined && <p className="mt-1 text-sm tabular-nums">€{price}</p>
+          price !== undefined && <p className="mt-auto text-sm tabular-nums">€{price}</p>
         )}
-      </CardHeader>
+      </div>
     </Card>
   )
 }

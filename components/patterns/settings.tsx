@@ -25,7 +25,7 @@ export function SettingsList({ solid = false, children, className }: { solid?: b
 export function SettingsGroup({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <section className="settings-group">
-      <h2 className="eyebrow text-muted-foreground">{label}</h2>
+      <h2 className="title-md">{label}</h2>
       <div className="flex min-w-0 flex-col gap-6">{children}</div>
     </section>
   )

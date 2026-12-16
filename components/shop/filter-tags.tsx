@@ -15,13 +15,13 @@ export interface FilterTag {
   onRemove: () => void
 }
 
-/** What's filtered on, above the products: press a tag to remove it. Nothing shows when nothing is chosen. */
+/** What's filtered on, above the products: chosen, so ink like every chosen chip; press one to take it off (×). Nothing shows when nothing is chosen. */
 export function FilterTags({ tags, onClear }: { tags: FilterTag[]; onClear: () => void }) {
   if (tags.length === 0) return null
   return (
     <div role="group" aria-label="Chosen filters" className="flex flex-wrap items-center gap-2 pb-3">
       {tags.map((tag) => (
-        <Button key={tag.id} variant="outline" size="sm" aria-label={`Remove filter: ${tag.label}`} onClick={tag.onRemove}>
+        <Button key={tag.id} variant="outline" size="sm" className="filter-tag" aria-label={`Remove filter: ${tag.label}`} onClick={tag.onRemove}>
           {tag.swatch && <Swatch option={tag.swatch} />}
           {tag.label}
           <IconX data-icon="inline-end" aria-hidden />

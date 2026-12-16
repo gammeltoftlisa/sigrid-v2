@@ -15,7 +15,8 @@ import { FabricBagButton, FabricBagSheet } from '@/components/patterns/fabric-ba
 import { PageBreadcrumbs } from '@/components/patterns/page-breadcrumbs'
 import { Panel, PanelRow, StepDot } from '@/components/patterns/panel'
 import { PhotoLabel } from '@/components/patterns/photo-label'
-import { ProductFrame, ProductGrid } from '@/components/patterns/product-grid'
+import { ProductGrid } from '@/components/patterns/product-grid'
+import { ProductAbout, ProductDetail, ProductFacts } from '@/components/patterns/product-detail'
 import { StatusMessage } from '@/components/patterns/status-message'
 import { formatMoney, pricePerMeter, unitLabel } from '@/lib/fabric/pricing'
 import type { AboutBlock } from '@/lib/shop/product'
@@ -83,7 +84,6 @@ export function ShopProduct({
         {item.priceUnit && <span className="text-muted-foreground"> {item.priceUnit}</span>}
       </>
     )
-  const meta = [category && subLabel(category, item.sub), item.composition, item.widthCm && `${item.widthCm} cm wide`].filter(Boolean).join(' · ')
 
   const choices = item.variants?.map((v) => ({ value: String(v.id), label: v.label })) ?? []
   const choiceLabel = optionName ?? 'Choose one'
@@ -114,10 +114,35 @@ export function ShopProduct({
     </div>
   )
 
+  // The choice comes first, then the button it decides: chips when they fit in a row, otherwise a dropdown
+  const choice = item.variants && variant && (
+    <Field>
+      <FieldLabel htmlFor={choiceId}>{choiceLabel}</FieldLabel>
+      {fitsInARow(choices.map((c) => c.label)) ? (
+        <ChipGroup label={choiceLabel} options={choices} value={[String(variant.id)]} onValueChange={(v) => setPicked(Number(v[0]))} />
+      ) : (
+        <Select items={choices} value={String(variant.id)} onValueChange={(v) => setPicked(Number(v))}>
+          <SelectTrigger id={choiceId} className="w-full">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {choices.map((c) => (
+              <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      )}
+    </Field>
+  )
+  // Up to three short facts in the row; the rest are in Details
+  const short = facts.filter((f) => f.value.length <= 18 && !['Shop', 'Ships from', 'Category'].includes(f.label)).slice(0, 3)
+  // Details lists what the row above and the shop panel don't already say
+  const rest = facts.filter((f) => !short.includes(f) && !['Shop', 'Ships from'].includes(f.label))
+
   return (
-    <div className="min-h-svh pb-44 md:pb-(--page-bottom)">
-      <div className="shrink-0 px-4 pt-(--page-top) md:px-3">
-        <div className="top-bar flex items-center justify-between gap-2">
+    <>
+      <ProductDetail
+        breadcrumbs={
           <PageBreadcrumbs
             items={[
               { label: 'Shop', href: '/fabric' },
@@ -126,133 +151,91 @@ export function ShopProduct({
               { label: item.title },
             ]}
           />
-          <FabricBagButton count={bag.length} onClick={() => setBagOpen(true)} />
-        </div>
-      </div>
+        }
+        aside={<FabricBagButton count={bag.length} onClick={() => setBagOpen(true)} />}
+        photo={
+          <GarmentGallery
+            name={item.title}
+            className="product-image aspect-product rounded-(--image-radius) md:aspect-auto md:h-full"
+            sizes="(min-width: 768px) 50vw, 100vw"
+            priority
+            photoSrc={photos[0] ?? null}
+            photos={photos}
+            show={showPhoto >= 0 ? showPhoto : undefined}
+          >
+            {tag && <PhotoLabel className="absolute top-3 left-3">{tag}</PhotoLabel>}
+          </GarmentGallery>
+        }
+        header={{ kicker: <p className="eyebrow text-muted-foreground">{item.sourceName}</p>, title: item.title, price }}
+        more={
+          more.length > 0 && (
+            <ProductGrid label={`More ${category ? subLabel(category, item.sub).toLowerCase() : 'like this'}`}>
+              <div className="tiles">
+                {more.map((m) => (
+                  <ShopCard key={m.id} item={m} filters={{}} inBag={(id) => inBag.has(id)} onToggleBag={toggleBag} />
+                ))}
+              </div>
+            </ProductGrid>
+          )
+        }
+      >
+        {partial && (
+          <StatusMessage
+            status="info"
+            title={`${item.sourceName} didn’t answer just now`}
+            action={<Button size="sm" variant="outline" onClick={() => router.refresh()}>Try again</Button>}
+          >
+            So this is the shop’s copy from this morning: one photo and no description. Prices may have changed.
+          </StatusMessage>
+        )}
+        {short.length > 0 && <ProductFacts items={short} />}
+        {choice}
+        <div className="hidden md:block">{cta}</div>
 
-      <div className="md:grid md:grid-cols-12 md:gap-x-(--grid-gutter) md:px-3">
-        {/* The photos, swipeable when there are several. Both columns are sticky: the shorter stays in view */}
-        <div className="garment-photo-pane md:sticky md:top-4 md:col-span-6 md:self-start">
-          <ProductFrame className="mx-4 mt-1 sm:mx-6 md:m-0 md:h-full">
-            <GarmentGallery
-              name={item.title}
-              className="aspect-product rounded-(--image-radius) md:aspect-auto md:h-full"
-              sizes="(min-width: 768px) 50vw, 100vw"
-              priority
-              photoSrc={photos[0] ?? null}
-              photos={photos}
-              show={showPhoto >= 0 ? showPhoto : undefined}
-            >
-              {tag && <PhotoLabel className="absolute top-3 left-3">{tag}</PhotoLabel>}
-            </GarmentGallery>
-          </ProductFrame>
-        </div>
+        {/* The shop it comes from: its page, and who sends it */}
+        <Panel glass label={`From ${item.sourceName}`}>
+          <PanelRow
+            href={item.url}
+            external
+            leading={<StepDot state="upcoming"><IconExternalLink className="size-3.5" /></StepDot>}
+            title={`See it at ${item.sourceName}`}
+            detail="Their own page, in a new tab"
+          />
+          <PanelRow
+            leading={<StepDot state="upcoming"><IconTruck className="size-3.5" /></StepDot>}
+            title={`Ships from ${facts.find((f) => f.label === 'Ships from')?.value ?? item.shipsFrom}`}
+            detail={`Delivery and returns are ${item.sourceName}’s`}
+          />
+        </Panel>
 
-        <div className="flex flex-col md:sticky md:top-4 md:col-span-6 md:self-start">
-          <div className="flex w-full flex-col gap-3 px-4 pt-3 pb-3 sm:px-6 md:px-0 md:pt-0 md:pb-0">
-            <header className="flex flex-col gap-2">
-              <p className="eyebrow text-muted-foreground">{item.sourceName}</p>
-              <h1 className="title-compact">{item.title}</h1>
-              <p className="title-md tabular-nums">{price}</p>
-              {meta && <p className="text-xs text-muted-foreground">{meta}</p>}
-            </header>
-
-            {partial && (
-              <StatusMessage
-                status="info"
-                title={`${item.sourceName} didn’t answer just now`}
-                action={<Button size="sm" variant="outline" onClick={() => router.refresh()}>Try again</Button>}
-              >
-                So this is the shop’s copy from this morning: one photo and no description. Prices may have changed.
-              </StatusMessage>
+        {about.length > 0 && (
+          <ProductAbout title="About it">
+            {about.map((block, i) =>
+              block.kind === 'p' ? (
+                <p key={i}>{block.text}</p>
+              ) : (
+                <ul key={i} className="flex list-disc flex-col gap-1 pl-5">
+                  {block.items.map((li, j) => (
+                    <li key={j}>{li}</li>
+                  ))}
+                </ul>
+              ),
             )}
+          </ProductAbout>
+        )}
 
-            {/* Everything you act on, in one glass panel: the choice, the shop, the main button */}
-            <Panel glass label="Buy" footer={<div className="hidden md:block">{cta}</div>}>
-              {item.variants && variant && (
-                <div className="flex flex-col gap-2 pb-1">
-                  {fitsInARow(choices.map((c) => c.label)) ? (
-                    <>
-                      <p className="text-xs font-medium">{choiceLabel}</p>
-                      <ChipGroup
-                        label={choiceLabel}
-                        options={choices}
-                        value={[String(variant.id)]}
-                        onValueChange={(v) => setPicked(Number(v[0]))}
-                      />
-                    </>
-                  ) : (
-                    <Field>
-                      <FieldLabel htmlFor={choiceId}>{choiceLabel}</FieldLabel>
-                      <Select items={choices} value={String(variant.id)} onValueChange={(v) => setPicked(Number(v))}>
-                        <SelectTrigger id={choiceId} className="w-full">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {choices.map((c) => (
-                            <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </Field>
-                  )}
-                </div>
-              )}
-              <PanelRow
-                href={item.url}
-                external
-                leading={<StepDot state="upcoming"><IconExternalLink className="size-3.5" /></StepDot>}
-                title={`See it at ${item.sourceName}`}
-                detail="Their own page, in a new tab"
-              />
-              <PanelRow
-                leading={<StepDot state="upcoming"><IconTruck className="size-3.5" /></StepDot>}
-                title={`Ships from ${facts.find((f) => f.label === 'Ships from')?.value ?? item.shipsFrom}`}
-                detail={`Delivery and returns are ${item.sourceName}’s`}
-              />
-            </Panel>
 
-            <Panel label="Details">
-              <DetailList items={facts} />
-            </Panel>
+        {rest.length > 0 && (
+          <Panel label="Details">
+          <DetailList items={rest} />
+        </Panel>
+        )}
 
-            {about.length > 0 && (
-              <Panel label="About it" meta={`From ${item.sourceName}`}>
-                <div className="flex max-w-prose flex-col gap-3 rounded-(--control-radius) bg-card p-4 text-sm">
-                  {about.map((block, i) =>
-                    block.kind === 'p' ? (
-                      <p key={i}>{block.text}</p>
-                    ) : (
-                      <ul key={i} className="flex list-disc flex-col gap-1 pl-5">
-                        {block.items.map((li, j) => (
-                          <li key={j}>{li}</li>
-                        ))}
-                      </ul>
-                    ),
-                  )}
-                </div>
-              </Panel>
-            )}
-          </div>
-
-          {/* Phones: the main action stays reachable, just above the tab bar */}
-          <ActionBar>{cta}</ActionBar>
-        </div>
-      </div>
-
-      {more.length > 0 && (
-        <div className="px-4 sm:px-6 md:px-3 md:pt-(--section-gap)">
-          <ProductGrid label={`More ${category ? subLabel(category, item.sub).toLowerCase() : 'like this'}`}>
-            <div className="tiles">
-              {more.map((m) => (
-                <ShopCard key={m.id} item={m} filters={{}} inBag={(id) => inBag.has(id)} onToggleBag={toggleBag} />
-              ))}
-            </div>
-          </ProductGrid>
-        </div>
-      )}
+        {/* Phones: the main action stays reachable, just above the tab bar */}
+        <ActionBar>{cta}</ActionBar>
+      </ProductDetail>
 
       <FabricBagSheet items={bag} open={bagOpen} onOpenChange={setBagOpen} />
-    </div>
+    </>
   )
 }

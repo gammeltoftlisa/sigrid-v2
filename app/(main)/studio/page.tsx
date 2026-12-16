@@ -42,7 +42,7 @@ export default function StudioPage() {
             <EmptyDescription>To sell your own patterns, change your account type to Pattern maker in Settings.</EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
-            <Button size="lg" nativeButton={false} render={<Link href="/profile/settings" />}>Open Settings</Button>
+            <Button nativeButton={false} render={<Link href="/profile/settings" />}>Open Settings</Button>
           </EmptyContent>
         </Empty>
       </PageContainer>

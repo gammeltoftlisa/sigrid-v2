@@ -53,12 +53,16 @@ export default function StudioPatternRoute({ params }: { params: Promise<{ id: s
 
   return (
     <AppShell>
-      <main className="min-h-svh">
-        {/* The garment page's top line; the studio adds only the status chip */}
-        <div className="shrink-0 px-4 pt-(--page-top) md:px-3">
-          <div className="top-bar flex items-center gap-2">
-            <PageBreadcrumbs items={[{ label: 'Pattern studio', href: '/studio' }, { label: pattern.name }]} />
-            <div className="ml-auto flex shrink-0 items-center gap-2">
+      <main>
+        <StudioPatternPage
+          pattern={pattern}
+          onChange={change}
+          onOpenSizes={() => setSizesOpen(true)}
+          onOpenPieces={() => router.push(`/studio/${id}/guide?pieces`)}
+          onOpenGuide={openGuide}
+          breadcrumbs={<PageBreadcrumbs items={[{ label: 'Pattern studio', href: '/studio' }, { label: pattern.name }]} />}
+          aside={
+            <div className="flex shrink-0 items-center gap-2">
               <DeletePattern
                 pattern={pattern}
                 onDelete={() => {
@@ -69,15 +73,7 @@ export default function StudioPatternRoute({ params }: { params: Promise<{ id: s
               />
               <StatusChip pattern={pattern} onClick={() => setCheckOpen(true)} />
             </div>
-          </div>
-        </div>
-
-        <StudioPatternPage
-          pattern={pattern}
-          onChange={change}
-          onOpenSizes={() => setSizesOpen(true)}
-          onOpenPieces={() => router.push(`/studio/${id}/guide?pieces`)}
-          onOpenGuide={openGuide}
+          }
         />
       </main>
 

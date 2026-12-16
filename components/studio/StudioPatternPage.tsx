@@ -11,7 +11,6 @@ import { ActionBar } from '@/components/patterns/action-bar'
 import { ChipGroup } from '@/components/patterns/chip-group'
 import { Panel, PanelRow, StepDot } from '@/components/patterns/panel'
 import { GarmentGallery } from '@/components/garment/GarmentGallery'
-import { ProductFrame } from '@/components/patterns/product-grid'
 import { TOOLS, type Tool } from '@/components/sewing/tools'
 import { baseSize, MAX_PHOTOS, plural, setPhotos, type StudioPattern } from '@/lib/studio/patterns'
 import { isDone } from '@/lib/studio/wizard'
@@ -58,12 +57,16 @@ export function StudioPatternPage({
   onOpenSizes,
   onOpenPieces,
   onOpenGuide,
+  breadcrumbs,
+  aside,
 }: {
   pattern: StudioPattern
   onChange: Change
   onOpenSizes: () => void
   onOpenPieces: () => void
   onOpenGuide: () => void
+  breadcrumbs: React.ReactNode
+  aside: React.ReactNode
 }) {
   const { fabric, sizes } = pattern
   // The photo on screen, so Remove takes that one
@@ -79,14 +82,21 @@ export function StudioPatternPage({
     </Button>
   )
 
+  // The garment page's layout (ProductDetail), with everything written in place
+  const top = (
+    <div className="flex min-h-10 items-center justify-between gap-3">
+      {breadcrumbs}
+      {aside}
+    </div>
+  )
   return (
-    <div className="md:grid md:grid-cols-12 md:gap-x-(--grid-gutter) md:px-3 md:pb-(--page-bottom)">
-      {/* The photos, as on the garment page, with buttons to add and remove them */}
-      <div className="md:sticky md:top-4 md:col-span-6 garment-photo-pane md:self-start">
-        <ProductFrame className="mx-4 mt-1 sm:mx-6 md:m-0 md:h-full">
+    <div className="product-detail">
+      <div className="product-detail-top md:hidden">{top}</div>
+      <div className="product-detail-layout">
+        <div className="product-detail-photo">
           <GarmentGallery
             name={pattern.name}
-            className="aspect-product rounded-(--image-radius) md:aspect-auto md:h-full"
+            className="product-image aspect-product rounded-(--image-radius) md:aspect-auto md:h-full"
             sizes="(min-width: 768px) 50vw, 100vw"
             photoSrc={pattern.photo ?? null}
             photos={pattern.photos}
@@ -94,11 +104,10 @@ export function StudioPatternPage({
           >
             <PhotoControls photos={pattern.photos ?? (pattern.photo ? [pattern.photo] : [])} shown={shown} onChange={(photos) => onChange(setPhotos(photos))} />
           </GarmentGallery>
-        </ProductFrame>
-      </div>
+        </div>
 
-      <div className="flex flex-col md:sticky md:top-4 md:col-span-6 md:self-start">
-        <div className="flex w-full flex-1 flex-col gap-3 px-4 pt-3 pb-44 sm:px-6 md:px-0 md:pt-0 md:pb-0">
+        <div className="product-detail-info">
+          <div className="hidden md:block">{top}</div>
           <header className="flex flex-col gap-2">
             <div className="flex items-baseline justify-between gap-4">
               <h1 className="min-w-0 flex-1 title-compact">
@@ -169,7 +178,9 @@ export function StudioPatternPage({
           <TodoBar pattern={pattern} onOpen={(what) => (what === 'sizes' ? onOpenSizes() : what === 'pieces' ? onOpenPieces() : onOpenGuide())} />
 
           {/* One container, like the garment page: rows scroll inside, the main button stays at its bottom */}
-          <Panel glass footer={<div className="hidden md:block">{cta}</div>} label="Overview">
+          <div className="hidden md:block">{cta}</div>
+
+          <Panel glass label="Overview">
             <OpenRow
               onOpen={onOpenGuide}
               action={pattern.steps.length ? 'Edit guide' : 'Write guide'}
@@ -232,10 +243,10 @@ export function StudioPatternPage({
               detail="Ready once you choose a size"
             />
           </Panel>
-        </div>
 
-        {/* Phones: the main button stays reachable, as on the garment page */}
-        <ActionBar>{cta}</ActionBar>
+          {/* Phones: the main button stays reachable, as on the garment page */}
+          <ActionBar>{cta}</ActionBar>
+        </div>
       </div>
     </div>
   )
