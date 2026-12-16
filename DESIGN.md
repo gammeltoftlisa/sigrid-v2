@@ -89,6 +89,9 @@ Glass is **one material, whatever its size and whatever is behind it**: white an
 
 ## 4. Shape
 
+**Strokes: one strength, one width, round ends.** Every line in the app (the edge of a field, button or filter, a divider between rows, a header line) is `--stroke`: **1px**, a touch darker than the page (a touch lighter in dark mode, so it shows). Every other line token (`--line`, `--field-line`, `--field-line-in`, `--app-border-strong`, `--input`) points at it. A line that ends (a divider) has **round ends**: draw it with `divider-top` or `divide-rounded` (a 1px pill), never a square `border-t` or `divide-y`. A chosen or typing state may turn the 1px line ink; the 2px keyboard focus ring is the only thicker line.
+
+
 **Corners follow size, and nested corners run parallel.** A thing's radius depends on how big it is; something inside a container takes the container's radius minus the gap to its edge (20 − 8 = 12). Tailwind's `rounded-sm` … `rounded-4xl` are mapped onto these in `globals.css`, so none can bring in another. Never `rounded-[…]`.
 
 | Radius | Value | Use |
@@ -261,12 +264,12 @@ Five kinds of control. Each has one look and one size, and all share the same th
 - **Mobile first** (375px). Screens use `PageContainer` and `PageHeader` inside `AppShell`.
 - **Vary the treatment.** Siblings don't all share one shape: a product grid leads with a `GarmentCard lead` (twice as wide and tall, with its description), and adjacent sections use different patterns.
 - **Navigation**: from `md`, an icon rail (`AppSidebar`) with no container: the logo (the S cut from the logo, `Logomark`) and each destination are white bubbles of their own with the blue lift, and the current one is the ink bubble that glides between them. Nothing that scrolls is ever cut at a line beside it. The browsing bar starts 24px from the top (`--rail-inset`), level with the logo bubble, with 24px (`--bar-gap`) under it; on phones, a floating glass tab bar (`AppTabBar`). Pages leave room with `pb-tabbar`. The phone's main action goes in an `ActionBar` above the tab bar.
-- **12 columns, always.** Every screen sits on one 12-column grid with one 12px gutter (`--grid-gutter`), and everything that sits side by side takes a whole number of columns that divides 12: halves (6), thirds (4), quarters (3), sixths (2), or a side and a main (4 + 8, 3 + 9). Never 5 across, never a fixed width or `max-w-*` to lay out a page, never one-off `grid-cols-[…]`. Breathing room between two columns is a whole empty column, not a margin. (A row of choices inside one control, like the seven sizes, is a control, not layout.)
+- **12 columns, always.** Every screen sits on one 12-column grid with one 12px gutter (`--grid-gutter`), and everything that sits side by side takes a whole number of columns that divides 12: halves (6), thirds (4), quarters (3), sixths (2), or a side and a main (4 + 8, 3 + 9). Never 5 across, never a fixed width or `max-w-*` to lay out a page, never one-off `grid-cols-[…]`. Columns sit one gutter (12px) apart, nothing more. (A row of choices inside one control, like the seven sizes, is a control, not layout.)
   - `grid-12` is the page grid; its children span all 12 unless told otherwise (`md:col-span-…` works inside it).
   - `col-side` (4 columns on `lg`, 3 from `xl`, sticky 8px from the top like the rail) and `col-main` (8 / 9) make the two-column workspace: You, a maker, Home, the shop inside a category.
   - `col-wide`: one column of forms or settings, 12 on phones, 8 from `lg` (Settings).
   - `col-center`: a single message or step, 12 on phones, 8 centred from `md`, 6 centred from `lg` (errors, not found, onboarding).
-  - Product pages: photo 6 + details 6 on `md`; photo 6, one empty column, details 5 on `lg`; photo 7, one empty, details 4 from `xl`. Checkout: payment 6, summary 4 from `lg`. The guide: step 5/4/3 + picture 7/8/9.
+  - Product pages: photo 6 + details 6 from `md`, photo 7 + details 5 from `xl`, one gutter between. Checkout: payment 6, summary 4 from `lg`. The guide: step 5/4/3 + picture 7/8/9.
   - `tiles` is every grid of cards with images, and there is one rule for how many fit a row. The count follows the width of the container, never the screen or the page: **under 720px 2, 720–959px 3, 960–1319px 4, 1320px and up 6** (6, 4, 3 and 2 columns each). Pages never set their own count. Cards that don't fit go to the next row, every row is the same height, and a short last row leaves its spots empty.
   - `tiles-wide` is for bigger cards without images, such as plans: 1, then 2, then 3 per row. Makers (`maker-rows`) likewise: 1, 2, 3.
 - **Top line**: `PageHeader` (or `TopBar`) shows back, breadcrumbs and quick actions as plain text on the page, no container.

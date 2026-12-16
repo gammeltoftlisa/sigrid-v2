@@ -131,7 +131,7 @@ export default function StepCard({
       </div>
 
       {/* What to do about it, right under what you read */}
-      <footer className="flex items-center gap-2 border-t p-3">
+      <footer className="flex items-center gap-2 divider-top p-3">
         {!allDone && (
           <Button variant="outline" size="icon-lg" onClick={() => onPreview(viewStep - 1)} disabled={viewStep === 0} aria-label="Previous step">
             <IconChevronLeft />

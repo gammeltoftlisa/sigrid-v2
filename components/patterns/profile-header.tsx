@@ -49,7 +49,7 @@ export function ProfileHeader({
       </div>
       {bio && <p className="relative col-span-2 text-sm text-pretty">{bio}</p>}
       {stats.length > 0 && (
-        <dl className="relative col-span-2 flex flex-col border-t pt-2">
+        <dl className="relative col-span-2 flex flex-col divider-top pt-2">
           {stats.map((s) => (
             <div key={s.label} className="flex items-baseline justify-between gap-4 py-2">
               <dt className="text-sm text-muted-foreground">{s.label}</dt>

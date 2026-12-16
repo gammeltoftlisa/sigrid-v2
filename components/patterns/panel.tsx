@@ -55,7 +55,7 @@ export function Panel({
         )}
       </header>
       <div className={cn('flex min-h-0 flex-col gap-2 px-3 pb-3', bodyClassName)}>{children}</div>
-      {footer && <footer className="mt-auto border-t px-3 py-3">{footer}</footer>}
+      {footer && <footer className="mt-auto divider-top px-3 py-3">{footer}</footer>}
     </section>
   )
 }

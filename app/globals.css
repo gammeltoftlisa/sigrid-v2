@@ -941,7 +941,8 @@ body { background: transparent !important; isolation: isolate; }
 .product-detail-info { display: flex; flex-direction: column; gap: 1.5rem; }
 /* The buy box: the one place to look, a white container like every other */
 .product-buy { display: flex; flex-direction: column; gap: 1rem; padding: var(--container-pad); border-radius: var(--radius); background-color: var(--app-panel); box-shadow: var(--surface-lift); }
-.product-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; padding-top: 1rem; border-top: 1px solid var(--field-line-in, var(--field-line)); }
+.product-facts { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; padding-top: 1rem; }
+.product-facts::before { content: ""; position: absolute; inset-inline: 0; top: 0; height: 1px; border-radius: 9999px; background: var(--stroke); }
 .product-detail-more { padding: var(--section-gap) 1rem 0; }
 @media (min-width: 640px) { .product-detail-top, .product-detail-layout, .product-detail-more { padding-inline: 1.5rem; } }
 @media (min-width: 768px) {
@@ -952,11 +953,10 @@ body { background: transparent !important; isolation: isolate; }
   .product-detail-info { grid-column: span 6; position: sticky; top: var(--rail-inset); padding-bottom: var(--page-bottom); }
   .product-detail-more { padding: var(--section-gap) 1.5rem 0 0.75rem; }
 }
-/* The breathing room between photo and details is a whole empty column, never a margin of its own */
-@media (min-width: 1024px) { .product-detail-info { grid-column: 8 / span 5; } }
+/* Photo and details sit side by side with one gap between them: the grid's gutter, nothing more */
 @media (min-width: 1280px) {
   .product-detail-photo { grid-column: span 7; }
-  .product-detail-info { grid-column: 9 / span 4; }
+  .product-detail-info { grid-column: span 5; }
 }
 /* A pattern's photos, side by side: swipe or use the arrows, one photo at a time */
 .gallery-track { display: flex; height: 100%; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
@@ -1471,6 +1471,10 @@ body:has(.auth-shell) .atmosphere { display: none; }
   --radius-xs: 4px;
 }
 /* Phone tab bar: how far it floats above the bottom edge, and the space content leaves for it */
+/* A divider with round ends above an element: a 1px pill in --stroke, instead of a square border-top */
+@utility divider-top { position: relative; &::before { content: ""; position: absolute; inset-inline: 0; top: 0; height: 1px; border-radius: 9999px; background: var(--stroke); pointer-events: none; } }
+/* The same between children, instead of divide-y */
+@utility divide-rounded { & > * + * { position: relative; } & > * + *::before { content: ""; position: absolute; inset-inline: 0; top: 0; height: 1px; border-radius: 9999px; background: var(--stroke); pointer-events: none; } }
 @utility bottom-tabbar { bottom: max(0.75rem, env(safe-area-inset-bottom)); }
 @utility bottom-above-tabbar { bottom: calc(max(0.75rem, env(safe-area-inset-bottom)) + 4.25rem); }
 @utility pb-tabbar { padding-bottom: calc(4.5rem + max(0.75rem, env(safe-area-inset-bottom))); }
@@ -1526,7 +1530,7 @@ body:has(.auth-shell) .atmosphere { display: none; }
 :root:root :is(.glass, .glass-panel, .guide-sheet, [data-slot="inset"], [data-slot="sheet-content"], [data-slot="dialog-content"]) [data-required][data-empty="true"]:not(:focus) {
   background-color: rgb(var(--tri-primary) / 0.08) !important;
   background-image: none !important;
-  border-bottom: 2px dashed rgb(var(--tri-primary) / 0.8) !important;
+  border-bottom: 1px dashed rgb(var(--tri-primary) / 0.8) !important;
   border-bottom-left-radius: 2px; border-bottom-right-radius: 2px;
 }
 :root [data-required][data-empty="true"]::placeholder { color: var(--accent-ink); opacity: 0.9; }
@@ -1536,9 +1540,9 @@ body:has(.auth-shell) .atmosphere { display: none; }
   border: 1px dashed rgb(var(--tri-primary) / 0.65) !important;
 }
 /* Rows that still need something: a dark stitched edge, and a small "To do" mark */
-:root [data-missing] { outline: 1.5px dashed rgb(var(--tri-primary) / 0.55); outline-offset: -1px; }
+:root [data-missing] { outline: 1px dashed rgb(var(--tri-primary) / 0.55); outline-offset: -1px; }
 :root [data-missing]:focus-visible { outline: 2px solid var(--foreground) !important; outline-offset: 2px; }
-.todo-bar { background: rgb(var(--tri-primary) / 0.07); outline: 1.5px dashed rgb(var(--tri-primary) / 0.5); outline-offset: -1px; }
+.todo-bar { background: rgb(var(--tri-primary) / 0.07); outline: 1px dashed rgb(var(--tri-primary) / 0.5); outline-offset: -1px; }
 .todo-mark {
   display: inline-flex; flex-shrink: 0; align-items: center; gap: 0.375rem;
   color: var(--accent-ink);
@@ -1546,7 +1550,7 @@ body:has(.auth-shell) .atmosphere { display: none; }
 .todo-mark::before { content: ""; width: 0.375rem; height: 0.375rem; border-radius: 999px; background: rgb(var(--tri-primary)); }
 
 /* Studio pieces: the line you're working on is marked in its row and in the drawing */
-.piece-line:focus-within { outline: 1.5px dashed rgb(var(--tri-primary) / 0.7); outline-offset: -1.5px; }
+.piece-line:focus-within { outline: 1px dashed rgb(var(--tri-primary) / 0.7); outline-offset: -1px; }
 
 /* ─── Sewing guide: the same glass language ───────────────────────────────────── */
 /* The sheet: heavy frost over the garment page, solid enough to read at arm's length */
@@ -1573,8 +1577,8 @@ body:has(.auth-shell) .atmosphere { display: none; }
    a solid fill and an ink stitch around it, so it's easy to find again */
 .step-row-open {
   background-color: var(--app-elev) !important;
-  outline: 1.5px dashed color-mix(in srgb, var(--app-text) 60%, transparent);
-  outline-offset: -1.5px;
+  outline: 1px dashed color-mix(in srgb, var(--app-text) 60%, transparent);
+  outline-offset: -1px;
   box-shadow: inset 0 1px 0 var(--sheen);
 }
 /* Its number dot fills in ink too, unless it's the active step (which keeps its own marker) */
@@ -1914,7 +1918,7 @@ body:has(.auth-shell) .atmosphere { display: none; }
 /* Sizes and filter chips: white with the fine line at rest; picked, the line turns ink, like a field you're in */
 :root:root:root:root [data-slot="toggle-group-item"][data-shape="tile"] { border: 0 !important; }
 :root:root:root:root [data-slot="toggle-group-item"][data-shape="tile"]:not([data-pressed]) { background-color: var(--app-grey) !important; box-shadow: none; }
-:root:root:root:root [data-slot="toggle-group-item"][data-shape="tile"][data-pressed] { background-color: var(--control-hover) !important; box-shadow: inset 0 0 0 1.5px var(--foreground) !important; color: var(--foreground) !important; font-weight: 500; }
+:root:root:root:root [data-slot="toggle-group-item"][data-shape="tile"][data-pressed] { background-color: var(--control-hover) !important; box-shadow: inset 0 0 0 1px var(--foreground) !important; color: var(--foreground) !important; font-weight: 500; }
 /* Shop categories: white pills with the line, like every other control on the page */
 :root:root:root:root .category-bubble:not([aria-current="page"]) { box-shadow: inset 0 0 0 1px var(--line) !important; }
 :root:root:root:root .step-row-open { outline: none; box-shadow: none; background-color: var(--control-active) !important; }
@@ -2126,12 +2130,13 @@ body:has(.auth-shell) .atmosphere { display: none; }
 .form-panel { display: flex; flex-direction: column; gap: 1rem; padding: var(--container-pad); border-radius: var(--radius); background-color: var(--app-panel); box-shadow: var(--surface-lift); }
 
 /* Label–value rows: a hairline between, nothing filled */
-.detail-list > div + div { border-top: 1px solid var(--field-line-in); }
+.detail-list > div + div { position: relative; }
+.detail-list > div + div::before { content: ""; position: absolute; inset-inline: 0; top: 0; height: 1px; border-radius: 9999px; background: var(--stroke); }
 .detail-list > div:first-child { padding-top: 0.25rem; }
 /* Rows in a panel: nothing filled, a hairline between, the hover grey when you can press them. The current one (a guide's
    step) keeps a stroke */
 :root:root:root:root:root:root .panel-row { position: relative; background-color: transparent !important; box-shadow: none !important; }
-:root:root:root:root:root:root .panel-row + .panel-row::before { content: ""; position: absolute; inset-inline: 0.625rem; top: -0.3125rem; border-top: 1px solid var(--field-line-in); pointer-events: none; }
+:root:root:root:root:root:root .panel-row + .panel-row::before { content: ""; position: absolute; inset-inline: 0.625rem; top: -0.3125rem; height: 1px; border-radius: 9999px; background: var(--stroke); pointer-events: none; }
 :root:root:root:root:root:root .panel-row.press-row:hover { background-color: var(--hover-in) !important; }
 :root:root:root:root:root:root .panel-row[data-state="active"] { box-shadow: inset 0 0 0 1px var(--foreground) !important; }
 :root:root:root:root:root:root .panel-row:is(:hover, [data-state="active"]) + .panel-row::before, :root:root:root:root:root:root .panel-row:is(:hover, [data-state="active"])::before { border-color: transparent; }
@@ -2147,7 +2152,8 @@ body:has(.auth-shell) .atmosphere { display: none; }
 :root .settings-section { gap: 0.5rem; }
 .settings-rows { display: flex; flex-direction: column; }
 .settings-row { display: flex; min-height: 3.5rem; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 0.5rem; }
-.settings-row + .settings-row { border-top: 1px solid var(--field-line-in); }
+.settings-row { position: relative; }
+.settings-row + .settings-row::before { content: ""; position: absolute; inset-inline: 0; top: 0; height: 1px; border-radius: 9999px; background: var(--stroke); }
 .settings-link { border-radius: var(--control-radius); margin-inline: -0.5rem; padding-inline: 0.5rem; transition: background-color .15s ease; }
 .settings-link:hover { background-color: var(--hover-in); }
 .settings-control { display: flex; flex-shrink: 0; align-items: center; justify-content: flex-end; gap: 0.5rem; }
@@ -2182,14 +2188,29 @@ body:has(.auth-shell) .atmosphere { display: none; }
 /* Floating lists and menus are medium things: the card radius, with rows following it */
 :root:root:root:root:root :is(.glass-menu, .search-suggest, [data-slot="select-content"], [data-slot="popover-content"], [data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"], [data-sonner-toast]) { border-radius: var(--card-radius) !important; }
 :root:root:root:root:root [data-slot="tooltip-content"] { border-radius: var(--thumb-radius) !important; }
-/* Beside the shop's products, sort and filters are quiet: no fill and no shadow, only a visible 1px outline all the
-   way round (the page-coloured field line would vanish here), so the products lead. They take the hover fill like any field when the pointer is on them, and the normal white once open */
+/* Beside the shop's products, sort and filters are quiet: no fill and no shadow, only the one stroke (--stroke) all the
+   way round, so the products lead. They take the hover fill like any field when the pointer is on them, and the normal white once open */
 :root:root:root:root:root:root:root .shop-filters-free :is([data-slot="select-trigger"], [data-slot="popover-trigger"], .group\/button[data-variant="outline"], [data-slot="input-group"]):not(:hover, [data-popup-open], :focus-visible) {
-  background-color: transparent !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mat-tone) 55%, transparent) !important;
+  background-color: transparent !important; box-shadow: inset 0 0 0 1px var(--stroke) !important;
 }
 :root:root:root:root:root:root:root .shop-filters-free :is([data-slot="select-trigger"], [data-slot="popover-trigger"], .group\/button[data-variant="outline"], [data-slot="input-group"]):hover {
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mat-tone) 85%, transparent) !important;
+  box-shadow: inset 0 0 0 1px var(--stroke) !important;
 }
 /* A pattern's maker above its name: avatar and handle, a quiet link */
 .maker-byline { display: flex; width: fit-content; align-items: center; gap: 0.5rem; font-size: var(--text-sm); color: var(--muted-foreground); text-underline-offset: 4px; }
 .maker-byline:hover { color: var(--foreground); text-decoration: underline; }
+
+/* ─── Strokes: one strength, one width, round ends. Keep this block last ─────────────────────────────────────
+   Every line in the app (a field's or button's edge, a divider between rows, a container's header line, the
+   filters' outline) is --stroke: 1px, a touch darker than the page (a touch lighter in dark mode, so it shows).
+   Lines that end (dividers, hairlines) have round ends: they're drawn as a 1px pill (divider-top, divide-rounded),
+   never as a square border. A chosen or typing state may turn the 1px line ink; the focus ring (2px, for
+   keyboards) is the only thicker line. */
+:root { --stroke: color-mix(in srgb, var(--mat-tone) 16%, #FFFFFF); }
+:root[data-theme="dark"] { --stroke: color-mix(in srgb, var(--mat-tone) 20%, #121514); }
+:root, :root[data-theme="dark"] {
+  --line: var(--stroke); --line-hover: var(--stroke); --app-border-strong: var(--stroke);
+  --field-line: var(--stroke); --field-line-hover: var(--stroke); --field-line-in: var(--stroke);
+}
+:root:root:root:root .auth-shell, :root:root:root:root .auth-card { --field-line: var(--stroke); --field-line-hover: var(--stroke); --sheet-line: var(--stroke); }
+[data-slot="separator"] { border-radius: 9999px; background-color: var(--stroke) !important; }

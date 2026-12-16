@@ -260,7 +260,7 @@ function PayForm({ garmentId, price, sessionId, email }: { garmentId: string; pr
         </p>
       </div>
 
-      <p className="flex items-start gap-2 border-t pt-3 text-xs text-muted-foreground">
+      <p className="flex items-start gap-2 divider-top pt-3 text-xs text-muted-foreground">
         <IconShieldLock aria-hidden className="size-4 shrink-0" />
         <span>
           Payments are encrypted and handled by Stripe. Your card details go straight to Stripe and never reach Sigrid. By paying you agree to the{' '}

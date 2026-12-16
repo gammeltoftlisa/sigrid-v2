@@ -500,7 +500,7 @@ export function StudioGuide({
             </div>
           )}
         </div>
-        <footer className="flex items-center gap-2 border-t p-3">
+        <footer className="flex items-center gap-2 divider-top p-3">
           {focusedPiece ? (
             <Button variant="outline" size="lg" className="flex-1" onClick={() => onPieceFocus(null)} disabled={steps.length === 0}>
               <IconNeedleThread data-icon="inline-start" />
@@ -590,7 +590,7 @@ export function StudioGuide({
         </div>
 
         {/* The sewer's ‹ Mark done › bar; here the middle button adds the next step */}
-        <footer className="flex items-center gap-2 border-t p-3">
+        <footer className="flex items-center gap-2 divider-top p-3">
           <Button variant="outline" size="icon-lg" onClick={() => setSelected(Math.max(0, current - 1))} disabled={current <= 0} aria-label="Previous step">
             <IconChevronLeft />
           </Button>
@@ -614,7 +614,7 @@ export function StudioGuide({
           <h2 className="title-lg">Write the <em className="display-italic">sewing steps</em></h2>
           <p className="max-w-prose text-base text-muted-foreground">You write each step right here, exactly where sewers will read it.</p>
         </div>
-        <footer className="border-t p-3">
+        <footer className="divider-top p-3">
           <Button size="lg" className="w-full" onClick={addSection}>
             <IconPlus data-icon="inline-start" />
             Add the first step

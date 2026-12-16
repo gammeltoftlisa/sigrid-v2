@@ -120,13 +120,13 @@ function ShopGroup({ group, only, positions, onOpenProduct }: { group: BagGroup;
         </span>
       </header>
 
-      <ul className="flex flex-col divide-y px-3">
+      <ul className="flex flex-col divide-rounded px-3">
         {group.items.map((item) => (
           <BagLine key={item.listing.id} item={item} index={positions.get(item.listing.id) ?? 0} onOpenProduct={onOpenProduct} />
         ))}
       </ul>
 
-      <footer className="flex flex-col gap-2 border-t p-3">
+      <footer className="flex flex-col gap-2 divider-top p-3">
         <div className="flex items-baseline justify-between gap-3 text-sm">
           <span>Subtotal</span>
           <span className="font-medium tabular-nums">{formatMoney(group.total, group.currency)}</span>
