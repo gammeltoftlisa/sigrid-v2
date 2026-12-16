@@ -922,10 +922,9 @@ body { background: transparent !important; isolation: isolate; }
 @media (max-width: 767.98px) { .guide-canvas-pane { height: 32vh; } }
 
 /* ─── Settings: one container, a stroke between groups, the label beside its rows ─── */
-.settings-group { display: grid; gap: 1rem; padding: 1rem; border-top: 1px solid var(--app-border); }
-@media (min-width: 768px) { .settings-group { grid-template-columns: 9rem minmax(0, 1fr); gap: 1.5rem; padding: 1rem; } }
-.settings-group:first-child, .stipple + .settings-group { border-top: 0; }
-.settings-group > h2 { padding-top: 0.25rem; }
+/* Settings: sections side by side (two from lg), each a FormPanel-like container with one setting per row */
+.settings-grid { display: grid; gap: var(--grid-gutter); align-items: stretch; }
+@media (min-width: 1024px) { .settings-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* ─── Shop: the whole page fits the screen, and what doesn't fit scrolls inside its own container ─── */
 /* The shop scrolls inside its own area, which reaches the screen's edges: products run up to the top edge, out to
@@ -1725,7 +1724,7 @@ body:has(.auth-shell) .atmosphere { display: none; }
 .press-row { border-color: transparent !important; background-color: var(--soft-fill); }
 /* The studio's write-in-place text: reads like the page, takes the field states when you reach for it */
 .inline-field { border-radius: var(--control-radius); outline: 1px dashed transparent; outline-offset: -1px; transition: background-color .15s ease, outline-color .15s ease; }
-.inline-field:hover { background-color: var(--control-hover); }
+.inline-field:hover { background-color: var(--hover-in); }
 .inline-field:focus-visible, .inline-field[aria-expanded="true"] { background-color: var(--app-elev); outline: 1px solid var(--foreground); }
 /* The tip: always there, never behind a tap, set apart without shouting */
 .step-tip { display: flex; align-items: flex-start; gap: 0.625rem; padding: 0.75rem; background: var(--soft-fill); border-radius: var(--control-radius); font-size: var(--text-sm); line-height: 1.5; }
@@ -1828,7 +1827,7 @@ body:has(.auth-shell) .atmosphere { display: none; }
 :root:root:root:root .product-grid :is(.tiles, .tiles-row, .maker-rows) > * { border-width: 0; }
 /* No lines between things either */
 :root:root:root:root :is(hr, [data-slot="separator"]) { background: var(--app-border) !important; }
-:root:root:root:root :is(.settings-group, .product-grid-header, [data-slot="card-footer"]) { border-color: var(--app-border) !important; }
+:root:root:root:root :is(.product-grid-header, [data-slot="card-footer"]) { border-color: var(--app-border) !important; }
 :root:root:root:root :is([data-slot="dialog-footer"], [data-slot="alert-dialog-footer"]) { border: 0 !important; }
 :root:root:root:root :is(.cl-userProfile-root .cl-footer, .cl-userProfile-root .cl-profileSection, .cl-userProfile-root .cl-header) { border-color: var(--app-border) !important; }
 :root:root:root:root .status-message { box-shadow: none; }
@@ -1971,7 +1970,7 @@ body:has(.auth-shell) .atmosphere { display: none; }
      Field         you type or pick from a list: input, textarea, search, every dropdown. 40px
      Choice chip   picks one or more of a few options on the page: categories, types, sizes, segments. 40px
      Filter tag    a chosen filter you can take off again (with ×). 32px
-     Tag           says something, does nothing: Coming soon, Draft, a level, your account type. 24px, never lifted
+     Tag           says something, does nothing: Coming soon, Draft, a level. 24px, never lifted
    States. Rest: white with a stroke in the page's colour; on the page itself, also the blue lift.
            Hover: the page's grey.   Chosen: ink, with white text: one look, so it's never lost against the page.
    Inside a white container a control stays white; its stroke is one step deeper than the page, so it shows on white.
@@ -1980,8 +1979,10 @@ body:has(.auth-shell) .atmosphere { display: none; }
   --chosen-fill: var(--foreground); --chosen-ink: var(--app-panel); --chosen-hover: color-mix(in srgb, var(--foreground) 84%, var(--app-panel));
   --field-line-in: color-mix(in srgb, var(--mat-tone) 24%, var(--app-panel)); /* a control's stroke inside a white container */
   --hover-in: color-mix(in srgb, var(--mat-tone) 14%, var(--app-panel)); /* …and when you point at it there */
+  /* Every hover is this soft grey, on the page and in containers: the page's own grey made controls look see-through */
+  --control-hover: var(--hover-in); --glass-hover: var(--hover-in);
 }
-:root[data-theme="dark"] { --field-line-in: color-mix(in srgb, var(--mat-tone) 22%, var(--app-panel)); --hover-in: color-mix(in srgb, var(--mat-tone) 16%, var(--app-panel)); }
+:root[data-theme="dark"] { --field-line-in: color-mix(in srgb, var(--mat-tone) 22%, var(--app-panel)); --hover-in: color-mix(in srgb, var(--mat-tone) 16%, var(--app-panel)); --control-hover: var(--hover-in); --glass-hover: var(--hover-in); }
 
 /* Sizes: buttons 40 (lg 44, sm 32), fields 40, choice chips 40, filter tags 32, tags 24 */
 :root:root:root:root:root :is([data-slot="input"], [data-slot="input-group"], [data-slot="select-trigger"][data-size="default"]) { height: 2.5rem !important; }
@@ -1999,12 +2000,12 @@ body:has(.auth-shell) .atmosphere { display: none; }
 /* …on the page itself, lifted like everything that sits on it */
 :root:root:root:root:root :is(
   .group\/button:is([data-variant="outline"], [data-variant="secondary"]), [data-slot="input"], [data-slot="textarea"], [data-slot="input-group"], [data-slot="select-trigger"], .category-bubble, [data-slot="toggle-group-item"][data-shape="tile"], .glass-control
-):not(:is(.shop-bar, .product-info, .solid-panel, .glass-panel, .product-grid, .settings-list, .form-panel, .home-hero, [data-slot="card"], [data-slot="alert"], [data-slot="empty"],
+):not(:is(.shop-bar, .product-info, .solid-panel, .glass-panel, .product-grid, .settings-list, .form-panel, .profile-bar, .home-hero, [data-slot="card"], [data-slot="alert"], [data-slot="empty"],
   [data-slot="sheet-content"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="drawer-content"], [data-slot="popover-content"], .glass-menu, .garment-image, .product-image, .action-bar, nav.glass) *) {
   box-shadow: inset 0 0 0 1px var(--field-line), var(--surface-lift) !important;
 }
 /* …inside a white container: still white, with the stroke one step deeper than the page so it shows on white */
-:root:root:root:root:root:root :is(.solid-panel, .glass-panel, .settings-list, .form-panel, .product-info, [data-slot="card"]:not([data-variant="product"]), [data-slot="sheet-content"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="drawer-content"], [data-slot="popover-content"])
+:root:root:root:root:root:root :is(.solid-panel, .glass-panel, .settings-list, .form-panel, .profile-bar, .product-info, [data-slot="card"]:not([data-variant="product"]), [data-slot="sheet-content"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="drawer-content"], [data-slot="popover-content"])
   :is([data-slot="input"], [data-slot="textarea"], [data-slot="input-group"], [data-slot="select-trigger"], [data-slot="toggle-group-item"][data-shape="tile"], .category-bubble, .glass-control, .group\/button:is([data-variant="outline"], [data-variant="secondary"])) {
   background-color: var(--app-panel) !important; box-shadow: inset 0 0 0 1px var(--field-line-in) !important;
 }
@@ -2020,11 +2021,28 @@ body:has(.auth-shell) .atmosphere { display: none; }
 :root:root:root:root:root :is(
   .group\/button:is([data-variant="outline"], [data-variant="secondary"], [data-variant="ghost"]), [data-slot="input"], [data-slot="textarea"], [data-slot="input-group"], [data-slot="select-trigger"],
   .category-bubble, [data-slot="toggle-group-item"]
-):hover:not(:disabled, :focus-visible, :focus-within, [data-popup-open], [aria-pressed="true"], [data-pressed], [aria-current]:not([aria-current="false"])) { background-color: var(--app-grey) !important; }
-:root:root:root:root:root :is(.solid-panel, .glass-panel, .settings-list, .form-panel, .shop-bar, [data-slot="card"]:not([data-variant="product"]), [data-slot="sheet-content"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="drawer-content"], [data-slot="popover-content"])
+):hover:not(:disabled, :focus-visible, :focus-within, [data-popup-open], [aria-pressed="true"], [data-pressed], [aria-current]:not([aria-current="false"])) { background-color: var(--hover-in) !important; }
+:root:root:root:root:root :is(.solid-panel, .glass-panel, .settings-list, .form-panel, .profile-bar, .shop-bar, [data-slot="card"]:not([data-variant="product"]), [data-slot="sheet-content"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="drawer-content"], [data-slot="popover-content"])
   :is(.group\/button:is([data-variant="outline"], [data-variant="secondary"], [data-variant="ghost"]), [data-slot="input"], [data-slot="textarea"], [data-slot="input-group"], [data-slot="select-trigger"], [data-slot="toggle-group-item"]):hover:not(:disabled, :focus-visible, :focus-within, [data-popup-open], [aria-pressed="true"], [data-pressed], [aria-current]:not([aria-current="false"])) {
   background-color: var(--hover-in) !important;
 }
+
+/* Hover, wherever the control is: the same soft grey a search field gets in its bar. Never the page's own grey,
+   which made a control on the page look see-through. A control on the page keeps its lift while you point at it. */
+:root:root:root:root:root:root:root :is(
+  .group\/button:is([data-variant="outline"], [data-variant="secondary"]), [data-slot="input"], [data-slot="textarea"], [data-slot="input-group"], [data-slot="select-trigger"],
+  .category-bubble, [data-slot="toggle-group-item"][data-shape="tile"], .glass-control
+):hover:not(:disabled, :focus-visible, :focus-within, [data-popup-open], [aria-pressed="true"], [data-pressed], [aria-current]:not([aria-current="false"])) {
+  background-color: var(--hover-in) !important; box-shadow: inset 0 0 0 1px var(--field-line-in) !important;
+}
+:root:root:root:root:root:root:root :is(
+  .group\/button:is([data-variant="outline"], [data-variant="secondary"]), [data-slot="input"], [data-slot="textarea"], [data-slot="input-group"], [data-slot="select-trigger"], .category-bubble, [data-slot="toggle-group-item"][data-shape="tile"], .glass-control
+):hover:not(:disabled, :focus-visible, :focus-within, [data-popup-open], [aria-pressed="true"], [data-pressed], [aria-current]:not([aria-current="false"])):not(:is(.shop-bar, .product-info, .solid-panel, .glass-panel, .product-grid, .settings-list, .form-panel, .profile-bar, .home-hero, [data-slot="card"], [data-slot="alert"], [data-slot="empty"],
+  [data-slot="sheet-content"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="drawer-content"], [data-slot="popover-content"], .glass-menu, .garment-image, .product-image, .action-bar, nav.glass) *) {
+  box-shadow: inset 0 0 0 1px var(--field-line-in), var(--surface-lift) !important;
+}
+/* A ghost button on the page has no fill of its own, so its hover is the same soft grey, never the page's */
+:root:root:root:root:root:root:root .group\/button[data-variant="ghost"]:hover:not(:disabled, [aria-pressed="true"], [aria-current]:not([aria-current="false"])) { background-color: var(--hover-in) !important; }
 
 /* Typing or open: white, a crisp ink edge and a soft halo, wherever the field is */
 :root:root:root:root:root :is([data-slot="input"], [data-slot="textarea"]):focus-visible,
@@ -2055,7 +2073,7 @@ body:has(.auth-shell) .atmosphere { display: none; }
 :root:root:root:root:root :is([data-slot="badge"]:not([data-status]):not([data-variant="outline"]), [data-slot="badge"][data-status="neutral"], .pill) { background-color: var(--app-grey) !important; color: var(--foreground) !important; box-shadow: none !important; border: 0 !important; }
 :root:root:root:root:root [data-slot="badge"][data-status="neutral"] { color: var(--muted-foreground) !important; }
 /* …a tag straight on the page is white instead, so it doesn't sink into it */
-:root:root:root:root:root :is([data-slot="badge"]:not([data-status]):not([data-variant="outline"]), [data-slot="badge"][data-status="neutral"], .pill):not(:is(.solid-panel, .glass-panel, .product-grid, .settings-list, .form-panel, .product-info, .home-hero, [data-slot="card"], [data-slot="sheet-content"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="drawer-content"], [data-slot="popover-content"], .shop-bar) *) { background-color: var(--app-panel) !important; }
+:root:root:root:root:root :is([data-slot="badge"]:not([data-status]):not([data-variant="outline"]), [data-slot="badge"][data-status="neutral"], .pill):not(:is(.solid-panel, .glass-panel, .product-grid, .settings-list, .form-panel, .profile-bar, .product-info, .home-hero, [data-slot="card"], [data-slot="sheet-content"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="drawer-content"], [data-slot="popover-content"], .shop-bar) *) { background-color: var(--app-panel) !important; }
 
 /* A container you fill in and save (FormPanel): white, a real title, the fields, Save at the bottom right */
 .form-panel { display: flex; flex-direction: column; gap: 1.5rem; padding: 1rem; border-radius: var(--radius); background-color: var(--app-panel); box-shadow: var(--surface-lift); }
@@ -2074,3 +2092,23 @@ body:has(.auth-shell) .atmosphere { display: none; }
 :root:root:root:root:root .container-head { min-height: 3.25rem; padding: 1rem 1rem 0.5rem; }
 :root:root:root:root:root .panel-row { padding-inline: 0.25rem; }
 :root:root:root:root:root .panel-row.press-row { padding-inline: 0.5rem; margin-inline: -0.25rem; width: calc(100% + 0.5rem); }
+
+/* The shop's sort and filters, free on the page: room around them so the fields' soft lift isn't cut off where the column scrolls */
+.shop-filters-scroll { margin: -1rem; padding: 1rem; }
+
+/* A settings section: the title, then rows with a fine line between them */
+:root .settings-section { gap: 0.5rem; }
+.settings-rows { display: flex; flex-direction: column; }
+.settings-row { display: flex; min-height: 3.5rem; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 0.5rem; }
+.settings-row + .settings-row { border-top: 1px solid var(--field-line-in); }
+.settings-link { border-radius: var(--control-radius); margin-inline: -0.5rem; padding-inline: 0.5rem; transition: background-color .15s ease; }
+.settings-link:hover { background-color: var(--hover-in); }
+.settings-control { display: flex; flex-shrink: 0; align-items: center; justify-content: flex-end; gap: 0.5rem; }
+/* Every button and dropdown in a settings row is one width, so they line up down the page */
+.settings-control > :is(button, a, [data-slot="select-trigger"]):not([role="switch"]) { width: 10.5rem; }
+/* The (i) beside a label: small to look at, a full 44px to tap */
+.info-tip { position: relative; }
+.info-tip::after { content: ""; position: absolute; inset: -0.75rem; }
+/* Your card at the top of You: photo, name and email, and the ways onward */
+.profile-bar { display: flex; flex-direction: column; align-items: stretch; gap: 1rem; padding: 1rem; border-radius: var(--radius); background-color: var(--app-panel); box-shadow: var(--surface-lift); }
+@media (min-width: 640px) { .profile-bar { flex-direction: row; align-items: center; justify-content: space-between; padding: 1.25rem; } }

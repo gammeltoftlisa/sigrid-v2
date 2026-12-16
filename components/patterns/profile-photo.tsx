@@ -92,7 +92,7 @@ function PhotoFramer({ photo, frame, onChange }: { photo: ImageBitmap; frame: Ph
  * hover and keyboard focus, and stays as a small badge on touch screens. A photo dragged from Finder or Photos can land
  * anywhere on the page. Children sit below the picture.
  */
-export function ProfilePhoto({ children }: { children?: React.ReactNode }) {
+export function ProfilePhoto({ children, className }: { children?: React.ReactNode; className?: string }) {
   const avatar = useAvatar()
   const input = useRef<HTMLInputElement>(null)
   const [open, setOpen] = useState(false)
@@ -199,7 +199,7 @@ export function ProfilePhoto({ children }: { children?: React.ReactNode }) {
         type="button"
         onClick={() => setOpen(true)}
         aria-label={avatar ? 'Change profile picture' : 'Add a profile picture'}
-        className={cn('group/photo relative mx-auto w-full max-w-sm shrink-0 rounded-full', dragging && !open && 'outline-2 outline-offset-4 outline-foreground')}
+        className={cn('group/photo relative mx-auto w-full max-w-sm shrink-0 rounded-full', dragging && !open && 'outline-2 outline-offset-4 outline-foreground', className)}
       >
         <UserAvatar className="aspect-square size-auto w-full [&_svg]:stroke-1 [&_svg]:text-muted-foreground" />
         <span
@@ -209,10 +209,10 @@ export function ProfilePhoto({ children }: { children?: React.ReactNode }) {
             dragging && !open && 'opacity-100',
           )}
         >
-          <IconCamera className="size-8" />
+          <IconCamera className="size-1/3 max-h-8 max-w-8" />
         </span>
         {/* Touch screens have no hover, so a small camera says the picture can be tapped */}
-        <span aria-hidden className="glass-chip absolute right-0 bottom-0 hidden size-8 items-center justify-center rounded-full pointer-coarse:flex">
+        <span aria-hidden className="glass-chip absolute -right-1 -bottom-1 hidden size-7 items-center justify-center rounded-full pointer-coarse:flex">
           <IconCamera className="size-4" />
         </span>
       </button>

@@ -3,7 +3,6 @@
 import { IconAdjustmentsHorizontal } from '@tabler/icons-react'
 
 import { Button } from '@/components/ui/button'
-import { Panel } from '@/components/patterns/panel'
 import { PageBreadcrumbs, type Crumb } from '@/components/patterns/page-breadcrumbs'
 import { PageContainer } from '@/components/patterns/page-header'
 import { PanelSheet } from '@/components/patterns/panel-sheet'
@@ -73,9 +72,17 @@ export function ShopLayout({
         {panel ? (
           <div className="grid-12">
             <div className="col-side shop-side hidden flex-col lg:flex">
-              <Panel glass label={panelLabel} meta={panelMeta} action={panelAction} className="min-h-0" bodyClassName="overflow-y-auto">
-                {panel}
-              </Panel>
+              {/* Sort and filters lie free on the page, beside the products: no container around them */}
+              <section aria-label={panelLabel} className="shop-filters-free flex min-h-0 flex-col gap-3">
+                <header className="flex items-center justify-between gap-3 px-1">
+                  <h2 className="eyebrow text-muted-foreground">{panelLabel}</h2>
+                  <div className="flex items-center gap-3">
+                    {panelMeta !== undefined && <span className="text-xs font-medium text-muted-foreground tabular-nums">{panelMeta}</span>}
+                    {panelAction}
+                  </div>
+                </header>
+                <div className="shop-filters-scroll flex min-h-0 flex-col gap-2 overflow-y-auto">{panel}</div>
+              </section>
             </div>
             <div className="col-main flex min-w-0 flex-col">{children}</div>
           </div>

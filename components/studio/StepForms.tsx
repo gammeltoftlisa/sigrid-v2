@@ -1,6 +1,7 @@
 'use client'
 
-import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
+import { Field, FieldLabel } from '@/components/ui/field'
+import { LabelWithTip } from '@/components/patterns/info-tip'
 import { ChipGroup } from '@/components/patterns/chip-group'
 import { allSizes } from '@/lib/sizes'
 import {
@@ -20,9 +21,10 @@ type Props = { pattern: StudioPattern; onChange: (patch: Partial<StudioPattern>)
 function Chips<T extends string>({ label, hint, ...props }: { label: string; hint?: string } & React.ComponentProps<typeof ChipGroup<T>>) {
   return (
     <Field>
-      <FieldLabel>{label}</FieldLabel>
+      <FieldLabel>
+        <LabelWithTip tip={hint}>{label}</LabelWithTip>
+      </FieldLabel>
       <ChipGroup<T> label={label} {...props} />
-      {hint && <FieldDescription>{hint}</FieldDescription>}
     </Field>
   )
 }
@@ -67,10 +69,11 @@ export function SizesForm({ pattern, onChange }: Props) {
       />
       {sizes.length > 0 && (
         <Field>
-          <FieldLabel>Size chart</FieldLabel>
-          <FieldDescription>
-            The body measurements each size is made for. They start as Sigrid’s standard sizes; change any that differ in your pattern.
-          </FieldDescription>
+          <FieldLabel>
+            <LabelWithTip tip="The body measurements each size is made for. They start as Sigrid’s standard sizes; change any that differ in your pattern.">
+              Size chart
+            </LabelWithTip>
+          </FieldLabel>
           <SizeTable
             label="Size chart"
             sizes={sizes}
@@ -87,8 +90,9 @@ export function SizesForm({ pattern, onChange }: Props) {
       )}
       {sizes.length > 0 && (
         <Field>
-          <FieldLabel>Fabric per size</FieldLabel>
-          <FieldDescription>Metres of 140–150 cm wide fabric for each size, with a little extra for shrinking.</FieldDescription>
+          <FieldLabel>
+            <LabelWithTip tip="Metres of 140–150 cm wide fabric for each size, with a little extra for shrinking.">Fabric per size</LabelWithTip>
+          </FieldLabel>
           <SizeTable
             label="Fabric per size"
             sizes={sizes}

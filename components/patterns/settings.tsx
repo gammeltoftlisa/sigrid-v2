@@ -1,64 +1,44 @@
 import Link from 'next/link'
 import { IconChevronRight } from '@tabler/icons-react'
-import { cn } from 'cn'
 
-import { Stipple } from './product-grid'
+import { InfoTip } from './info-tip'
 
 /**
- * One container of settings, with a stroke between groups instead of a box around each. A page with
- * different kinds of settings has one for each kind. It holds controls, so it's glass; pass `solid` when it's
- * only there to read or to link onward. Put an optional header, then SettingsGroups, inside.
+ * Settings, in the same container language as every form on Sigrid (FormPanel): a white container with a real title,
+ * then one setting per row. A settings page puts its sections side by side in `settings-grid`.
  */
-export function SettingsList({ solid = false, children, className }: { solid?: boolean; children: React.ReactNode; className?: string }) {
-  if (solid) {
-    return (
-      <div className={cn('product-grid solid-panel settings-list rounded-(--radius)', className)}>
-        <Stipple />
-        {children}
-      </div>
-    )
-  }
-  return <div className={cn('glass-panel settings-list rounded-(--radius) border', className)}>{children}</div>
-}
-
-/** A labelled group of settings: the label on the left from `md`, its rows beside it. */
-export function SettingsGroup({ label, children }: { label: string; children: React.ReactNode }) {
+export function SettingsSection({ title, children }: { title: string; children: React.ReactNode }) {
+  const id = `settings-${title.toLowerCase().replace(/\W+/g, '-')}`
   return (
-    <section className="settings-group">
-      <h2 className="title-md">{label}</h2>
-      <div className="flex min-w-0 flex-col gap-6">{children}</div>
+    <section className="form-panel settings-section" aria-labelledby={id}>
+      <h2 id={id} className="title-md">{title}</h2>
+      <div className="settings-rows">{children}</div>
     </section>
   )
 }
 
-/** One setting: what it is on the left, its control on the right. Wraps under the text on phones. */
-export function SettingsRow({
-  title,
-  description,
-  children,
-}: {
-  title: React.ReactNode
-  description?: React.ReactNode
-  /** The control, usually one button, select or switch */
-  children?: React.ReactNode
-}) {
+/**
+ * One setting: its name with an (i) that explains it, and its control at the end. Every button and dropdown in a row
+ * is the same width, so they line up down the page. Never text under the name: it goes in `tip`.
+ */
+export function SettingsRow({ title, tip, children }: { title: string; tip?: React.ReactNode; children?: React.ReactNode }) {
   return (
-    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
-      <div className="flex min-w-0 flex-col gap-1">
+    <div className="settings-row">
+      <div className="flex min-w-0 items-center gap-1.5">
         <h3 className="text-sm font-medium">{title}</h3>
-        {description && <p className="text-xs text-muted-foreground">{description}</p>}
+        {tip && <InfoTip label={`About ${title.toLowerCase()}`}>{tip}</InfoTip>}
       </div>
-      {children && <div className="flex shrink-0 flex-wrap items-center gap-2">{children}</div>}
+      {children && <div className="settings-control">{children}</div>}
     </div>
   )
 }
 
-/** Pages to go to from a group, as plain rows with a chevron. Tall enough to tap on a phone. */
+/** Pages to go to, as the same rows with a chevron at the end */
 export function SettingsLinks({ label, links }: { label: string; links: { href: string; label: string }[] }) {
   return (
-    <nav aria-label={label} className="-my-3 flex flex-col">
+    <nav aria-label={label} className="contents">
       {links.map((l) => (
-        <Link key={l.href} href={l.href} className="group/row flex min-h-11 items-center justify-between gap-4 text-sm font-medium outline-none">
+        <Link key={l.href} href={l.href} className="settings-row settings-link group/row text-sm font-medium outline-none">
           {l.label}
           <IconChevronRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover/row:translate-x-0.5" aria-hidden />
         </Link>

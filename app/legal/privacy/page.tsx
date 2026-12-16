@@ -10,7 +10,7 @@ export const metadata = { title: 'Privacy policy' }
 
 // Keep in step with lib/account-data.ts (retention) and db/migrations
 const keeping = [
-  { what: 'Your account (email, login, account type)', how: 'Until you delete your account' },
+  { what: 'Your account (email, login, name, preferences)', how: 'Until you delete your account' },
   { what: 'Your sewing (projects, progress, size, the days you sewed)', how: 'Until you delete it, or 24 months after you last used Sigrid' },
   { what: 'Your answers to consent questions, with when you gave them', how: 'Until you delete your account' },
   { what: 'Purchases (which pattern, when, and that it was paid)', how: '7 years after the purchase year, as Swedish bookkeeping law requires, also if you delete your account' },
@@ -34,7 +34,7 @@ export default function PrivacyPage() {
       <LegalSection title="What we collect, and why">
         <ul>
           <li>
-            <strong>Your account.</strong> Your email address, login details, sign-in sessions and account type (sewer or pattern maker). Needed to give you
+            <strong>Your account.</strong> Your email address, login details, sign-in sessions, your name, and preferences you choose, like your sewing experience. Needed to give you
             the account you asked for (GDPR art. 6.1 b).
           </li>
           <li>
@@ -151,7 +151,7 @@ export default function PrivacyPage() {
             <strong>Withdraw consent:</strong> Settings → Privacy. Saying no is as easy as saying yes, and doesn’t affect anything else.
           </li>
           <li>
-            <strong>Correct it, restrict it or object:</strong> change your size and account type in Settings, or write to {business.email}.
+            <strong>Correct it, restrict it or object:</strong> change your name, size and experience in Settings, or write to {business.email}.
           </li>
         </ul>
         <p>

@@ -1,10 +1,9 @@
 'use client'
 
 import { use, useState } from 'react'
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { cn } from 'cn'
-import { IconAdjustmentsHorizontal, IconArrowRight, IconZoomQuestion } from '@tabler/icons-react'
+import { IconAdjustmentsHorizontal, IconZoomQuestion } from '@tabler/icons-react'
 
 import { Button } from '@/components/ui/button'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
@@ -24,7 +23,7 @@ import { CategoryBubble } from '@/components/patterns/category-bubble'
 import { useMounted } from '@/hooks/use-mounted'
 import { catalogGarments, creators, getGuideOutline, getPatternsByCreator } from '@/lib/data'
 import { listPublishedGarments } from '@/lib/published'
-import { exploreHref, patternTypes, subOf, typeBySlug } from '@/lib/pattern-types'
+import { allPatternsIcon, exploreHref, kindBySlug, kindOf, patternKinds } from '@/lib/pattern-types'
 import type { Difficulty, Garment } from '@/lib/types'
 
 const views = ['Patterns', 'Makers'] as const
@@ -40,19 +39,18 @@ const levels: { value: Difficulty | 'All'; label: string }[] = [
 const makerOf = (garment: Garment) => creators.find((c) => c.id === garment.creatorId)
 
 /**
- * Everything there is to discover, laid out like the Shop: one bar that stays at the top with the switch between
- * patterns and makers, the search and the dropdowns. On phones the dropdowns open in a sheet from a Filters button,
- * and the switch sits just under the bar.
+ * Everything there is to discover, laid out like a clothes shop: one bar that stays at the top with the switch between
+ * patterns and makers, the search and the level; under it a bubble for each kind of garment (Tops, Blouses, Skirts,
+ * Trousers…), then the patterns. On phones the level opens in a sheet from a Filters button.
  */
-export default function ExplorePage({ searchParams }: { searchParams: Promise<{ view?: string; type?: string; sub?: string }> }) {
+export default function ExplorePage({ searchParams }: { searchParams: Promise<{ view?: string; type?: string }> }) {
   const params = use(searchParams)
   const router = useRouter()
   // In the link, so coming back from a maker lands on Makers again
   const view: View = params.view === 'makers' ? 'Makers' : 'Patterns'
   const setView = (next: View) => router.replace(next === 'Makers' ? '/explore?view=makers' : '/explore', { scroll: false })
-  // Where you are, like the shop: Explore → a type (Tops) → a kind (Short sleeves). Each is its own page
-  const type = view === 'Patterns' ? typeBySlug(params.type) : undefined
-  const sub = type?.subs.find((x) => x.slug === params.sub)
+  // Which kind of garment you're looking at (Skirts), in the link so back and sharing work
+  const kind = view === 'Patterns' ? kindBySlug(params.type) : undefined
 
   // What's typed drives the suggestions; what's searched (Enter, or See all) drives the grid
   const [search, setSearch] = useState('')
@@ -74,19 +72,13 @@ export default function ExplorePage({ searchParams }: { searchParams: Promise<{ 
   const hasGuide = (g: Garment) => !!getGuideOutline(g.id)?.steps.length
   // What can be sewn today comes first
   const everything = [...yours, ...catalogGarments.filter(hasGuide), ...catalogGarments.filter((g) => !hasGuide(g))]
-  const types = patternTypes.filter((t) => everything.some((g) => g.category === t.category))
-  const ofType = type ? everything.filter((g) => g.category === type.category) : everything
-  // The kinds inside the type you're in that have at least one pattern
-  const subs = type ? type.subs.filter((x) => ofType.some((g) => subOf(g)?.slug === x.slug)) : []
-
-  // The way in: one row per type and no filters, like the shop's own front page. Filters come once you're in a type or a search
-  const canFilter = !!type || !!query
-  const front = view === 'Patterns' && !canFilter
-  const patterns = ofType.filter((g) => {
-    if (sub && subOf(g)?.slug !== sub.slug) return false
-    if (canFilter && level !== 'All' && g.difficulty !== level) return false
+  // Only the kinds there are patterns for get a bubble
+  const kinds = patternKinds.filter((k) => everything.some((g) => kindOf(g).slug === k.slug))
+  const patterns = everything.filter((g) => {
+    if (kind && kindOf(g).slug !== kind.slug) return false
+    if (level !== 'All' && g.difficulty !== level) return false
     const maker = makerOf(g)
-    return has(g.name, maker?.handle, maker?.name, g.category, g.difficulty)
+    return has(g.name, maker?.handle, maker?.name, kindOf(g).name, g.difficulty)
   })
   const makers = creators.filter((c) => has(c.name, c.handle, c.bio))
 
@@ -97,7 +89,7 @@ export default function ExplorePage({ searchParams }: { searchParams: Promise<{ 
         {
           label: 'Patterns',
           items: everything
-            .filter((g) => typed(g.name, makerOf(g)?.handle, makerOf(g)?.name, g.category, g.difficulty))
+            .filter((g) => typed(g.name, makerOf(g)?.handle, makerOf(g)?.name, kindOf(g).name, g.difficulty))
             .slice(0, 5)
             .map((g) => ({
               id: g.id,
@@ -126,7 +118,7 @@ export default function ExplorePage({ searchParams }: { searchParams: Promise<{ 
       ]
     : []
 
-  const filtering = !!query || (canFilter && level !== 'All')
+  const filtering = !!query || level !== 'All'
   const clearFilters = () => {
     setSearch('')
     setApplied('')
@@ -139,25 +131,17 @@ export default function ExplorePage({ searchParams }: { searchParams: Promise<{ 
   const otherView: View = view === 'Patterns' ? 'Makers' : 'Patterns'
   const otherCount = view === 'Patterns' ? makers.length : patterns.length
 
-  // The bubbles under the bar, exactly like the shop's: the types on the way in; inside a type, "All tops" and its kinds
-  const typeBubbles = (
-    <CategoryRow label="Types">
-      {type ? (
-        <>
-          <CategoryBubble href={exploreHref(type)} active={!sub} icon={type.icon}>All {type.category.toLowerCase()}</CategoryBubble>
-          {subs.map((x) => (
-            <CategoryBubble key={x.slug} href={exploreHref(type, x)} active={x.slug === sub?.slug} icon={x.icon}>{x.name}</CategoryBubble>
-          ))}
-        </>
-      ) : (
-        types.map((t) => (
-          <CategoryBubble key={t.slug} href={exploreHref(t)} icon={t.icon}>{t.category}</CategoryBubble>
-        ))
-      )}
+  // The bubbles under the bar, like the shop's: All patterns, then one per kind of garment
+  const kindBubbles = (
+    <CategoryRow label="Kinds of garment">
+      <CategoryBubble href={exploreHref()} active={!kind} icon={allPatternsIcon}>All patterns</CategoryBubble>
+      {kinds.map((k) => (
+        <CategoryBubble key={k.slug} href={exploreHref(k)} active={k.slug === kind?.slug} icon={k.icon}>{k.name}</CategoryBubble>
+      ))}
     </CategoryRow>
   )
-  const breadcrumbs = type
-    ? [{ label: 'Explore', href: '/explore' }, ...(sub ? [{ label: type.category, href: exploreHref(type) }, { label: sub.name }] : [{ label: type.category }])]
+  const breadcrumbs = kind
+    ? [{ label: 'Explore', href: '/explore' }, { label: kind.name }]
     : query
       ? [{ label: 'Explore', href: '/explore' }, { label: `“${query}”` }]
       : undefined
@@ -190,7 +174,7 @@ export default function ExplorePage({ searchParams }: { searchParams: Promise<{ 
 
   return (
     <ShopLayout
-      title={sub?.name ?? type?.category ?? 'Explore'}
+      title={kind?.name ?? 'Explore'}
       breadcrumbs={breadcrumbs}
       lead={<div className="hidden shrink-0 md:block">{viewSwitch}</div>}
       search={
@@ -204,7 +188,7 @@ export default function ExplorePage({ searchParams }: { searchParams: Promise<{ 
         />
       }
       actions={
-        view === 'Patterns' && canFilter && (
+        view === 'Patterns' && (
           <>
             <div className="hidden items-center gap-2 md:flex">
               {levelSelect('w-40')}
@@ -218,43 +202,21 @@ export default function ExplorePage({ searchParams }: { searchParams: Promise<{ 
       }
       nav={
         <>
-        <div className={cn('flex flex-wrap items-center gap-2', !filtering && 'md:hidden', type && !filtering && 'hidden')}>
-          {!type && <div className="md:hidden">{viewSwitch}</div>}
+        <div className={cn('flex flex-wrap items-center gap-2', !filtering && 'md:hidden')}>
+          <div className="md:hidden">{viewSwitch}</div>
           {filtering && (
             <Button variant="ghost" size="sm" className="ml-auto" onClick={clearFilters}>
               Clear search and filters
             </Button>
           )}
         </div>
-        {view === 'Patterns' && typeBubbles}
+        {view === 'Patterns' && kindBubbles}
         </>
       }
     >
       <div className="flex flex-col gap-3">
         <KeepHeight>
-          {front ? (
-            <div className="flex flex-col gap-8">
-              {types.map((t) => {
-                const row = everything.filter((g) => g.category === t.category)
-                return (
-                  <section key={t.slug} aria-labelledby={`explore-row-${t.slug}`} className="flex flex-col gap-3">
-                    <div className="flex items-center justify-between gap-4 px-1">
-                      <h2 id={`explore-row-${t.slug}`} className="page-section-title">{t.category}</h2>
-                      <Button variant="ghost" size="sm" nativeButton={false} className="shrink-0" render={<Link href={exploreHref(t)} scroll={false} aria-label={`Show all ${t.category.toLowerCase()}, ${row.length} patterns`} />}>
-                        Show all
-                        <IconArrowRight data-icon="inline-end" aria-hidden />
-                      </Button>
-                    </div>
-                    <ProductGrid>
-                      <CategoryRow label={t.category} products>
-                        {row.slice(0, 12).map(card)}
-                      </CategoryRow>
-                    </ProductGrid>
-                  </section>
-                )
-              })}
-            </div>
-          ) : (view === 'Patterns' ? patterns.length : makers.length) === 0 ? (
+          {(view === 'Patterns' ? patterns.length : makers.length) === 0 ? (
             <Empty className="border">
               <EmptyHeader>
                 <EmptyMedia variant="icon">

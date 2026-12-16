@@ -5,21 +5,19 @@ import { useClerk, useUser } from '@clerk/nextjs'
 import { toast } from 'sonner'
 
 import { Button } from '@/components/ui/button'
-import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
+import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
-import { CategoryTabs } from '@/components/patterns/category-tabs'
-import { ChipGroup } from '@/components/patterns/chip-group'
 import { FormPanel } from '@/components/patterns/form-panel'
-import { SizePicker } from '@/components/patterns/size-picker'
-import { accountTypes, useAccountType, type AccountType } from '@/hooks/use-account-type'
+import { LabelWithTip } from '@/components/patterns/info-tip'
 import { experienceLevels, useExperience } from '@/hooks/use-experience'
 import { useMounted } from '@/hooks/use-mounted'
-import { allSizes, loadSavedSize, saveSize } from '@/lib/sizes'
+import { allSizes, loadSavedSize, saveSize, sizeLabel } from '@/lib/sizes'
 import type { Difficulty, StandardSize } from '@/lib/types'
 
 /**
- * Your details on You: your name, and your email. The name saves with the container's Save; the email changes
+ * Your details, in Settings: your name, and your email. The name saves with the container's Save; the email changes
  * through Clerk, because a new address has to be confirmed with a code first.
  */
 export function YourDetails() {
@@ -57,7 +55,7 @@ export function YourDetails() {
   }
 
   return (
-    <FormPanel title="Your details" description="How you’re named on Sigrid and where your receipts go." dirty={dirty} saving={saving} onSave={save}>
+    <FormPanel title="Your details" dirty={dirty} saving={saving} onSave={save}>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field>
           <FieldLabel htmlFor="first-name">First name</FieldLabel>
@@ -69,84 +67,90 @@ export function YourDetails() {
         </Field>
       </div>
       <Field>
-        <FieldLabel htmlFor="email">Email</FieldLabel>
+        <FieldLabel htmlFor="email">
+          <LabelWithTip tip="Where your receipts go. A new address is confirmed with a code first."><span id="email-label">Email</span></LabelWithTip>
+        </FieldLabel>
         <div className="flex gap-2">
-          <Input id="email" type="email" value={user.primaryEmailAddress?.emailAddress ?? ''} readOnly className="min-w-0 flex-1" />
+          <Input id="email" aria-labelledby="email-label" type="email" value={user.primaryEmailAddress?.emailAddress ?? ''} readOnly className="min-w-0 flex-1" />
           <Button type="button" variant="outline" onClick={() => openUserProfile()}>Change</Button>
         </div>
-        <FieldDescription>A new address is confirmed with a code first.</FieldDescription>
       </Field>
     </FormPanel>
   )
 }
 
-const typeByLabel = Object.fromEntries((Object.keys(accountTypes) as AccountType[]).map((t) => [accountTypes[t].label, t])) as Record<string, AccountType>
+const sizeOptions = allSizes.map((s) => ({ value: s, label: sizeLabel(s) }))
+const levelOptions = experienceLevels.map((l) => ({ value: l.value, label: l.value }))
 
 /**
- * You as a sewer: whether you also sell patterns, your size, and how much you've sewn. Picking changes nothing until
- * Save; then the account type and experience go to the account, the size to your sewing.
+ * You as a sewer, in Settings: your size and how much you've sewn. Picking changes nothing until Save; then the
+ * size goes to your sewing and the experience to your account.
  */
 export function SewingProfile() {
   const mounted = useMounted()
   const { user } = useUser()
-  const { type, ready } = useAccountType()
   const { level } = useExperience()
   const savedSize = mounted ? loadSavedSize() : null
 
-  const [draftType, setDraftType] = useState<AccountType | null>(null)
   const [draftSize, setDraftSize] = useState<StandardSize | null>(null)
   const [draftLevel, setDraftLevel] = useState<Difficulty | null>(null)
   const [saving, setSaving] = useState(false)
 
-  const shownType = draftType ?? type
   const shownSize = draftSize ?? savedSize
   const shownLevel = draftLevel ?? level
-  const dirty = (draftType !== null && draftType !== type) || (draftSize !== null && draftSize !== savedSize) || (draftLevel !== null && draftLevel !== level)
+  const dirty = (draftSize !== null && draftSize !== savedSize) || (draftLevel !== null && draftLevel !== level)
 
   const save = async () => {
     setSaving(true)
     try {
-      if (user && ((draftType && draftType !== type) || (draftLevel && draftLevel !== level))) {
-        await user.update({ unsafeMetadata: { ...user.unsafeMetadata, accountType: shownType, ...(shownLevel ? { experience: shownLevel } : {}) } })
+      if (user && draftLevel && draftLevel !== level) {
+        await user.update({ unsafeMetadata: { ...user.unsafeMetadata, experience: draftLevel } })
       }
       if (draftSize && draftSize !== savedSize) saveSize(draftSize)
-      setDraftType(null)
       setDraftSize(null)
       setDraftLevel(null)
       toast.success('Saved.')
     } catch {
-      toast.error('Couldn’t save, so your sewing profile is unchanged. This is usually a connection problem.', { action: { label: 'Try again', onClick: () => void save() } })
+      toast.error('Couldn’t save, so your sewing details are unchanged. This is usually a connection problem.', { action: { label: 'Try again', onClick: () => void save() } })
     } finally {
       setSaving(false)
     }
   }
 
   return (
-    <FormPanel title="Sewing profile" description="Helps Sigrid start each pattern the right way for you." dirty={dirty} saving={saving} onSave={save}>
-      <Field>
-        <FieldLabel>Account type</FieldLabel>
-        {ready ? (
-          <CategoryTabs label="Account type" options={Object.keys(typeByLabel)} value={accountTypes[shownType].label} onValueChange={(l) => setDraftType(typeByLabel[l])} />
-        ) : (
-          <Skeleton className="h-10 w-64" />
-        )}
-        <FieldDescription>{shownType === 'maker' ? 'You sell your own patterns, and sew other makers’.' : 'You buy patterns and sew them.'}</FieldDescription>
-      </Field>
-      <Field>
-        <FieldLabel>Size</FieldLabel>
-        <SizePicker sizes={allSizes} value={shownSize} onValueChange={setDraftSize} label="Size" />
-        <FieldDescription>New patterns start in this size.</FieldDescription>
-      </Field>
-      <Field>
-        <FieldLabel>Experience</FieldLabel>
-        <ChipGroup
-          label="Experience"
-          options={experienceLevels.map((l) => ({ value: l.value, label: l.value }))}
-          value={shownLevel ? [shownLevel] : []}
-          onValueChange={(v) => v[0] && setDraftLevel(v[0])}
-        />
-        <FieldDescription>{shownLevel ? experienceLevels.find((l) => l.value === shownLevel)?.detail : 'Home suggests patterns at your level first.'}</FieldDescription>
-      </Field>
+    <FormPanel title="Sewing" dirty={dirty} saving={saving} onSave={save}>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field>
+          <FieldLabel>
+            <LabelWithTip tip="New patterns start in this size. You can choose another for each pattern."><span id="my-size">My size</span></LabelWithTip>
+          </FieldLabel>
+          <Select items={sizeOptions} value={shownSize} onValueChange={(v) => v && setDraftSize(v as StandardSize)}>
+            <SelectTrigger aria-labelledby="my-size" className="w-full">
+              <SelectValue placeholder="Choose a size" />
+            </SelectTrigger>
+            <SelectContent>
+              {sizeOptions.map((o) => (
+                <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Field>
+        <Field>
+          <FieldLabel>
+            <LabelWithTip tip="Home shows patterns at your level first. Nothing is hidden or locked."><span id="my-experience">Experience</span></LabelWithTip>
+          </FieldLabel>
+          <Select items={levelOptions} value={shownLevel} onValueChange={(v) => v && setDraftLevel(v as Difficulty)}>
+            <SelectTrigger aria-labelledby="my-experience" className="w-full">
+              <SelectValue placeholder="Choose a level" />
+            </SelectTrigger>
+            <SelectContent>
+              {levelOptions.map((o) => (
+                <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Field>
+      </div>
     </FormPanel>
   )
 }

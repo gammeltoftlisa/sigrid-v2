@@ -1,46 +1,47 @@
 'use client'
 
 import Link from 'next/link'
-import { IconSettings } from '@tabler/icons-react'
+import { IconRuler2, IconSettings } from '@tabler/icons-react'
 
 import { Button } from '@/components/ui/button'
 import { AccountIdentity } from '@/components/patterns/account-panel'
 import { PageContainer } from '@/components/patterns/page-header'
-import { ProfileHeader } from '@/components/patterns/profile-header'
+import { ProfileBar } from '@/components/patterns/profile-header'
 import { ProfilePhoto } from '@/components/patterns/profile-photo'
-import { SewingProfile, YourDetails } from '@/components/patterns/profile-details'
 import { MadePatterns, OwnedPatterns } from '@/components/patterns/your-patterns'
-import { useAccountType } from '@/hooks/use-account-type'
+import { useMounted } from '@/hooks/use-mounted'
+import { loadPatterns } from '@/lib/studio/patterns'
 
 /**
- * You: who you are and what's yours. No page title: your name is the heading, in your card, as on any profile
- * (the tab already says where you are). Beside the card, on the right, everything about you, editable in place: your name and
- * email, whether you sew or also sell, your size and how much you've sewn. Then what you've made (pattern makers)
- * and the patterns you own. How the app itself behaves (appearance, login, privacy, your data) is in Settings.
+ * You: who you are in one small card (your name is the heading, as on any profile), then what's yours. Nothing to
+ * fill in here: your details, size and everything else you can change are in Settings.
+ * There's no account type: anyone can make patterns, and once you've made one, Made by you shows under your patterns.
  */
 export default function YouPage() {
-  const { type, ready } = useAccountType()
-  const settings = (
-    <Button variant="outline" nativeButton={false} render={<Link href="/profile/settings" />}>
-      <IconSettings data-icon="inline-start" />
-      Settings
-    </Button>
-  )
+  const mounted = useMounted()
+  const hasMade = mounted && loadPatterns().length > 0
 
   return (
     <PageContainer>
-      <div className="grid-12">
-        {/* The same card as a maker's page; Settings sits right under who you are, like Edit profile */}
-        {/* The same card as a maker's page; Settings sits right under who you are */}
-        <ProfileHeader className="col-side" avatar={<ProfilePhoto />} name={<AccountIdentity />} action={settings} />
-
-        {/* Beside the card: everything about you, editable in place, then what's yours */}
-        <div className="col-main flex flex-col gap-3">
-          <YourDetails />
-          <SewingProfile />
-          {ready && type === 'maker' && <MadePatterns />}
-          <OwnedPatterns primary={!(ready && type === 'maker')} />
-        </div>
+      <div className="flex flex-col gap-3">
+        <ProfileBar
+          avatar={<ProfilePhoto className="size-full max-w-none" />}
+          name={<AccountIdentity />}
+          actions={
+            <>
+              <Button variant="outline" nativeButton={false} render={<Link href="/studio" />}>
+                <IconRuler2 data-icon="inline-start" />
+                Pattern studio
+              </Button>
+              <Button variant="outline" nativeButton={false} render={<Link href="/profile/settings" />}>
+                <IconSettings data-icon="inline-start" />
+                Settings
+              </Button>
+            </>
+          }
+        />
+        <OwnedPatterns />
+        {hasMade && <MadePatterns />}
       </div>
     </PageContainer>
   )

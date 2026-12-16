@@ -24,13 +24,13 @@ import { hasGranted, type ConsentKind } from '@/lib/consent'
 
 const SWITCHES: Record<'analytics' | 'marketing', { title: string; description: string; on: string; off: string }> = {
   analytics: {
-    title: 'Measure how I use Sigrid',
+    title: 'Usage statistics',
     description: 'Which pages and features are used, counted without cookies, to make Sigrid better.',
     on: 'Thanks. Sigrid now counts which pages you use.',
     off: 'Done. Nothing is measured any more.',
   },
   marketing: {
-    title: 'Emails about new patterns and offers',
+    title: 'Pattern news by email',
     description: 'Now and then, never shared. Your account emails, like receipts, come either way.',
     on: 'Done. We’ll email you about new patterns and offers.',
     off: 'Done. No more emails about patterns and offers.',
@@ -57,7 +57,7 @@ export function ConsentRow({ kind }: { kind: 'analytics' | 'marketing' }) {
     }
   }
   return (
-    <SettingsRow title={copy.title} description={copy.description}>
+    <SettingsRow title={copy.title} tip={copy.description}>
       <Switch checked={on} disabled={busy || !state} onCheckedChange={(c) => void set(c)} aria-label={copy.title} />
     </SettingsRow>
   )
@@ -91,7 +91,10 @@ export function DownloadDataRow() {
     }
   }
   return (
-    <SettingsRow title="Download my data" description="Everything Sigrid holds about you, as one file you can keep or take elsewhere.">
+    <SettingsRow
+      title="Download my data"
+      tip="Everything Sigrid holds about you, as one file you can keep or take elsewhere. Your projects, progress and size come from your account; your photo and fabric bag from this device."
+    >
       <Button variant="outline" disabled={busy} onClick={download}>
         <IconDownload data-icon="inline-start" />
         {busy ? 'Preparing…' : 'Download'}
@@ -124,12 +127,12 @@ export function DeleteAccountRow() {
   return (
     <SettingsRow
       title="Delete my account"
-      description="Your login, sewing, size, answers and everything on this device. Receipts for patterns you bought are kept 7 years, as Swedish bookkeeping law requires, then deleted."
+      tip="Your login, sewing, size, answers and everything on this device. Receipts for patterns you bought are kept 7 years, as Swedish bookkeeping law requires, then deleted."
     >
       <AlertDialog>
         <AlertDialogTrigger render={<Button variant="destructive" />}>
           <IconTrash data-icon="inline-start" />
-          Delete my account
+          Delete account
         </AlertDialogTrigger>
         <AlertDialogContent>
           <AlertDialogHeader>

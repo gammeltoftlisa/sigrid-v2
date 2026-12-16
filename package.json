@@ -17,6 +17,7 @@
   "dependencies": {
     "@base-ui/react": "^1.9.0",
     "@clerk/nextjs": "^7.9.23",
+    "@hugeicons/core-free-icons": "^4.5.0",
     "@neondatabase/serverless": "^1.2.0",
     "@sentry/nextjs": "^10.78.0",
     "@stripe/react-stripe-js": "^7.0.1",

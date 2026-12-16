@@ -1,6 +1,5 @@
 'use client'
 
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { IconPlus, IconRuler2 } from '@tabler/icons-react'
 
@@ -9,7 +8,6 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTi
 import { PageContainer, PageHeader } from '@/components/patterns/page-header'
 import { GarmentCard } from '@/components/patterns/garment-card'
 import { ProductGrid } from '@/components/patterns/product-grid'
-import { useAccountType } from '@/hooks/use-account-type'
 import { useMounted } from '@/hooks/use-mounted'
 import { createPattern, loadPatterns, plural } from '@/lib/studio/patterns'
 
@@ -17,7 +15,6 @@ import { createPattern, loadPatterns, plural } from '@/lib/studio/patterns'
 export default function StudioPage() {
   const router = useRouter()
   const mounted = useMounted()
-  const account = useAccountType()
   const patterns = mounted ? loadPatterns() : []
 
   const startNew = () => router.push(`/studio/${createPattern().id}`)
@@ -29,25 +26,6 @@ export default function StudioPage() {
     </Button>
   )
 
-  if (account.ready && account.type !== 'maker') {
-    return (
-      <PageContainer>
-        <PageHeader title="Pattern studio" breadcrumbs={[{ label: 'You', href: '/profile' }, { label: 'Pattern studio' }]} />
-        <Empty className="bg-card rounded-(--radius)">
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <IconRuler2 />
-            </EmptyMedia>
-            <EmptyTitle>The studio is for pattern makers</EmptyTitle>
-            <EmptyDescription>To sell your own patterns, change your account type to Pattern maker in Settings.</EmptyDescription>
-          </EmptyHeader>
-          <EmptyContent>
-            <Button nativeButton={false} render={<Link href="/profile/settings" />}>Open Settings</Button>
-          </EmptyContent>
-        </Empty>
-      </PageContainer>
-    )
-  }
 
   return (
     <PageContainer>

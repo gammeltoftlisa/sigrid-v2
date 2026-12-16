@@ -5,7 +5,8 @@ import { IconArrowBackUp, IconPlayerStop, IconSparkles } from '@tabler/icons-rea
 import { cn } from 'cn'
 
 import { Button } from '@/components/ui/button'
-import { Field, FieldLabel, FieldDescription } from '@/components/ui/field'
+import { Field, FieldLabel } from '@/components/ui/field'
+import { LabelWithTip } from '@/components/patterns/info-tip'
 import { Spinner } from '@/components/ui/spinner'
 import { Textarea } from '@/components/ui/textarea'
 import { StatusBadge } from '@/components/patterns/status-badge'
@@ -138,7 +139,9 @@ export function AssistantPanel({
 
       <div className="flex flex-col gap-2 px-3 pb-3">
         <Field>
-          <FieldLabel htmlFor={inputId}>{hasGuide ? 'Ask for a change' : 'Your instructions'}</FieldLabel>
+          <FieldLabel htmlFor={inputId}>
+            <LabelWithTip tip="Press ⌘ Enter to send.">{hasGuide ? 'Ask for a change' : 'Your instructions'}</LabelWithTip>
+          </FieldLabel>
           <Textarea
             id={inputId}
             value={text}
@@ -150,7 +153,6 @@ export function AssistantPanel({
             placeholder={hasGuide ? 'Split step 6 in two and add a tip about pressing seams open.' : 'Pieces, seam allowance, then the sewing order…'}
             className="max-h-64 bg-card"
           />
-          <FieldDescription>Press ⌘ Enter to send.</FieldDescription>
         </Field>
         {streaming ? (
           <Button variant="outline" size="lg" onClick={onStop}>

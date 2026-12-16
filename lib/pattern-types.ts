@@ -1,98 +1,72 @@
 import {
-  IconHanger,
-  IconHanger2,
-  IconJacket,
-  IconLayoutGrid,
-  IconRulerMeasure,
-  IconShirt,
-  IconSun,
-  IconSnowflake,
-  IconTriangle,
-  IconTriangleInverted,
-  IconRectangleVertical,
-  type Icon as TablerIcon,
-} from '@tabler/icons-react'
+  BlouseIcon,
+  CoatIcon,
+  DressIcon,
+  HangerIcon,
+  JacketIcon,
+  JeansIcon,
+  ShirtIcon,
+  ShortsIcon,
+  SkirtIcon,
+  TeeIcon,
+  TrousersIcon,
+  type SewingIcon,
+} from '@/components/icons/sewing-icons'
 
 import type { Garment, GarmentCategory } from './types'
 
 /**
- * Explore's types, built like the shop's categories: a type (Tops) and the kinds inside it (Short sleeves).
- * Nobody tags a pattern by hand: the kind is read from its name (then its description), so patterns from the
- * studio land in the right place too. A pattern that matches no kind is still under "All tops".
+ * Explore's kinds of garment, split the way a clothes shop splits its floor: tops, blouses, shirts, skirts, shorts,
+ * trousers, jeans, dresses, jackets, coats. Nobody tags a pattern by hand: its kind is read from its name, then its
+ * description, so patterns from the studio land in the right place too. A pattern whose words say nothing falls back
+ * on its broad category (a top is a Top, a bottom is Trousers).
  */
-export interface PatternSub {
+export interface PatternKind {
   slug: string
   name: string
-  icon: TablerIcon
-  /** Words that put a pattern here, checked in this type's order */
+  icon: SewingIcon
+  /** Words in a name or description that make a pattern this kind */
   words: RegExp
-}
-
-export interface PatternType {
+  /** The broad category a pattern of this kind is saved under */
   category: GarmentCategory
-  slug: string
-  icon: TablerIcon
-  subs: PatternSub[]
 }
 
-export const patternTypes: PatternType[] = [
-  {
-    category: 'Tops',
-    slug: 'tops',
-    icon: IconShirt,
-    subs: [
-      { slug: 'short-sleeves', name: 'Short sleeves', icon: IconSun, words: /\b(cap[- ]sleeve|short[- ]sleeve|t-shirt|tee)\b/i },
-      { slug: 'sleeveless', name: 'Sleeveless', icon: IconHanger, words: /\b(camisole|cami|tank|sleeveless|strap|straps|off[- ]shoulder|halter|bandeau)\b/i },
-      { slug: 'long-sleeves', name: 'Long sleeves', icon: IconSnowflake, words: /\b(shirt|blouse|long[- ]sleeve|cardigan|sweater|jumper)\b/i },
-    ],
-  },
-  {
-    category: 'Bottoms',
-    slug: 'bottoms',
-    icon: IconHanger2,
-    subs: [
-      { slug: 'jeans', name: 'Jeans', icon: IconRulerMeasure, words: /\b(jeans|denim)\b/i },
-      { slug: 'trousers', name: 'Trousers', icon: IconHanger2, words: /\b(trousers|pants|slacks|culottes)\b/i },
-      { slug: 'shorts', name: 'Shorts', icon: IconSun, words: /\bshorts\b/i },
-      { slug: 'skirts', name: 'Skirts', icon: IconTriangle, words: /\bskirt\b/i },
-    ],
-  },
-  {
-    category: 'Dresses',
-    slug: 'dresses',
-    icon: IconTriangleInverted,
-    subs: [
-      { slug: 'mini', name: 'Mini dresses', icon: IconTriangleInverted, words: /\bmini\b/i },
-      { slug: 'midi', name: 'Midi dresses', icon: IconTriangleInverted, words: /\bmidi\b/i },
-      { slug: 'maxi', name: 'Maxi dresses', icon: IconRectangleVertical, words: /\bmaxi\b/i },
-    ],
-  },
-  {
-    category: 'Outerwear',
-    slug: 'outerwear',
-    icon: IconJacket,
-    subs: [
-      { slug: 'jackets', name: 'Jackets', icon: IconJacket, words: /\b(jacket|blazer|bomber)\b/i },
-      { slug: 'coats', name: 'Coats', icon: IconJacket, words: /\bcoat\b/i },
-    ],
-  },
+/** In the order a shop shows them */
+export const patternKinds: PatternKind[] = [
+  { slug: 'tops', name: 'Tops', icon: TeeIcon, category: 'Tops', words: /\b(top|tee|t-shirt|camisole|cami|tank|bandeau|crop)\b/i },
+  { slug: 'blouses', name: 'Blouses', icon: BlouseIcon, category: 'Tops', words: /\bblouses?\b/i },
+  { slug: 'shirts', name: 'Shirts', icon: ShirtIcon, category: 'Tops', words: /(?<!t-)\bshirts?\b/i },
+  { slug: 'skirts', name: 'Skirts', icon: SkirtIcon, category: 'Bottoms', words: /\bskirts?\b/i },
+  { slug: 'shorts', name: 'Shorts', icon: ShortsIcon, category: 'Bottoms', words: /\bshorts\b/i },
+  { slug: 'trousers', name: 'Trousers', icon: TrousersIcon, category: 'Bottoms', words: /\b(trousers|pants|slacks|culottes)\b/i },
+  { slug: 'jeans', name: 'Jeans', icon: JeansIcon, category: 'Bottoms', words: /\b(jeans|denim)\b/i },
+  { slug: 'dresses', name: 'Dresses', icon: DressIcon, category: 'Dresses', words: /\b(dress|dresses|gown|jumpsuit|playsuit)\b/i },
+  { slug: 'jackets', name: 'Jackets', icon: JacketIcon, category: 'Outerwear', words: /\b(jacket|blazer|bomber|cape|cardigan)\b/i },
+  { slug: 'coats', name: 'Coats', icon: CoatIcon, category: 'Outerwear', words: /\b(coat|trench|parka)\b/i },
 ]
 
-export const allPatternsIcon = IconLayoutGrid
+/** Explore's "All patterns" bubble */
+export const allPatternsIcon = HangerIcon
 
-export const typeBySlug = (slug?: string) => patternTypes.find((t) => t.slug === slug)
-export const typeOf = (category: GarmentCategory) => patternTypes.find((t) => t.category === category)!
+/** Checked most specific first: Jeans before Trousers, a Blouse or a Shirt before a Top, a Coat before a Jacket */
+const matchOrder = ['jeans', 'shorts', 'skirts', 'trousers', 'dresses', 'coats', 'jackets', 'blouses', 'shirts', 'tops'].map(
+  (slug) => patternKinds.find((k) => k.slug === slug)!,
+)
 
-/** Which kind a pattern is, from its name first and then its description; null when nothing says */
-export function subOf(g: Pick<Garment, 'category' | 'name' | 'description'>): PatternSub | null {
-  const type = typeOf(g.category)
-  for (const text of [g.name, g.description]) {
-    const hit = type.subs.find((s) => s.words.test(text))
+/** Where a broad category goes when nothing in the words says more */
+const fallback: Record<GarmentCategory, string> = { Tops: 'tops', Bottoms: 'trousers', Dresses: 'dresses', Outerwear: 'jackets' }
+
+export const kindBySlug = (slug?: string) => patternKinds.find((k) => k.slug === slug)
+
+/** Which kind a pattern is: its name first, then its description, within its broad category; then the fallback */
+export function kindOf(g: Pick<Garment, 'category' | 'name' | 'description'>): PatternKind {
+  const candidates = matchOrder.filter((k) => k.category === g.category)
+  for (const text of [g.name, g.description ?? '']) {
+    const hit = candidates.find((k) => k.words.test(text))
     if (hit) return hit
   }
-  return null
+  return kindBySlug(fallback[g.category])!
 }
 
-/** The link to a type, or to a kind inside it */
-export const exploreHref = (type?: PatternType, sub?: PatternSub) =>
-  type ? `/explore?type=${type.slug}${sub ? `&sub=${sub.slug}` : ''}` : '/explore'
+/** The link to a kind, or to all of Explore */
+export const exploreHref = (kind?: PatternKind) => (kind ? `/explore?type=${kind.slug}` : '/explore')

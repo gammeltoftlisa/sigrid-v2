@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { IconBooks, IconChevronRight, IconPlus, IconRuler2 } from '@tabler/icons-react'
+import { IconBooks, IconPlus, IconRuler2 } from '@tabler/icons-react'
 
 import { Button } from '@/components/ui/button'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
@@ -119,16 +119,10 @@ export function MadePatterns() {
   const published = patterns.filter((p) => p.publishedAt).length
 
   const startNew = () => router.push(`/studio/${createPattern().id}`)
-  const studioLink = (
-    <Button variant="ghost" size="sm" nativeButton={false} render={<Link href="/studio" />}>
-      Pattern studio
-      <IconChevronRight data-icon="inline-end" />
-    </Button>
-  )
 
   if (mounted && patterns.length === 0) {
     return (
-      <ProductGrid separate={false} label="Made by you" action={studioLink}>
+      <ProductGrid separate={false} label="Made by you">
         <Empty>
           <EmptyHeader>
             <EmptyMedia variant="icon">
@@ -149,7 +143,7 @@ export function MadePatterns() {
   }
 
   return (
-    <ProductGrid label="Made by you" meta={published > 0 ? `${published} published` : undefined} action={studioLink}>
+    <ProductGrid label="Made by you" meta={published > 0 ? `${published} published` : undefined}>
       <div className="tiles">
         {patterns.map((p) => (
           <GarmentCard

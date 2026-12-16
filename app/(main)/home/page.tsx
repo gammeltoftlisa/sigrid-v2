@@ -30,7 +30,7 @@ const allPatterns = (
 /**
  * Home is what you're sewing and how it's going, the same shape for everyone: what's on the table, what you've
  * finished, this week, your bag, and patterns to start next. Nothing is hidden for being empty: a new sewer sees the
- * same sections at zero, each saying how to fill it, under a welcome with the easiest way in.
+ * same containers at zero, kept short, under a welcome with one way in (Explore all patterns).
  */
 export default function HomePage() {
   // Projects are saved in this browser, so they're only known after mount
@@ -61,7 +61,7 @@ export default function HomePage() {
 
   return (
     <PageContainer>
-      {isNew ? <HomeHero first={startable[0] ?? ideas[0]} photos={ideas.slice(0, 3)} /> : <PageHeader title="Your sewing" />}
+      {isNew ? <HomeHero photos={ideas.slice(0, 3)} /> : <PageHeader title="Your sewing" />}
 
       <div className="grid-12">
         <div className="col-main flex flex-col gap-3">
@@ -72,17 +72,17 @@ export default function HomePage() {
               <Empty>
                 <EmptyHeader>
                   <EmptyMedia variant="icon"><IconNeedleThread /></EmptyMedia>
-                  <EmptyTitle>{isNew ? 'Nothing on the table yet' : 'Everything’s finished'}</EmptyTitle>
-                  <EmptyDescription>
-                    {isNew ? 'When you start a pattern, it waits here with your next step.' : 'Well done. Your next pattern will wait here.'}
-                  </EmptyDescription>
+                  <EmptyTitle>{isNew ? 'Nothing started yet' : 'Everything’s finished'}</EmptyTitle>
+                  <EmptyDescription>Your next step shows here.</EmptyDescription>
                 </EmptyHeader>
-                <EmptyContent>
-                  {/* The welcome above already has the page's main action */}
-                  <Button variant={isNew ? 'outline' : 'default'} nativeButton={false} render={<Link href="/explore" />}>
-                    Explore patterns
-                  </Button>
-                </EmptyContent>
+                {/* A new sewer already has the way in, in the welcome above */}
+                {!isNew && (
+                  <EmptyContent>
+                    <Button nativeButton={false} render={<Link href="/explore" />}>
+                      Explore all patterns
+                    </Button>
+                  </EmptyContent>
+                )}
               </Empty>
             </ProductGrid>
           )}
@@ -99,7 +99,6 @@ export default function HomePage() {
                 <EmptyHeader>
                   <EmptyMedia variant="icon"><IconBooks /></EmptyMedia>
                   <EmptyTitle>Nothing finished yet</EmptyTitle>
-                  <EmptyDescription>The pieces you finish collect here, so you can see what you’ve made.</EmptyDescription>
                 </EmptyHeader>
               </Empty>
             )}
@@ -113,13 +112,12 @@ export default function HomePage() {
               href="/fabric"
               leading={<span className="icon-bubble size-8"><IconShoppingBag className="size-4" aria-hidden /></span>}
               title={bag.length > 0 ? `${bag.length} ${bag.length === 1 ? 'thing' : 'things'} to buy` : 'Your bag is empty'}
-              detail={bag.length > 0 ? 'Waiting for you to check out at the shop' : 'Fabric and supplies you add wait here'}
             />
           </Panel>
         </div>
       </div>
 
-      <PageSection title={isNew ? 'Good places to start' : 'Sew something new'} action={allPatterns}>
+      <PageSection title={isNew ? 'Good places to start' : 'Sew something new'} action={isNew ? undefined : allPatterns}>
         <ProductGrid>
           <div className="tiles">
             {ideas.map((g) => (

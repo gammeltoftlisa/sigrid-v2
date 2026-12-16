@@ -1,7 +1,7 @@
 import Link from 'next/link'
-import type { Icon as TablerIcon } from '@tabler/icons-react'
 
 import { Button } from '@/components/ui/button'
+import type { SewingIcon } from '@/components/icons/sewing-icons'
 
 /**
  * A category as a bubble with its picture, in a CategoryRow under a browsing bar: the shop's categories and
@@ -18,7 +18,8 @@ export function CategoryBubble({
   href?: string
   onClick?: () => void
   active?: boolean
-  icon: TablerIcon
+  /** A sewing icon (components/icons/sewing-icons) or a Tabler one */
+  icon: SewingIcon
   children: React.ReactNode
 }) {
   const content = (
