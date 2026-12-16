@@ -40,7 +40,7 @@ function StepDots({ current }: { current: number }) {
 /** One unticked box with its own words. Ticking is always the person's own act. */
 function Agreement({ checked, onChange, children }: { checked: boolean; onChange: (checked: boolean) => void; children: React.ReactNode }) {
   return (
-    <label className="flex cursor-pointer items-start gap-3 rounded-(--control-radius) border border-dashed p-3 text-sm">
+    <label className="flex cursor-pointer items-start gap-3 rounded-(--control-radius) bg-(--soft-fill) p-3 text-sm">
       <Checkbox checked={checked} onCheckedChange={(c) => onChange(c === true)} className="mt-0.5" />
       <span>{children}</span>
     </label>

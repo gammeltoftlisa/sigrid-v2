@@ -12,11 +12,11 @@ export function NeedleMark({ small, className }: { small?: boolean; className?: 
   return <Image src={small ? needleSmall : needle} alt="" sizes="96px" className={cn('w-auto', className)} />
 }
 
-/** "Sigrid" with the needle as its S. Sized by the parent font size. */
-export function Wordmark({ className }: { className?: string }) {
+/** "Sigrid" with the needle as its S. Sized by the parent font size; `large` uses the real needle, for display sizes. */
+export function Wordmark({ large, className }: { large?: boolean; className?: string }) {
   return (
     <span role="img" aria-label="Sigrid" className={cn('wordmark', className)}>
-      <NeedleMark small className="wordmark-needle" />
+      <NeedleMark small={!large} className="wordmark-needle" />
       <span aria-hidden>igrid</span>
     </span>
   )

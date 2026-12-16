@@ -147,7 +147,7 @@ function ConsentBanner() {
     <section
       role="region"
       aria-label="Measuring how Sigrid is used"
-      className="glass fixed inset-x-3 bottom-above-tabbar z-50 mx-auto flex max-w-xl flex-col gap-3 rounded-pane p-4 md:bottom-4"
+      className="consent-banner glass fixed inset-x-3 bottom-above-tabbar z-50 mx-auto flex max-w-xl flex-col gap-3 rounded-pane p-4 md:bottom-4"
     >
       <div className="flex flex-col gap-1">
         <p className="title-sm">Can we measure how Sigrid is used?</p>

@@ -35,7 +35,6 @@ function appearance(): Appearance {
   const text = tokenColor('--app-text')
   const soft = tokenColor('--app-text-soft')
   const edge = tokenColor('--app-border-strong')
-  const hover = tokenColor('--control-border-hover')
   const danger = tokenColor('--destructive')
   const fill = tokenColor('--app-elev')
   const chosen = tokenColor('--control-active')
@@ -65,14 +64,13 @@ function appearance(): Appearance {
     rules: {
       '.Label': { fontSize: '13px', fontWeight: '500', color: text, marginBottom: '8px' },
       '.Input': { border: `1px dashed ${edge}`, borderRadius: '22px', boxShadow: 'none', padding: '10px 14px' },
-      '.Input:hover': { border: `1px dashed ${hover}` },
       '.Input:focus': { border: `1px solid ${text}`, boxShadow: 'none' },
       '.Input--invalid': { border: `1px solid ${danger}`, boxShadow: 'none' },
       '.Error': { fontSize: '13px', marginTop: '6px' },
       // A chosen method is the lighter control state with a firmer stitch, never ink
       '.AccordionItem': { border: `1px dashed ${edge}`, boxShadow: 'none', backgroundColor: 'transparent', padding: '14px 16px' },
-      '.AccordionItem:hover': { border: `1px dashed ${hover}`, color: text },
-      '.AccordionItem--selected': { border: `1.5px dashed ${chosenEdge}`, backgroundColor: chosen, color: text },
+      '.AccordionItem:hover': { color: text },
+      '.AccordionItem--selected': { border: `1px dashed ${chosenEdge}`, backgroundColor: chosen, color: text },
       '.RadioIcon': { width: '18px' },
       '.RadioIconOuter': { stroke: edge },
       '.RadioIconInner': { fill: text },

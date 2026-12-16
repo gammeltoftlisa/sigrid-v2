@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import { ClerkProvider } from '@clerk/nextjs'
 import { SewingSync } from '@/components/patterns/sewing-sync'
-import { Be_Vietnam_Pro, Fraunces, JetBrains_Mono } from 'next/font/google'
+import { Geist, Geist_Mono, Newsreader } from 'next/font/google'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { Toaster } from '@/components/ui/sonner'
 import { MotionProvider } from '@/components/motion-provider'
@@ -12,11 +12,12 @@ import { StorageAlerts } from '@/components/storage-alerts'
 import { ConsentProvider } from '@/components/consent'
 import './globals.css'
 
-// Display: an expressive serif with optical sizing and the WONK/SOFT axes for italic accents.
-// Text: a clean humanist sans. Mono: kickers, labels and code.
-const display = Fraunces({ variable: '--font-fraunces', subsets: ['latin', 'latin-ext'], axes: ['SOFT', 'WONK', 'opsz'], display: 'swap' })
-const body = Be_Vietnam_Pro({ variable: '--font-vietnam', subsets: ['latin', 'latin-ext'], weight: ['300', '400', '500', '600'], display: 'swap' })
-const mono = JetBrains_Mono({ variable: '--font-jetbrains', subsets: ['latin'], weight: ['400', '500'], display: 'swap' })
+// Display: a serif with optical sizing and a real italic for the accent line. Text: a crisp grotesk.
+// Mono: kickers and labels. Free stand-ins for Season Collection (a paid family): once it's licensed,
+// load it with next/font/local in place of these three.
+const display = Newsreader({ variable: '--font-display-face-src', subsets: ['latin', 'latin-ext'], style: ['normal', 'italic'], axes: ['opsz'], display: 'swap' })
+const body = Geist({ variable: '--font-text-face-src', subsets: ['latin', 'latin-ext'], display: 'swap' })
+const mono = Geist_Mono({ variable: '--font-mono-face-src', subsets: ['latin'], display: 'swap' })
 
 export const metadata: Metadata = {
   // Every page names itself, then Sigrid: "Explore · Sigrid". Pages without a title of their own get the default

@@ -62,7 +62,7 @@ export function Panel({
 
 export type RowState = 'done' | 'active' | 'upcoming'
 
-/** Round status marker from the guide: done = soft with a check, active = solid, upcoming = a stitched outline. */
+/** Round status marker from the guide: done = soft with a check, active = solid, upcoming = a soft fill. */
 export function StepDot({ state, children, className }: { state: RowState; children?: React.ReactNode; className?: string }) {
   return (
     <span
@@ -71,7 +71,7 @@ export function StepDot({ state, children, className }: { state: RowState; child
         'flex size-7 shrink-0 items-center justify-center rounded-full text-2xs font-medium tabular-nums transition-colors duration-200',
         state === 'done' && 'bg-accent text-primary',
         state === 'active' && 'bg-primary text-primary-foreground',
-        state === 'upcoming' && 'border border-dashed border-(--app-border-strong) text-muted-foreground',
+        state === 'upcoming' && 'bg-(--soft-fill) text-muted-foreground',
         className,
       )}
     >

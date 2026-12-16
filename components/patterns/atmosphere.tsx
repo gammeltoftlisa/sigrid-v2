@@ -99,8 +99,29 @@ export function Atmosphere() {
         <rect width="100%" height="100%" fill="url(#stipple-dots)" />
       </svg>
       <svg className="cutting-mat" viewBox={`0 0 ${WIDTH} ${HEIGHT}`} preserveAspectRatio="xMaxYMin slice">
+        {/* The thread changes colour like a misty meadow: sky at the top, haze, grass and moss below, with
+            drifts of heather and a pale haze laid over it, so the colour comes in soft patches, not bands */}
+        <defs>
+          <linearGradient id="mat-thread" gradientUnits="userSpaceOnUse" x1={WIDTH * 0.15} y1={0} x2={WIDTH * 0.4} y2={HEIGHT}>
+            {[0, 0.2, 0.4, 0.58, 0.78, 1].map((offset, i) => (
+              <stop key={offset} offset={offset} className={`mat-stop-${i + 1}`} />
+            ))}
+          </linearGradient>
+          <radialGradient id="mat-heather" gradientUnits="userSpaceOnUse" cx={WIDTH * 0.34} cy={HEIGHT * 0.95} r={WIDTH * 0.42}>
+            <stop offset={0} className="mat-heather" />
+            <stop offset={1} className="mat-heather mat-clear" />
+          </radialGradient>
+          <radialGradient id="mat-haze" gradientUnits="userSpaceOnUse" cx={WIDTH * 0.86} cy={HEIGHT * 0.22} r={WIDTH * 0.36}>
+            <stop offset={0} className="mat-haze" />
+            <stop offset={1} className="mat-haze mat-clear" />
+          </radialGradient>
+        </defs>
         <path d={MAT.minor} className="cutting-mat-minor" />
         <path d={MAT.major} className="cutting-mat-major" />
+        <path d={MAT.minor} className="cutting-mat-minor mat-drift-heather" />
+        <path d={MAT.major} className="cutting-mat-major mat-drift-heather" />
+        <path d={MAT.minor} className="cutting-mat-minor mat-drift-haze" />
+        <path d={MAT.major} className="cutting-mat-major mat-drift-haze" />
       </svg>
     </div>
   )

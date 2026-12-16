@@ -245,7 +245,7 @@ export function SearchSuggest({
                 role="option"
                 aria-selected={active === items.length}
                 data-highlighted={active === items.length || undefined}
-                className={cn('search-see-all menu-option flex cursor-pointer items-center justify-between gap-3 rounded-(--control-radius) border-t border-dashed px-2 py-2 text-sm font-medium', items.length === 0 && 'border-t-0')}
+                className={cn('search-see-all menu-option flex cursor-pointer items-center justify-between gap-3 rounded-(--control-radius) border-t px-2 py-2 text-sm font-medium', items.length === 0 && 'border-t-0')}
                 onMouseEnter={() => setActive(items.length)}
                 onClick={submit}
               >

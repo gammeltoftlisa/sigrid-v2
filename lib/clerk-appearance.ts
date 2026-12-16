@@ -1,6 +1,7 @@
 /** Clerk's wording, so its screens don't show the name of the Clerk project */
 export const clerkLocalization = {
-  signIn: { start: { title: 'Log in to Sigrid', subtitle: 'Welcome back. Your patterns are waiting.', actionLink: 'Create account' } },
+  formFieldInputPlaceholder__emailAddress: 'name@example.com',
+  signIn: { start: { title: 'Log in', subtitle: 'Welcome back.', actionText: 'New to Sigrid?', actionLink: 'Create account' } },
   signUp: { start: { title: 'Create your account', subtitle: 'Your projects and progress, on all your devices.', actionLink: 'Log in' } },
   // Manage account: two plain tabs. The profile photo isn't here: it lives on Sigrid's own Profile page.
   userProfile: {
