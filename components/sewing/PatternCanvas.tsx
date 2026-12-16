@@ -30,7 +30,7 @@ export default function PatternCanvas({ steps, index, pieces, measurements }: Pr
 
   if (!scene) {
     return (
-      <div className="w-full h-full flex flex-col items-center justify-center gap-4 bg-muted rounded-3xl">
+      <div className="w-full h-full flex flex-col items-center justify-center gap-4 bg-muted rounded-(--radius)">
         {step?.action === 'prepare' ? <IconYarn size={56} className="text-muted-foreground" stroke={1.5} /> : <IconScissors size={56} className="text-muted-foreground" stroke={1.5} />}
         <p className="text-sm text-muted-foreground font-medium text-center px-6">{step?.title ?? 'Get ready'}</p>
       </div>

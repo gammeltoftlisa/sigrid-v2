@@ -7,7 +7,7 @@ import type { Garment } from '@/lib/types'
 
 /**
  * The welcome on Home for someone who hasn't started anything: one line on what Sigrid is for and one way in,
- * beside a few of the patterns you could make.
+ * in its own white container, beside three of the patterns you could make as separate photos (from lg).
  */
 export function HomeHero({ photos }: { photos: Garment[] }) {
   return (
@@ -22,10 +22,12 @@ export function HomeHero({ photos }: { photos: Garment[] }) {
           <IconArrowRight data-icon="inline-end" />
         </Button>
       </div>
-      {/* A few of the patterns you could make, as one picture */}
+      {/* A few of the patterns you could make, as photos like the product cards': their own corners, their own lift */}
       <div className="home-hero-photos" aria-hidden>
         {photos.slice(0, 3).map((g) => (
-          <GarmentImage key={g.id} name={g.name} photoSrc={g.photo} sizes="(min-width: 768px) 20vw, 33vw" className="h-full min-w-0 flex-1" />
+          <div key={g.id} className="product-image home-hero-photo">
+            <GarmentImage name={g.name} photoSrc={g.photo} sizes="(min-width: 1024px) 16vw, 0px" className="size-full" />
+          </div>
         ))}
       </div>
     </section>

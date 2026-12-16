@@ -359,7 +359,7 @@ function QuietPick<T extends string>({
       >
         <Glyph d={current.glyph} />
         {current.text}
-        <IconChevronDown className="size-3 opacity-60" aria-hidden />
+        <IconChevronDown className="size-4 opacity-60" aria-hidden />
       </PopoverTrigger>
       <PopoverContent align="start" className="w-auto gap-1 p-1.5">
         {options.map((o) => (

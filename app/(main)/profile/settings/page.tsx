@@ -21,7 +21,7 @@ import { LoginRow, LogOutRow } from '@/components/patterns/account-panel'
 import { PageContainer, PageHeader } from '@/components/patterns/page-header'
 import { legalPages } from '@/components/patterns/legal-page'
 import { ConsentRow, DeleteAccountRow, DownloadDataRow } from '@/components/patterns/privacy-settings'
-import { SewingProfile, YourDetails } from '@/components/patterns/profile-details'
+import { SewingProfile } from '@/components/patterns/profile-details'
 import { SettingsLinks, SettingsRow, SettingsSection } from '@/components/patterns/settings'
 import { useMounted } from '@/hooks/use-mounted'
 import { eraseAccountSewing } from '@/lib/sewing-sync'
@@ -33,9 +33,8 @@ const appearanceOptions = [
 ]
 
 /**
- * Settings, reached from You: everything you can change, each kind in its own container. Your details and your
- * sewing (saved with their own Save), the app and your login, what you agree to, your data, and the policies.
- * You itself only shows who you are and what's yours.
+ * Settings, reached from You: only settings, one container per kind, one under the other. Who you are is on You and
+ * isn't repeated here; your name and email change through Login and security.
  */
 export default function SettingsPage() {
   const { theme, setTheme } = useTheme()
@@ -65,8 +64,7 @@ export default function SettingsPage() {
     <PageContainer>
       <PageHeader title="Settings" breadcrumbs={[{ label: 'You', href: '/profile' }, { label: 'Settings' }]} />
 
-      <div className="settings-grid">
-        <YourDetails />
+      <div className="settings-stack">
         <SewingProfile />
 
         <SettingsSection title="App and account">

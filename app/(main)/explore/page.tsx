@@ -23,7 +23,7 @@ import { CategoryBubble } from '@/components/patterns/category-bubble'
 import { useMounted } from '@/hooks/use-mounted'
 import { catalogGarments, creators, getGuideOutline, getPatternsByCreator } from '@/lib/data'
 import { listPublishedGarments } from '@/lib/published'
-import { allPatternsIcon, exploreHref, kindBySlug, kindOf, patternKinds } from '@/lib/pattern-types'
+import { allPatternsIcon, exploreHref, kindBySlug, kindOf, patternKinds, subOf } from '@/lib/pattern-types'
 import type { Difficulty, Garment } from '@/lib/types'
 
 const views = ['Patterns', 'Makers'] as const
@@ -43,14 +43,15 @@ const makerOf = (garment: Garment) => creators.find((c) => c.id === garment.crea
  * patterns and makers, the search and the level; under it a bubble for each kind of garment (Tops, Blouses, Skirts,
  * Trousers…), then the patterns. On phones the level opens in a sheet from a Filters button.
  */
-export default function ExplorePage({ searchParams }: { searchParams: Promise<{ view?: string; type?: string }> }) {
+export default function ExplorePage({ searchParams }: { searchParams: Promise<{ view?: string; type?: string; sub?: string }> }) {
   const params = use(searchParams)
   const router = useRouter()
   // In the link, so coming back from a maker lands on Makers again
   const view: View = params.view === 'makers' ? 'Makers' : 'Patterns'
   const setView = (next: View) => router.replace(next === 'Makers' ? '/explore?view=makers' : '/explore', { scroll: false })
-  // Which kind of garment you're looking at (Skirts), in the link so back and sharing work
+  // Where you are, like the shop: Explore → a kind (Tops) → a kind inside it (Tank tops). In the link, so back and sharing work
   const kind = view === 'Patterns' ? kindBySlug(params.type) : undefined
+  const sub = kind?.subs?.find((x) => x.slug === params.sub)
 
   // What's typed drives the suggestions; what's searched (Enter, or See all) drives the grid
   const [search, setSearch] = useState('')
@@ -74,8 +75,11 @@ export default function ExplorePage({ searchParams }: { searchParams: Promise<{ 
   const everything = [...yours, ...catalogGarments.filter(hasGuide), ...catalogGarments.filter((g) => !hasGuide(g))]
   // Only the kinds there are patterns for get a bubble
   const kinds = patternKinds.filter((k) => everything.some((g) => kindOf(g).slug === k.slug))
+  // Inside a kind, the kinds inside it that have patterns
+  const subs = kind?.subs?.filter((x) => everything.some((g) => kindOf(g).slug === kind.slug && subOf(g)?.slug === x.slug)) ?? []
   const patterns = everything.filter((g) => {
     if (kind && kindOf(g).slug !== kind.slug) return false
+    if (sub && subOf(g)?.slug !== sub.slug) return false
     if (level !== 'All' && g.difficulty !== level) return false
     const maker = makerOf(g)
     return has(g.name, maker?.handle, maker?.name, kindOf(g).name, g.difficulty)
@@ -131,17 +135,29 @@ export default function ExplorePage({ searchParams }: { searchParams: Promise<{ 
   const otherView: View = view === 'Patterns' ? 'Makers' : 'Patterns'
   const otherCount = view === 'Patterns' ? makers.length : patterns.length
 
-  // The bubbles under the bar, like the shop's: All patterns, then one per kind of garment
+  // The bubbles under the bar, like the shop's. On the way in: All patterns and every kind. Inside a kind that splits
+  // further: "All tops" and the kinds inside it, with the breadcrumbs above as the way back up
   const kindBubbles = (
-    <CategoryRow label="Kinds of garment">
-      <CategoryBubble href={exploreHref()} active={!kind} icon={allPatternsIcon}>All patterns</CategoryBubble>
-      {kinds.map((k) => (
-        <CategoryBubble key={k.slug} href={exploreHref(k)} active={k.slug === kind?.slug} icon={k.icon}>{k.name}</CategoryBubble>
-      ))}
+    <CategoryRow label={kind && subs.length > 0 ? kind.name : 'Kinds of garment'}>
+      {kind && subs.length > 0 ? (
+        <>
+          <CategoryBubble href={exploreHref(kind)} active={!sub} icon={kind.icon}>All {kind.name.toLowerCase()}</CategoryBubble>
+          {subs.map((x) => (
+            <CategoryBubble key={x.slug} href={exploreHref(kind, x)} active={x.slug === sub?.slug} icon={x.icon}>{x.name}</CategoryBubble>
+          ))}
+        </>
+      ) : (
+        <>
+          <CategoryBubble href={exploreHref()} active={!kind} icon={allPatternsIcon}>All patterns</CategoryBubble>
+          {kinds.map((k) => (
+            <CategoryBubble key={k.slug} href={exploreHref(k)} active={k.slug === kind?.slug} icon={k.icon}>{k.name}</CategoryBubble>
+          ))}
+        </>
+      )}
     </CategoryRow>
   )
   const breadcrumbs = kind
-    ? [{ label: 'Explore', href: '/explore' }, { label: kind.name }]
+    ? [{ label: 'Explore', href: '/explore' }, ...(sub ? [{ label: kind.name, href: exploreHref(kind) }, { label: sub.name }] : [{ label: kind.name }])]
     : query
       ? [{ label: 'Explore', href: '/explore' }, { label: `“${query}”` }]
       : undefined
@@ -174,7 +190,7 @@ export default function ExplorePage({ searchParams }: { searchParams: Promise<{ 
 
   return (
     <ShopLayout
-      title={kind?.name ?? 'Explore'}
+      title={sub?.name ?? kind?.name ?? 'Explore'}
       breadcrumbs={breadcrumbs}
       lead={<div className="hidden shrink-0 md:block">{viewSwitch}</div>}
       search={

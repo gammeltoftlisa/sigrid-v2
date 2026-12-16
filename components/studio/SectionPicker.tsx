@@ -54,9 +54,9 @@ export function SectionPicker({
                     }}
                     data-control
                     aria-pressed={chosen}
-                    className="flex w-full items-center gap-2.5 rounded-md border border-dashed border-transparent px-1.5 py-1.5 text-left text-sm transition-colors"
+                    className="flex w-full items-center gap-2.5 rounded-(--control-radius) border border-dashed border-transparent px-1.5 py-1.5 text-left text-sm transition-colors"
                   >
-                    <span className="icon-bubble size-7">
+                    <span className="icon-bubble size-8">
                       <P size={15} aria-hidden />
                     </span>
                     <span className="flex-1">{p.title}</span>
@@ -86,7 +86,7 @@ export function SectionPicker({
                   title={label}
                   onClick={() => onChange({ icon: key })}
                   data-control
-                  className="flex aspect-square items-center justify-center rounded-md border border-dashed bg-glass text-foreground transition-colors"
+                  className="flex aspect-square items-center justify-center rounded-(--control-radius) border border-dashed bg-glass text-foreground transition-colors"
                 >
                   <Icon size={16} aria-hidden />
                 </button>

@@ -33,6 +33,7 @@ import {
   ShellIcon as Shell,
   Shirt01Icon as Shirt01,
   ShortsPantsIcon as ShortsPants,
+  TankTopIcon as TankTop,
   SocksIcon as Socks,
   SparklesIcon as Sparkles,
   SpoolIcon as Spool,
@@ -169,6 +170,7 @@ export const TrousersIcon = huge('TrousersIcon', JoggerPants)
 export const ShortsIcon = huge('ShortsIcon', ShortsPants)
 export const JacketIcon = huge('JacketIcon', Cardigan)
 export const JumperIcon = huge('JumperIcon', LongSleeveShirt)
+export const TankTopIcon = huge('TankTopIcon', TankTop)
 export const HoodieIcon = huge('HoodieIcon', Hoodie)
 export const FabricIcon = huge('FabricIcon', MaterialAndTexture)
 export const LayersIcon = huge('LayersIcon', Layers01)

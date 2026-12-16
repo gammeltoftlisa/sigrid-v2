@@ -152,7 +152,7 @@ export function StudioPatternPage({
                 className="inline-field -mx-1 inline-flex items-center gap-0.5 px-1 py-0.5"
               >
                 {sizeRange || 'Add sizes'}
-                <IconChevronDown className="size-3 opacity-60" aria-hidden />
+                <IconChevronDown className="size-4 opacity-60" aria-hidden />
               </button>
               ·
               <InlinePick label="Category" text={pattern.category} placeholder="Category">

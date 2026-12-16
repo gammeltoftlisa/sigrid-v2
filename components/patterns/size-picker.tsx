@@ -42,7 +42,7 @@ export function SizePicker({
           data-shape="tile"
           data-size-picker
           aria-label={`Size ${s}, EU ${euSizes[s]}${current === s ? ', current size' : ''}`}
-          className="h-12 w-full flex-col gap-0 rounded-xl"
+          className="h-12 w-full flex-col gap-0 rounded-(--control-radius)"
         >
           <span className="font-medium">{s}</span>
           <span className="text-xs font-normal opacity-70 tabular-nums">

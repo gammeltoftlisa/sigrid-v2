@@ -88,15 +88,16 @@ Glass is **one material, whatever its size and whatever is behind it**: white an
 
 ## 4. Shape
 
-| Token | Value | Use |
+**Four radii, nothing else.** Every corner in the app is one of these; Tailwind's own `rounded-sm` … `rounded-4xl` are mapped onto them in `globals.css`, so none can bring in a fifth. Never `rounded-[…]`.
+
+| Radius | Value | Use |
 | --- | --- | --- |
-| `rounded-(--radius)` | 22px | Panels, cards, sheets |
-| `rounded-(--field-radius)` | 22px | Fields and dropdowns: a full pill when one line tall, the same curve when taller |
-| `rounded-(--control-radius)` | 14px | White rows, `Inset`, size tiles |
-| `rounded-full` | | Every button (pills), badges, avatars, chips on photos, icon bubbles, the tab bar and every navigation item (rest, hover and current) |
-| `rounded-(--image-radius)` | 16px | Photos |
-| `rounded-pane` / `rounded-pane-lg` | 22 / 28px | The floating rail, the action bar, the completion dialog |
-| `rounded-xs` | 4px | Heatmap cells, tiny marks |
+| `rounded-(--radius)` | 22px | **Every container**: panels, cards, sheets, dialogs, menus, the rail, the action bar, the hero, **photos**, and the info under a product photo. `--image-radius`, `--field-radius`, `rounded-pane` and `rounded-pane-lg` all point here |
+| `rounded-(--control-radius)` | 14px | Boxes inside a container: rows, `Inset`, size tiles, thumbnails in search and lists |
+| `rounded-full` | pill | Every button, field, dropdown, chip, tag, avatar, switch, icon bubble, the tab bar and every navigation item |
+| `rounded-xs` | 4px | Tiny marks: heatmap cells, a checkbox |
+
+**A photo and the container it sits on always have the same corners.** On a product card the photo and the white info under it are both 22px.
 
 Image shapes: `aspect-product` (4:5, product tiles), `aspect-cover` (4:3, project cards), `aspect-wide` (2:1, maker covers).
 
@@ -156,7 +157,7 @@ Every page also names itself in the browser tab, then Sigrid: "Explore · Sigrid
 
 ### Browsing: Explore and Shop
 
-Both use `ShopLayout`: one glass bar, 8px from the top like the rail, that stays while the products scroll under it to the screen's edges. The bar holds, at one 40px height, Explore's Patterns / Makers switch (`lead`), the search, and the level dropdown (Explore) or the bag (Shop). Under it, both have the same row of `CategoryBubble`s in a `CategoryRow`, each with a picture of the thing itself. **The Shop**: its categories on the way in, which never filters; picking one opens its own page (`/fabric?category=…`) with breadcrumbs, its kinds as bubbles, and sort and filters lying free beside the products, never in a container. **Explore** is split like a clothes shop: All patterns, Tops, Blouses, Shirts, Skirts, Shorts, Trousers, Jeans, Dresses, Jackets, Coats, only those with patterns (`lib/pattern-types.ts`, read from each pattern's name and description, so studio patterns sort themselves). Picking one opens `/explore?type=skirts`. A row that scrolls sideways keeps room inside for the shadows, so nothing is ever cut. On phones the dropdowns move into a Filters sheet behind a button in the bar.
+Both use `ShopLayout`: one glass bar, 8px from the top like the rail, that stays while the products scroll under it to the screen's edges. The bar holds, at one 40px height, Explore's Patterns / Makers switch (`lead`), the search, and the level dropdown (Explore) or the bag (Shop). Under it, both have the same row of `CategoryBubble`s in a `CategoryRow`, each with a picture of the thing itself. **The Shop**: its categories on the way in, which never filters; picking one opens its own page (`/fabric?category=…`) with breadcrumbs, its kinds as bubbles, and sort and filters lying free beside the products, never in a container. **Explore** is split like a clothes shop: All patterns, Tops, Blouses, Shirts, Skirts, Shorts, Trousers, Jeans, Dresses, Jackets, Coats, only those with patterns (`lib/pattern-types.ts`, read from each pattern's name and description, so studio patterns sort themselves). Picking one opens `/explore?type=tops`, and where a kind splits further its bubbles become the kinds inside it, as in the shop: All tops, T-shirts and short sleeves, Tank tops and sleeveless, Long sleeves (`/explore?type=tops&sub=sleeveless`); skirts by length, trousers and jeans by leg. Breadcrumbs lead back up, and a pattern's own breadcrumbs name both. A row that scrolls sideways keeps room inside for the shadows, so nothing is ever cut. On phones the dropdowns move into a Filters sheet behind a button in the bar.
 
 ### The sewing guide
 
@@ -225,6 +226,9 @@ Five kinds of control. Each has one look and one size, and all share the same th
 | **Choice chip** | Picks one (or a few) of a handful of options shown at once | `CategoryBubble` (the shop's categories, Explore's kinds of garment), `ChipGroup`, `SizePicker`, `CategoryTabs` (segmented, 2–3 options) | 40px (size tiles 48px, two lines) |
 | **Filter tag** | A chosen filter you can take off (×) | `FilterTags` | 32px |
 | **Tag** | Says something, does nothing: Coming soon, Draft, a level | `Pill`, `Badge`, `StatusBadge`, `PhotoLabel` on photos | 24px |
+| **Switch / checkbox** | A yes/no setting / an agreement | `Switch`, `Checkbox`, `RadioGroup` | Switch 28 × 48px, so it reads beside 40px buttons. Checkbox and radio 20px |
+
+**Sizes, the whole scale.** Heights: 44 (the one main action; the least anything is tapped at on a phone), 40 (every other button, field, dropdown, chip, category bubble and segmented control), 32 (small buttons and filter tags, 40 on touch), 28 (switches), 24 (tags), 20 (checkboxes, radios, slider handles). Icons: 16 in buttons, fields, chips, menus and tags; 20 in rows, the rail and the tab bar; 32 in empty states. Icon bubbles: 32 in rows, 40 for a supply's picture. Avatars: 32 in rows, 40 in bars, 64/80 on You. Nothing in between. The rules are the "Sizes" block at the end of `globals.css`.
 
 **When to use which.** Up to about six options that all fit: choice chips. More, or options that don't need to be seen at once: a dropdown. A yes/no setting: `Switch`. An agreement: `Checkbox`. An action: a button. Never a button styled as a choice or a chip used as an action.
 
@@ -292,7 +296,7 @@ Five kinds of control. Each has one look and one size, and all share the same th
 | A fabric for a pattern | `FabricCard` in a `ProductGrid` |
 | Featured product at the start of a grid | `GarmentCard lead description={…}` |
 | Light / dark / system | `useTheme()` from `next-themes`; the switch lives in Settings (from You) |
-| Home | The same sections for everyone, never hidden when empty: In progress (`HomeDashboard`, or an `Empty` that says how to fill it), Finished (tiles, or an `Empty`), This week and totals (`SewingDashboard`, at 0 before the first step) and Your bag in the side column, then patterns to start next. A new sewer also gets `HomeHero` on top: a title, one short line and one primary, **Explore all patterns**, beside three photos. Empty containers keep only their title and a few words; no second way to the same place |
+| Home | The same sections for everyone, never hidden when empty: In progress (`HomeDashboard`, or an `Empty` that says how to fill it), Finished (tiles, or an `Empty`), This week and totals (`SewingDashboard`, at 0 before the first step) and Your bag in the side column, then patterns to start next. A new sewer also gets `HomeHero` on top: a title, one short line and one primary, **Explore all patterns**, in a white container, beside three patterns shown as separate photos with the product cards' corners and lift (from `lg`). Empty containers keep only their title and a few words; no second way to the same place |
 | The user's picture and setting it | `UserAvatar`, `ProfilePhoto` (drop, paste or choose, then frame) |
 | Started projects | `ProjectGrid` (cards: `ProjectCard`, data: `projectCardData()`): `tiles` decides how many fit a row. Only the photo, name, next step, progress and one button |
 | A pattern maker | `MakerCard`, the same tile as a product: up to three of their patterns as one picture, then a white container with avatar, name, bio and count; their page is built like You: the same `ProfileHeader` in the side column, their patterns beside it |
@@ -301,7 +305,7 @@ Five kinds of control. Each has one look and one size, and all share the same th
 | A small white label | `Pill` |
 | Pick a size | `SizePicker`, or `SizeSheet` for a project |
 | This week and totals on Home | `SewingDashboard`: kept plain and always shown. The day's letter is ringed when you sewed that day; Finished, Stages done, Steps done and Time sewn each in a small container, at 0 to start |
-| A settings page | Containers side by side in `settings-grid` (two per row from `lg`, equal height): `FormPanel`s for what's saved with Save, `SettingsSection`s (same white container and title) for the rest, each `SettingsRow` one setting: its name with a `tip`, its control at the end, every button and dropdown one width. Settings (`/profile/settings`): Your details, Sewing (size, experience), App and account, Privacy, Your data, About Sigrid. Everything you can change is here |
+| A settings page | One container per kind, **one under the other** in `settings-stack` (never two side by side): `FormPanel`s for what's saved with Save, `SettingsSection`s (same white container and title) for the rest, each `SettingsRow` one setting: its name with a `tip`, its control at the end, every button and dropdown one width. Settings (`/profile/settings`): Sewing (size, experience), App and account, Privacy, Your data, About Sigrid. Only settings: who you are is on You and never repeated here; name and email change through Login and security |
 | You (`/profile`) | Who you are and what's yours, nothing to fill in. Your small card across the top (`ProfileBar`: photo, name, email, Pattern studio and Settings), then Your patterns, then Made by you once you've made a pattern |
 | What kind of user someone is | There is no account type: anyone can sew and make patterns. Someone who has made a pattern sees Made by you on You |
 | Side panel | `PanelSheet` |

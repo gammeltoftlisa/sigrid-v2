@@ -192,7 +192,7 @@ export function InlinePick({
         className={cn(base, 'inline-flex w-auto items-center gap-0.5 text-left', !text && 'text-muted-foreground', className)}
       >
         {text || placeholder}
-        <IconChevronDown className="size-3 opacity-60" aria-hidden />
+        <IconChevronDown className="size-4 opacity-60" aria-hidden />
       </PopoverTrigger>
       <PopoverContent align="start" className="w-auto max-w-sm gap-2 p-3">
         <p className="text-xs font-medium text-muted-foreground">{label}</p>

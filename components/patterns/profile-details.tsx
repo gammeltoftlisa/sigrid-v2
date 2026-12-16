@@ -1,83 +1,17 @@
 'use client'
 
 import { useState } from 'react'
-import { useClerk, useUser } from '@clerk/nextjs'
+import { useUser } from '@clerk/nextjs'
 import { toast } from 'sonner'
 
-import { Button } from '@/components/ui/button'
 import { Field, FieldLabel } from '@/components/ui/field'
-import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Skeleton } from '@/components/ui/skeleton'
 import { FormPanel } from '@/components/patterns/form-panel'
 import { LabelWithTip } from '@/components/patterns/info-tip'
 import { experienceLevels, useExperience } from '@/hooks/use-experience'
 import { useMounted } from '@/hooks/use-mounted'
 import { allSizes, loadSavedSize, saveSize, sizeLabel } from '@/lib/sizes'
 import type { Difficulty, StandardSize } from '@/lib/types'
-
-/**
- * Your details, in Settings: your name, and your email. The name saves with the container's Save; the email changes
- * through Clerk, because a new address has to be confirmed with a code first.
- */
-export function YourDetails() {
-  const { isLoaded, user } = useUser()
-  const { openUserProfile } = useClerk()
-  const [first, setFirst] = useState<string | null>(null)
-  const [last, setLast] = useState<string | null>(null)
-  const [saving, setSaving] = useState(false)
-
-  if (!isLoaded || !user) {
-    return (
-      <FormPanel title="Your details" dirty={false} onSave={() => {}}>
-        <Skeleton className="h-10" />
-        <Skeleton className="h-10" />
-      </FormPanel>
-    )
-  }
-
-  const firstName = first ?? user.firstName ?? ''
-  const lastName = last ?? user.lastName ?? ''
-  const dirty = firstName.trim() !== (user.firstName ?? '') || lastName.trim() !== (user.lastName ?? '')
-
-  const save = async () => {
-    setSaving(true)
-    try {
-      await user.update({ firstName: firstName.trim(), lastName: lastName.trim() })
-      setFirst(null)
-      setLast(null)
-      toast.success('Saved.')
-    } catch {
-      toast.error('Couldn’t save, so your name is unchanged. This is usually a connection problem.', { action: { label: 'Try again', onClick: () => void save() } })
-    } finally {
-      setSaving(false)
-    }
-  }
-
-  return (
-    <FormPanel title="Your details" dirty={dirty} saving={saving} onSave={save}>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field>
-          <FieldLabel htmlFor="first-name">First name</FieldLabel>
-          <Input id="first-name" autoComplete="given-name" value={firstName} onChange={(e) => setFirst(e.target.value)} />
-        </Field>
-        <Field>
-          <FieldLabel htmlFor="last-name">Last name</FieldLabel>
-          <Input id="last-name" autoComplete="family-name" value={lastName} onChange={(e) => setLast(e.target.value)} />
-        </Field>
-      </div>
-      <Field>
-        <FieldLabel htmlFor="email">
-          <LabelWithTip tip="Where your receipts go. A new address is confirmed with a code first."><span id="email-label">Email</span></LabelWithTip>
-        </FieldLabel>
-        <div className="flex gap-2">
-          <Input id="email" aria-labelledby="email-label" type="email" value={user.primaryEmailAddress?.emailAddress ?? ''} readOnly className="min-w-0 flex-1" />
-          <Button type="button" variant="outline" onClick={() => openUserProfile()}>Change</Button>
-        </div>
-      </Field>
-    </FormPanel>
-  )
-}
 
 const sizeOptions = allSizes.map((s) => ({ value: s, label: sizeLabel(s) }))
 const levelOptions = experienceLevels.map((l) => ({ value: l.value, label: l.value }))

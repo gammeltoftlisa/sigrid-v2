@@ -14,7 +14,7 @@ import { GarmentGallery } from '@/components/garment/GarmentGallery'
 import { ProductGrid } from '@/components/patterns/product-grid'
 import { GarmentCard } from '@/components/patterns/garment-card'
 import { ProductDetail, ProductFacts } from '@/components/patterns/product-detail'
-import { exploreHref, kindOf } from '@/lib/pattern-types'
+import { exploreHref, kindOf, subOf } from '@/lib/pattern-types'
 import { garmentPhoto } from '@/lib/garment-photos'
 import SizeSheet from '@/components/garment/SizeSheet'
 import { useMounted } from '@/hooks/use-mounted'
@@ -164,7 +164,7 @@ export default function GarmentDetailPage({ params }: { params: Promise<{ id: st
   )
 
   // The way back up, like a shop product's: Explore, its type, then the pattern
-  const breadcrumbs = <PageBreadcrumbs items={[{ label: 'Explore', href: '/explore' }, { label: kindOf(garment).name, href: exploreHref(kindOf(garment)) }, { label: garment.name }]} />
+  const breadcrumbs = <PageBreadcrumbs items={[{ label: 'Explore', href: '/explore' }, { label: kindOf(garment).name, href: exploreHref(kindOf(garment)) }, ...(subOf(garment) ? [{ label: subOf(garment)!.name, href: exploreHref(kindOf(garment), subOf(garment)!) }] : []), { label: garment.name }]} />
   const facts = [
     { label: 'Level', value: garment.difficulty },
     { label: 'Time', value: garment.estimatedTime },
