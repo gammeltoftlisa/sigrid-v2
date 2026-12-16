@@ -16,7 +16,7 @@ import { PageBreadcrumbs } from '@/components/patterns/page-breadcrumbs'
 import { Panel, PanelRow, StepDot } from '@/components/patterns/panel'
 import { PhotoLabel } from '@/components/patterns/photo-label'
 import { ProductGrid } from '@/components/patterns/product-grid'
-import { ProductAbout, ProductDetail, ProductFacts } from '@/components/patterns/product-detail'
+import { ProductAbout, ProductDetail } from '@/components/patterns/product-detail'
 import { StatusMessage } from '@/components/patterns/status-message'
 import { formatMoney, pricePerMeter, unitLabel } from '@/lib/fabric/pricing'
 import type { AboutBlock } from '@/lib/shop/product'
@@ -156,7 +156,7 @@ export function ShopProduct({
         photo={
           <GarmentGallery
             name={item.title}
-            className="product-image aspect-product rounded-(--image-radius) md:aspect-auto md:h-full"
+            className="product-image aspect-product rounded-(--radius) md:aspect-auto md:h-full"
             sizes="(min-width: 768px) 50vw, 100vw"
             priority
             photoSrc={photos[0] ?? null}
@@ -167,6 +167,13 @@ export function ShopProduct({
           </GarmentGallery>
         }
         header={{ kicker: <p className="eyebrow text-muted-foreground">{item.sourceName}</p>, title: item.title, price }}
+        facts={short}
+        buy={
+          <>
+            {choice}
+            <div className="hidden md:block">{cta}</div>
+          </>
+        }
         more={
           more.length > 0 && (
             <ProductGrid label={`More ${category ? subLabel(category, item.sub).toLowerCase() : 'like this'}`}>
@@ -188,9 +195,6 @@ export function ShopProduct({
             So this is the shop’s copy from this morning: one photo and no description. Prices may have changed.
           </StatusMessage>
         )}
-        {short.length > 0 && <ProductFacts items={short} />}
-        {choice}
-        <div className="hidden md:block">{cta}</div>
 
         {/* The shop it comes from: its page, and who sends it */}
         <Panel glass label={`From ${item.sourceName}`}>

@@ -1,52 +1,64 @@
 /**
- * One layout for every product page: a pattern (/garment/[id]) and a shop product (/fabric/[shop]/[handle]).
- * The photos on the left, from the top of the rail to its bottom; the details on the right filling their column,
- * so both pages have the same edges. Phones: the way back, the photo, then the details. Anything related goes under.
+ * One layout for every product page: a pattern (/garment/[id]), a shop product (/fabric/[shop]/[handle]) and the
+ * studio's pattern page, which is the pattern page written in place.
  *
- *   breadcrumbs  the way back
- *   aside        a quick action beside the breadcrumbs (the bag), optional
- *   photo        the gallery
- *   header       kicker (maker or shop), the name, the price, one line of meta
- *   children     the rest of the details, in this order: facts, the main action, what's in it, about it
- *   more         a ProductGrid of related products
+ *   ┌ breadcrumbs ─────────────────────────────── aside ┐   the way back, above the photo, as on every deeper page
+ *   │ photo (sticky)        │ kicker · maker or shop     │
+ *   │                       │ Title                      │   h1, title-compact
+ *   │                       │ ┌ buy box ───────────────┐ │   one white container: the price (title-lg) and what
+ *   │                       │ │ €12        meta         │ │   it is, the facts, any choice, then the one main
+ *   │                       │ │ facts · facts · facts   │ │   button. This is where the eye goes first.
+ *   │                       │ │ [ Main action ]         │ │
+ *   │                       │ └─────────────────────────┘ │
+ *   │                       │ children: about it, what's  │   reading and the rows that open more, quieter
+ *   │                       │ included, where it's from   │
+ *   └ more: related products ────────────────────────────┘
+ *
+ * Text levels, the same on all three: the kicker is the eyebrow, the name the compact page title, the price title-lg,
+ * fact labels text-xs muted and their values text-sm medium, reading text text-base muted.
  */
 export function ProductDetail({
   breadcrumbs,
   aside,
   photo,
   header,
+  buy,
+  facts,
   children,
   more,
 }: {
   breadcrumbs: React.ReactNode
   aside?: React.ReactNode
   photo: React.ReactNode
-  header: { kicker?: React.ReactNode; title: string; price: React.ReactNode; meta?: React.ReactNode }
-  children: React.ReactNode
+  header: { kicker?: React.ReactNode; title: React.ReactNode; price: React.ReactNode; meta?: React.ReactNode }
+  /** In the buy box under the price and facts: any choice (size, colour), then the main button (desktop) */
+  buy?: React.ReactNode
+  /** Up to three short facts, inside the buy box */
+  facts?: { label: string; value: React.ReactNode }[]
+  children?: React.ReactNode
   more?: React.ReactNode
 }) {
-  const top = (
-    <div className="flex min-h-10 items-center justify-between gap-3">
-      {breadcrumbs}
-      {aside}
-    </div>
-  )
   return (
     <div className="product-detail">
-      <div className="product-detail-top md:hidden">{top}</div>
+      <div className="product-detail-top">
+        {breadcrumbs}
+        {aside}
+      </div>
       <div className="product-detail-layout">
         <div className="product-detail-photo">{photo}</div>
         <div className="product-detail-info">
-          <div className="hidden md:block">{top}</div>
-          <header className="flex flex-col gap-3">
+          <header className="flex flex-col gap-2">
             {header.kicker}
-            {/* Smaller than a page hero: it shares the screen with the photo */}
-            <h1 className="title-compact">{header.title}</h1>
-            <div className="flex flex-col gap-1">
-              <p className="title-md tabular-nums">{header.price}</p>
-              {header.meta && <p className="text-xs text-muted-foreground">{header.meta}</p>}
-            </div>
+            {typeof header.title === 'string' ? <h1 className="title-compact">{header.title}</h1> : header.title}
           </header>
+          <section aria-label="Price" className="product-buy">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+              <p className="title-lg tabular-nums">{header.price}</p>
+              {header.meta && <div className="text-xs text-muted-foreground">{header.meta}</div>}
+            </div>
+            {facts && facts.length > 0 && <ProductFacts items={facts} />}
+            {buy}
+          </section>
           {children}
         </div>
       </div>
@@ -55,7 +67,7 @@ export function ProductDetail({
   )
 }
 
-/** Three short facts in a row between two lines: level, time, sizes; or material, width, weight */
+/** Up to three short facts in a row under a hairline: level, time, sizes; or material, width, weight */
 export function ProductFacts({ items }: { items: { label: string; value: React.ReactNode }[] }) {
   return (
     <dl className="product-facts">
@@ -72,7 +84,7 @@ export function ProductFacts({ items }: { items: { label: string; value: React.R
 /** Reading text about the product, straight on the page under a small title */
 export function ProductAbout({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="flex max-w-prose flex-col gap-3">
+    <section className="flex max-w-prose flex-col gap-2">
       <h2 className="title-sm">{title}</h2>
       <div className="flex flex-col gap-3 text-base text-muted-foreground">{children}</div>
     </section>

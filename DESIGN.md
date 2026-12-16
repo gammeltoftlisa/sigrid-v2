@@ -16,10 +16,11 @@ The sewing guide (`components/sewing/`, `components/legacy/`) is older code; don
 
 1. **Storybook first.** Before building a screen, look for an existing component or pattern in Storybook.
 2. **Missing piece?** Add it as a pattern (or `npx shadcn@latest add <name>` for a shadcn component), then a story for it in the Storybook.
-3. **Compose, don't restyle.** Screens are built from `components/ui/*` and `components/patterns/*`. If a page needs a long one-off `className`, it belongs in a pattern.
-4. **Check phone and laptop, light and dark.** Every story must look right at 375px and on a laptop in both themes, with no violations in the Accessibility panel.
-5. **Don't restyle `components/ui/`.** Those are shadcn source files; the brand layer in the global CSS styles them. Bug fixes are fine.
-6. **Keep the Storybook in step.** After changing components, run `node scripts/sync-from-app.mjs <path to sigrid-v2>` in the `sewing-app` repo, then update the stories.
+3. **Only components.** Every button, field, dropdown, row, title, card and container on a page is a component from `components/ui` or `components/patterns`, so changing the component changes it everywhere. A page never builds a control from a raw `<button>`/`<input>` or styles text itself; if something is missing, make it a pattern first.
+4. **Compose, don't restyle.** Screens are built from `components/ui/*` and `components/patterns/*`. If a page needs a long one-off `className`, it belongs in a pattern.
+5. **Check phone and laptop, light and dark.** Every story must look right at 375px and on a laptop in both themes, with no violations in the Accessibility panel.
+6. **Don't restyle `components/ui/`.** Those are shadcn source files; the brand layer in the global CSS styles them. Bug fixes are fine.
+7. **Keep the Storybook in step.** After changing components, run `node scripts/sync-from-app.mjs <path to sigrid-v2>` in the `sewing-app` repo, then update the stories.
 
 ## 1. Stack
 
@@ -88,16 +89,17 @@ Glass is **one material, whatever its size and whatever is behind it**: white an
 
 ## 4. Shape
 
-**Four radii, nothing else.** Every corner in the app is one of these; Tailwind's own `rounded-sm` … `rounded-4xl` are mapped onto them in `globals.css`, so none can bring in a fifth. Never `rounded-[…]`.
+**Corners follow size, and nested corners run parallel.** A thing's radius depends on how big it is; something inside a container takes the container's radius minus the gap to its edge (20 − 8 = 12). Tailwind's `rounded-sm` … `rounded-4xl` are mapped onto these in `globals.css`, so none can bring in another. Never `rounded-[…]`.
 
 | Radius | Value | Use |
 | --- | --- | --- |
-| `rounded-(--radius)` | 22px | **Every container**: panels, cards, sheets, dialogs, menus, the rail, the action bar, the hero, **photos**, and the info under a product photo. `--image-radius`, `--field-radius`, `rounded-pane` and `rounded-pane-lg` all point here |
-| `rounded-(--control-radius)` | 14px | Boxes inside a container: rows, `Inset`, size tiles, thumbnails in search and lists |
-| `rounded-full` | pill | Every button, field, dropdown, chip, tag, avatar, switch, icon bubble, the tab bar and every navigation item |
-| `rounded-xs` | 4px | Tiny marks: heatmap cells, a checkbox |
+| `rounded-(--radius)` | 20px | **Large surfaces**: panels, the white containers, sheets, dialogs, the rail, the action bar, the one big photo on a product page or in the guide |
+| `rounded-(--card-radius)` | 12px | **Medium things**: product cards (the photo and the info under it, both 12px), photos in grids, rows, `Inset`, size tiles, menus, dropdown lists, toasts. `--image-radius` and `--control-radius` point here |
+| `rounded-(--thumb-radius)` | 8px | **Small pictures** under 56px: thumbnails in search, the bag and lists; tooltips |
+| `rounded-full` | pill | **Every control**: buttons, fields, dropdown triggers, chips, tags, switches, avatars, icon bubbles, nav items |
+| `rounded-xs` | 4px | **Tiny marks**: checkboxes, heatmap cells |
 
-**A photo and the container it sits on always have the same corners.** On a product card the photo and the white info under it are both 22px.
+**A photo and the card it belongs to always share one radius.**
 
 Image shapes: `aspect-product` (4:5, product tiles), `aspect-cover` (4:3, project cards), `aspect-wide` (2:1, maker covers).
 
@@ -124,12 +126,16 @@ Text is 400, or 500 for emphasis. **Never 600 or 700, and never a size that isn'
 
 Put the line that carries the feeling in `<em className="display-italic">` (italic, WONK axis, ink). Body is Be Vietnam Pro 400, emphasis 500. `tabular-nums` on measurements, counts and prices. Reading text is `max-w-prose`.
 
+**Spacing is one scale with one job per step** (the "Spacing" block in `globals.css`). Airy but never loose: the same kind of gap is the same size everywhere.
+
 | Space | Use |
 | --- | --- |
 | 4px (`gap-1`) | Lines inside one item: name → meta → price |
 | 8px (`gap-2`) | Related items: rows in a panel, chips, tiles in a stat grid |
 | 12px (`gap-3`) | Image → text, label → control |
-| 16px (`p-4`, `gap-4`) | Inside a component: container padding, settings groups, section title → content |
+| 16px (`gap-4`) | Inside a container: title → content, field → field, group → group |
+| 16 / 20px (`--container-pad`) | Padding inside every white container (phones / from `md`) |
+| 24px (`gap-6`) | Blocks in a column without a container around them: a product page's info column, rows of products on the shop's front |
 | 12px × 16px (`container-head`) | A container's label row: `Panel` and `ProductGrid` headers are the same height |
 | 12px (`gap-3`, `--grid-gutter`) | Between containers on the background, in every direction |
 | 24 / 32px (`--page-top`) | Top of every page, above its title or breadcrumbs (built into `PageContainer`) |
@@ -232,7 +238,7 @@ Five kinds of control. Each has one look and one size, and all share the same th
 
 **When to use which.** Up to about six options that all fit: choice chips. More, or options that don't need to be seen at once: a dropdown. A yes/no setting: `Switch`. An agreement: `Checkbox`. An action: a button. Never a button styled as a choice or a chip used as an action.
 
-**Sorting is not filtering.** Sort sits on its own under "Sort by"; the filters follow under "Filter by". The panel says how many results there are ("3 results"), never a bare number.
+**Sort and filters, quietly.** Beside the shop's products they lie free on the page with nothing written above them: no "Sort by", "Filter by", "Sort and filter" or result count. Sort comes first, marked by its sort icon; each filter dropdown names itself. There they are outlines only, with no fill and no shadow, so the products lead; they take the field's hover fill under the pointer.
 
 **Containers name themselves with a title.** Every `Panel`, `ProductGrid`, `SettingsSection` and `FormPanel` has its name in `title-md`, never a small grey label. Rows in a panel are not boxes: nothing filled, a hairline between (`.panel-row`), the hover grey when they can be pressed. Label–value lists (`DetailList`, the stats on Home) are the same quiet rows.
 
@@ -286,7 +292,7 @@ Five kinds of control. Each has one look and one size, and all share the same th
 | Group things | `Panel` (solid; `glass` when it holds controls), rows in `PanelRow`, plain white blocks in `Inset` |
 | Label–value details | `DetailList` |
 | Any products, on a page or in a section | One `ProductGrid` around a `tiles` grid (or a `tiles-row`). Every product tile, in Explore (patterns and makers), Home, You, the studio and the shop alike, is the same: a square photo on its own with the blue lift, then 8px under it (closer than one product to the next) a white container with the name, one quiet detail line and the price or progress. Products sit apart with the gutter between them, nothing shared round them. `separate={false}` keeps one shared container for what isn't a grid of tiles (an empty state, the one project on Home, the makers) |
-| A product's own page (a pattern, a shop product, the studio's pattern page) | `ProductDetail`: the photo on the left from the top of the rail to its bottom, the details on the right filling their column (6/6, 7/5 from `xl`), so every product page has the same edges. In order: breadcrumbs (and the bag), the kicker (maker or shop), name and price, `ProductFacts` (three short facts between two lines), the choice, the main action, a glass `Panel` of rows, `ProductAbout`, Details. Related products go under it in a `ProductGrid` |
+| A product's own page (a pattern, a shop product, the studio's pattern page) | `ProductDetail`, the same on all three. Breadcrumbs above everything, photo included, with the bag at their end. The photo on the left, sticky. On the right, in this order: the maker or shop (`MakerByline`, or an eyebrow), the name (compact page title), then **the buy box**: one white container holding the price (`title-lg`), one line of what it is, the facts (level, time, sizes; `ProductFacts`), any choice (size, colour), then the one primary. That box is where the eye goes first. Under it: About (`ProductAbout`), then a `Panel` of rows that open more. Related products under everything |
 | A garment in a grid | `GarmentCard` in a `ProductGrid` (pass `photos`: several can be swiped through on the tile) |
 | A pattern's photos | `GarmentGallery`: one photo at a time, swipe or arrows on hover, dots for how many. One photo is just `GarmentImage`. Studio patterns keep up to 6 (`setPhotos()`), the first is the cover |
 | An icon in a round bubble | `.icon-bubble` (`size-7` to `size-10`): a soft fill, no outline. `StepDot` "upcoming" is the same |
@@ -305,8 +311,8 @@ Five kinds of control. Each has one look and one size, and all share the same th
 | A small white label | `Pill` |
 | Pick a size | `SizePicker`, or `SizeSheet` for a project |
 | This week and totals on Home | `SewingDashboard`: kept plain and always shown. The day's letter is ringed when you sewed that day; Finished, Stages done, Steps done and Time sewn each in a small container, at 0 to start |
-| A settings page | One container per kind, **one under the other** in `settings-stack` (never two side by side): `FormPanel`s for what's saved with Save, `SettingsSection`s (same white container and title) for the rest, each `SettingsRow` one setting: its name with a `tip`, its control at the end, every button and dropdown one width. Settings (`/profile/settings`): Sewing (size, experience), App and account, Privacy, Your data, About Sigrid. Only settings: who you are is on You and never repeated here; name and email change through Login and security |
-| You (`/profile`) | Who you are and what's yours, nothing to fill in. Your small card across the top (`ProfileBar`: photo, name, email, Pattern studio and Settings), then Your patterns, then Made by you once you've made a pattern |
+| A settings page | One container per kind, **one under the other** in `settings-stack` (never two side by side): `FormPanel`s for what's saved with Save, `SettingsSection`s (same white container and title) for the rest, each `SettingsRow` one setting: its name with a `tip`, its control at the end, every button and dropdown one width. Settings (`/profile/settings`): App and account, Privacy, Your data, About Sigrid. Only how the app works: who you are (details, size, experience) is on You and never repeated here |
+| You (`/profile`) | Your card in the side column (`ProfileHeader`: photo, name, email, Settings, Pattern studio). Beside it, one under the other: Your details (name, email), Sewing (size, experience), each a `FormPanel` with its own Save, then Your patterns, then Made by you once you've made a pattern. Who you are lives here, never in Settings |
 | What kind of user someone is | There is no account type: anyone can sew and make patterns. Someone who has made a pattern sees Made by you on You |
 | Side panel | `PanelSheet` |
 | The bag | `FabricBagButton` + `FabricBagSheet`: each line with its photo, leading to its product page; colour or size, unit price, length or count, Undo on remove; a subtotal and checkout per shop, the total at the bottom |

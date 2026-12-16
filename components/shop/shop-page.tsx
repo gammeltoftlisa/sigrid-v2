@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { IconArrowRight, IconShirt, IconZoomQuestion } from '@tabler/icons-react'
+import { IconArrowRight, IconArrowsSort, IconShirt, IconZoomQuestion } from '@tabler/icons-react'
 import { toast } from 'sonner'
 
 import { Button } from '@/components/ui/button'
@@ -308,7 +308,7 @@ function ShopHome({ state }: { state: State }) {
             Your bag is safe. Check your connection and try again.
           </StatusMessage>
         )}
-        <div className="flex flex-col gap-8">
+        <div className="flex flex-col gap-6">
           {!data && !failed && <RowSkeletons />}
           {data?.rows.map(({ category, items }, row) => (
             <section key={category.id} aria-labelledby={`shop-row-${category.id}`} className="flex flex-col gap-3">
@@ -399,27 +399,22 @@ function ShopBrowse({ state }: { state: State }) {
     ...(price ? [{ id: 'price', label: `€${price.min}–€${price.max}`, onRemove: () => go({ price: null }) }] : []),
   ]
 
+  // Sort first, then the filters, one after another with nothing written above them: each dropdown says what it is
   const sortAndFilters = (
     <>
-      {/* Sorting changes the order, filters change what's there: two labelled groups, never one list */}
-      <div className="flex flex-col gap-2">
-        <p className="text-xs font-medium" id="shop-sort">Sort by</p>
-        <Select items={SORTS} value={sort} onValueChange={(v) => go({ sort: v as ShopSort })}>
-          <SelectTrigger aria-labelledby="shop-sort" className="w-full">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {SORTS.map((s) => (
-              <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+      <Select items={SORTS} value={sort} onValueChange={(v) => go({ sort: v as ShopSort })}>
+        <SelectTrigger aria-label="Sort by" className="w-full">
+          <IconArrowsSort aria-hidden />
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {SORTS.map((s) => (
+            <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
       {response && (
-        <div className="flex flex-col gap-2 pt-2">
-          <p className="text-xs font-medium">Filter by</p>
-          <ShopFilters facets={response.facets} chosen={filters} onChoose={choose} price={response.price} priceValue={price} priceLabel={priceLabel} onPrice={(p) => go({ price: p })} />
-        </div>
+        <ShopFilters facets={response.facets} chosen={filters} onChoose={choose} price={response.price} priceValue={price} priceLabel={priceLabel} onPrice={(p) => go({ price: p })} />
       )}
     </>
   )
@@ -438,7 +433,6 @@ function ShopBrowse({ state }: { state: State }) {
         nav={response && <CategoryBubbles response={response} state={state} />}
         actions={<FabricBagButton count={bag.length} onClick={() => setBagOpen(true)} />}
         panelLabel="Sort and filter"
-        panelMeta={response ? `${response.total.toLocaleString('en-GB')} ${response.total === 1 ? 'result' : 'results'}` : undefined}
         panel={sortAndFilters}
         search={<ShopSearch category={category} q={q} onSearch={(text) => go({ q: text })} />}
         sheetOpen={filtersOpen}

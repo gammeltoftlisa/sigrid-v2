@@ -35,7 +35,7 @@ export function FormPanel({
       <header className="flex flex-col gap-1">
         <h2 id={`${title}-title`.replace(/\s+/g, '-')} className="title-md">{title}</h2>
       </header>
-      <div className="flex flex-col gap-6">{children}</div>
+      <div className="flex flex-col gap-4">{children}</div>
       <footer className="mt-auto flex items-center justify-end gap-3">
         {dirty && !saving && <span className="text-xs text-muted-foreground" aria-live="polite">Unsaved changes</span>}
         <Button type="submit" disabled={!dirty || saving}>

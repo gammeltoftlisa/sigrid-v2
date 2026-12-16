@@ -18,8 +18,6 @@ export function ShopLayout({
   nav,
   actions,
   panelLabel = 'Filters',
-  panelMeta,
-  panelAction,
   panel,
   sheetTitle = 'Filters',
   sheetOpen,
@@ -39,8 +37,6 @@ export function ShopLayout({
   actions?: React.ReactNode
   /** Leave out the panel on the way into the store: there's nothing to filter yet */
   panelLabel?: string
-  panelMeta?: React.ReactNode
-  panelAction?: React.ReactNode
   panel?: React.ReactNode
   sheetTitle?: string
   sheetOpen?: boolean
@@ -72,15 +68,8 @@ export function ShopLayout({
         {panel ? (
           <div className="grid-12">
             <div className="col-side shop-side hidden flex-col lg:flex">
-              {/* Sort and filters lie free on the page, beside the products: no container around them */}
-              <section aria-label={panelLabel} className="shop-filters-free flex min-h-0 flex-col gap-3">
-                <header className="flex items-center justify-between gap-3 px-1">
-                  <h2 className="eyebrow text-muted-foreground">{panelLabel}</h2>
-                  <div className="flex items-center gap-3">
-                    {panelMeta !== undefined && <span className="text-xs font-medium text-muted-foreground tabular-nums">{panelMeta}</span>}
-                    {panelAction}
-                  </div>
-                </header>
+              {/* Sort and filters lie free on the page, beside the products: no container, no heading, no count */}
+              <section aria-label={panelLabel} className="shop-filters-free flex min-h-0 flex-col">
                 <div className="shop-filters-scroll flex min-h-0 flex-col gap-2 overflow-y-auto">{panel}</div>
               </section>
             </div>

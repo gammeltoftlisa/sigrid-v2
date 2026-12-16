@@ -349,7 +349,7 @@ export function StudioGuide({
             const done = pattern.sizes.length > 0 && pattern.sizes.every((s) => pieceSizeDone(p, s))
             return (
               <li key={p.id} className="group/piece flex items-center gap-1">
-                <button type="button" onClick={() => pickPiece(p.id)} aria-current={on ? 'step' : undefined} className="guide-step flex min-w-0 flex-1 items-center gap-2.5 rounded-(--control-radius) px-2 py-1.5 text-left">
+                <button type="button" onClick={() => pickPiece(p.id)} aria-current={on ? 'step' : undefined} className="guide-step flex min-w-0 flex-1 items-center gap-2 rounded-(--control-radius) px-2 py-1.5 text-left">
                   <StepDot state={on ? 'active' : 'upcoming'} className="size-6">{p.label}</StepDot>
                   <span className={cn('min-w-0 flex-1 truncate text-sm', on && 'font-medium')}>
                     {p.name === 'New piece' ? <span className="text-muted-foreground">New piece</span> : p.name}
@@ -376,7 +376,7 @@ export function StudioGuide({
                 addPiece()
                 onStepsOpenChange(false)
               }}
-              className="guide-step flex w-full items-center gap-2.5 rounded-(--control-radius) px-2 py-1.5 text-left text-sm text-muted-foreground"
+              className="guide-step flex w-full items-center gap-2 rounded-(--control-radius) px-2 py-1.5 text-left text-sm text-muted-foreground"
             >
               <IconPlus className="size-4" aria-hidden />
               Add piece
@@ -389,7 +389,7 @@ export function StudioGuide({
         const firstId = steps[sec.indices[0]].id
         return (
           <div key={`${sec.group}-${sec.indices[0]}`} className="rounded-(--control-radius) border">
-            <div className="flex items-center gap-2.5 px-2.5 py-2">
+            <div className="flex items-center gap-2 px-2.5 py-2">
               <SectionPicker
                 title={sec.group}
                 icon={sectionIconKey(sec, steps, pattern.sectionIcons)}
@@ -423,7 +423,7 @@ export function StudioGuide({
                       >
                         <IconGripVertical className="size-4" />
                       </span>
-                      <button type="button" onClick={() => pick(i)} aria-current={isCurrent ? 'step' : undefined} className={cn('guide-step flex min-w-0 flex-1 items-center gap-2.5 rounded-(--control-radius) px-2 py-1.5 text-left', drag?.from === i && 'bg-card')}>
+                      <button type="button" onClick={() => pick(i)} aria-current={isCurrent ? 'step' : undefined} className={cn('guide-step flex min-w-0 flex-1 items-center gap-2 rounded-(--control-radius) px-2 py-1.5 text-left', drag?.from === i && 'bg-card')}>
                         <StepDot state={isCurrent ? 'active' : 'upcoming'} className="size-6">{n + 1}</StepDot>
                         <span className={cn('min-w-0 flex-1 truncate text-sm', isCurrent && 'font-medium')}>
                           {s.title === 'New step' ? <span className="text-muted-foreground">New step</span> : s.title}
@@ -446,7 +446,7 @@ export function StudioGuide({
                     addStep(sec.indices[sec.indices.length - 1] + 1, sec.group)
                     onStepsOpenChange(false)
                   }}
-                  className="guide-step flex w-full items-center gap-2.5 rounded-(--control-radius) px-2 py-1.5 text-left text-sm text-muted-foreground"
+                  className="guide-step flex w-full items-center gap-2 rounded-(--control-radius) px-2 py-1.5 text-left text-sm text-muted-foreground"
                 >
                   <IconPlus className="size-4" aria-hidden />
                   Add step
@@ -518,7 +518,7 @@ export function StudioGuide({
     card = (
       <section aria-label="This step" className="glass-panel step-card flex min-h-0 flex-1 flex-col overflow-hidden rounded-(--radius) border">
         {/* Where you are, as the sewer sees it */}
-        <header className="container-head flex flex-col gap-2.5">
+        <header className="container-head flex flex-col gap-2">
           <div className="flex items-baseline justify-between gap-3">
             <p className="eyebrow min-w-0 truncate text-muted-foreground">
               {step.group}
@@ -709,7 +709,7 @@ export function StudioGuide({
         <div className="order-2 flex min-h-0 flex-1 flex-col md:order-none md:col-span-5 lg:col-span-4 xl:col-span-3">{card}</div>
         <div className="order-1 guide-canvas-pane flex shrink-0 flex-col md:order-none md:col-span-7 md:h-auto md:min-h-0 lg:col-span-8 xl:col-span-9">
           <ProductFrame className="flex min-h-0 flex-1 flex-col p-2 md:p-3">
-            <div className="relative min-h-0 flex-1 overflow-hidden rounded-(--image-radius)">{picture}</div>
+            <div className="relative min-h-0 flex-1 overflow-hidden rounded-(--radius)">{picture}</div>
           </ProductFrame>
         </div>
       </div>

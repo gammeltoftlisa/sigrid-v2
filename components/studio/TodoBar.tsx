@@ -53,7 +53,7 @@ export function TodoBar({
         <TodoMark>{items.length === 1 ? '1 thing still to fill in' : `${items.length} things still to fill in`}</TodoMark>
         <span className="hidden text-xs text-muted-foreground sm:block">Brown dashed lines mark them on the page</span>
       </div>
-      <ul className="flex flex-wrap gap-1.5">
+      <ul className="flex flex-wrap gap-2">
         {items.map((it) => (
           <li key={it.label}>
             <Button variant="outline" size="xs" onClick={() => go(it.target)}>

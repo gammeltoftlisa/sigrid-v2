@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react'
 import { toast } from 'sonner'
-import { IconCamera, IconChevronDown, IconListCheck, IconPrinter, IconRuler2, IconScissors, IconShirt, IconShoppingBag } from '@tabler/icons-react'
+import { IconCamera, IconListCheck, IconPrinter, IconRuler2, IconScissors, IconShirt, IconShoppingBag } from '@tabler/icons-react'
 
 import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
@@ -11,11 +11,12 @@ import { ActionBar } from '@/components/patterns/action-bar'
 import { ChipGroup } from '@/components/patterns/chip-group'
 import { Panel, PanelRow, StepDot } from '@/components/patterns/panel'
 import { GarmentGallery } from '@/components/garment/GarmentGallery'
+import { ProductDetail } from '@/components/patterns/product-detail'
 import { TOOLS, type Tool } from '@/components/sewing/tools'
 import { baseSize, MAX_PHOTOS, plural, setPhotos, type StudioPattern } from '@/lib/studio/patterns'
 import { isDone } from '@/lib/studio/wizard'
 import type { Difficulty, GarmentCategory } from '@/lib/types'
-import { InlineNumber, InlinePick, InlineText, InlineTextarea } from './Inline'
+import { InlineNumber, InlineOpen, InlinePick, InlineText, InlineTextarea } from './Inline'
 import { TodoBar } from './TodoBar'
 
 type Change = (patch: Partial<StudioPattern>) => void
@@ -82,173 +83,153 @@ export function StudioPatternPage({
     </Button>
   )
 
-  // The garment page's layout (ProductDetail), with everything written in place
-  const top = (
-    <div className="flex min-h-10 items-center justify-between gap-3">
-      {breadcrumbs}
-      {aside}
-    </div>
-  )
+  // The garment page itself (ProductDetail), with everything written in place
   return (
-    <div className="product-detail">
-      <div className="product-detail-top md:hidden">{top}</div>
-      <div className="product-detail-layout">
-        <div className="product-detail-photo">
-          <GarmentGallery
-            name={pattern.name}
-            className="product-image aspect-product rounded-(--image-radius) md:aspect-auto md:h-full"
-            sizes="(min-width: 768px) 50vw, 100vw"
-            photoSrc={pattern.photo ?? null}
-            photos={pattern.photos}
-            onIndexChange={setShown}
-          >
-            <PhotoControls photos={pattern.photos ?? (pattern.photo ? [pattern.photo] : [])} shown={shown} onChange={(photos) => onChange(setPhotos(photos))} />
-          </GarmentGallery>
-        </div>
-
-        <div className="product-detail-info">
-          <div className="hidden md:block">{top}</div>
-          <header className="flex flex-col gap-2">
-            <div className="flex items-baseline justify-between gap-4">
-              <h1 className="min-w-0 flex-1 title-compact">
-                {/* Wraps onto more lines like the real title, instead of being cut off */}
-                <InlineTextarea
-                  inheritFont
-                  required
-                  todo="name"
-                  label="Pattern name"
-                  value={pattern.name === 'Untitled pattern' ? '' : pattern.name}
-                  placeholder="Pattern name"
-                  onChange={(name) => onChange({ name: name.replace(/\n/g, ' ') || 'Untitled pattern' })}
-                />
-              </h1>
-              <InlineNumber required todo="price" label="Price" unit="€" unitBefore value={pattern.price} placeholder="0" onChange={(price) => onChange({ price })} className="title-md shrink-0" />
-            </div>
-            <p className="flex flex-wrap items-center gap-x-1 text-xs text-muted-foreground">
-              <InlinePick label="Difficulty" text={pattern.difficulty} placeholder="Difficulty">
-                <ChipGroup
-                  label="Difficulty"
-                  options={DIFFICULTIES.map((d) => ({ value: d, label: d }))}
-                  value={[pattern.difficulty]}
-                  onValueChange={([difficulty]) => onChange({ difficulty })}
-                />
-              </InlinePick>
-              ·
-              <InlineText
-                required
-                todo="time"
-                label="Time to sew"
-                value={pattern.estimatedTime}
-                placeholder="time, e.g. 3–4 hours"
-                onChange={(estimatedTime) => onChange({ estimatedTime })}
-                className="field-sizing-content w-auto min-w-16"
-              />
-              ·
-              <button
-                type="button"
-                onClick={onOpenSizes}
-                data-required
-                data-empty={sizes.length === 0}
-                className="inline-field -mx-1 inline-flex items-center gap-0.5 px-1 py-0.5"
-              >
-                {sizeRange || 'Add sizes'}
-                <IconChevronDown className="size-4 opacity-60" aria-hidden />
-              </button>
-              ·
-              <InlinePick label="Category" text={pattern.category} placeholder="Category">
-                <ChipGroup
-                  label="Category"
-                  options={CATEGORIES.map((c) => ({ value: c, label: c }))}
-                  value={[pattern.category]}
-                  onValueChange={([category]) => onChange({ category })}
-                />
-              </InlinePick>
-            </p>
+    <ProductDetail
+      breadcrumbs={breadcrumbs}
+      aside={aside}
+      photo={
+        <GarmentGallery
+          name={pattern.name}
+          className="product-image aspect-product rounded-(--radius) md:aspect-auto md:h-full"
+          sizes="(min-width: 768px) 50vw, 100vw"
+          photoSrc={pattern.photo ?? null}
+          photos={pattern.photos}
+          onIndexChange={setShown}
+        >
+          <PhotoControls photos={pattern.photos ?? (pattern.photo ? [pattern.photo] : [])} shown={shown} onChange={(photos) => onChange(setPhotos(photos))} />
+        </GarmentGallery>
+      }
+      header={{
+        title: (
+          <h1 className="title-compact">
+            {/* Wraps onto more lines like the real title, instead of being cut off */}
             <InlineTextarea
+              inheritFont
               required
-              todo="description"
-              label="Description"
-              value={pattern.description}
-              placeholder="Describe the garment in two or three sentences: the shape, what makes it nice, what you learn."
-              onChange={(description) => onChange({ description })}
-              className="-mx-1 max-w-prose text-sm text-muted-foreground"
+              todo="name"
+              label="Pattern name"
+              value={pattern.name === 'Untitled pattern' ? '' : pattern.name}
+              placeholder="Pattern name"
+              onChange={(name) => onChange({ name: name.replace(/\n/g, ' ') || 'Untitled pattern' })}
             />
-          </header>
+          </h1>
+        ),
+        price: <InlineNumber required todo="price" label="Price" unit="€" unitBefore value={pattern.price} placeholder="0" onChange={(price) => onChange({ price })} />,
+        meta: (
+          <p className="flex flex-wrap items-center gap-x-1 text-xs text-muted-foreground">
+            <InlinePick label="Difficulty" text={pattern.difficulty} placeholder="Difficulty">
+              <ChipGroup
+                label="Difficulty"
+                options={DIFFICULTIES.map((d) => ({ value: d, label: d }))}
+                value={[pattern.difficulty]}
+                onValueChange={([difficulty]) => onChange({ difficulty })}
+              />
+            </InlinePick>
+            ·
+            <InlineText
+              required
+              todo="time"
+              label="Time to sew"
+              value={pattern.estimatedTime}
+              placeholder="time, e.g. 3–4 hours"
+              onChange={(estimatedTime) => onChange({ estimatedTime })}
+              className="field-sizing-content w-auto min-w-16"
+            />
+            ·
+            <InlineOpen required label="Sizes" text={sizeRange} placeholder="Add sizes" onOpen={onOpenSizes} />
+            ·
+            <InlinePick label="Category" text={pattern.category} placeholder="Category">
+              <ChipGroup
+                label="Category"
+                options={CATEGORIES.map((c) => ({ value: c, label: c }))}
+                value={[pattern.category]}
+                onValueChange={([category]) => onChange({ category })}
+              />
+            </InlinePick>
+          </p>
+        ),
+      }}
+      buy={<div className="hidden md:block">{cta}</div>}
+    >
+          <InlineTextarea
+            required
+            todo="description"
+            label="Description"
+            value={pattern.description}
+            placeholder="Describe the garment in two or three sentences: the shape, what makes it nice, what you learn."
+            onChange={(description) => onChange({ description })}
+            className="-mx-1 max-w-prose text-sm text-muted-foreground"
+          />
+        <TodoBar pattern={pattern} onOpen={(what) => (what === 'sizes' ? onOpenSizes() : what === 'pieces' ? onOpenPieces() : onOpenGuide())} />
 
-          <TodoBar pattern={pattern} onOpen={(what) => (what === 'sizes' ? onOpenSizes() : what === 'pieces' ? onOpenPieces() : onOpenGuide())} />
-
-          {/* One container, like the garment page: rows scroll inside, the main button stays at its bottom */}
-          <div className="hidden md:block">{cta}</div>
-
-          <Panel glass label="Overview">
-            <OpenRow
-              onOpen={onOpenGuide}
-              action={pattern.steps.length ? 'Edit guide' : 'Write guide'}
-              todo={!isDone('guide', pattern)}
-              leading={<StepDot state="upcoming"><IconListCheck className="size-3.5" /></StepDot>}
-              title={plural(pattern.steps.length, 'step')}
-              detail="Stop after any step, your progress is saved."
-            />
-            <EditRow
-              leading={<StepDot state="upcoming"><IconShirt className="size-3.5" /></StepDot>}
-              title={<InlineText required todo="fabric" label="Fabric" value={fabric.name} placeholder="Fabric, e.g. linen or cotton poplin" onChange={(name) => onChange({ fabric: { ...fabric, name } })} />}
-              detail={
-                <>
-                  <span>{meters ? `${meters} m for ${base}` : 'Fabric per size is set under sizes'} · Find fabric</span>
-                  <InlineText label="Why this fabric" value={fabric.why} placeholder="Why it suits the garment (optional)" onChange={(why) => onChange({ fabric: { ...fabric, why } })} />
-                </>
-              }
-            />
-            <OpenRow
-              onOpen={onOpenSizes}
-              action={sizes.length ? 'Edit' : 'Add'}
-              todo={!isDone('sizes', pattern)}
-              leading={<StepDot state="upcoming"><IconRuler2 className="size-3.5" /></StepDot>}
-              title={sizes.length ? `Size chart · ${sizes.join(', ')}` : 'Sizes'}
-              detail={sizes.length ? 'Body measurements and fabric for each size' : 'Choose the sizes and their measurements'}
-            />
-            <EditRow
-              leading={<StepDot state="upcoming"><IconShoppingBag className="size-3.5" /></StepDot>}
-              title="Also needed"
-              detail={
-                <InlineTextarea
-                  label="Also needed, one per line"
-                  value={pattern.notions.join('\n')}
-                  placeholder="One per line: thread, zip 20 cm…"
-                  onChange={(v) => onChange({ notions: v.split('\n') })}
+        <Panel glass label="Overview">
+          <OpenRow
+            onOpen={onOpenGuide}
+            action={pattern.steps.length ? 'Edit guide' : 'Write guide'}
+            todo={!isDone('guide', pattern)}
+            leading={<StepDot state="upcoming"><IconListCheck className="size-3.5" /></StepDot>}
+            title={plural(pattern.steps.length, 'step')}
+            detail="Stop after any step, your progress is saved."
+          />
+          <EditRow
+            leading={<StepDot state="upcoming"><IconShirt className="size-3.5" /></StepDot>}
+            title={<InlineText required todo="fabric" label="Fabric" value={fabric.name} placeholder="Fabric, e.g. linen or cotton poplin" onChange={(name) => onChange({ fabric: { ...fabric, name } })} />}
+            detail={
+              <>
+                <span>{meters ? `${meters} m for ${base}` : 'Fabric per size is set under sizes'} · Find fabric</span>
+                <InlineText label="Why this fabric" value={fabric.why} placeholder="Why it suits the garment (optional)" onChange={(why) => onChange({ fabric: { ...fabric, why } })} />
+              </>
+            }
+          />
+          <OpenRow
+            onOpen={onOpenSizes}
+            action={sizes.length ? 'Edit' : 'Add'}
+            todo={!isDone('sizes', pattern)}
+            leading={<StepDot state="upcoming"><IconRuler2 className="size-3.5" /></StepDot>}
+            title={sizes.length ? `Size chart · ${sizes.join(', ')}` : 'Sizes'}
+            detail={sizes.length ? 'Body measurements and fabric for each size' : 'Choose the sizes and their measurements'}
+          />
+          <EditRow
+            leading={<StepDot state="upcoming"><IconShoppingBag className="size-3.5" /></StepDot>}
+            title="Also needed"
+            detail={
+              <InlineTextarea
+                label="Also needed, one per line"
+                value={pattern.notions.join('\n')}
+                placeholder="One per line: thread, zip 20 cm…"
+                onChange={(v) => onChange({ notions: v.split('\n') })}
+              />
+            }
+          />
+          <EditRow
+            leading={<StepDot state="upcoming"><IconScissors className="size-3.5" /></StepDot>}
+            title="Tools"
+            detail={
+              <InlinePick label="Tools" text={toolsText} placeholder="Choose tools">
+                <ChipGroup<Tool>
+                  multiple
+                  label="Tools"
+                  options={(Object.keys(TOOLS) as Tool[]).map((t) => ({ value: t, label: TOOLS[t].label }))}
+                  value={pattern.tools}
+                  onValueChange={(tools) => onChange({ tools })}
                 />
-              }
-            />
-            <EditRow
-              leading={<StepDot state="upcoming"><IconScissors className="size-3.5" /></StepDot>}
-              title="Tools"
-              detail={
-                <InlinePick label="Tools" text={toolsText} placeholder="Choose tools">
-                  <ChipGroup<Tool>
-                    multiple
-                    label="Tools"
-                    options={(Object.keys(TOOLS) as Tool[]).map((t) => ({ value: t, label: TOOLS[t].label }))}
-                    value={pattern.tools}
-                    onValueChange={(tools) => onChange({ tools })}
-                  />
-                </InlinePick>
-              }
-            />
-            <OpenRow
-              onOpen={onOpenPieces}
-              action={pattern.pieces.length ? 'Edit' : 'Add'}
-              todo={!isDone('pieces', pattern)}
-              leading={<StepDot state="upcoming"><IconPrinter className="size-3.5" /></StepDot>}
-              title={`Pattern · ${plural(pattern.pieces.length, 'piece')}`}
-              detail="Ready once you choose a size"
-            />
-          </Panel>
+              </InlinePick>
+            }
+          />
+          <OpenRow
+            onOpen={onOpenPieces}
+            action={pattern.pieces.length ? 'Edit' : 'Add'}
+            todo={!isDone('pieces', pattern)}
+            leading={<StepDot state="upcoming"><IconPrinter className="size-3.5" /></StepDot>}
+            title={`Pattern · ${plural(pattern.pieces.length, 'piece')}`}
+            detail="Ready once you choose a size"
+          />
+        </Panel>
 
-          {/* Phones: the main button stays reachable, as on the garment page */}
-          <ActionBar>{cta}</ActionBar>
-        </div>
-      </div>
-    </div>
+        {/* Phones: the main button stays reachable, as on the garment page */}
+        <ActionBar>{cta}</ActionBar>
+    </ProductDetail>
   )
 }
 

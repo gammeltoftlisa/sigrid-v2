@@ -21,7 +21,6 @@ import { LoginRow, LogOutRow } from '@/components/patterns/account-panel'
 import { PageContainer, PageHeader } from '@/components/patterns/page-header'
 import { legalPages } from '@/components/patterns/legal-page'
 import { ConsentRow, DeleteAccountRow, DownloadDataRow } from '@/components/patterns/privacy-settings'
-import { SewingProfile } from '@/components/patterns/profile-details'
 import { SettingsLinks, SettingsRow, SettingsSection } from '@/components/patterns/settings'
 import { useMounted } from '@/hooks/use-mounted'
 import { eraseAccountSewing } from '@/lib/sewing-sync'
@@ -33,8 +32,8 @@ const appearanceOptions = [
 ]
 
 /**
- * Settings, reached from You: only settings, one container per kind, one under the other. Who you are is on You and
- * isn't repeated here; your name and email change through Login and security.
+ * Settings, reached from You: only how the app works for you, one container per kind, one under the other. Who you
+ * are (name, email, size, experience) is on You and isn't repeated here.
  */
 export default function SettingsPage() {
   const { theme, setTheme } = useTheme()
@@ -65,7 +64,6 @@ export default function SettingsPage() {
       <PageHeader title="Settings" breadcrumbs={[{ label: 'You', href: '/profile' }, { label: 'Settings' }]} />
 
       <div className="settings-stack">
-        <SewingProfile />
 
         <SettingsSection title="App and account">
           <SettingsRow title="Appearance" tip="Light, dark, or the same as your device.">

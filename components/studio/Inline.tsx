@@ -202,6 +202,23 @@ export function InlinePick({
   )
 }
 
+/** Text that opens something bigger when clicked (a sheet), with the same look as InlinePick: e.g. the sizes */
+export function InlineOpen({ label, text, placeholder, onOpen, required, className }: { label: string; text: string; placeholder: string; onOpen: () => void; required?: boolean; className?: string }) {
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      aria-label={`${label}: ${text || 'not set'}`}
+      data-required={required || undefined}
+      data-empty={!text}
+      className={cn(base, 'inline-flex w-auto items-center gap-0.5 text-left', !text && 'text-muted-foreground', className)}
+    >
+      {text || placeholder}
+      <IconChevronDown className="size-4 opacity-60" aria-hidden />
+    </button>
+  )
+}
+
 /** A small "To do" mark for rows and list items that still need something */
 export function TodoMark({ children = 'To do', className }: { children?: React.ReactNode; className?: string }) {
   return <span className={cn('todo-mark', className)}>{children}</span>

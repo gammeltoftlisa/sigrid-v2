@@ -1,5 +1,6 @@
 'use client'
 
+import { StepDot } from '@/components/patterns/panel'
 import { use, useEffect, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { IconChevronLeft, IconPrinter } from '@tabler/icons-react'
@@ -244,9 +245,7 @@ export default function PatternPage({ params }: { params: Promise<{ id: string }
               'Cut along the solid line. The dashed line is where you stitch.',
             ].map((text, i) => (
               <li key={i} className="flex items-start gap-3">
-                <span className="step-dot-upcoming mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full text-2xs font-medium tabular-nums">
-                  {i + 1}
-                </span>
+                <StepDot state="upcoming">{i + 1}</StepDot>
                 <p className="text-sm text-muted-foreground">{text}</p>
               </li>
             ))}

@@ -63,22 +63,6 @@ export function ProfileHeader({
   )
 }
 
-/**
- * Your own card at the top of You, kept small: a round photo you can change, your name (the page's h1) and email,
- * and the ways onward at the end. One line on a laptop; on phones the buttons go under the name.
- */
-export function ProfileBar({ avatar, name, actions, className }: { avatar: React.ReactNode; name: React.ReactNode; actions?: React.ReactNode; className?: string }) {
-  return (
-    <section className={cn('profile-bar', className)}>
-      <div className="flex min-w-0 flex-1 items-center gap-4">
-        <div className="size-16 shrink-0 md:size-20">{avatar}</div>
-        <div className="min-w-0 flex-1">{name}</div>
-      </div>
-      {actions && <div className="flex flex-wrap gap-2 max-sm:*:flex-1">{actions}</div>}
-    </section>
-  )
-}
-
 /** A small pill label, e.g. "Example profile" */
 export function Pill({ children, className }: { children: React.ReactNode; className?: string }) {
   return <span className={cn('inline-flex h-6 items-center gap-1 rounded-full bg-(--soft-fill) px-2.5 text-xs font-medium', className)}>{children}</span>

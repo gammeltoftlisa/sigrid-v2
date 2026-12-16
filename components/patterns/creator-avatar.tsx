@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { cn } from 'cn'
 
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
@@ -26,5 +27,15 @@ export function CreatorAvatar({
       {/* The page's grey, so it shows on white rows and cards */}
       <AvatarFallback className="bg-background font-medium text-foreground">{creator.name[0]}</AvatarFallback>
     </Avatar>
+  )
+}
+
+/** Who made a pattern, as a small link to their page: their avatar and handle. Above a pattern's name. */
+export function MakerByline({ creator }: { creator: Pick<Creator, 'id' | 'name' | 'handle'> }) {
+  return (
+    <Link href={`/creator/${creator.id}`} className="maker-byline">
+      <CreatorAvatar creator={creator} size="sm" />
+      {creator.handle}
+    </Link>
   )
 }

@@ -307,7 +307,7 @@ export default function GuidePage({ params }: { params: Promise<{ id: string }> 
 
         <div className="order-1 guide-canvas-pane flex shrink-0 flex-col md:order-none md:col-span-7 md:h-auto md:min-h-0 lg:col-span-8 xl:col-span-9">
           <ProductFrame className="flex min-h-0 flex-1 flex-col p-2 md:p-3">
-            <div className="relative min-h-0 flex-1 overflow-hidden rounded-(--image-radius)">
+            <div className="relative min-h-0 flex-1 overflow-hidden rounded-(--radius)">
               {allDone ? (
                 <motion.div
                   initial={{ opacity: 0, scale: 0.96 }}

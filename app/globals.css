@@ -30,9 +30,9 @@
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
   --color-success-soft: color-mix(in oklch, var(--success) 12%, var(--background));
-  /* Tailwind's own sizes all land on the four radii below, so no rounded-* can bring in a fifth */
-  --radius-sm: var(--radius-xs);
-  --radius-md: var(--control-radius);
+  /* Tailwind's own sizes all land on the radii below, so no rounded-* can bring in another */
+  --radius-sm: var(--thumb-radius);
+  --radius-md: var(--card-radius);
   --radius-lg: var(--radius);
   --radius-xl: var(--radius);
   --radius-2xl: var(--radius);
@@ -158,14 +158,19 @@
   --border: var(--app-border);
   --input: var(--app-border-strong);
   --ring: rgb(var(--tri-primary));
-  /* Corners: four radii and nothing else.
-       --radius          22px  everything that is a container: panels, cards, product photos and the info under
-                               them, photos, sheets, dialogs, menus, the hero, bars
-       --control-radius  14px  boxes inside a container: rows, insets, tiles, thumbnails
-       9999px (pill)           every button, field, chip, tag, avatar and toggle
-       --radius-xs        4px  tiny marks (heatmap cells)
-     A photo and the container it sits on always share one radius. */
-  --radius: 22px;
+  /* Corners follow size, and what sits inside something follows its curve (outer radius minus the gap to its edge),
+     so nested corners run parallel. Five values, nothing else:
+       --radius        20px  large surfaces: panels, the white containers, sheets, dialogs, the rail, the action bar,
+                             the one big photo on a product page
+       --card-radius   12px  medium things: product cards (the photo and the info under it), photos in a grid, rows,
+                             insets, size tiles, menus and dropdown lists, toasts
+       --thumb-radius   8px  small pictures under 56px: thumbnails in search, the bag and lists
+       pill (9999px)         every control: buttons, fields, chips, tags, switches, avatars, icon bubbles, nav items
+       --radius-xs      4px  tiny marks: checkboxes, heatmap cells
+     A photo and the card it belongs to always share one radius. */
+  --radius: 20px;
+  --card-radius: 12px;
+  --thumb-radius: 8px;
 
   /* Typography: the login's face. Apple's own where it's there (Mac, iPhone, iPad), Inter, its close cousin,
      everywhere else. Headings are the same family at 500, set tight */
@@ -175,12 +180,12 @@
   --heading-transform: none;
   --heading-tracking: -0.03em;
   --h1-size: clamp(2.125rem, 3.6vw, 3rem);
-  --control-radius: 14px;
+  --control-radius: var(--card-radius);
   /* Fields and dropdowns. CSS caps a radius at half the height, so anything one line tall is a full pill
      and taller boxes (notes, open lists) keep the same curve without cutting into their text. */
-  --field-radius: 22px;
-  --menu-row-radius: calc(var(--field-radius) - 5px); /* follows the list's curve: its 1px edge + 4px padding */
-  --image-radius: var(--radius); /* a photo has the same corners as the card under it */
+  --field-radius: var(--radius);
+  --menu-row-radius: calc(var(--card-radius) - 4px); /* follows the list's curve: its 4px padding */
+  --image-radius: var(--card-radius); /* a photo has the same corners as the card under it */
 
   --celebrate: rgb(var(--tri-primary));
   --brand: rgb(var(--tri-primary));
@@ -426,7 +431,9 @@
 @media (pointer: coarse) { :root .group\/button.h-7 { height: 2.5rem; } }
 :root .group\/button { transition: background-color .3s ease, border-color .3s ease, color .3s ease, transform .25s var(--ease-out-soft), box-shadow .3s ease; }
 :root .group\/button:hover:not(:disabled) { transform: translateY(-1px); }
-:root .group\/button:active:not(:disabled) { transform: translateY(0) scale(0.98); }
+/* Pressing never moves a button: it keeps its hover position, so nothing jumps under the finger (and a button placed
+   with translate, like the gallery's arrows, stays put) */
+:root .group\/button:active:not(:disabled) { transform: translateY(-1px); }
 
 /* Primary: solid black (light in dark mode) */
 :root .group\/button[data-variant="default"] {
@@ -552,7 +559,7 @@
 .status-dismiss { color: color-mix(in oklch, var(--status-solid) 55%, var(--status)); }
 .status-dismiss:hover { background: color-mix(in oklch, var(--status-solid) 14%, transparent); color: var(--status); }
 
-[data-sonner-toast] { border-radius: var(--radius) !important; }
+[data-sonner-toast] { border-radius: var(--card-radius) !important; }
 [data-sonner-toast][data-type="success"] [data-icon] { color: var(--success-solid); }
 [data-sonner-toast][data-type="error"] [data-icon] { color: var(--destructive-solid); }
 [data-sonner-toast][data-type="warning"] [data-icon] { color: var(--warning-solid); }
@@ -836,14 +843,25 @@ body { background: transparent !important; isolation: isolate; }
 :root[data-theme="dark"] :is(.product-image, [data-slot="aspect-ratio"]) img { filter: brightness(0.9) saturate(0.95); }
 
 /* ─── Spacing: one job per space, from these tokens only ───────────────────────────────
+   Inside things (Tailwind steps; half steps only inside a control's own padding):
+      4px  gap-1   lines inside one item: name → meta → price; a label and its (i)
+      8px  gap-2   related items: rows, chips, tiles, buttons side by side, icon → text in a row
+     12px  gap-3   picture → its text, a label → its control
+     16px  gap-4   inside a container: its padding on phones, title → content, field → field, group → group
+     24px  gap-6   blocks in a column with no container around them (a product page's info column, rows of
+                   products on the shop's front)
+   Containers (tokens):
+     --container-pad  inside every white container                            16px · 20px
+     --grid-gutter    between containers, in every direction                  12px
+     container head   a container's label row (Panel, ProductGrid)            12px × 16px
+   The page (tokens):
      --page-top      top of every page, above its title or breadcrumbs: 24px, level with the rail's logo bubble
      --title-gap     the page's title block to its first container            24px · 32px
      --section-gap   before a new titled section further down the page        40px · 48px
-     --grid-gutter   between containers, in every direction                   12px
-     container head  a container's label row (Panel, ProductGrid)             12px × 16px
-     container body  inside a container, around its rows or products         12px
      --page-bottom   below the last container                                 32px · 48px
    Pages never add their own top padding or margins between blocks. */
+:root { --container-pad: 1rem; }
+@media (min-width: 768px) { :root { --container-pad: 1.25rem; } }
 :root { --page-top: 1.5rem; --page-bottom: 2rem; --title-gap: 1.5rem; --section-gap: 2.5rem; }
 @media (min-width: 768px) { :root { --page-top: 1.5rem; --page-bottom: 3rem; --title-gap: 2rem; --section-gap: 3rem; } }
 :root .page { row-gap: var(--grid-gutter); padding-top: var(--page-top); padding-bottom: var(--page-bottom); }
@@ -892,7 +910,7 @@ body { background: transparent !important; isolation: isolate; }
 }
 .solid-panel { border-color: var(--app-border); }
 /* A person's card (ProfileHeader): phones put the photo beside the name, from md the photo leads */
-.profile-card { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); align-items: center; gap: 1rem; padding: 1rem; }
+.profile-card { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); align-items: center; gap: 1rem; padding: var(--container-pad); }
 .profile-card-photo { position: relative; width: 100%; max-width: 24rem; margin-inline: auto; }
 @media (min-width: 768px) { .profile-card { display: flex; flex-direction: column; align-items: stretch; } }
 .solid-panel .bg-card { background-color: var(--soft-fill); }
@@ -902,16 +920,21 @@ body { background: transparent !important; isolation: isolate; }
    rail to its bottom (level with the logo bubble and your picture), the details beside it, both staying in view */
 /* A product page (ProductDetail): a pattern and a shop product share every edge */
 .product-detail { padding-bottom: 11rem; }
-.product-detail-top { padding: var(--page-top) 1rem 0.75rem; }
+/* The way back sits above everything, photo included, as on every deeper page; the quick action (the bag) at its end */
+.product-detail-top { display: flex; min-height: 2.5rem; align-items: center; justify-content: space-between; gap: 0.75rem; padding: var(--page-top) 1rem 0.75rem; }
 .product-detail-layout { display: flex; flex-direction: column; gap: 1.5rem; padding-inline: 1rem; }
-.product-detail-info { display: flex; flex-direction: column; gap: 2rem; }
-.product-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; padding-block: 1rem; border-block: 1px solid var(--field-line); }
+/* Info column rhythm: 24px between its blocks (header → buy box → about → rows) */
+.product-detail-info { display: flex; flex-direction: column; gap: 1.5rem; }
+/* The buy box: the one place to look, a white container like every other */
+.product-buy { display: flex; flex-direction: column; gap: 1rem; padding: var(--container-pad); border-radius: var(--radius); background-color: var(--app-panel); box-shadow: var(--surface-lift); }
+.product-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; padding-top: 1rem; border-top: 1px solid var(--field-line-in, var(--field-line)); }
 .product-detail-more { padding: var(--section-gap) 1rem 0; }
 @media (min-width: 640px) { .product-detail-top, .product-detail-layout, .product-detail-more { padding-inline: 1.5rem; } }
 @media (min-width: 768px) {
   .product-detail { padding-bottom: var(--page-bottom); }
-  .product-detail-layout { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 2.5rem; align-items: start; padding: var(--rail-inset) 1.5rem 0 0.75rem; }
-  .product-detail-photo { grid-column: span 6; position: sticky; top: var(--rail-inset); height: calc(100svh - 2 * var(--rail-inset)); }
+  .product-detail-top { padding: var(--rail-inset) 1.5rem 0.75rem 0.75rem; }
+  .product-detail-layout { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 2.5rem; align-items: start; padding: 0 1.5rem 0 0.75rem; }
+  .product-detail-photo { grid-column: span 6; position: sticky; top: var(--rail-inset); height: calc(100svh - 2 * var(--rail-inset) - 3.25rem); }
   .product-detail-info { grid-column: span 6; position: sticky; top: var(--rail-inset); padding-bottom: var(--page-bottom); }
   .product-detail-more { padding: var(--section-gap) 1.5rem 0 0.75rem; }
 }
@@ -1376,7 +1399,7 @@ body:has(.auth-shell) .atmosphere { display: none; }
 @media (pointer: coarse) { :root [data-slot="toggle-group-item"][data-shape="tile"]:not([data-size-picker]) { height: 2.5rem !important; } }
 
 /* Dropdown menus */
-:root :is([data-slot="select-content"], [data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"]) { padding: 0.25rem; border-radius: var(--field-radius); scrollbar-width: thin; }
+:root :is([data-slot="select-content"], [data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"]) { padding: 0.25rem; border-radius: var(--card-radius); scrollbar-width: thin; }
 :root :is([data-slot="select-item"], [data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-checkbox-item"], [data-slot="dropdown-menu-radio-item"], [data-slot="dropdown-menu-sub-trigger"]) {
   min-height: 2rem;
   padding-block: 0.375rem;
@@ -1428,7 +1451,7 @@ body:has(.auth-shell) .atmosphere { display: none; }
   /* Floating navigation panes (rail, tab bar, action bars) and their inner pills */
   --radius-pane: var(--radius);
   --radius-pane-lg: var(--radius);
-  --radius-pane-inner: var(--control-radius);
+  --radius-pane-inner: var(--card-radius);
   --radius-xs: 4px;
 }
 /* Phone tab bar: how far it floats above the bottom edge, and the space content leaves for it */
@@ -1703,7 +1726,7 @@ body:has(.auth-shell) .atmosphere { display: none; }
   position: fixed; z-index: 60; max-height: min(70svh, 32rem); overflow-y: auto; overscroll-behavior: contain;
   padding: 0.5rem; border-radius: var(--radius);
 }
-.search-media { display: flex; width: 2.5rem; aspect-ratio: 4 / 5; overflow: hidden; border-radius: var(--control-radius); align-items: center; justify-content: center; background: var(--app-hover); }
+.search-media { display: flex; width: 2.5rem; aspect-ratio: 4 / 5; overflow: hidden; border-radius: var(--thumb-radius); align-items: center; justify-content: center; background: var(--app-hover); }
 .search-media > * { width: 100%; height: 100%; }
 .search-media > svg { width: 1.125rem; height: 1.125rem; color: var(--muted-foreground); }
 .search-suggest [role="option"] .search-title { color: var(--muted-foreground); }
@@ -1899,7 +1922,7 @@ body:has(.auth-shell) .atmosphere { display: none; }
 /* The photo and its details belong together: closer to each other (8px) than one product is to the next */
 :root:root:root:root .product-grid-separate :is(.tiles, .tiles-row, .maker-rows) > * { padding: 0; border-radius: 0; background: transparent !important; box-shadow: none !important; gap: 0.5rem; overflow: visible; }
 :root:root:root:root .product-grid-separate .product-image { box-shadow: var(--surface-lift); }
-:root:root:root:root .product-grid-separate .product-info { padding: 0.875rem 0.875rem 0.75rem; border-radius: var(--radius); background-color: var(--app-panel); box-shadow: var(--surface-lift); }
+:root:root:root:root .product-grid-separate .product-info { padding: 0.875rem 0.875rem 0.75rem; border-radius: var(--card-radius); background-color: var(--app-panel); box-shadow: var(--surface-lift); }
 /* A row that scrolls sideways (products, and the category bubbles) would cut the shadows off: room for them inside (--row-room), the same
    pulled back outside. At an end where there's more, the products themselves turn see-through over a short, eased
    stretch from the row's edge, so they genuinely fade into the page. The fade comes and goes with a short ease of its
@@ -1963,12 +1986,12 @@ body:has(.auth-shell) .atmosphere { display: none; }
 /* Home's welcome for a new sewer: one white container, the words and the way in on the left, three of the
    patterns you could make as one picture on the right (on top, and shorter, on phones) */
 .home-hero { display: grid; gap: var(--grid-gutter); margin-bottom: var(--title-gap); }
-.home-hero-text { display: flex; flex-direction: column; justify-content: center; gap: 1.5rem; padding: 1.5rem; border-radius: var(--radius); background-color: var(--app-panel); box-shadow: var(--surface-lift); }
+.home-hero-text { display: flex; flex-direction: column; justify-content: center; gap: 1rem; padding: var(--container-pad); border-radius: var(--radius); background-color: var(--app-panel); box-shadow: var(--surface-lift); }
 .home-hero-photos { display: none; }
-.home-hero-photo { overflow: hidden; border-radius: var(--radius); box-shadow: var(--surface-lift); aspect-ratio: var(--aspect-product); }
+.home-hero-photo { overflow: hidden; border-radius: var(--card-radius); box-shadow: var(--surface-lift); aspect-ratio: var(--aspect-product); }
 @media (min-width: 1024px) {
   .home-hero { grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: stretch; }
-  .home-hero-text { grid-column: span 6; padding: 2.5rem; gap: 2rem; }
+  .home-hero-text { grid-column: span 6; padding: 2rem; gap: 1.5rem; }
   .home-hero-photos { grid-column: span 6; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--grid-gutter); align-items: center; }
 }
 
@@ -2008,12 +2031,12 @@ body:has(.auth-shell) .atmosphere { display: none; }
 /* …on the page itself, lifted like everything that sits on it */
 :root:root:root:root:root :is(
   .group\/button:is([data-variant="outline"], [data-variant="secondary"]), [data-slot="input"], [data-slot="textarea"], [data-slot="input-group"], [data-slot="select-trigger"], .category-bubble, [data-slot="toggle-group-item"][data-shape="tile"], .glass-control
-):not(:is(.shop-bar, .product-info, .solid-panel, .glass-panel, .product-grid, .settings-list, .form-panel, .profile-bar, .home-hero-text, [data-slot="card"], [data-slot="alert"], [data-slot="empty"],
+):not(:is(.shop-bar, .product-info, .solid-panel, .glass-panel, .product-grid, .settings-list, .form-panel, .product-buy, .home-hero-text, [data-slot="card"], [data-slot="alert"], [data-slot="empty"],
   [data-slot="sheet-content"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="drawer-content"], [data-slot="popover-content"], .glass-menu, .garment-image, .product-image, .action-bar, nav.glass) *) {
   box-shadow: inset 0 0 0 1px var(--field-line), var(--surface-lift) !important;
 }
 /* …inside a white container: still white, with the stroke one step deeper than the page so it shows on white */
-:root:root:root:root:root:root :is(.solid-panel, .glass-panel, .settings-list, .form-panel, .profile-bar, .product-info, [data-slot="card"]:not([data-variant="product"]), [data-slot="sheet-content"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="drawer-content"], [data-slot="popover-content"])
+:root:root:root:root:root:root :is(.solid-panel, .glass-panel, .settings-list, .form-panel, .product-buy, .product-info, [data-slot="card"]:not([data-variant="product"]), [data-slot="sheet-content"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="drawer-content"], [data-slot="popover-content"])
   :is([data-slot="input"], [data-slot="textarea"], [data-slot="input-group"], [data-slot="select-trigger"], [data-slot="toggle-group-item"][data-shape="tile"], .category-bubble, .glass-control, .group\/button:is([data-variant="outline"], [data-variant="secondary"])) {
   background-color: var(--app-panel) !important; box-shadow: inset 0 0 0 1px var(--field-line-in) !important;
 }
@@ -2030,7 +2053,7 @@ body:has(.auth-shell) .atmosphere { display: none; }
   .group\/button:is([data-variant="outline"], [data-variant="secondary"], [data-variant="ghost"]), [data-slot="input"], [data-slot="textarea"], [data-slot="input-group"], [data-slot="select-trigger"],
   .category-bubble, [data-slot="toggle-group-item"]
 ):hover:not(:disabled, :focus-visible, :focus-within, [data-popup-open], [aria-pressed="true"], [data-pressed], [aria-current]:not([aria-current="false"])) { background-color: var(--hover-in) !important; }
-:root:root:root:root:root :is(.solid-panel, .glass-panel, .settings-list, .form-panel, .profile-bar, .shop-bar, [data-slot="card"]:not([data-variant="product"]), [data-slot="sheet-content"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="drawer-content"], [data-slot="popover-content"])
+:root:root:root:root:root :is(.solid-panel, .glass-panel, .settings-list, .form-panel, .product-buy, .shop-bar, [data-slot="card"]:not([data-variant="product"]), [data-slot="sheet-content"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="drawer-content"], [data-slot="popover-content"])
   :is(.group\/button:is([data-variant="outline"], [data-variant="secondary"], [data-variant="ghost"]), [data-slot="input"], [data-slot="textarea"], [data-slot="input-group"], [data-slot="select-trigger"], [data-slot="toggle-group-item"]):hover:not(:disabled, :focus-visible, :focus-within, [data-popup-open], [aria-pressed="true"], [data-pressed], [aria-current]:not([aria-current="false"])) {
   background-color: var(--hover-in) !important;
 }
@@ -2045,7 +2068,7 @@ body:has(.auth-shell) .atmosphere { display: none; }
 }
 :root:root:root:root:root:root:root :is(
   .group\/button:is([data-variant="outline"], [data-variant="secondary"]), [data-slot="input"], [data-slot="textarea"], [data-slot="input-group"], [data-slot="select-trigger"], .category-bubble, [data-slot="toggle-group-item"][data-shape="tile"], .glass-control
-):hover:not(:disabled, :focus-visible, :focus-within, [data-popup-open], [aria-pressed="true"], [data-pressed], [aria-current]:not([aria-current="false"])):not(:is(.shop-bar, .product-info, .solid-panel, .glass-panel, .product-grid, .settings-list, .form-panel, .profile-bar, .home-hero-text, [data-slot="card"], [data-slot="alert"], [data-slot="empty"],
+):hover:not(:disabled, :focus-visible, :focus-within, [data-popup-open], [aria-pressed="true"], [data-pressed], [aria-current]:not([aria-current="false"])):not(:is(.shop-bar, .product-info, .solid-panel, .glass-panel, .product-grid, .settings-list, .form-panel, .product-buy, .home-hero-text, [data-slot="card"], [data-slot="alert"], [data-slot="empty"],
   [data-slot="sheet-content"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="drawer-content"], [data-slot="popover-content"], .glass-menu, .garment-image, .product-image, .action-bar, nav.glass) *) {
   box-shadow: inset 0 0 0 1px var(--field-line-in), var(--surface-lift) !important;
 }
@@ -2081,10 +2104,10 @@ body:has(.auth-shell) .atmosphere { display: none; }
 :root:root:root:root:root :is([data-slot="badge"]:not([data-status]):not([data-variant="outline"]), [data-slot="badge"][data-status="neutral"], .pill) { background-color: var(--app-grey) !important; color: var(--foreground) !important; box-shadow: none !important; border: 0 !important; }
 :root:root:root:root:root [data-slot="badge"][data-status="neutral"] { color: var(--muted-foreground) !important; }
 /* …a tag straight on the page is white instead, so it doesn't sink into it */
-:root:root:root:root:root :is([data-slot="badge"]:not([data-status]):not([data-variant="outline"]), [data-slot="badge"][data-status="neutral"], .pill):not(:is(.solid-panel, .glass-panel, .product-grid, .settings-list, .form-panel, .profile-bar, .product-info, .home-hero-text, [data-slot="card"], [data-slot="sheet-content"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="drawer-content"], [data-slot="popover-content"], .shop-bar) *) { background-color: var(--app-panel) !important; }
+:root:root:root:root:root :is([data-slot="badge"]:not([data-status]):not([data-variant="outline"]), [data-slot="badge"][data-status="neutral"], .pill):not(:is(.solid-panel, .glass-panel, .product-grid, .settings-list, .form-panel, .product-info, .home-hero-text, [data-slot="card"], [data-slot="sheet-content"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="drawer-content"], [data-slot="popover-content"], .shop-bar) *) { background-color: var(--app-panel) !important; }
 
 /* A container you fill in and save (FormPanel): white, a real title, the fields, Save at the bottom right */
-.form-panel { display: flex; flex-direction: column; gap: 1.5rem; padding: 1rem; border-radius: var(--radius); background-color: var(--app-panel); box-shadow: var(--surface-lift); }
+.form-panel { display: flex; flex-direction: column; gap: 1rem; padding: var(--container-pad); border-radius: var(--radius); background-color: var(--app-panel); box-shadow: var(--surface-lift); }
 
 /* Label–value rows: a hairline between, nothing filled */
 .detail-list > div + div { border-top: 1px solid var(--field-line-in); }
@@ -2117,10 +2140,6 @@ body:has(.auth-shell) .atmosphere { display: none; }
 /* The (i) beside a label: small to look at, a full 44px to tap */
 .info-tip { position: relative; }
 .info-tip::after { content: ""; position: absolute; inset: -0.75rem; }
-/* Your card at the top of You: photo, name and email, and the ways onward */
-.profile-bar { display: flex; flex-direction: column; align-items: stretch; gap: 1rem; padding: 1rem; border-radius: var(--radius); background-color: var(--app-panel); box-shadow: var(--surface-lift); }
-@media (min-width: 640px) { .profile-bar { flex-direction: row; align-items: center; justify-content: space-between; padding: 1.25rem; } }
-
 /* ─── Sizes: one rule for every kind of control. Keep this block last ───────────────────────────────────────
    Height  44  the one main action (Button lg), and anything you tap on a phone at the least
            40  every other button, field, dropdown, choice chip, category bubble, icon button in a bar
@@ -2144,3 +2163,17 @@ body:has(.auth-shell) .atmosphere { display: none; }
 :root:root:root:root:root:root [data-slot="toggle-group-item"][data-shape="tile"]:not([data-size-picker]) { height: 2.5rem !important; font-size: var(--text-sm) !important; padding-inline: 1rem !important; border-radius: 9999px !important; }
 :root:root:root:root:root:root [data-slot="toggle-group-item"][data-segment] { height: 2.5rem !important; font-size: var(--text-sm) !important; }
 :root:root:root:root:root:root :is(.category-bubble, [data-slot="select-trigger"]:not([data-size="sm"]), [data-slot="input-group"]) { min-height: 2.5rem; }
+/* Floating lists and menus are medium things: the card radius, with rows following it */
+:root:root:root:root:root :is(.glass-menu, .search-suggest, [data-slot="select-content"], [data-slot="popover-content"], [data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"], [data-sonner-toast]) { border-radius: var(--card-radius) !important; }
+:root:root:root:root:root [data-slot="tooltip-content"] { border-radius: var(--thumb-radius) !important; }
+/* Beside the shop's products, sort and filters are quiet: no fill and no shadow, only their outline, so the products
+   lead. They take the hover fill like any field when the pointer is on them, and the normal white once open */
+:root:root:root:root:root:root:root .shop-filters-free :is([data-slot="select-trigger"], [data-slot="popover-trigger"], .group\/button[data-variant="outline"], [data-slot="input-group"]):not(:hover, [data-popup-open], :focus-visible) {
+  background-color: transparent !important; box-shadow: inset 0 0 0 1px var(--field-line) !important;
+}
+:root:root:root:root:root:root:root .shop-filters-free :is([data-slot="select-trigger"], [data-slot="popover-trigger"], .group\/button[data-variant="outline"], [data-slot="input-group"]):hover {
+  box-shadow: inset 0 0 0 1px var(--field-line-hover, var(--field-line)) !important;
+}
+/* A pattern's maker above its name: avatar and handle, a quiet link */
+.maker-byline { display: flex; width: fit-content; align-items: center; gap: 0.5rem; font-size: var(--text-sm); color: var(--muted-foreground); text-underline-offset: 4px; }
+.maker-byline:hover { color: var(--foreground); text-decoration: underline; }

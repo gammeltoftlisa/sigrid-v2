@@ -320,8 +320,7 @@ export function PatternFabric({ params }: { params: Params }) {
         title={supply ? supply.name : 'Find fabric'}
         breadcrumbs={[{ label: garment.name, href: `/garment/${garment.id}` }, { label: supply ? supply.name : 'Fabric' }]}
         actions={<FabricBagButton count={bag.length} onClick={() => setBagOpen(true)} />}
-        panelLabel={load.state === 'done' ? `${listings.length} results` : 'Looking…'}
-        panelMeta={!supply ? `Need ${formatMeters(fabricMeters)}` : undefined}
+        panelLabel="Filters"
         panel={panel}
         sheetTitle="This pattern"
         sheetOpen={filtersOpen}

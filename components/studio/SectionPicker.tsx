@@ -54,7 +54,7 @@ export function SectionPicker({
                     }}
                     data-control
                     aria-pressed={chosen}
-                    className="flex w-full items-center gap-2.5 rounded-(--control-radius) border border-dashed border-transparent px-1.5 py-1.5 text-left text-sm transition-colors"
+                    className="flex w-full items-center gap-2 rounded-(--control-radius) border border-dashed border-transparent px-1.5 py-1.5 text-left text-sm transition-colors"
                   >
                     <span className="icon-bubble size-8">
                       <P size={15} aria-hidden />

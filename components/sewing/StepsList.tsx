@@ -93,7 +93,7 @@ export default function StepsList({
                             type="button"
                             onClick={() => onPick(i)}
                             aria-current={onScreen ? 'step' : undefined}
-                            className="guide-step flex w-full items-center gap-2.5 rounded-(--control-radius) px-2 py-1.5 text-left"
+                            className="guide-step flex w-full items-center gap-2 rounded-(--control-radius) px-2 py-1.5 text-left"
                           >
                             <StepDot state={state} className="size-6">{i + 1}</StepDot>
                             <span className={`min-w-0 flex-1 truncate text-sm ${state === 'done' ? 'text-muted-foreground' : 'text-foreground'} ${state === 'active' ? 'font-medium' : ''}`}>

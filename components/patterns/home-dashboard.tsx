@@ -17,7 +17,7 @@ function CurrentProject({ project }: { project: ProjectSummary }) {
   const href = `/garment/${garment.id}`
 
   return (
-    <article className="flex flex-col gap-4 sm:flex-row sm:gap-6">
+    <article className="flex flex-col gap-4 sm:flex-row">
       <Link href={href} aria-label={`Open ${garment.name}`} className="block shrink-0 rounded-(--image-radius) sm:w-52 lg:w-64">
         <GarmentImage
           name={garment.name}
@@ -28,7 +28,7 @@ function CurrentProject({ project }: { project: ProjectSummary }) {
         />
       </Link>
 
-      <div className="flex min-w-0 flex-1 flex-col gap-6 sm:py-1">
+      <div className="flex min-w-0 flex-1 flex-col gap-4 sm:py-1">
         <h2 className="title-md">{garment.name}</h2>
 
         <div className="flex flex-col gap-2">

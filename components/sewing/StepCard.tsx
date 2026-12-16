@@ -56,7 +56,7 @@ export default function StepCard({
   return (
     <section aria-label="This step" className="glass-panel step-card flex min-h-0 flex-1 flex-col overflow-hidden rounded-(--radius) border">
       {/* Where you are */}
-      <header className="container-head flex flex-col gap-2.5">
+      <header className="container-head flex flex-col gap-2">
         <div className="flex items-baseline justify-between gap-3">
           <p className="eyebrow min-w-0 truncate text-muted-foreground">
             {allDone ? 'Finished' : `${journey?.title ?? 'Step'}${journey && journey.stepIndices.length > 1 ? ` · ${inJourney} of ${journey.stepIndices.length}` : ''}`}

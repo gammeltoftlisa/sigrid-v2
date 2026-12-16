@@ -1,7 +1,6 @@
 'use client'
 
 import { use, useEffect, useMemo, useRef, useState } from 'react'
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { IconChecklist, IconArrowRight, IconListCheck, IconPrinter, IconShirt } from '@tabler/icons-react'
 
@@ -9,11 +8,11 @@ import { ActionBar } from '@/components/patterns/action-bar'
 import { PageBreadcrumbs } from '@/components/patterns/page-breadcrumbs'
 import { Panel, PanelRow, StepDot } from '@/components/patterns/panel'
 import { Button } from '@/components/ui/button'
-import { CreatorAvatar } from '@/components/patterns/creator-avatar'
+import { MakerByline } from '@/components/patterns/creator-avatar'
 import { GarmentGallery } from '@/components/garment/GarmentGallery'
 import { ProductGrid } from '@/components/patterns/product-grid'
 import { GarmentCard } from '@/components/patterns/garment-card'
-import { ProductDetail, ProductFacts } from '@/components/patterns/product-detail'
+import { ProductAbout, ProductDetail } from '@/components/patterns/product-detail'
 import { exploreHref, kindOf, subOf } from '@/lib/pattern-types'
 import { garmentPhoto } from '@/lib/garment-photos'
 import SizeSheet from '@/components/garment/SizeSheet'
@@ -178,7 +177,7 @@ export default function GarmentDetailPage({ params }: { params: Promise<{ id: st
         photo={
           <GarmentGallery
             name={garment.name}
-            className="product-image aspect-product rounded-(--image-radius) md:aspect-auto md:h-full"
+            className="product-image aspect-product rounded-(--radius) md:aspect-auto md:h-full"
             sizes="(min-width: 768px) 50vw, 100vw"
             priority
             photoSrc={garment.photo}
@@ -188,15 +187,13 @@ export default function GarmentDetailPage({ params }: { params: Promise<{ id: st
           </GarmentGallery>
         }
         header={{
-          kicker: creator && (
-            <Link href={`/creator/${creator.id}`} className="flex w-fit items-center gap-2 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
-              <CreatorAvatar creator={creator} size="sm" />
-              {creator.handle}
-            </Link>
-          ),
+          kicker: creator && <MakerByline creator={creator} />,
           title: garment.name,
           price: `€${garment.price}`,
+          meta: 'Printable pattern and step-by-step guide',
         }}
+        facts={facts}
+        buy={<div className="hidden md:block">{cta}</div>}
         more={
           more.length > 0 && (
             <ProductGrid label={fromMaker.length > 0 ? `More from ${creator!.handle}` : 'You might also like'}>
@@ -209,9 +206,9 @@ export default function GarmentDetailPage({ params }: { params: Promise<{ id: st
           )
         }
       >
-        <ProductFacts items={facts} />
-        <p className="max-w-prose text-base text-muted-foreground">{garment.description}</p>
-        <div className="hidden md:block">{cta}</div>
+        <ProductAbout title="About this pattern">
+          <p>{garment.description}</p>
+        </ProductAbout>
 
         {/* What's in it and what it takes: each row opens more, so the page itself stays short */}
         <Panel

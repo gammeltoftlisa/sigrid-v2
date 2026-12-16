@@ -24,7 +24,7 @@ export function SettingsSection({ title, children }: { title: string; children: 
 export function SettingsRow({ title, tip, children }: { title: string; tip?: React.ReactNode; children?: React.ReactNode }) {
   return (
     <div className="settings-row">
-      <div className="flex min-w-0 items-center gap-1.5">
+      <div className="flex min-w-0 items-center gap-1">
         <h3 className="text-sm font-medium">{title}</h3>
         {tip && <InfoTip label={`About ${title.toLowerCase()}`}>{tip}</InfoTip>}
       </div>
