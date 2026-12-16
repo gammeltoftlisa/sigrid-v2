@@ -94,7 +94,8 @@ function Onboarding() {
   const IntroIcon = isIntro ? intro[step].icon : null
 
   return (
-    <main className="mx-auto flex min-h-svh w-full max-w-md flex-col px-6 pt-4 pb-8">
+    <main className="grid-12 min-h-svh px-6 pt-4 pb-8">
+      <div className="col-center flex flex-col">
       <div className="flex h-12 items-center justify-between">
         {step > 0 ? (
           <Button variant="ghost" size="icon-lg" aria-label="Back" className="-ml-2" onClick={back}>
@@ -183,6 +184,7 @@ function Onboarding() {
           )}
         </div>
       )}
+      </div>
     </main>
   )
 }

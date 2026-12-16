@@ -17,6 +17,7 @@ import { KeepHeight } from '@/components/patterns/keep-height'
 import { MakerCard } from '@/components/patterns/maker-card'
 import { PanelSheet } from '@/components/patterns/panel-sheet'
 import { ProductGrid } from '@/components/patterns/product-grid'
+import { ProductRow, ProductRows } from '@/components/patterns/product-row'
 import { ShopLayout } from '@/components/shop/shop-layout'
 import { CategoryRow } from '@/components/shop/category-row'
 import { CategoryBubble } from '@/components/patterns/category-bubble'
@@ -41,7 +42,7 @@ const makerOf = (garment: Garment) => creators.find((c) => c.id === garment.crea
 /**
  * Everything there is to discover, laid out like a clothes shop: one bar that stays at the top with the switch between
  * patterns and makers, the search and the level; under it a bubble for each kind of garment (Tops, Blouses, Skirts,
- * Trousers…), then the patterns. On phones the level opens in a sheet from a Filters button.
+ * Trousers…). On the way in, a row per kind with Show all, like the shop's front; inside a kind, all its patterns. On phones the level opens in a sheet from a Filters button.
  */
 export default function ExplorePage({ searchParams }: { searchParams: Promise<{ view?: string; type?: string; sub?: string }> }) {
   const params = use(searchParams)
@@ -85,6 +86,10 @@ export default function ExplorePage({ searchParams }: { searchParams: Promise<{ 
     return has(g.name, maker?.handle, maker?.name, kindOf(g).name, g.difficulty)
   })
   const makers = creators.filter((c) => has(c.name, c.handle, c.bio))
+  // The way in, like the shop's front: no kind chosen and nothing searched shows a row per kind (Tops, Blouses,
+  // Skirts…), each with Show all. Choosing a kind, or searching, shows everything in a grid
+  const front = view === 'Patterns' && !kind && !query
+  const rows = kinds.map((k) => ({ kind: k, items: patterns.filter((g) => kindOf(g).slug === k.slug) })).filter((r) => r.items.length > 0)
 
   // As you type: the patterns and makers that match, whatever the filters, each opening its own page
   const typed = matcher(search)
@@ -246,6 +251,14 @@ export default function ExplorePage({ searchParams }: { searchParams: Promise<{ 
                 {otherCount > 0 && <Button onClick={() => setView(otherView)}>See {otherCount} {otherView.toLowerCase()}</Button>}
               </EmptyContent>
             </Empty>
+          ) : front ? (
+            <ProductRows>
+              {rows.map(({ kind: k, items }) => (
+                <ProductRow key={k.slug} id={`explore-${k.slug}`} title={k.name} href={exploreHref(k)} count={items.length} noun={items.length === 1 ? 'pattern' : 'patterns'}>
+                  {items.slice(0, 12).map(card)}
+                </ProductRow>
+              ))}
+            </ProductRows>
           ) : view === 'Patterns' ? (
             <ProductGrid>
               <div className="tiles">

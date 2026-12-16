@@ -17,8 +17,8 @@ export default function PageError({ error, retry }: { error: unknown; retry: () 
   }, [error])
 
   return (
-    <main className="flex min-h-svh items-center justify-center p-4">
-      <Empty className="bg-card max-w-md rounded-(--radius)">
+    <main className="grid-12 min-h-svh content-center p-4">
+      <Empty className="col-center bg-card rounded-(--radius)">
         <EmptyHeader>
           <EmptyMedia variant="icon">
             <IconNeedleThread />

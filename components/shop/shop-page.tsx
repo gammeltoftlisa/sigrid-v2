@@ -2,9 +2,8 @@
 
 import { useEffect, useState } from 'react'
 import Image from 'next/image'
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { IconArrowRight, IconArrowsSort, IconShirt, IconZoomQuestion } from '@tabler/icons-react'
+import { IconArrowsSort, IconShirt, IconZoomQuestion } from '@tabler/icons-react'
 import { toast } from 'sonner'
 
 import { Button } from '@/components/ui/button'
@@ -13,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Skeleton } from '@/components/ui/skeleton'
 import { FabricBagButton, FabricBagSheet } from '@/components/patterns/fabric-bag'
 import { ProductGrid } from '@/components/patterns/product-grid'
+import { ProductRow, ProductRows } from '@/components/patterns/product-row'
 import { SearchSuggest, type Suggestion, type SuggestionGroup } from '@/components/patterns/search-suggest'
 import { StatusMessage } from '@/components/patterns/status-message'
 import { addToBag, removeFromBag, useBag } from '@/lib/fabric/bag'
@@ -308,27 +308,16 @@ function ShopHome({ state }: { state: State }) {
             Your bag is safe. Check your connection and try again.
           </StatusMessage>
         )}
-        <div className="flex flex-col gap-6">
+        <ProductRows>
           {!data && !failed && <RowSkeletons />}
           {data?.rows.map(({ category, items }, row) => (
-            <section key={category.id} aria-labelledby={`shop-row-${category.id}`} className="flex flex-col gap-3">
-              <div className="flex items-center justify-between gap-4 px-1">
-                <h2 id={`shop-row-${category.id}`} className="page-section-title">{category.name}</h2>
-                <Button variant="ghost" size="sm" nativeButton={false} className="shrink-0" render={<Link href={categoryHref(category.id)} scroll={false} aria-label={`Show all ${category.name.toLowerCase()}, ${category.count} products`} />}>
-                  Show all
-                  <IconArrowRight data-icon="inline-end" aria-hidden />
-                </Button>
-              </div>
-              <ProductGrid>
-                <CategoryRow label={category.name} products>
-                  {items.map((item, i) => (
-                    <ShopCard key={item.id} item={item} filters={{}} eager={row === 0 && i < 5} inBag={(id) => inBag.has(id)} onToggleBag={toggleBag} />
-                  ))}
-                </CategoryRow>
-              </ProductGrid>
-            </section>
+            <ProductRow key={category.id} id={`shop-${category.id}`} title={category.name} href={categoryHref(category.id)} count={category.count} noun="products">
+              {items.map((item, i) => (
+                <ShopCard key={item.id} item={item} filters={{}} eager={row === 0 && i < 5} inBag={(id) => inBag.has(id)} onToggleBag={toggleBag} />
+              ))}
+            </ProductRow>
           ))}
-        </div>
+        </ProductRows>
       </ShopLayout>
 
       <FabricBagSheet items={bag} open={bagOpen} onOpenChange={setBagOpen} />

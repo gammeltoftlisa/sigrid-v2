@@ -771,6 +771,9 @@ body { background: transparent !important; isolation: isolate; }
    .grid-12         the page grid; children span all 12 columns unless told otherwise
    .col-side        side panel: 4 columns on lg, 3 from xl (sticky; about 300px on a laptop)
    .col-main        the rest (8 / 9 columns), with its own nested 12-column grid inside
+   .col-wide        one column of forms or settings: 12 on phones, 8 from lg (left-aligned)
+   .col-center      a single message or step: 12 on phones, 8 centred from md, 6 centred from lg
+   Everything that sits side by side divides 12: halves, thirds, quarters, sixths. Never 5 across, never a fixed width.
    .tiles           cards with images; the one rule for how many fit a row is below
    .tiles-wide      bigger cards without images (plans): 12 on phones, 6 from md, 4 from 2xl */
 :root { --grid-gutter: 0.75rem; --cols: 12; --wide: 12; }
@@ -784,7 +787,8 @@ body { background: transparent !important; isolation: isolate; }
   column-gap: var(--grid-gutter);
 }
 .grid-12 { --cols: 12; row-gap: var(--grid-gutter); }
-.grid-12 > * { grid-column: 1 / -1; min-width: 0; }
+/* A layer below Tailwind's utilities, so md:col-span-… inside a grid-12 still applies */
+@layer components { .grid-12 > * { grid-column: 1 / -1; min-width: 0; } }
 .tiles-wide { row-gap: var(--grid-gutter); }
 .tiles-wide > * { grid-column: span var(--wide); min-width: 0; }
 
@@ -796,13 +800,19 @@ body { background: transparent !important; isolation: isolate; }
   .grid-12 > .col-side { grid-column: span 3; }
   .grid-12 > .col-main { grid-column: span 9; }
 }
+@media (min-width: 768px) { .grid-12 > .col-center { grid-column: 3 / span 8; } }
+@media (min-width: 1024px) {
+  .grid-12 > .col-wide { grid-column: span 8; }
+  .grid-12 > .col-center { grid-column: 4 / span 6; }
+}
 /* ─── Cards per row: the one rule, for every page ─────────────────────────────
    The count follows the width of the container the cards are in, never the screen or the page.
    So cards in the same width are the same size everywhere, and a side panel simply leaves less room.
-     under 720px    2 per row
-     720–959px      3 per row
-     960–1199px     4 per row
-     1200px and up  5 per row
+     under 720px    2 per row  (6 of 12 columns each)
+     720–959px      3 per row  (4 columns)
+     960–1319px     4 per row  (3 columns)
+     1320px and up  6 per row  (2 columns)
+   Every count divides the 12 columns; never 5.
    Pages never set their own count. Cards that don't fit go to the next row, every row is
    the same height, and a short last row leaves its spots empty rather than stretching. */
 .product-grid:has(.tiles, .tiles-row) { container: cards / inline-size; }
@@ -830,7 +840,7 @@ body { background: transparent !important; isolation: isolate; }
 @media (pointer: coarse) { .tiles-row { grid-auto-columns: calc(100% / (var(--cards) + 0.2)); } }
 @container cards (min-width: 720px) { .tiles, .tiles-row { --cards: 3; } }
 @container cards (min-width: 960px) { .tiles, .tiles-row { --cards: 4; } }
-@container cards (min-width: 1200px) { .tiles, .tiles-row { --cards: 5; } }
+@container cards (min-width: 1320px) { .tiles, .tiles-row { --cards: 6; } }
 
 /* The lead tile: twice as wide and tall as its siblings */
 .tiles > .tile-lead { grid-column: span 2; grid-row: span 2; }
@@ -892,7 +902,11 @@ body { background: transparent !important; isolation: isolate; }
 .product-grid-header { border-bottom: 1px solid var(--app-border); }
 /* Strokes on each product's right and bottom; the grid hangs 1px past the container to hide the outer ones */
 :root .product-grid :is(.tiles, .tiles-row, .maker-rows) { gap: 0; margin: 0 -1px -1px 0; }
-.maker-rows { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); }
+/* Makers: 1, 2 or 3 across (12, 6 or 4 columns), by the container's width like the tiles */
+.maker-rows { display: grid; grid-template-columns: repeat(var(--makers, 1), minmax(0, 1fr)); }
+.product-grid:has(.maker-rows) { container: cards / inline-size; }
+@container cards (min-width: 720px) { .maker-rows { --makers: 2; } }
+@container cards (min-width: 1200px) { .maker-rows { --makers: 3; } }
 :root .product-grid :is(.tiles, .tiles-row, .maker-rows) > * {
   padding: 0.75rem;
   border-style: solid;
@@ -933,14 +947,16 @@ body { background: transparent !important; isolation: isolate; }
 @media (min-width: 768px) {
   .product-detail { padding-bottom: var(--page-bottom); }
   .product-detail-top { padding: var(--rail-inset) 1.5rem 0.75rem 0.75rem; }
-  .product-detail-layout { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 2.5rem; align-items: start; padding: 0 1.5rem 0 0.75rem; }
+  .product-detail-layout { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--grid-gutter); align-items: start; padding: 0 1.5rem 0 0.75rem; }
   .product-detail-photo { grid-column: span 6; position: sticky; top: var(--rail-inset); height: calc(100svh - 2 * var(--rail-inset) - 3.25rem); }
   .product-detail-info { grid-column: span 6; position: sticky; top: var(--rail-inset); padding-bottom: var(--page-bottom); }
   .product-detail-more { padding: var(--section-gap) 1.5rem 0 0.75rem; }
 }
+/* The breathing room between photo and details is a whole empty column, never a margin of its own */
+@media (min-width: 1024px) { .product-detail-info { grid-column: 8 / span 5; } }
 @media (min-width: 1280px) {
   .product-detail-photo { grid-column: span 7; }
-  .product-detail-info { grid-column: span 5; }
+  .product-detail-info { grid-column: 9 / span 4; }
 }
 /* A pattern's photos, side by side: swipe or use the arrows, one photo at a time */
 .gallery-track { display: flex; height: 100%; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
@@ -954,7 +970,7 @@ body { background: transparent !important; isolation: isolate; }
 /* ─── Settings: one container, a stroke between groups, the label beside its rows ─── */
 /* Settings: one container per kind, one under the other, never side by side; kept to a readable width so a
    setting's name and its control stay close */
-.settings-stack { display: flex; flex-direction: column; gap: var(--grid-gutter); max-width: 48rem; }
+.settings-stack { display: flex; flex-direction: column; gap: var(--grid-gutter); }
 
 /* ─── Shop: the whole page fits the screen, and what doesn't fit scrolls inside its own container ─── */
 /* The shop scrolls inside its own area, which reaches the screen's edges: products run up to the top edge, out to
@@ -2166,13 +2182,13 @@ body:has(.auth-shell) .atmosphere { display: none; }
 /* Floating lists and menus are medium things: the card radius, with rows following it */
 :root:root:root:root:root :is(.glass-menu, .search-suggest, [data-slot="select-content"], [data-slot="popover-content"], [data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"], [data-sonner-toast]) { border-radius: var(--card-radius) !important; }
 :root:root:root:root:root [data-slot="tooltip-content"] { border-radius: var(--thumb-radius) !important; }
-/* Beside the shop's products, sort and filters are quiet: no fill and no shadow, only their outline, so the products
-   lead. They take the hover fill like any field when the pointer is on them, and the normal white once open */
+/* Beside the shop's products, sort and filters are quiet: no fill and no shadow, only a visible 1px outline all the
+   way round (the page-coloured field line would vanish here), so the products lead. They take the hover fill like any field when the pointer is on them, and the normal white once open */
 :root:root:root:root:root:root:root .shop-filters-free :is([data-slot="select-trigger"], [data-slot="popover-trigger"], .group\/button[data-variant="outline"], [data-slot="input-group"]):not(:hover, [data-popup-open], :focus-visible) {
-  background-color: transparent !important; box-shadow: inset 0 0 0 1px var(--field-line) !important;
+  background-color: transparent !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mat-tone) 55%, transparent) !important;
 }
 :root:root:root:root:root:root:root .shop-filters-free :is([data-slot="select-trigger"], [data-slot="popover-trigger"], .group\/button[data-variant="outline"], [data-slot="input-group"]):hover {
-  box-shadow: inset 0 0 0 1px var(--field-line-hover, var(--field-line)) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mat-tone) 85%, transparent) !important;
 }
 /* A pattern's maker above its name: avatar and handle, a quiet link */
 .maker-byline { display: flex; width: fit-content; align-items: center; gap: 0.5rem; font-size: var(--text-sm); color: var(--muted-foreground); text-underline-offset: 4px; }

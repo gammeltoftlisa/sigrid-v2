@@ -34,16 +34,16 @@ export default function CheckoutPage({ params }: { params: Promise<{ id: string 
   }, [sellable, owned, router, id])
 
   return (
-    <PageContainer className="max-w-5xl">
+    <PageContainer>
       <PageHeader
         breadcrumbs={[{ label: garment.name, href: `/garment/${id}` }, { label: 'Checkout' }]}
         title={<>Almost <em className="display-italic">yours</em></>}
         compact
       />
 
-      <div className="grid gap-(--grid-gutter) md:grid-cols-12 md:items-start">
+      <div className="grid-12 md:items-start">
         {/* What you're buying. First on phones, beside the payment from md, and it stays in view */}
-        <div className="md:sticky md:top-4 md:order-last md:col-span-5">
+        <div className="md:sticky md:top-4 md:order-last md:col-span-5 lg:col-span-4 lg:col-start-9">
           <Panel label="Your order">
             <div className="flex items-center gap-3 px-1">
               <GarmentImage name={garment.name} photoSrc={garment.photo} sizes="80px" className="aspect-product w-16 shrink-0 rounded-(--control-radius)" />
@@ -72,7 +72,7 @@ export default function CheckoutPage({ params }: { params: Promise<{ id: string 
           </Panel>
         </div>
 
-        <div className="md:col-span-7">{sellable && !owned && <CheckoutForm garmentId={id} price={garment.price} />}</div>
+        <div className="md:col-span-7 lg:col-span-6">{sellable && !owned && <CheckoutForm garmentId={id} price={garment.price} />}</div>
       </div>
     </PageContainer>
   )

@@ -63,7 +63,8 @@ export default function SettingsPage() {
     <PageContainer>
       <PageHeader title="Settings" breadcrumbs={[{ label: 'You', href: '/profile' }, { label: 'Settings' }]} />
 
-      <div className="settings-stack">
+      <div className="grid-12">
+      <div className="settings-stack col-wide">
 
         <SettingsSection title="App and account">
           <SettingsRow title="Appearance" tip="Light, dark, or the same as your device.">
@@ -118,6 +119,7 @@ export default function SettingsPage() {
         <SettingsSection title="About Sigrid">
           <SettingsLinks label="About Sigrid" links={legalPages} />
         </SettingsSection>
+      </div>
       </div>
     </PageContainer>
   )

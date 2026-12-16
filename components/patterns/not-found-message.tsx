@@ -21,8 +21,8 @@ export function NotFoundMessage({
   className?: string
 }) {
   return (
-    <div className={cn('flex min-h-[70svh] items-center justify-center p-4', className)}>
-      <Empty className="border max-w-md">
+    <div className={cn('grid-12 min-h-[70svh] content-center p-4', className)}>
+      <Empty className="col-center border">
         <EmptyHeader>
           <EmptyMedia variant="icon">
             <IconNeedleThread />
