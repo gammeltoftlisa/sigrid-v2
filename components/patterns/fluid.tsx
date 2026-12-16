@@ -41,8 +41,8 @@ void main(){
   vec2 m=(uv-.5)*vec2(1.,.9);
   float edge=smoothstep(.14,.46,length(m));
   float k=clamp(smoothstep(.28,.72,f)*.6+bloom*.58,0.,1.)*mix(.18,1.,edge);
-  vec3 deep=c*.86;
-  vec3 light=mix(c,vec3(1.),.62);
+  vec3 deep=c*.97;
+  vec3 light=mix(c,vec3(1.),.32);
   vec3 col=mix(deep,c,smoothstep(.05,.45,k));
   col=mix(col,light,smoothstep(.45,.85,k));
   col=mix(col,vec3(1.,.98,.97),smoothstep(.78,1.,k)*.75);

@@ -264,7 +264,7 @@ type Piece = { id: SketchId; col: number; row: number; tone: Tone }
 
 /** Strong, clear colours, one per square: the shader's colour, and the thin wash laid over it */
 const TONES: Record<Tone, string> = {
-  rose: '#F4B9C8', blue: '#AECDF3', green: '#AEDDC6', teal: '#A9DBE0', lilac: '#CFC1F3',
+  rose: '#F6B8D3', blue: '#86C3F1', green: '#D1EFB5', teal: '#A3E4DB', lilac: '#C6BCF5',
 }
 
 /** The places on the mat where a piece can lie: in full view, clear of the form */
