@@ -44,7 +44,7 @@ export default function YouPage() {
             </div>
           }
         />
-        <div className="col-main flex flex-col gap-3">
+        <div className="col-main flex flex-col gap-(--grid-gutter)">
           {/* Who you are: your details and your sewing, each saved with its own Save */}
           <YourDetails />
           <SewingProfile />

@@ -64,7 +64,7 @@ export default function HomePage() {
       {isNew ? <HomeHero photos={ideas.slice(0, 3)} /> : <PageHeader title="Your sewing" />}
 
       <div className="grid-12">
-        <div className="col-main flex flex-col gap-3">
+        <div className="col-main flex flex-col gap-(--grid-gutter)">
           {active.length > 0 ? (
             <HomeDashboard projects={active} />
           ) : (
@@ -105,7 +105,7 @@ export default function HomePage() {
           </ProductGrid>
         </div>
 
-        <div className="col-side flex flex-col gap-3">
+        <div className="col-side flex flex-col gap-(--grid-gutter)">
           <SewingDashboard activity={activity} projects={projects} />
           <Panel label="Your bag" meta={bag.length}>
             <PanelRow

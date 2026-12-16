@@ -151,16 +151,18 @@ export function StudioPatternPage({
         ),
       }}
       buy={<div className="hidden md:block">{cta}</div>}
+      about={
+        <InlineTextarea
+          required
+          todo="description"
+          label="Description"
+          value={pattern.description}
+          placeholder="Describe the garment in two or three sentences: the shape, what makes it nice, what you learn."
+          onChange={(description) => onChange({ description })}
+          className="-mx-1 max-w-prose text-base text-muted-foreground"
+        />
+      }
     >
-          <InlineTextarea
-            required
-            todo="description"
-            label="Description"
-            value={pattern.description}
-            placeholder="Describe the garment in two or three sentences: the shape, what makes it nice, what you learn."
-            onChange={(description) => onChange({ description })}
-            className="-mx-1 max-w-prose text-sm text-muted-foreground"
-          />
         <TodoBar pattern={pattern} onOpen={(what) => (what === 'sizes' ? onOpenSizes() : what === 'pieces' ? onOpenPieces() : onOpenGuide())} />
 
         <Panel glass label="Overview">

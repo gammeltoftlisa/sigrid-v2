@@ -6,7 +6,7 @@ The visual reference is the Storybook in the `sewing-app` repo (`npm run storybo
 Where things live here: tokens and the brand layer in `app/globals.css`, shadcn components in `components/ui/`, patterns in `components/patterns/`, imagery in `components/garment/`.
 The sewing guide (`components/sewing/`, `components/legacy/`) is older code; don't use `components/legacy` in new code.
 
-> **Logo: a polished metal needle bent into an S.** It's a photo with a transparent background and a see-through eye (`public/brand/needle.png`), so it never takes the text colour. `NeedleMark` on its own in the rail, `Wordmark` (the needle as the S of Sigrid) elsewhere. At text size and in the browser icon it uses `needle-small.png`, a sturdier cut, because the real needle's line nearly vanishes when small.
+> **Logo: "Sigrid" in its own script.** One drawing (`public/brand/sigrid-logo.svg`, white on dark: `sigrid-logo-white.svg`) in three cuts: `Wordmark`, the whole logo, sized by the text around it (legal pages, onboarding); `Logomark`, its S on its own (the rail); and the app icon, the same S (`app/icon.svg`, `apple-icon.png`, `favicon.ico`). The components draw it inline in the text colour, so it is ink on light and white on dark. The login page shows it large as an image. Never recolour, outline or restyle it. The old needle mark is retired.
 >
 > **Brand: liquid glass, warm editorial atelier.** Built on the `liquid-glass-frontend` skill (`.claude/skills/liquid-glass-frontend`, read its `references/` before UI work).
 > Real Apple-style frosted glass over a calm page: a cutting mat as the floor, seen from low down looking towards the top right, on a stipple of tiny dots (`Atmosphere`), in black, white and beige. A characterful serif (Fraunces) does the talking, with italic accents and small mono kickers.
@@ -140,7 +140,7 @@ Put the line that carries the feeling in `<em className="display-italic">` (ital
 | 16 / 20px (`--container-pad`) | Padding inside every white container (phones / from `md`) |
 | 24px (`gap-6`) | Blocks in a column without a container around them: a product page's info column, rows of products on the shop's front |
 | 12px × 16px (`container-head`) | A container's label row: `Panel` and `ProductGrid` headers are the same height |
-| 12px (`gap-3`, `--grid-gutter`) | Between containers on the background, in every direction |
+| 16px (`gap-(--grid-gutter)`, `--grid-gutter`) | Between two different containers, in every direction: cards in a grid, photo and details, stacked panels. 8px only between parts of one thing (a card's photo and its text) |
 | 24 / 32px (`--page-top`) | Top of every page, above its title or breadcrumbs (built into `PageContainer`) |
 | 24 / 32px (`--title-gap`) | Page title → first container (built into `PageHeader`) |
 | 40 / 48px (`--section-gap`) | Before a titled `PageSection` further down a page |
@@ -167,6 +167,10 @@ Every page also names itself in the browser tab, then Sigrid: "Explore · Sigrid
 ### Browsing: Explore and Shop
 
 Both use `ShopLayout`: one glass bar, 8px from the top like the rail, that stays while the products scroll under it to the screen's edges. The bar holds, at one 40px height, Explore's Patterns / Makers switch (`lead`), the search, and the level dropdown (Explore) or the bag (Shop). Under it, both have the same row of `CategoryBubble`s in a `CategoryRow`, each with a picture of the thing itself. **The Shop**: its categories on the way in, which never filters; picking one opens its own page (`/fabric?category=…`) with breadcrumbs, its kinds as bubbles, and sort and filters lying free beside the products, never in a container. **Explore** works exactly like the Shop: on the way in, a bubble per kind (Tops, Blouses, Shirts, Skirts, Shorts, Trousers, Jeans, Dresses, Jackets, Coats, only those with patterns; no "All patterns") and a row of patterns per kind with Show all; nothing filters on the way in, so the level dropdown only appears inside a kind or a search (`lib/pattern-types.ts`, read from each pattern's name and description, so studio patterns sort themselves). Picking one opens `/explore?type=tops`, and where a kind splits further its bubbles become the kinds inside it, as in the shop: All tops, T-shirts and short sleeves, Tank tops and sleeveless, Long sleeves (`/explore?type=tops&sub=sleeveless`); skirts by length, trousers and jeans by leg. Breadcrumbs lead back up, and a pattern's own breadcrumbs name both. A row that scrolls sideways keeps room inside for the shadows, so nothing is ever cut. On phones the dropdowns move into a Filters sheet behind a button in the bar.
+
+- **Filters** take 3 of 12 columns on a laptop and 2 from xl (`shop-side`), one narrower than a side panel; the products take the rest.
+- **Rows that scroll sideways** (products, category bubbles) never fade what fits. A side fades out only while a card or bubble is cut by it, as you scroll: the cut thing turns see-through towards the side of the page. At rest nothing is faded, and the arrows page by whole cards so the row settles with nothing cut.
+- **The product page**: photo and details 16px apart; the details take 7 of 12 columns on lg and 6 from xl. **Every detail sits in one details container** (`ProductDetail`): the maker or shop, the name, the price, the facts, any choice and the main button, then under a line the description (`about`) and any detail list. Nothing about the product is written on the page itself. Further containers (What's included, where it's from) follow under it. The photo has the same lift as every container: everything on the page has a shadow behind it.
 
 ### The sewing guide
 
@@ -207,7 +211,7 @@ Dialogs, confirmations, sheets and phone drawers all read the same way: 16px pad
 
 ### Motion in the navigation
 
-The rail's and tab bar's current-page marker is one round stitched bubble, the same shape as the hover under it and the avatar, that glides between destinations (including the avatar for You) on a soft spring with a little give (`bounce: 0.22`, 0.5s). It glides across page frames too, through the app-wide `LayoutGroup` in `MotionProvider`. Links ease their hover in, lift the icon 1px on hover, and give way slightly when pressed. All of it switches off with reduced motion.
+The rail's and tab bar's current-page marker is one round white bubble with a 1px ink line, the same shape as the hover under it and the avatar, that glides between destinations (including the avatar for You) on a soft spring with a little give (`bounce: 0.22`, 0.5s). It glides across page frames too, through the app-wide `LayoutGroup` in `MotionProvider`. Links ease their hover in, lift the icon 1px on hover, and give way slightly when pressed. All of it switches off with reduced motion.
 
 ### Errors
 
@@ -248,7 +252,8 @@ Five kinds of control. Each has one look and one size, and all share the same th
 **States, the same for every control:**
 - **Rest:** white with a grey stroke. Straight on the page the stroke is exactly the page's colour and the control has the blue lift. Inside a white container (panel, card, dialog, sheet) it stays white, and its stroke is one step deeper (`--field-line-in`) so it shows. Nothing is ever filled at rest, and no page adds its own `bg-…` to a control.
 - **Hover:** exactly the stroke's colour (`--stroke`, through `--hover-in` / `--control-hover`) on every control except the ink primary, which turns a touch lighter. Never the page's own grey. A control on the page keeps its lift (shadow) while hovered. Pressing never moves a control.
-- **Chosen** (pressed, selected, current, an active filter): **ink with white text, weight 500** (`--chosen-fill`, `--chosen-ink`). It's the same for chips, tiles, segments, toggles, filter tags and the nav marker, so what's active is never lost against the page.
+- **Chosen** (pressed, selected, current, an active filter): **white with ink text and one 1px ink line round it** (`--chosen-fill`, `--chosen-ink`, `--chosen-line`). **Only the primary button is solid ink**; everything else that is chosen gets the black line instead: the rail's and tab bar's current page, category bubbles, choice chips and size tiles, the segmented control's thumb, filter tags, pressed outline buttons and the current guide step.
+- **Button groups** (the segmented control): hovering a word you haven't chosen fills only that word's pill with the stroke's grey, never the whole group.
 - **Typing or open** (fields): white, a 1px ink edge and a soft halo. **Problem:** a 1px red edge and text under the field. **Read-only:** the same field with muted text and a button beside it ("Change").
 - **Tags** never take these states: no stroke, no lift, no hover. They're the page's grey on white, and white on the page.
 
@@ -263,8 +268,8 @@ Five kinds of control. Each has one look and one size, and all share the same th
 
 - **Mobile first** (375px). Screens use `PageContainer` and `PageHeader` inside `AppShell`.
 - **Vary the treatment.** Siblings don't all share one shape: a product grid leads with a `GarmentCard lead` (twice as wide and tall, with its description), and adjacent sections use different patterns.
-- **Navigation**: from `md`, an icon rail (`AppSidebar`) with no container: the logo (the S cut from the logo, `Logomark`) and each destination are white bubbles of their own with the blue lift, and the current one is the ink bubble that glides between them. Nothing that scrolls is ever cut at a line beside it. The browsing bar starts 24px from the top (`--rail-inset`), level with the logo bubble, with 24px (`--bar-gap`) under it; on phones, a floating glass tab bar (`AppTabBar`). Pages leave room with `pb-tabbar`. The phone's main action goes in an `ActionBar` above the tab bar.
-- **12 columns, always.** Every screen sits on one 12-column grid with one 12px gutter (`--grid-gutter`), and everything that sits side by side takes a whole number of columns that divides 12: halves (6), thirds (4), quarters (3), sixths (2), or a side and a main (4 + 8, 3 + 9). Never 5 across, never a fixed width or `max-w-*` to lay out a page, never one-off `grid-cols-[…]`. Columns sit one gutter (12px) apart, nothing more. (A row of choices inside one control, like the seven sizes, is a control, not layout.)
+- **Navigation**: from `md`, an icon rail (`AppSidebar`) with no container: the logo (the S cut from the logo, `Logomark`) and each destination are white bubbles of their own with the blue lift, and the current one is a white bubble with a 1px ink line that glides between them. Nothing that scrolls is ever cut at a line beside it. The browsing bar starts 24px from the top (`--rail-inset`), level with the logo bubble, with 24px (`--bar-gap`) under it; on phones, a floating glass tab bar (`AppTabBar`). Pages leave room with `pb-tabbar`. The phone's main action goes in an `ActionBar` above the tab bar.
+- **12 columns, always.** Every screen sits on one 12-column grid with one 16px gutter (`--grid-gutter`), and everything that sits side by side takes a whole number of columns that divides 12: halves (6), thirds (4), quarters (3), sixths (2), or a side and a main (4 + 8, 3 + 9). Never 5 across, never a fixed width or `max-w-*` to lay out a page, never one-off `grid-cols-[…]`. Columns sit one gutter (12px) apart, nothing more. (A row of choices inside one control, like the seven sizes, is a control, not layout.)
   - `grid-12` is the page grid; its children span all 12 unless told otherwise (`md:col-span-…` works inside it).
   - `col-side` (4 columns on `lg`, 3 from `xl`, sticky 8px from the top like the rail) and `col-main` (8 / 9) make the two-column workspace: You, a maker, Home, the shop inside a category.
   - `col-wide`: one column of forms or settings, 12 on phones, 8 from `lg` (Settings).

@@ -194,6 +194,11 @@ export default function GarmentDetailPage({ params }: { params: Promise<{ id: st
         }}
         facts={facts}
         buy={<div className="hidden md:block">{cta}</div>}
+        about={
+          <ProductAbout title="About this pattern">
+            <p>{garment.description}</p>
+          </ProductAbout>
+        }
         more={
           more.length > 0 && (
             <ProductGrid label={fromMaker.length > 0 ? `More from ${creator!.handle}` : 'You might also like'}>
@@ -206,10 +211,6 @@ export default function GarmentDetailPage({ params }: { params: Promise<{ id: st
           )
         }
       >
-        <ProductAbout title="About this pattern">
-          <p>{garment.description}</p>
-        </ProductAbout>
-
         {/* What's in it and what it takes: each row opens more, so the page itself stays short */}
         <Panel
           glass

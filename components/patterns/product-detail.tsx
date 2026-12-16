@@ -3,15 +3,17 @@
  * studio's pattern page, which is the pattern page written in place.
  *
  *   ┌ breadcrumbs ─────────────────────────────── aside ┐   the way back, above the photo, as on every deeper page
- *   │ photo (sticky)        │ kicker · maker or shop     │
- *   │                       │ Title                      │   h1, title-compact
- *   │                       │ ┌ buy box ───────────────┐ │   one white container: the price (title-lg) and what
- *   │                       │ │ €12        meta         │ │   it is, the facts, any choice, then the one main
- *   │                       │ │ facts · facts · facts   │ │   button. This is where the eye goes first.
- *   │                       │ │ [ Main action ]         │ │
+ *   │ photo (sticky,        │ ┌ details ───────────────┐ │   ONE white container holds every detail, so nothing
+ *   │  with the lift)       │ │ kicker · maker or shop  │ │   about the product is written on the page itself:
+ *   │                       │ │ Title                   │ │   h1, title-compact
+ *   │                       │ │ €12        meta         │ │   the price (title-lg) and what it is
+ *   │                       │ │ facts · facts · facts   │ │
+ *   │                       │ │ [ Main action ]         │ │   any choice, then the one main button
+ *   │                       │ │ ─────────────────────── │ │
+ *   │                       │ │ About it · details      │ │   `about`: the description and any detail list
  *   │                       │ └─────────────────────────┘ │
- *   │                       │ children: about it, what's  │   reading and the rows that open more, quieter
- *   │                       │ included, where it's from   │
+ *   │                       │ children: what's included,  │   other containers: rows that open more
+ *   │                       │ where it's from             │
  *   └ more: related products ────────────────────────────┘
  *
  * Text levels, the same on all three: the kicker is the eyebrow, the name the compact page title, the price title-lg,
@@ -24,6 +26,7 @@ export function ProductDetail({
   header,
   buy,
   facts,
+  about,
   children,
   more,
 }: {
@@ -35,6 +38,8 @@ export function ProductDetail({
   buy?: React.ReactNode
   /** Up to three short facts, inside the buy box */
   facts?: { label: string; value: React.ReactNode }[]
+  /** The description and any detail list: inside the same container, under a line */
+  about?: React.ReactNode
   children?: React.ReactNode
   more?: React.ReactNode
 }) {
@@ -47,17 +52,18 @@ export function ProductDetail({
       <div className="product-detail-layout">
         <div className="product-detail-photo">{photo}</div>
         <div className="product-detail-info">
-          <header className="flex flex-col gap-2">
-            {header.kicker}
-            {typeof header.title === 'string' ? <h1 className="title-compact">{header.title}</h1> : header.title}
-          </header>
-          <section aria-label="Price" className="product-buy">
+          <section aria-label="Details" className="product-buy">
+            <header className="flex flex-col gap-2">
+              {header.kicker}
+              {typeof header.title === 'string' ? <h1 className="title-compact">{header.title}</h1> : header.title}
+            </header>
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
               <p className="title-lg tabular-nums">{header.price}</p>
               {header.meta && <div className="text-xs text-muted-foreground">{header.meta}</div>}
             </div>
             {facts && facts.length > 0 && <ProductFacts items={facts} />}
             {buy}
+            {about && <div className="product-about divider-top flex flex-col gap-4 pt-4">{about}</div>}
           </section>
           {children}
         </div>
@@ -81,7 +87,7 @@ export function ProductFacts({ items }: { items: { label: string; value: React.R
   )
 }
 
-/** Reading text about the product, straight on the page under a small title */
+/** Reading text about the product under a small title, inside the details container (ProductDetail's `about`) */
 export function ProductAbout({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="flex max-w-prose flex-col gap-2">

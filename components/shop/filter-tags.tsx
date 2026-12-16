@@ -15,7 +15,7 @@ export interface FilterTag {
   onRemove: () => void
 }
 
-/** What's filtered on, above the products: chosen, so ink like every chosen chip; press one to take it off (×). Nothing shows when nothing is chosen. */
+/** What's filtered on, above the products: chosen, so a white tag with an ink line like every chosen chip; press one to take it off (×). Nothing shows when nothing is chosen. */
 export function FilterTags({ tags, onClear }: { tags: FilterTag[]; onClear: () => void }) {
   if (tags.length === 0) return null
   return (

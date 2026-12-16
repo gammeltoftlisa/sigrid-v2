@@ -776,7 +776,7 @@ body { background: transparent !important; isolation: isolate; }
    Everything that sits side by side divides 12: halves, thirds, quarters, sixths. Never 5 across, never a fixed width.
    .tiles           cards with images; the one rule for how many fit a row is below
    .tiles-wide      bigger cards without images (plans): 12 on phones, 6 from md, 4 from 2xl */
-:root { --grid-gutter: 0.75rem; --cols: 12; --wide: 12; }
+:root { --grid-gutter: 1rem; --cols: 12; --wide: 12; }
 @media (min-width: 768px) { :root { --wide: 6; } }
 @media (min-width: 1536px) { :root { --wide: 4; } }
 
@@ -862,7 +862,7 @@ body { background: transparent !important; isolation: isolate; }
                    products on the shop's front)
    Containers (tokens):
      --container-pad  inside every white container                            16px · 20px
-     --grid-gutter    between containers, in every direction                  12px
+     --grid-gutter    between containers, in every direction                  16px
      container head   a container's label row (Panel, ProductGrid)            12px × 16px
    The page (tokens):
      --page-top      top of every page, above its title or breadcrumbs: 24px, level with the rail's logo bubble
@@ -949,14 +949,15 @@ body { background: transparent !important; isolation: isolate; }
   .product-detail { padding-bottom: var(--page-bottom); }
   .product-detail-top { padding: var(--rail-inset) 1.5rem 0.75rem 0.75rem; }
   .product-detail-layout { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--grid-gutter); align-items: start; padding: 0 1.5rem 0 0.75rem; }
-  .product-detail-photo { grid-column: span 6; position: sticky; top: var(--rail-inset); height: calc(100svh - 2 * var(--rail-inset) - 3.25rem); }
-  .product-detail-info { grid-column: span 6; position: sticky; top: var(--rail-inset); padding-bottom: var(--page-bottom); }
+  .product-detail-photo { grid-column: span 5; position: sticky; top: var(--rail-inset); height: calc(100svh - 2 * var(--rail-inset) - 3.25rem); }
+  .product-detail-info { grid-column: span 7; position: sticky; top: var(--rail-inset); padding-bottom: var(--page-bottom); }
   .product-detail-more { padding: var(--section-gap) 1.5rem 0 0.75rem; }
 }
-/* Photo and details sit side by side with one gap between them: the grid's gutter, nothing more */
+/* Photo and details sit side by side with one gap between them: the grid's gutter (16px), nothing more.
+   The details take one column more than they used to: 7 of 12 on lg, 6 of 12 from xl */
 @media (min-width: 1280px) {
-  .product-detail-photo { grid-column: span 7; }
-  .product-detail-info { grid-column: span 5; }
+  .product-detail-photo { grid-column: span 6; }
+  .product-detail-info { grid-column: span 6; }
 }
 /* A pattern's photos, side by side: swipe or use the arrows, one photo at a time */
 .gallery-track { display: flex; height: 100%; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
@@ -1004,6 +1005,15 @@ body { background: transparent !important; isolation: isolate; }
 :root .shop-bar .glass-control { padding: 0.125rem; }
 :root .shop-bar [data-slot="toggle-group-item"][data-segment] { height: 2.25rem; }
 /* The filters stay in view while the products pass, and scroll inside themselves if they're taller than the room */
+/* The shop's filters are one column narrower than a side panel: 3 of 12 on lg, 2 from xl; the products take the rest */
+@media (min-width: 1024px) {
+  .grid-12 > .col-side.shop-side { grid-column: span 3; }
+  .grid-12:has(> .shop-side) > .col-main { grid-column: span 9; }
+}
+@media (min-width: 1280px) {
+  .grid-12 > .col-side.shop-side { grid-column: span 2; }
+  .grid-12:has(> .shop-side) > .col-main { grid-column: span 10; }
+}
 :root .grid-12 > .shop-side { position: sticky; top: calc(var(--bar-height) + var(--bar-gap)); align-self: start; max-height: calc(100svh - var(--rail-inset) * 2 - var(--bar-height) - var(--bar-gap)); }
 :root h1.shop-title { --h1-size: 1.75rem; line-height: 1.1; }
 /* Categories on one line that fades out softly where there's more: swipe or scroll sideways, or use the arrows over the ends */
@@ -1172,7 +1182,6 @@ body:has(.auth-shell) .atmosphere { display: none; }
   padding-top: clamp(1rem, 6vh, 4rem);
 }
 @media (max-width: 639.98px) { .auth-shell { padding-inline: 0; } }
-:root .auth-shell .wordmark { font-family: var(--font-heading-face); font-weight: 300; letter-spacing: -0.035em; }
 /* The form: a larger square of the mat, lifted off it. White with a chalk edge, the same small curve as
    the squares, and for a shadow the mat's azure, blurred, as if the light came through cloth */
 .auth-sheet { position: relative; display: flex; flex-direction: column; width: 100%; max-width: 48rem; min-height: 0; max-height: 100%; }
@@ -1479,9 +1488,8 @@ body:has(.auth-shell) .atmosphere { display: none; }
 @utility bottom-above-tabbar { bottom: calc(max(0.75rem, env(safe-area-inset-bottom)) + 4.25rem); }
 @utility pb-tabbar { padding-bottom: calc(4.5rem + max(0.75rem, env(safe-area-inset-bottom))); }
 @utility pb-safe { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
-/* The wordmark: the needle as its S, standing on the same line as the letters. Sized from the parent font size */
-.wordmark-needle { display: inline-block; height: 1.06em; margin-right: 0.06em; vertical-align: -0.1em; }
-.wordmark { position: relative; display: inline-block; font-family: var(--font-heading); font-size: 1.6em; line-height: 1; letter-spacing: -0.02em; }
+/* The wordmark: the logo's drawing, as tall as about two lines of its parent's text, in the text colour */
+.wordmark { display: inline-block; height: 1.9em; width: auto; vertical-align: middle; color: currentColor; }
 /* Photo hover: ease the image up a little */
 @utility hover-zoom { transition: transform 0.5s var(--ease-out-soft); }
 .group\/tile:hover .hover-zoom, .group\/maker:hover .hover-zoom { transform: scale(1.04); }
@@ -1788,7 +1796,6 @@ body:has(.auth-shell) .atmosphere { display: none; }
 :root:root:root:root *, :root:root:root:root ::before, :root:root:root:root ::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 :root:root:root:root :is(.stipple, .atmosphere) { display: none; }
 /* The logo keeps its own serif, whatever the headings are set in */
-:root:root:root:root .wordmark { font-family: var(--font-display-face-src), Georgia, serif; }
 
 /* Type: the login's title is SF Pro 500, set tight; the page title is the same, larger */
 :root:root:root:root body { letter-spacing: -0.006em; font-feature-settings: normal; }
@@ -1939,32 +1946,38 @@ body:has(.auth-shell) .atmosphere { display: none; }
 :root:root:root:root .product-grid-separate .product-image { box-shadow: var(--surface-lift); }
 :root:root:root:root .product-grid-separate .product-info { padding: 0.875rem 0.875rem 0.75rem; border-radius: var(--card-radius); background-color: var(--app-panel); box-shadow: var(--surface-lift); }
 /* A row that scrolls sideways (products, and the category bubbles) would cut the shadows off: room for them inside (--row-room), the same
-   pulled back outside. At an end where there's more, the products themselves turn see-through over a short, eased
-   stretch from the row's edge, so they genuinely fade into the page. The fade comes and goes with a short ease of its
-   own (--fade-in-l/-r, 0 → 1), so it slides in as you start scrolling instead of appearing at once */
+   pulled back outside. Whatever sits fully in the row is never faded. Only while a card or bubble is cut by an edge
+   (data-cut-left / -right, set as you scroll) does that side fade out: the cut thing turns see-through towards the side
+   of the page over --row-fade, so it leaves the page softly instead of being sliced off. At rest, the next card
+   waiting outside the row is hidden (it sits a gap past the edge, where the line has already reached nothing).
+   --fade-in-l / -r ease from 0 to 1, so the fade slides in as you start scrolling and out as the row settles. */
 @property --fade-in-l { syntax: "<number>"; inherits: false; initial-value: 0; }
 @property --fade-in-r { syntax: "<number>"; inherits: false; initial-value: 0; }
 :root:root:root:root :is(.product-grid-separate .tiles-row, .category-row) {
-  --row-room: 1.5rem; --row-fade: 1.5rem;
-  --fade-l: linear-gradient(to right,
-    rgb(0 0 0 / calc(1 - var(--fade-in-l))) var(--row-room),
-    rgb(0 0 0 / calc(1 - var(--fade-in-l) * 0.85)) calc(var(--row-room) + var(--row-fade) * 0.2),
-    rgb(0 0 0 / calc(1 - var(--fade-in-l) * 0.55)) calc(var(--row-room) + var(--row-fade) * 0.45),
-    rgb(0 0 0 / calc(1 - var(--fade-in-l) * 0.22)) calc(var(--row-room) + var(--row-fade) * 0.72),
-    black calc(var(--row-room) + var(--row-fade)));
-  --fade-r: linear-gradient(to left,
-    rgb(0 0 0 / calc(1 - var(--fade-in-r))) var(--row-room),
-    rgb(0 0 0 / calc(1 - var(--fade-in-r) * 0.85)) calc(var(--row-room) + var(--row-fade) * 0.2),
-    rgb(0 0 0 / calc(1 - var(--fade-in-r) * 0.55)) calc(var(--row-room) + var(--row-fade) * 0.45),
-    rgb(0 0 0 / calc(1 - var(--fade-in-r) * 0.22)) calc(var(--row-room) + var(--row-fade) * 0.72),
-    black calc(var(--row-room) + var(--row-fade)));
+  --row-room: 1.5rem; --row-fade: 4rem; --row-gap: var(--grid-gutter);
+  /* where the side reaches nothing, and where it is whole again */
+  --l0: calc((var(--row-room) - var(--row-gap)) * (1 - var(--fade-in-l)));
+  --l1: calc(var(--row-room) + var(--row-fade) * var(--fade-in-l));
+  --r0: calc((var(--row-room) - var(--row-gap)) * (1 - var(--fade-in-r)));
+  --r1: calc(var(--row-room) + var(--row-fade) * var(--fade-in-r));
+  --fade-l: linear-gradient(to right, transparent var(--l0),
+    rgb(0 0 0 / 0.12) calc(var(--l0) + (var(--l1) - var(--l0)) * 0.25),
+    rgb(0 0 0 / 0.42) calc(var(--l0) + (var(--l1) - var(--l0)) * 0.5),
+    rgb(0 0 0 / 0.78) calc(var(--l0) + (var(--l1) - var(--l0)) * 0.75),
+    black var(--l1));
+  --fade-r: linear-gradient(to left, transparent var(--r0),
+    rgb(0 0 0 / 0.12) calc(var(--r0) + (var(--r1) - var(--r0)) * 0.25),
+    rgb(0 0 0 / 0.42) calc(var(--r0) + (var(--r1) - var(--r0)) * 0.5),
+    rgb(0 0 0 / 0.78) calc(var(--r0) + (var(--r1) - var(--r0)) * 0.75),
+    black var(--r1));
   padding: var(--row-room); margin: calc(-1 * var(--row-room)); scroll-padding-inline: var(--row-room);
   -webkit-mask-image: var(--fade-l), var(--fade-r); mask-image: var(--fade-l), var(--fade-r);
   -webkit-mask-composite: source-in; mask-composite: intersect;
-  transition: --fade-in-l .45s var(--ease-out-soft), --fade-in-r .45s var(--ease-out-soft);
+  transition: --fade-in-l .35s var(--ease-out-soft), --fade-in-r .35s var(--ease-out-soft);
 }
-:root:root:root:root :is(.product-grid-separate .tiles-row, .category-row)[data-more-left] { --fade-in-l: 1; }
-:root:root:root:root :is(.product-grid-separate .tiles-row, .category-row)[data-more-right] { --fade-in-r: 1; }
+:root:root:root:root .category-row { --row-gap: 0.5rem; }
+:root:root:root:root :is(.product-grid-separate .tiles-row, .category-row)[data-cut-left] { --fade-in-l: 1; }
+:root:root:root:root :is(.product-grid-separate .tiles-row, .category-row)[data-cut-right] { --fade-in-r: 1; }
 @media (prefers-reduced-motion: reduce) { :root:root:root:root :is(.product-grid-separate .tiles-row, .category-row) { transition: none; } }
 /* The rows' card width counts the gutter, so the same number of cards still fit */
 .product-grid-separate .tiles-row { grid-auto-columns: calc((100% - (var(--cards) - 1) * var(--grid-gutter)) / var(--cards)); }
@@ -2077,12 +2090,12 @@ body:has(.auth-shell) .atmosphere { display: none; }
    which made a control on the page look see-through. A control on the page keeps its lift while you point at it. */
 :root:root:root:root:root:root:root :is(
   .group\/button:is([data-variant="outline"], [data-variant="secondary"]), [data-slot="input"], [data-slot="textarea"], [data-slot="input-group"], [data-slot="select-trigger"],
-  .category-bubble, [data-slot="toggle-group-item"][data-shape="tile"], .glass-control
+  .category-bubble, [data-slot="toggle-group-item"][data-shape="tile"]
 ):hover:not(:disabled, :focus-visible, :focus-within, [data-popup-open], [aria-pressed="true"], [data-pressed], [aria-current]:not([aria-current="false"])) {
   background-color: var(--hover-in) !important; box-shadow: inset 0 0 0 1px var(--field-line-in) !important;
 }
 :root:root:root:root:root:root:root :is(
-  .group\/button:is([data-variant="outline"], [data-variant="secondary"]), [data-slot="input"], [data-slot="textarea"], [data-slot="input-group"], [data-slot="select-trigger"], .category-bubble, [data-slot="toggle-group-item"][data-shape="tile"], .glass-control
+  .group\/button:is([data-variant="outline"], [data-variant="secondary"]), [data-slot="input"], [data-slot="textarea"], [data-slot="input-group"], [data-slot="select-trigger"], .category-bubble, [data-slot="toggle-group-item"][data-shape="tile"]
 ):hover:not(:disabled, :focus-visible, :focus-within, [data-popup-open], [aria-pressed="true"], [data-pressed], [aria-current]:not([aria-current="false"])):not(:is(.shop-bar, .product-info, .solid-panel, .glass-panel, .product-grid, .settings-list, .form-panel, .product-buy, .home-hero-text, [data-slot="card"], [data-slot="alert"], [data-slot="empty"],
   [data-slot="sheet-content"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="drawer-content"], [data-slot="popover-content"], .glass-menu, .garment-image, .product-image, .action-bar, nav.glass) *) {
   box-shadow: inset 0 0 0 1px var(--field-line-in), var(--surface-lift) !important;
@@ -2213,3 +2226,40 @@ body:has(.auth-shell) .atmosphere { display: none; }
 [data-slot="separator"] { border-radius: 9999px; background-color: var(--stroke) !important; }
 /* Buttons inside the studio's to-do bar sit in a container, so they keep only their line, never the page's lift */
 :root:root:root:root:root:root:root:root .todo-bar .group\/button:is([data-variant="outline"], [data-variant="secondary"]) { box-shadow: inset 0 0 0 1px var(--stroke) !important; }
+
+/* ─── Chosen is a black line, not a black fill ──────────────────────────────────────────────────────────────
+   Only the primary button is solid ink. Everything else that is chosen, current or pressed (the rail's and tab
+   bar's current page, category bubbles, choice chips and size tiles, the segmented control's thumb, filter tags,
+   pressed outline buttons) stays white with ink text and gets one 1px ink line round it. Keep this block last. */
+:root, :root[data-theme="dark"] {
+  --chosen-fill: var(--app-panel); --chosen-ink: var(--foreground); --chosen-line: var(--foreground);
+  --chosen-hover: var(--stroke);
+}
+:root:root:root:root:root:root:root:root:root:root :is(
+  .category-bubble[aria-current="page"], .category-bubble[aria-pressed="true"],
+  [data-slot="toggle-group-item"][data-shape="tile"][data-pressed],
+  .group\/button:is([data-variant="outline"], [data-variant="secondary"], [data-variant="ghost"])[aria-pressed="true"],
+  .filter-tag, .guide-step[aria-current]:not([aria-current="false"]),
+  [data-control]:is([aria-pressed="true"], [aria-current]:not([aria-current="false"]), [data-on])
+) { background-color: var(--chosen-fill) !important; color: var(--chosen-ink) !important; box-shadow: inset 0 0 0 1px var(--chosen-line) !important; }
+:root:root:root:root:root:root:root:root:root:root :is(
+  .category-bubble[aria-current="page"], .category-bubble[aria-pressed="true"],
+  [data-slot="toggle-group-item"][data-shape="tile"][data-pressed], .filter-tag
+):hover { background-color: var(--chosen-hover) !important; }
+/* The current page in the rail and the tab bar: the gliding bubble is white with an ink line, the icon stays ink */
+:root:root:root:root:root:root .rail-marker,
+:root:root:root:root:root:root .control-thumb { background-color: var(--chosen-fill) !important; box-shadow: inset 0 0 0 1px var(--chosen-line) !important; }
+:root:root:root:root:root:root .rail-link[aria-current="page"] { color: var(--chosen-ink); }
+/* Button groups (the segmented control): the thumb is white with an ink line, its word ink */
+:root:root:root:root:root:root .glass-control .segment-thumb { background-color: var(--chosen-fill) !important; box-shadow: inset 0 0 0 1px var(--chosen-line) !important; }
+:root:root:root:root:root:root .glass-control [data-slot="toggle-group-item"][data-segment]:is([data-pressed], [aria-pressed="true"]) { color: var(--chosen-ink) !important; }
+/* …and hovering a group only lights the one word you point at, never the whole group */
+:root:root:root:root:root:root:root:root .glass-control [data-slot="toggle-group-item"][data-segment]:hover:not([data-pressed], [aria-pressed="true"]) { background-color: var(--stroke) !important; color: var(--foreground); border-radius: 9999px; }
+/* The button group in a browsing bar (Explore's Patterns / Makers) is exactly as tall as the search beside it:
+   40px in all, its words 36px pills inside a 2px edge */
+:root:root:root:root:root:root:root:root .shop-bar .glass-control { height: 2.5rem; padding: 0.125rem; flex-shrink: 0; }
+:root:root:root:root:root:root:root:root .shop-bar .glass-control [data-slot="toggle-group-item"][data-segment] { height: 2.25rem !important; padding-inline: 0.875rem; }
+/* Everything that sits on the page has the lift behind it: the product page's photo too, like every card and container */
+:root:root:root:root:root:root .product-detail-photo > .product-image { box-shadow: var(--surface-lift) !important; }
+/* The details container holds every detail; the description and detail list sit under a line inside it */
+.product-buy .product-about > section { max-width: none; }

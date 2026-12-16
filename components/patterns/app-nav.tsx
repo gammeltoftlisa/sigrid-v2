@@ -69,7 +69,7 @@ export function AppTabBar() {
 }
 
 /**
- * The rail's mark for the current page: one round ink bubble that glides to whichever destination is open,
+ * The rail's mark for the current page: one round white bubble with an ink line that glides to whichever destination is open,
  * the avatar included. Round like the hover under it and the avatar, so nothing changes shape. A soft spring with a
  * little give, so it settles rather than snaps. Its layoutId is shared app-wide (MotionProvider's LayoutGroup),
  * so it glides even when the page's frame changes.

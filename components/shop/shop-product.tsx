@@ -168,6 +168,34 @@ export function ShopProduct({
         }
         header={{ kicker: <p className="eyebrow text-muted-foreground">{item.sourceName}</p>, title: item.title, price }}
         facts={short}
+        about={
+          (about.length > 0 || rest.length > 0) && (
+            <>
+              {about.length > 0 && (
+                <ProductAbout title="About it">
+                  {about.map((block, i) =>
+                    block.kind === 'p' ? (
+                      <p key={i}>{block.text}</p>
+                    ) : (
+                      <ul key={i} className="flex list-disc flex-col gap-1 pl-5">
+                        {block.items.map((li, j) => (
+                          <li key={j}>{li}</li>
+                        ))}
+                      </ul>
+                    ),
+                  )}
+                </ProductAbout>
+              )}
+              {/* The rest of the shop's facts, in the same container */}
+              {rest.length > 0 && (
+                <section className="flex flex-col gap-2">
+                  <h2 className="title-sm">Details</h2>
+                  <DetailList items={rest} />
+                </section>
+              )}
+            </>
+          )
+        }
         buy={
           <>
             {choice}
@@ -211,29 +239,6 @@ export function ShopProduct({
             detail={`Delivery and returns are ${item.sourceName}’s`}
           />
         </Panel>
-
-        {about.length > 0 && (
-          <ProductAbout title="About it">
-            {about.map((block, i) =>
-              block.kind === 'p' ? (
-                <p key={i}>{block.text}</p>
-              ) : (
-                <ul key={i} className="flex list-disc flex-col gap-1 pl-5">
-                  {block.items.map((li, j) => (
-                    <li key={j}>{li}</li>
-                  ))}
-                </ul>
-              ),
-            )}
-          </ProductAbout>
-        )}
-
-
-        {rest.length > 0 && (
-          <Panel label="Details">
-          <DetailList items={rest} />
-        </Panel>
-        )}
 
         {/* Phones: the main action stays reachable, just above the tab bar */}
         <ActionBar>{cta}</ActionBar>
