@@ -1,5 +1,6 @@
 'use client'
 
+import { LabelWithTip } from '@/components/patterns/info-tip'
 import { useId, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { IconCheck, IconChevronRight, IconExternalLink, IconPlus, IconTruck } from '@tabler/icons-react'
@@ -153,7 +154,9 @@ export function ShopProduct({
   // The choice comes first, then the button it decides: chips when they fit in a row, otherwise a dropdown
   const choice = item.variants && variant && (
     <Field>
-      <FieldLabel htmlFor={choiceId}>{choiceLabel}</FieldLabel>
+      <FieldLabel htmlFor={choiceId}>
+        <LabelWithTip tip={`The ${choiceLabel.toLowerCase()} you get. The photo and the price follow your choice.`}>{choiceLabel}</LabelWithTip>
+      </FieldLabel>
       {fitsInARow(choices.map((c) => c.label)) ? (
         <ChipGroup label={choiceLabel} options={choices} value={[String(variant.id)]} onValueChange={(v) => setPicked(Number(v[0]))} />
       ) : (

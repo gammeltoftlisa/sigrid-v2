@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import { cn } from 'cn'
 import { useTheme } from 'next-themes'
 import { loadStripe, type Appearance } from '@stripe/stripe-js'
 import { CheckoutElementsProvider, PaymentElement, useCheckoutElements } from '@stripe/react-stripe-js/checkout'
@@ -92,8 +93,11 @@ export type CheckoutRequest = {
 }
 type Pay = {
   request: CheckoutRequest
-  /** What's still missing before Pay can be pressed (the address), in words; null when nothing is */
-  missing: string | null
+  /**
+   * What's still missing on the page (the address), in words, or null when nothing is. With `show`, the page also
+   * marks the fields that need a look.
+   */
+  check: (show: boolean) => string | null
   address?: Address
   session: Session | null
   failed: string | null
@@ -115,13 +119,13 @@ const usePay = () => {
  */
 export function CheckoutPayment({
   request,
-  missing,
+  check,
   address,
   onPaid,
   children,
 }: {
   request: CheckoutRequest
-  missing: string | null
+  check: (show: boolean) => string | null
   address?: Address
   onPaid: (sessionId: string) => void
   children: React.ReactNode
@@ -171,7 +175,7 @@ export function CheckoutPayment({
   )
   const pay: Pay = {
     request,
-    missing,
+    check,
     address,
     session: options ? session : null,
     failed: failed ?? (stripePromise ? null : 'Payments aren’t set up here.'),
@@ -269,65 +273,96 @@ function LiveFields() {
 export function PayAction() {
   const { session, failed } = usePay()
   if (session && !failed) return <LivePay />
-  return <PayShell reason={failed ? null : 'Loading the payment form…'} />
+  return <PayShell />
 }
 
-function Waiver({ agreed, onChange, disabled }: { agreed: boolean; onChange?: (v: boolean) => void; disabled?: boolean }) {
+const link = 'underline underline-offset-4'
+
+/**
+ * The one agreement, always a checkbox so it reads the same on every order: the terms, and with a pattern, that it
+ * opens straight away and can't be cancelled once it's open (the law asks for that consent to be given actively)
+ */
+function Agreement({
+  agreed,
+  onChange,
+  withPattern,
+  invalid,
+}: {
+  agreed: boolean
+  onChange?: (v: boolean) => void
+  withPattern: boolean
+  invalid?: boolean
+}) {
   return (
     <label className="flex items-start gap-3 text-xs text-muted-foreground">
-      <Checkbox checked={agreed} onCheckedChange={onChange} disabled={disabled} className="mt-0.5" />
+      <Checkbox checked={agreed} onCheckedChange={onChange} disabled={!onChange} aria-invalid={invalid || undefined} className="mt-0.5" />
       <span>
-        Open the pattern straight away. I know I can’t cancel it once it’s open.{' '}
-        <Link href="/legal/refunds" target="_blank" rel="noopener" className="underline underline-offset-4">
-          Refunds
+        I agree to the{' '}
+        <Link href="/legal/terms" target="_blank" rel="noopener" className={link}>
+          terms
         </Link>
+        {withPattern ? (
+          <>
+            {' '}
+            and want the pattern straight away. I can’t cancel it once it’s open (
+            <Link href="/legal/refunds" target="_blank" rel="noopener" className={link}>
+              refunds
+            </Link>
+            ).
+          </>
+        ) : (
+          '.'
+        )}
       </span>
     </label>
   )
 }
 
-function Trust() {
+function PayButton({ label, blocked, paying, onClick }: { label: string; blocked: boolean; paying?: boolean; onClick?: () => void }) {
   return (
-    <p className="text-center text-xs text-muted-foreground">
-      By paying you agree to the{' '}
-      <Link href="/legal/terms" target="_blank" rel="noopener" className="underline underline-offset-4">
-        terms
-      </Link>
-      .
-    </p>
+    // Looks unavailable until everything is in, but can still be pressed, to say what's missing
+    <Button
+      size="lg"
+      className={cn('w-full', blocked && 'opacity-50')}
+      aria-disabled={blocked || undefined}
+      disabled={!onClick || paying}
+      onClick={onClick}
+    >
+      {paying ? <Spinner data-icon="inline-start" /> : <IconLock data-icon="inline-start" />}
+      {paying ? 'Paying…' : label}
+    </Button>
   )
 }
 
-function PayShell({ reason }: { reason: string | null }) {
+function PayShell() {
   const { session, request } = usePay()
   return (
     <div className="flex flex-col gap-4">
-      {request.garmentId && <Waiver agreed={false} disabled />}
-      <div className="flex flex-col gap-2">
-        <Button size="lg" className="w-full" disabled>
-          <IconLock data-icon="inline-start" />
-          {session ? `Pay ${formatMoney(session.total, 'EUR')}` : 'Pay'}
-        </Button>
-        {reason && <p className="text-center text-xs text-muted-foreground">{reason}</p>}
-      </div>
-      <Trust />
+      <Agreement agreed={false} withPattern={!!request.garmentId} />
+      <PayButton label={session ? `Pay ${formatMoney(session.total, 'EUR')}` : 'Pay'} blocked />
     </div>
   )
 }
 
 function LivePay() {
-  const { request, missing, address, session, onPaid } = usePay()
+  const { request, check, address, session, onPaid } = usePay()
   const state = useCheckoutElements()
   const withPattern = !!request.garmentId
-  const [agreed, setAgreed] = useState(!withPattern)
+  const [agreed, setAgreed] = useState(false)
   const [paying, setPaying] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  if (state.type !== 'success' || !session)
-    return <PayShell reason={state.type === 'error' ? 'The payment form didn’t load, so nothing can be charged.' : 'Loading the payment form…'} />
+  // Said only after Pay is pressed with something missing, and gone as soon as it's put right
+  const [tried, setTried] = useState(false)
+  if (state.type !== 'success' || !session) return <PayShell />
   const { checkout } = state
-  const { sessionId, orderId, email, total } = session
+  const { sessionId, orderId, total } = session
+
+  const missing = check(false) ?? (!checkout.canConfirm ? 'Fill in your card details above.' : !agreed ? 'Tick the box to agree to the terms.' : null)
 
   const pay = async () => {
+    setTried(true)
+    // The address shows what's wrong under each field
+    if (check(true) || !checkout.canConfirm || !agreed) return
     setPaying(true)
     setError(null)
     try {
@@ -337,7 +372,7 @@ function LivePay() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ sessionId, orderId, address, ...(withPattern ? { acceptWithdrawalWaiver: true } : {}) }),
       })
-      if (!res.ok) throw new Error('waiver')
+      if (!res.ok) throw new Error('order')
     } catch {
       setPaying(false)
       setError('We couldn’t reach Sigrid, so nothing was charged. Check your connection, then press Pay again.')
@@ -352,33 +387,22 @@ function LivePay() {
     onPaid(sessionId)
   }
 
-  const disabled = !agreed || paying || !checkout.canConfirm || !!missing
   return (
     <div className="flex flex-col gap-4">
-      {withPattern && <Waiver agreed={agreed} onChange={setAgreed} />}
+      <Agreement agreed={agreed} onChange={setAgreed} withPattern={withPattern} invalid={tried && !agreed} />
       {error && (
         <StatusMessage status="error" title="The payment didn’t go through">
           {error}
         </StatusMessage>
       )}
       <div className="flex flex-col gap-2">
-        <Button size="lg" className="w-full" disabled={disabled} onClick={pay}>
-          {paying ? <Spinner data-icon="inline-start" /> : <IconLock data-icon="inline-start" />}
-          {paying ? 'Paying…' : `Pay ${formatMoney(total, 'EUR')}`}
-        </Button>
-        <p className="text-center text-xs text-muted-foreground">
-          {missing
-            ? missing
-            : !checkout.canConfirm
-              ? 'Fill in your payment details to pay.'
-              : !agreed
-                ? 'Tick the box above to pay.'
-                : email
-                  ? `Your receipt goes to ${email}.`
-                  : 'You’ll get a receipt by email.'}
-        </p>
+        <PayButton label={`Pay ${formatMoney(total, 'EUR')}`} blocked={!!missing} paying={paying} onClick={pay} />
+        {tried && missing && (
+          <p role="alert" className="text-center text-xs text-destructive">
+            {missing}
+          </p>
+        )}
       </div>
-      <Trust />
     </div>
   )
 }

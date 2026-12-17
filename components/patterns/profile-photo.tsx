@@ -1,5 +1,6 @@
 'use client'
 
+import { LabelWithTip } from '@/components/patterns/info-tip'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { IconCamera, IconPhotoPlus, IconTrash, IconUser } from '@tabler/icons-react'
 import { toast } from 'sonner'
@@ -72,7 +73,9 @@ function PhotoFramer({ photo, frame, onChange }: { photo: ImageBitmap; frame: Ph
         />
       </div>
       <div className="flex flex-col gap-2">
-        <Label>Zoom</Label>
+        <Label>
+          <LabelWithTip tip="Make the photo bigger inside the circle, then drag it to place your face.">Zoom</LabelWithTip>
+        </Label>
         <Slider
           min={1}
           max={MAX_ZOOM}

@@ -7,6 +7,9 @@
 /** The checkout, for a pattern (and what's in the bag), or for the bag alone */
 export const checkoutHref = (patternId?: string) => (patternId ? `/checkout?pattern=${encodeURIComponent(patternId)}` : '/checkout')
 
+/** One address to fill in the delivery fields with, from the address search (/api/address) */
+export type AddressSuggestion = { id: string; line1: string; postcode: string; city: string; country: string }
+
 // ─── Delivery, per shop ──────────────────────────────────────────────────────────────────────────────
 
 export type ShippingMethod = { id: string; label: string; days: string; price: number }

@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation'
 import { IconCircleCheck, IconShoppingBag } from '@tabler/icons-react'
 
 import { CheckoutPayment, PayAction, PaymentFields, SecureMark, type CheckoutRequest } from '@/components/garment/checkout-form'
-import { AddressLines, CheckoutDelivery, type DeliveryAddress } from '@/components/patterns/checkout-delivery'
+import { AddressLines, checkAddress, CheckoutDelivery, type DeliveryAddress } from '@/components/patterns/checkout-delivery'
 import { CheckoutShipping, CheckoutSummary } from '@/components/patterns/checkout-summary'
 import { PageContainer, PageHeader } from '@/components/patterns/page-header'
 import { Panel } from '@/components/patterns/panel'
@@ -41,7 +41,7 @@ const keep = (key: string, value: unknown) => {
   } catch {}
 }
 
-const complete = (a: DeliveryAddress) => !!(a.name.trim() && a.line1.trim() && a.postcode.trim() && a.city.trim())
+const complete = (a: DeliveryAddress) => Object.keys(checkAddress(a)).length === 0
 
 /** A thing in the bag as an order line, priced as the server will price it */
 const toLine = (b: BagItem): OrderItem => ({
@@ -88,7 +88,6 @@ export default function CheckoutPage({ searchParams }: { searchParams: Promise<{
   )
   const parcels = order.shops.length > 0
   const payable = paymentsEnabled && order.total > 0
-  const addressDone = complete(address)
   const request: CheckoutRequest = {
     garmentId: order.pattern ? garment?.id : undefined,
     items: orderable.map((b) => ({
@@ -104,6 +103,18 @@ export default function CheckoutPage({ searchParams }: { searchParams: Promise<{
     const next = { ...shipping, [sourceId]: methodId }
     setShipping(next)
     keep(SHIPPING_KEY, next)
+  }
+
+  // After Pay is pressed with the address incomplete, each field says what it needs
+  const [showErrors, setShowErrors] = useState(false)
+  const addressErrors = parcels ? checkAddress(address) : {}
+  const checkPage = (show: boolean) => {
+    const wrong = Object.keys(addressErrors).length > 0
+    if (show && wrong) {
+      setShowErrors(true)
+      setEditAddress(true)
+    }
+    return wrong ? 'Check the delivery address above.' : null
   }
 
   const paid = (sessionId: string) => {
@@ -232,7 +243,7 @@ export default function CheckoutPage({ searchParams }: { searchParams: Promise<{
                 )
               }
             >
-              {editing ? <CheckoutDelivery value={address} onChange={changeAddress} /> : <AddressLines value={address} />}
+              {editing ? <CheckoutDelivery value={address} onChange={changeAddress} errors={showErrors ? addressErrors : undefined} /> : <AddressLines value={address} />}
             </Panel>
           )}
           {parcels && (
@@ -263,12 +274,10 @@ export default function CheckoutPage({ searchParams }: { searchParams: Promise<{
         compact
       />
 
-      {/* What you go through on the left, top to bottom: your order, delivery when something is sent, payment.
-          Where you decide on the right, in view: the summary, the total and Pay together. Phones: the same order */}
       {payable ? (
         <CheckoutPayment
           request={request}
-          missing={parcels && !addressDone ? 'Fill in the delivery address to pay.' : null}
+          check={checkPage}
           address={parcels ? address : undefined}
           onPaid={paid}
         >

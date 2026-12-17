@@ -58,11 +58,15 @@ export function YourDetails() {
     <FormPanel title="Your details" dirty={dirty} saving={saving} onSave={save}>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field>
-          <FieldLabel htmlFor="first-name">First name</FieldLabel>
+          <FieldLabel htmlFor="first-name">
+            <LabelWithTip tip="Shown on your profile and on patterns you make.">First name</LabelWithTip>
+          </FieldLabel>
           <Input id="first-name" autoComplete="given-name" value={firstName} onChange={(e) => setFirst(e.target.value)} />
         </Field>
         <Field>
-          <FieldLabel htmlFor="last-name">Last name</FieldLabel>
+          <FieldLabel htmlFor="last-name">
+            <LabelWithTip tip="Shown with your first name on your profile.">Last name</LabelWithTip>
+          </FieldLabel>
           <Input id="last-name" autoComplete="family-name" value={lastName} onChange={(e) => setLast(e.target.value)} />
         </Field>
       </div>
