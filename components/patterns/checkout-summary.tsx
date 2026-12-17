@@ -6,7 +6,7 @@ import { cn } from 'cn'
 import { GarmentImage } from '@/components/garment/GarmentImage'
 import { Panel } from '@/components/patterns/panel'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
-import { shippingFor, type PricedOrder } from '@/lib/checkout'
+import { shippingFor, vatIn, type PricedOrder } from '@/lib/checkout'
 import { formatMoney } from '@/lib/fabric/pricing'
 import { pricesIncludeVat } from '@/lib/legal'
 import type { Garment } from '@/lib/types'
@@ -49,7 +49,18 @@ export function freeHint(toFree: number | null, onStandard: boolean): string | n
  *   Delivery                         €8.00
  *   Total                           €39.50
  */
-export function CheckoutSummary({ order, garment, action }: { order: PricedOrder; garment?: Garment; action?: React.ReactNode }) {
+export function CheckoutSummary({
+  order,
+  garment,
+  country = 'SE',
+  action,
+}: {
+  order: PricedOrder
+  garment?: Garment
+  /** Where it's delivered, for the VAT rate */
+  country?: string
+  action?: React.ReactNode
+}) {
   const delivery = order.shops.reduce((n, s) => n + s.shipping, 0)
   return (
     <Panel label="Your order">
@@ -97,7 +108,12 @@ export function CheckoutSummary({ order, garment, action }: { order: PricedOrder
             <dt>Total</dt>
             <dd className="title-md tabular-nums">{eur(order.total)}</dd>
           </div>
-          {pricesIncludeVat && <p className="text-right text-xs text-muted-foreground">Including VAT</p>}
+          {pricesIncludeVat && order.total > 0 && (
+            <div className="flex justify-between gap-3 text-xs text-muted-foreground">
+              <dt>Including VAT</dt>
+              <dd className="tabular-nums">{eur(vatIn(order.total, country))}</dd>
+            </div>
+          )}
         </dl>
         {action}
       </div>

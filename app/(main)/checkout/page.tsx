@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { IconCircleCheck, IconShoppingBag } from '@tabler/icons-react'
 
-import { CheckoutPayment, CheckoutStep, PayAction, PaymentFields, type CheckoutRequest } from '@/components/garment/checkout-form'
+import { CheckoutPayment, PayAction, PaymentFields, SecureMark, type CheckoutRequest } from '@/components/garment/checkout-form'
 import { AddressLines, CheckoutDelivery, type DeliveryAddress } from '@/components/patterns/checkout-delivery'
 import { CheckoutShipping, CheckoutSummary } from '@/components/patterns/checkout-summary'
 import { PageContainer, PageHeader } from '@/components/patterns/page-header'
@@ -202,6 +202,7 @@ export default function CheckoutPage({ searchParams }: { searchParams: Promise<{
         <CheckoutSummary
           order={order}
           garment={garment ?? undefined}
+          country={parcels ? address.country : 'SE'}
           action={
             !payable && order.pattern && garment ? (
               // Free: the pattern is yours as you start
@@ -218,36 +219,31 @@ export default function CheckoutPage({ searchParams }: { searchParams: Promise<{
         />
       </div>
       {payable && (
-        <div className="md:col-span-6 lg:col-span-5">
-          <Panel glass label={parcels ? 'Delivery and payment' : 'Payment'}>
+        <div className="flex flex-col gap-(--grid-gutter) md:col-span-6 lg:col-span-5">
+          {parcels && (
+            <Panel
+              glass
+              label="Delivery address"
+              meta={
+                !editing && (
+                  <Button variant="ghost" size="sm" onClick={() => setEditAddress(true)}>
+                    Change
+                  </Button>
+                )
+              }
+            >
+              {editing ? <CheckoutDelivery value={address} onChange={changeAddress} /> : <AddressLines value={address} />}
+            </Panel>
+          )}
+          {parcels && (
+            <Panel glass label="Delivery">
+              <CheckoutShipping order={order} onChoose={choose} />
+            </Panel>
+          )}
+          <Panel glass label="Payment" meta={<SecureMark />}>
             <div className="flex flex-col gap-4">
-              {parcels && (
-                <CheckoutStep
-                  title="Delivery address"
-                  meta={
-                    !editing && (
-                      <Button variant="ghost" size="sm" onClick={() => setEditAddress(true)}>
-                        Change
-                      </Button>
-                    )
-                  }
-                >
-                  {editing ? <CheckoutDelivery value={address} onChange={changeAddress} /> : <AddressLines value={address} />}
-                </CheckoutStep>
-              )}
-              {parcels && (
-                <div className="divider-top pt-4">
-                  <CheckoutStep title="Delivery">
-                    <CheckoutShipping order={order} onChoose={choose} />
-                  </CheckoutStep>
-                </div>
-              )}
-              <div className={parcels ? 'divider-top pt-4' : undefined}>
-                <PaymentFields />
-              </div>
-              <div className="divider-top pt-4">
-                <PayAction />
-              </div>
+              <PaymentFields />
+              <PayAction />
             </div>
           </Panel>
         </div>

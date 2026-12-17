@@ -17,7 +17,8 @@ export const business = {
 export const isPlaceholder = (v: string) => v.startsWith('[')
 
 /**
- * Whether prices include VAT. Swedish law has consumer prices shown with VAT included, so once a
- * real VAT number is filled in above, the checkout says so. Until then nothing is claimed.
+ * Prices include VAT: Swedish law (prisinformationslagen) has consumer prices shown with VAT included, and the
+ * checkout says how much of the total it is (`vatIn` in lib/checkout.ts). Fill in the VAT number above before
+ * charging for real.
  */
-export const pricesIncludeVat = !isPlaceholder(business.vatNumber)
+export const pricesIncludeVat = true

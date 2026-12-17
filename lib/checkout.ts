@@ -132,3 +132,19 @@ export function priceOrder(
 
 /** A shop's price in euros, rounded to the cent: what the checkout shows and charges */
 export const unitInEur = (unitPrice: number, rate: number) => cents(unitPrice * rate)
+
+// ─── VAT ─────────────────────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Standard VAT by delivery country. Every price shown to a buyer already includes VAT (Swedish and EU law have
+ * consumer prices shown with it), so the checkout only says how much of the total is VAT. Sold to consumers in the
+ * EU, a pattern (digital) and goods take the rate of the buyer's country. Check the rates with an accountant
+ * before going live; Stripe Tax can work them out once Sigrid is registered.
+ */
+export const vatRates: Record<string, number> = { SE: 0.25, DK: 0.25, NO: 0.25, FI: 0.255, DE: 0.19, NL: 0.21, GB: 0.2 }
+
+/** How much of a VAT-inclusive total is VAT, in the delivery country */
+export const vatIn = (total: number, country: string) => {
+  const rate = vatRates[country] ?? vatRates.SE
+  return cents(total - total / (1 + rate))
+}

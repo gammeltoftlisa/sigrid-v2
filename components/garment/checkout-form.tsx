@@ -195,7 +195,7 @@ export function CheckoutPayment({
   )
 }
 
-function SecureMark() {
+export function SecureMark() {
   return (
     <span className="flex items-center gap-1 text-muted-foreground">
       <IconLock aria-hidden className="size-3.5" />
@@ -217,11 +217,11 @@ function FieldsSkeleton() {
   )
 }
 
-/** How you pay: card first, one method open at a time. A section of the checkout's one panel, under its own heading */
+/** How you pay: card first, one method open at a time. Goes in the Payment panel, above Pay */
 export function PaymentFields() {
   const { session, failed, retry } = usePay()
   return (
-    <CheckoutStep title="Payment" meta={<SecureMark />}>
+    <>
       {failed ? (
         <StatusMessage
           status="error"
@@ -239,20 +239,7 @@ export function PaymentFields() {
       ) : (
         <FieldsSkeleton />
       )}
-    </CheckoutStep>
-  )
-}
-
-/** One part of the checkout's panel: a small heading, an optional note or button on its right, then what it holds */
-export function CheckoutStep({ title, meta, children }: { title: string; meta?: React.ReactNode; children: React.ReactNode }) {
-  return (
-    <section aria-label={title} className="flex flex-col gap-3">
-      <div className="flex min-h-8 items-center justify-between gap-3">
-        <h3 className="text-sm font-medium">{title}</h3>
-        {meta && <span className="text-xs">{meta}</span>}
-      </div>
-      {children}
-    </section>
+    </>
   )
 }
 
