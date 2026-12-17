@@ -4,7 +4,7 @@ import { use, useState } from 'react'
 import Link from 'next/link'
 import { IconShoppingBag } from '@tabler/icons-react'
 
-import { CheckoutForm } from '@/components/garment/checkout-form'
+import { CheckoutPayment, PayAction, PaymentFields } from '@/components/garment/checkout-form'
 import { CheckoutDelivery, type DeliveryAddress } from '@/components/patterns/checkout-delivery'
 import { CheckoutOrder, CheckoutSummary } from '@/components/patterns/checkout-summary'
 import { PageContainer, PageHeader } from '@/components/patterns/page-header'
@@ -56,7 +56,8 @@ export default function CheckoutPage({ searchParams }: { searchParams: Promise<{
   const garment = patternId ? getGarmentById(patternId) : null
   // The pattern is in the order unless it's yours already or can't be sewn yet; it's paid here (Sigrid's own), and
   // free while payments are off in the beta
-  const inOrder = !!garment && !!getCatalogItem(garment.id) && !!getGuideOutline(garment.id)?.steps.length && !purchases.garmentIds.includes(garment.id)
+  const inOrder =
+    !!garment && !!getCatalogItem(garment.id) && !!getGuideOutline(garment.id)?.steps.length && !purchases.garmentIds.includes(garment.id)
   const pattern = inOrder && garment ? { garment, price: paymentsEnabled ? garment.price : 0 } : undefined
   const sellable = !!pattern && pattern.price > 0
   const size = garment ? loadShoppingList(garment.id)?.size : undefined
@@ -65,12 +66,22 @@ export default function CheckoutPage({ searchParams }: { searchParams: Promise<{
 
   if (!mounted) return <PageContainer />
 
-  const crumbs = garment ? [{ label: garment.name, href: `/garment/${garment.id}` }, { label: 'Checkout' }] : [{ label: 'Shop', href: '/fabric' }, { label: 'Checkout' }]
+  const crumbs = garment
+    ? [{ label: garment.name, href: `/garment/${garment.id}` }, { label: 'Checkout' }]
+    : [{ label: 'Shop', href: '/fabric' }, { label: 'Checkout' }]
 
   if (!pattern && groups.length === 0) {
     return (
       <PageContainer>
-        <PageHeader breadcrumbs={crumbs} title={<>Nothing to <em className="display-italic">check out</em></>} compact />
+        <PageHeader
+          breadcrumbs={crumbs}
+          title={
+            <>
+              Nothing to <em className="display-italic">check out</em>
+            </>
+          }
+          compact
+        />
         <div className="grid-12">
           <div className="col-center">
             <Panel label="Your bag">
@@ -95,40 +106,62 @@ export default function CheckoutPage({ searchParams }: { searchParams: Promise<{
     )
   }
 
+  const page = (
+    <div className="grid-12 md:items-start">
+      <div className="flex flex-col gap-(--grid-gutter) md:col-span-7 lg:col-span-8">
+        <CheckoutOrder pattern={pattern} groups={groups} />
+        {parcels.length > 0 && (
+          <Panel glass label="Delivery">
+            <CheckoutDelivery value={address} onChange={changeAddress} />
+          </Panel>
+        )}
+        {sellable && <PaymentFields />}
+      </div>
+      <div className="md:sticky md:top-(--rail-inset) md:col-span-5 lg:col-span-4">
+        <CheckoutSummary
+          pattern={pattern}
+          groups={groups}
+          action={
+            sellable ? (
+              <PayAction />
+            ) : pattern ? (
+              // Free: the pattern is yours as you start
+              <Button
+                size="lg"
+                className="w-full"
+                nativeButton={false}
+                render={<Link href={`/garment/${pattern.garment.id}${size ? `?start=${size}` : ''}`} />}
+              >
+                Start sewing
+              </Button>
+            ) : undefined
+          }
+        />
+      </div>
+    </div>
+  )
+
   return (
     <PageContainer>
-      <PageHeader breadcrumbs={crumbs} title={<>Almost <em className="display-italic">yours</em></>} compact />
+      <PageHeader
+        breadcrumbs={crumbs}
+        title={
+          <>
+            Almost <em className="display-italic">yours</em>
+          </>
+        }
+        compact
+      />
 
-      {/* Your order and how to pay on the left; the summary on the right, staying in view (under the order on phones) */}
-      <div className="grid-12 md:items-start">
-        <div className="flex flex-col gap-(--grid-gutter) md:col-span-7 lg:col-span-8">
-          <CheckoutOrder pattern={pattern} groups={groups} />
-
-          {/* Only with something to send: a pattern is a PDF. Paying for a shop's things here comes with the order backend */}
-          {parcels.length > 0 && (
-            <Panel glass label="Delivery">
-              <CheckoutDelivery value={address} onChange={changeAddress} />
-            </Panel>
-          )}
-
-          {sellable && garment && <CheckoutForm garmentId={garment.id} price={garment.price} />}
-        </div>
-
-        <div className="md:sticky md:top-(--rail-inset) md:col-span-5 lg:col-span-4">
-          <CheckoutSummary
-            pattern={pattern}
-            groups={groups}
-            action={
-              pattern && !sellable ? (
-                // Free while payments are off: the pattern is yours as you start
-                <Button size="lg" className="w-full" nativeButton={false} render={<Link href={`/garment/${pattern.garment.id}${size ? `?start=${size}` : ''}`} />}>
-                  Start sewing
-                </Button>
-              ) : undefined
-            }
-          />
-        </div>
-      </div>
+      {/* What you go through on the left, top to bottom: your order, delivery when something is sent, payment.
+          Where you decide on the right, in view: the summary, the total and Pay together. Phones: the same order */}
+      {sellable && garment ? (
+        <CheckoutPayment garmentId={garment.id} price={garment.price}>
+          {page}
+        </CheckoutPayment>
+      ) : (
+        page
+      )}
     </PageContainer>
   )
 }

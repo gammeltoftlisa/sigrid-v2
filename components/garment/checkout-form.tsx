@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useTheme } from 'next-themes'
@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
+import { formatMoney } from '@/lib/fabric/pricing'
 
 // Loaded once, and only on the checkout page
 // in English, like the rest of Sigrid
@@ -30,15 +31,14 @@ function tokenColor(name: string) {
   return color
 }
 
-/** Stripe's card fields drawn like Sigrid's own: fully rounded, no ring, a crisp ink edge while typing */
+/** Stripe's card fields drawn like Sigrid's own: fully rounded, one 1px stroke, a crisp ink edge while typing */
 function appearance(): Appearance {
   const text = tokenColor('--app-text')
   const soft = tokenColor('--app-text-soft')
-  const edge = tokenColor('--app-border-strong')
+  const stroke = tokenColor('--stroke')
   const danger = tokenColor('--destructive')
-  const fill = tokenColor('--app-elev')
-  const chosen = tokenColor('--control-active')
-  const chosenEdge = tokenColor('--control-border-active')
+  const fill = tokenColor('--app-panel')
+  const chosenLine = tokenColor('--chosen-line')
   return {
     theme: 'flat',
     variables: {
@@ -54,7 +54,7 @@ function appearance(): Appearance {
       colorIcon: soft,
       colorDanger: danger,
       colorBackground: fill,
-      borderRadius: '14px',
+      borderRadius: '12px',
       spacingUnit: '4px',
       gridRowSpacing: '16px',
       gridColumnSpacing: '12px',
@@ -63,16 +63,16 @@ function appearance(): Appearance {
     },
     rules: {
       '.Label': { fontSize: '13px', fontWeight: '500', color: text, marginBottom: '8px' },
-      '.Input': { border: `1px dashed ${edge}`, borderRadius: '22px', boxShadow: 'none', padding: '10px 14px' },
+      '.Input': { border: `1px solid ${stroke}`, borderRadius: '999px', boxShadow: 'none', padding: '10px 16px' },
       '.Input:focus': { border: `1px solid ${text}`, boxShadow: 'none' },
       '.Input--invalid': { border: `1px solid ${danger}`, boxShadow: 'none' },
-      '.Error': { fontSize: '13px', marginTop: '6px' },
-      // A chosen method is the lighter control state with a firmer stitch, never ink
-      '.AccordionItem': { border: `1px dashed ${edge}`, boxShadow: 'none', backgroundColor: 'transparent', padding: '14px 16px' },
+      '.Error': { fontSize: '13px', marginTop: '8px' },
+      // A chosen method is white with one ink line, as everything chosen
+      '.AccordionItem': { border: `1px solid ${stroke}`, boxShadow: 'none', backgroundColor: fill, padding: '14px 16px' },
       '.AccordionItem:hover': { color: text },
-      '.AccordionItem--selected': { border: `1px dashed ${chosenEdge}`, backgroundColor: chosen, color: text },
+      '.AccordionItem--selected': { border: `1px solid ${chosenLine}`, backgroundColor: fill, color: text },
       '.RadioIcon': { width: '18px' },
-      '.RadioIconOuter': { stroke: edge },
+      '.RadioIconOuter': { stroke },
       '.RadioIconInner': { fill: text },
     },
   }
@@ -80,15 +80,25 @@ function appearance(): Appearance {
 
 const fonts = [{ cssSrc: 'https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500&display=swap' }]
 
+type Session = { sessionId: string; clientSecret: string; email?: string }
+type Pay = { garmentId: string; price: number; session: Session | null; failed: boolean; retry: () => void }
+const PayContext = createContext<Pay | null>(null)
+const usePay = () => {
+  const pay = useContext(PayContext)
+  if (!pay) throw new Error('Inside CheckoutPayment only')
+  return pay
+}
+
 /**
- * Paying for one pattern, on Sigrid's own page. Stripe's fields sit inside it, so the card goes
- * straight to Stripe and never reaches Sigrid. Starts the checkout on the server, which looks up
- * the price and refuses a pattern you already own.
+ * Paying for a pattern, on Sigrid's own page, in two places that work as one: the card fields with the rest of what
+ * you fill in (`PaymentFields`), and Pay with the total (`PayAction`). Stripe's fields sit inside the page, so the
+ * card goes straight to Stripe and never reaches Sigrid. Starts the checkout on the server, which looks up the price
+ * and refuses a pattern you already own.
  */
-export function CheckoutForm({ garmentId, price }: { garmentId: string; price: number }) {
+export function CheckoutPayment({ garmentId, price, children }: { garmentId: string; price: number; children: React.ReactNode }) {
   const router = useRouter()
   const { resolvedTheme } = useTheme()
-  const [session, setSession] = useState<{ sessionId: string; clientSecret: string; email?: string } | null>(null)
+  const [session, setSession] = useState<Session | null>(null)
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
 
@@ -103,7 +113,7 @@ export function CheckoutForm({ garmentId, price }: { garmentId: string; price: n
           return router.replace(`/garment/${garmentId}`)
         }
         if (!res.ok) throw new Error(String(res.status))
-        const next = (await res.json()) as { sessionId: string; clientSecret: string; email?: string }
+        const next = (await res.json()) as Session
         if (live) setSession(next)
       })
       .catch(() => live && setFailed(true))
@@ -117,36 +127,27 @@ export function CheckoutForm({ garmentId, price }: { garmentId: string; price: n
     () => (session && resolvedTheme ? { clientSecret: session.clientSecret, elementsOptions: { appearance: appearance(), fonts, loader: 'never' as const } } : null),
     [session, resolvedTheme],
   )
-
-  if (failed || !stripePromise) {
-    return (
-      <Panel glass label="Payment">
-        <StatusMessage
-          status="error"
-          title="The payment form didn’t load"
-          action={
-            <Button size="sm" variant="outline" onClick={() => { setFailed(false); setAttempt((n) => n + 1) }}>
-              Try again
-            </Button>
-          }
-        >
-          Nothing was charged. This is usually a connection problem.
-        </StatusMessage>
-      </Panel>
-    )
+  const pay: Pay = {
+    garmentId,
+    price,
+    session: options ? session : null,
+    failed: failed || !stripePromise,
+    retry: () => {
+      setFailed(false)
+      setAttempt((n) => n + 1)
+    },
   }
-
   return (
-    <Panel glass label="Payment" meta={<SecureMark />}>
-      {options && session ? (
+    <PayContext.Provider value={pay}>
+      {options && stripePromise ? (
         // A new theme redraws Stripe's fields in its colours
         <CheckoutElementsProvider key={resolvedTheme} stripe={stripePromise} options={options}>
-          <PayForm garmentId={garmentId} price={price} sessionId={session.sessionId} email={session.email} />
+          {children}
         </CheckoutElementsProvider>
       ) : (
-        <FormSkeleton />
+        children
       )}
-    </Panel>
+    </PayContext.Provider>
   )
 }
 
@@ -159,31 +160,48 @@ function SecureMark() {
   )
 }
 
-function FormSkeleton() {
+function FieldsSkeleton() {
   return (
-    <div className="flex flex-col gap-4 px-1 py-1" aria-busy aria-label="Loading the payment form">
-      <div className="grid grid-cols-2 gap-3">
-        <Skeleton className="h-14 rounded-(--control-radius)" />
-        <Skeleton className="h-14 rounded-(--control-radius)" />
-      </div>
+    <div className="flex flex-col gap-4" aria-busy aria-label="Loading the payment form">
+      <Skeleton className="h-14 rounded-(--card-radius)" />
       <Skeleton className="h-10 rounded-full" />
       <div className="grid grid-cols-2 gap-3">
         <Skeleton className="h-10 rounded-full" />
         <Skeleton className="h-10 rounded-full" />
       </div>
-      <Skeleton className="h-11 rounded-full" />
     </div>
   )
 }
 
-function PayForm({ garmentId, price, sessionId, email }: { garmentId: string; price: number; sessionId: string; email?: string }) {
-  const router = useRouter()
-  const state = useCheckoutElements()
-  const [agreed, setAgreed] = useState(false)
-  const [paying, setPaying] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+/** How you pay: card first, one method open at a time, with the rest of what you fill in */
+export function PaymentFields() {
+  const { session, failed, retry } = usePay()
+  return (
+    <Panel glass label="Payment" meta={<SecureMark />}>
+      {failed ? (
+        <StatusMessage
+          status="error"
+          title="The payment form didn’t load"
+          action={
+            <Button size="sm" variant="outline" onClick={retry}>
+              Try again
+            </Button>
+          }
+        >
+          Nothing was charged. This is usually a connection problem.
+        </StatusMessage>
+      ) : session ? (
+        <LiveFields />
+      ) : (
+        <FieldsSkeleton />
+      )}
+    </Panel>
+  )
+}
 
-  if (state.type === 'loading') return <FormSkeleton />
+function LiveFields() {
+  const state = useCheckoutElements()
+  if (state.type === 'loading') return <FieldsSkeleton />
   if (state.type === 'error') {
     return (
       <StatusMessage status="error" title="The payment form didn’t load">
@@ -191,7 +209,81 @@ function PayForm({ garmentId, price, sessionId, email }: { garmentId: string; pr
       </StatusMessage>
     )
   }
+  // Which methods show is set by paymentMethodSetup in lib/stripe.ts
+  return (
+    <PaymentElement
+      options={{
+        layout: { type: 'accordion', defaultCollapsed: false, radios: 'if_multiple', spacedAccordionItems: true },
+        paymentMethodOrder: ['card', 'apple_pay', 'google_pay'],
+        wallets: { applePay: 'auto', googlePay: 'auto' },
+      }}
+    />
+  )
+}
+
+/** Under the summary: the right-to-cancel waiver, then Pay with the total, and why it can't be pressed yet */
+export function PayAction() {
+  const { session, failed } = usePay()
+  if (session && !failed) return <LivePay />
+  return <PayShell reason={failed ? 'The payment form didn’t load, so nothing can be charged.' : 'Loading the payment form…'} />
+}
+
+function Waiver({ agreed, onChange, disabled }: { agreed: boolean; onChange?: (v: boolean) => void; disabled?: boolean }) {
+  return (
+    <label className="flex items-start gap-3 text-xs text-muted-foreground">
+      <Checkbox checked={agreed} onCheckedChange={onChange} disabled={disabled} className="mt-0.5" />
+      <span>
+        Start straight away. I can’t cancel once I open the pattern or the guide; until then I can within 14 days.{' '}
+        <Link href="/legal/refunds" target="_blank" rel="noopener" className="underline underline-offset-4">
+          Refunds
+        </Link>
+      </span>
+    </label>
+  )
+}
+
+function Trust() {
+  return (
+    <p className="flex items-start gap-2 text-xs text-muted-foreground">
+      <IconShieldLock aria-hidden className="size-4 shrink-0" />
+      <span>
+        Your card goes straight to Stripe and never reaches Sigrid. By paying you agree to the{' '}
+        <Link href="/legal/terms" target="_blank" rel="noopener" className="underline underline-offset-4">
+          terms
+        </Link>
+        .
+      </span>
+    </p>
+  )
+}
+
+function PayShell({ reason }: { reason: string }) {
+  const { price } = usePay()
+  return (
+    <div className="flex flex-col gap-4">
+      <Waiver agreed={false} disabled />
+      <div className="flex flex-col gap-2">
+        <Button size="lg" className="w-full" disabled>
+          <IconLock data-icon="inline-start" />
+          Pay {formatMoney(price, 'EUR')}
+        </Button>
+        <p className="text-center text-xs text-muted-foreground">{reason}</p>
+      </div>
+      <Trust />
+    </div>
+  )
+}
+
+function LivePay() {
+  const { garmentId, price, session } = usePay()
+  const router = useRouter()
+  const state = useCheckoutElements()
+  const [agreed, setAgreed] = useState(false)
+  const [paying, setPaying] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  if (state.type !== 'success' || !session) return <PayShell reason={state.type === 'error' ? 'The payment form didn’t load, so nothing can be charged.' : 'Loading the payment form…'} />
   const { checkout } = state
+  const { sessionId, email } = session
 
   const pay = async () => {
     setPaying(true)
@@ -216,60 +308,30 @@ function PayForm({ garmentId, price, sessionId, email }: { garmentId: string; pr
   }
 
   const disabled = !agreed || paying || !checkout.canConfirm
-
   return (
-    <div className="flex flex-col gap-4 px-1 pt-1">
-      {/* Card first, one method open at a time. Which methods show is set by paymentMethodSetup in lib/stripe.ts */}
-      <PaymentElement
-        options={{
-          layout: { type: 'accordion', defaultCollapsed: false, radios: 'if_multiple', spacedAccordionItems: true },
-          paymentMethodOrder: ['card', 'apple_pay', 'google_pay'],
-          wallets: { applePay: 'auto', googlePay: 'auto' },
-        }}
-      />
-
-      <label className="flex items-start gap-3 rounded-(--control-radius) bg-card p-3 text-sm">
-        <Checkbox checked={agreed} onCheckedChange={setAgreed} className="mt-0.5" />
-        <span>
-          Start straight away. I understand I can’t cancel once I open the pattern or the guide. Until then, I can cancel within 14 days.{' '}
-          <Link href="/legal/refunds" target="_blank" rel="noopener" className="text-muted-foreground underline underline-offset-4">
-            Refund policy
-          </Link>
-        </span>
-      </label>
-
+    <div className="flex flex-col gap-4">
+      <Waiver agreed={agreed} onChange={setAgreed} />
       {error && (
         <StatusMessage status="error" title="The payment didn’t go through">
           {error}
         </StatusMessage>
       )}
-
       <div className="flex flex-col gap-2">
         <Button size="lg" className="w-full" disabled={disabled} onClick={pay}>
           {paying ? <Spinner data-icon="inline-start" /> : <IconLock data-icon="inline-start" />}
-          {paying ? 'Paying…' : `Pay €${price}`}
+          {paying ? 'Paying…' : `Pay ${formatMoney(price, 'EUR')}`}
         </Button>
         <p className="text-center text-xs text-muted-foreground">
-          {!agreed
-            ? 'Tick the box above to pay.'
-            : !checkout.canConfirm
-              ? 'Fill in your payment details to pay.'
+          {!checkout.canConfirm
+            ? 'Fill in your payment details to pay.'
+            : !agreed
+              ? 'Tick the box above to pay.'
               : email
                 ? `Your receipt goes to ${email}.`
                 : 'You’ll get a receipt by email.'}
         </p>
       </div>
-
-      <p className="flex items-start gap-2 divider-top pt-3 text-xs text-muted-foreground">
-        <IconShieldLock aria-hidden className="size-4 shrink-0" />
-        <span>
-          Payments are encrypted and handled by Stripe. Your card details go straight to Stripe and never reach Sigrid. By paying you agree to the{' '}
-          <Link href="/legal/terms" target="_blank" rel="noopener" className="underline underline-offset-4">
-            terms
-          </Link>
-          .
-        </span>
-      </p>
+      <Trust />
     </div>
   )
 }

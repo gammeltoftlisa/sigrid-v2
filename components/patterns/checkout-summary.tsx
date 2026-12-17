@@ -55,7 +55,10 @@ export function CheckoutOrder({ pattern, groups }: { pattern?: CheckoutPattern; 
         )}
         {groups.map((g, i) => (
           <section key={g.key} aria-label={g.sourceName} className={cn('flex flex-col gap-3', (pattern || i > 0) && 'divider-top pt-4')}>
-            <h3 className="eyebrow text-muted-foreground">{g.sourceName}</h3>
+            <div className="flex items-baseline justify-between gap-3">
+              <h3 className="eyebrow text-muted-foreground">{g.sourceName}</h3>
+              {!isConnected(g.sourceId) && <span className="text-xs text-muted-foreground">Paid at the shop</span>}
+            </div>
             <ul className="flex flex-col gap-3">
               {g.items.map((b) => (
                 <OrderLine
