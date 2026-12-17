@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation'
 import { IconCircleCheck, IconShoppingBag } from '@tabler/icons-react'
 
 import { CheckoutPayment, PayAction, PaymentFields, SecureMark, type CheckoutRequest } from '@/components/garment/checkout-form'
-import { AddressLines, checkAddress, CheckoutDelivery, type DeliveryAddress } from '@/components/patterns/checkout-delivery'
+import { AddressLines, checkAddress, CheckoutDelivery, CountryField, type DeliveryAddress } from '@/components/patterns/checkout-delivery'
 import { CheckoutShipping, CheckoutSummary } from '@/components/patterns/checkout-summary'
 import { PageContainer, PageHeader } from '@/components/patterns/page-header'
 import { Panel } from '@/components/patterns/panel'
@@ -213,7 +213,7 @@ export default function CheckoutPage({ searchParams }: { searchParams: Promise<{
         <CheckoutSummary
           order={order}
           garment={garment ?? undefined}
-          country={parcels ? address.country : 'SE'}
+          country={address.country}
           action={
             !payable && order.pattern && garment ? (
               // Free: the pattern is yours as you start
@@ -243,7 +243,11 @@ export default function CheckoutPage({ searchParams }: { searchParams: Promise<{
                 )
               }
             >
-              {editing ? <CheckoutDelivery value={address} onChange={changeAddress} errors={showErrors ? addressErrors : undefined} /> : <AddressLines value={address} />}
+              {editing ? (
+                <CheckoutDelivery value={address} onChange={changeAddress} errors={showErrors ? addressErrors : undefined} />
+              ) : (
+                <AddressLines value={address} />
+              )}
             </Panel>
           )}
           {parcels && (
@@ -253,6 +257,14 @@ export default function CheckoutPage({ searchParams }: { searchParams: Promise<{
           )}
           <Panel glass label="Payment" meta={<SecureMark />}>
             <div className="flex flex-col gap-4">
+              {/* With nothing to send, the country is asked here: for the card, and VAT */}
+              {!parcels && (
+                <CountryField
+                  value={address.country}
+                  onChange={(country) => changeAddress({ ...address, country })}
+                  tip="Where you live. VAT follows it."
+                />
+              )}
               <PaymentFields />
               <PayAction />
             </div>
@@ -275,12 +287,7 @@ export default function CheckoutPage({ searchParams }: { searchParams: Promise<{
       />
 
       {payable ? (
-        <CheckoutPayment
-          request={request}
-          check={checkPage}
-          address={parcels ? address : undefined}
-          onPaid={paid}
-        >
+        <CheckoutPayment request={request} check={checkPage} country={address.country} address={parcels ? address : undefined} onPaid={paid}>
           {page}
         </CheckoutPayment>
       ) : (

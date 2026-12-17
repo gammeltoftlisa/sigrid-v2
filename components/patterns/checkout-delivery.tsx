@@ -164,33 +164,7 @@ export function CheckoutDelivery({
           {problem('city')}
         </Field>
       </div>
-      <Field>
-        <FieldLabel>
-          <LabelWithTip tip="The shops send to these countries. VAT follows the country the parcel goes to.">
-            <span id="ship-country">Country</span>
-          </LabelWithTip>
-        </FieldLabel>
-        <Select items={countries} value={value.country} onValueChange={(v) => v && onChange({ ...value, country: v as string })}>
-          <SelectTrigger aria-labelledby="ship-country" className="w-full">
-            <SelectValue placeholder="Choose a country">
-              {(v: string) => (
-                <span className="flex items-center gap-2">
-                  <CountryFlag code={v} />
-                  {countries.find((c) => c.value === v)?.label}
-                </span>
-              )}
-            </SelectValue>
-          </SelectTrigger>
-          <SelectContent>
-            {countries.map((c) => (
-              <SelectItem key={c.value} value={c.value}>
-                <CountryFlag code={c.value} />
-                {c.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </Field>
+      <CountryField value={value.country} onChange={(country) => onChange({ ...value, country })} />
     </div>
   )
 }
@@ -209,5 +183,49 @@ export function AddressLines({ value }: { value: DeliveryAddress }) {
         {countries.find((c) => c.value === value.country)?.label ?? value.country}
       </span>
     </address>
+  )
+}
+
+/**
+ * The country, in Sigrid's own dropdown with a round flag for each: where the parcel goes, or with a pattern alone,
+ * where you buy from. VAT follows it.
+ */
+export function CountryField({
+  value,
+  onChange,
+  tip = 'The shops send to these countries. VAT follows the country the parcel goes to.',
+}: {
+  value: string
+  onChange: (country: string) => void
+  tip?: string
+}) {
+  return (
+    <Field>
+      <FieldLabel>
+        <LabelWithTip tip={tip}>
+          <span id="ship-country">Country</span>
+        </LabelWithTip>
+      </FieldLabel>
+      <Select items={countries} value={value} onValueChange={(v) => v && onChange(v as string)}>
+        <SelectTrigger aria-labelledby="ship-country" className="w-full">
+          <SelectValue placeholder="Choose a country">
+            {(v: string) => (
+              <span className="flex items-center gap-2">
+                <CountryFlag code={v} />
+                {countries.find((c) => c.value === v)?.label}
+              </span>
+            )}
+          </SelectValue>
+        </SelectTrigger>
+        <SelectContent>
+          {countries.map((c) => (
+            <SelectItem key={c.value} value={c.value}>
+              <CountryFlag code={c.value} />
+              {c.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </Field>
   )
 }

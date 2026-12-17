@@ -122,8 +122,7 @@ export function CheckoutSummary({
 }
 
 /**
- * How each shop sends its parcel. A shop with one way of sending says it in one line; a choice only shows where
- * there is one. What's left for free delivery is said once, in the order.
+ * How each shop sends its parcel, as one choice per shop (chosen already when the shop has one way). What's left for free delivery is said once, in the order.
  */
 export function CheckoutShipping({ order, onChoose }: { order: PricedOrder; onChoose: (sourceId: string, methodId: string) => void }) {
   return (
@@ -138,31 +137,23 @@ export function CheckoutShipping({ order, onChoose }: { order: PricedOrder; onCh
               <span>{s.shop}</span>
               {hint && <span className="text-right">{hint}</span>}
             </div>
-            {rules.methods.length === 1 ? (
-              <div className="flex items-baseline justify-between gap-3 py-1.5 text-sm">
-                <span className="min-w-0">
-                  {s.method.label} <span className="text-muted-foreground">{s.method.days}</span>
-                </span>
-                <span className="tabular-nums">{price(0, s.method.price)}</span>
-              </div>
-            ) : (
-              <RadioGroup
-                value={s.method.id}
-                onValueChange={(v) => onChoose(s.sourceId, String(v))}
-                aria-label={`Delivery from ${s.shop}`}
-                className="gap-0"
-              >
-                {rules.methods.map((m, j) => (
-                  <label key={m.id} className="flex cursor-pointer items-center gap-3 py-1.5 text-sm">
-                    <RadioGroupItem value={m.id} />
-                    <span className="min-w-0 flex-1">
-                      {m.label} <span className="text-muted-foreground">{m.days}</span>
-                    </span>
-                    <span className="tabular-nums">{price(j, m.price)}</span>
-                  </label>
-                ))}
-              </RadioGroup>
-            )}
+            {/* Always the same choice, even with one way: it reads alike for every shop */}
+            <RadioGroup
+              value={s.method.id}
+              onValueChange={(v) => onChoose(s.sourceId, String(v))}
+              aria-label={`Delivery from ${s.shop}`}
+              className="gap-0"
+            >
+              {rules.methods.map((m, j) => (
+                <label key={m.id} className="flex cursor-pointer items-center gap-3 py-1.5 text-sm">
+                  <RadioGroupItem value={m.id} />
+                  <span className="min-w-0 flex-1">
+                    {m.label} <span className="text-muted-foreground">{m.days}</span>
+                  </span>
+                  <span className="tabular-nums">{price(j, m.price)}</span>
+                </label>
+              ))}
+            </RadioGroup>
           </div>
         )
       })}

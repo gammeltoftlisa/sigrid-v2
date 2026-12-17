@@ -1562,7 +1562,7 @@ body:has(.auth-shell) .atmosphere { display: none; }
 :root:root:root:root .cl-formButtonPrimary:hover { box-shadow: inset 0 0 0 100vmax var(--film-ink-hover) !important; }
 :root:root:root:root :is(.cl-formButtonReset, .cl-profileSectionPrimaryButton, .cl-socialButtonsBlockButton, .cl-userProfile-root .cl-menuButton.cl-button) { background-color: var(--control-rest) !important; border: 0 !important; box-shadow: inset 0 0 0 1px var(--line) !important; }
 :root:root:root:root .cl-formFieldInput { background-color: var(--app-grey) !important; border: 0 !important; box-shadow: none !important; }
-:root:root:root:root .cl-formFieldInput:focus { background-color: var(--app-elev) !important; box-shadow: inset 0 0 0 1px var(--foreground), 0 0 0 4px var(--focus-halo) !important; }
+:root:root:root:root .cl-formFieldInput:focus { background-color: var(--app-elev) !important; box-shadow: inset 0 0 0 1px var(--foreground) !important; }
 :root:root:root:root .cl-userProfile-root .cl-navbarButton.cl-active { background: var(--control) !important; box-shadow: inset 0 0 0 1px var(--foreground) !important; }
 
 /* Progress: a plain ink line on a faint track */
@@ -1927,3 +1927,9 @@ body:has(.auth-shell) .atmosphere { display: none; }
   box-shadow: inset 0 0 0 100vmax var(--film-press); font-weight: 500;
 }
 :root [data-slot="breadcrumb-link"] { border-radius: 9999px; }
+
+/* Typing is said by the 1px ink edge alone: no soft ring round a field, so a field never reaches past its box and
+   nothing is cut at a container's or a frame's edge (Stripe's card fields are drawn the same way) */
+:root :is([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"], [data-slot="input-group"], [data-slot="input-group-control"]):is(:focus-visible, :focus-within, [data-popup-open]) {
+  --tw-ring-shadow: 0 0 #0000 !important;
+}

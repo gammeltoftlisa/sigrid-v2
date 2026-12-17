@@ -1,9 +1,9 @@
 // One screenshot at an exact viewport, which headless Chrome's --window-size can't go below (~500px):
-// node scripts/film/shot.mjs <url> <out.png> <width> <height>
+// node scripts/film/shot.mjs <url> <out.png> <width> <height> [clickX clickY]  (click first, e.g. to focus a field)
 import { spawn } from 'node:child_process'
 import { writeFileSync } from 'node:fs'
 
-const [url, out, w = '375', h = '1400'] = process.argv.slice(2)
+const [url, out, w = '375', h = '1400', cx, cy] = process.argv.slice(2)
 const chrome = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', '--hide-scrollbars', '--remote-debugging-port=9335', `--user-data-dir=${process.env.TMPDIR || '/tmp'}/sigrid-shot-profile`, 'about:blank'])
 await new Promise((r) => setTimeout(r, 1500))
 const targets = await (await fetch('http://127.0.0.1:9335/json')).json()
@@ -19,6 +19,10 @@ const send = (method, params = {}) => new Promise((r) => { const id = ++n; waiti
 await send('Emulation.setDeviceMetricsOverride', { width: +w, height: +h, deviceScaleFactor: 1, mobile: +w < 600 })
 await send('Page.navigate', { url })
 await new Promise((r) => setTimeout(r, 7000))
+if (cx) {
+  for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x: +cx, y: +cy, button: 'left', clickCount: 1 })
+  await new Promise((r) => setTimeout(r, 800))
+}
 const { data } = await send('Page.captureScreenshot', { format: 'png' })
 writeFileSync(out, Buffer.from(data, 'base64'))
 const { result } = await send('Runtime.evaluate', { expression: 'document.documentElement.scrollWidth' })

@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { cn } from 'cn'
 import { useTheme } from 'next-themes'
-import { loadStripe, type Appearance } from '@stripe/stripe-js'
+import { type StripeCheckoutPaymentElementOptions, loadStripe, type Appearance } from '@stripe/stripe-js'
 import { CheckoutElementsProvider, PaymentElement, useCheckoutElements } from '@stripe/react-stripe-js/checkout'
 import { IconLock } from '@tabler/icons-react'
 import { toast } from 'sonner'
@@ -35,15 +35,9 @@ function tokenColor(name: string) {
 }
 
 /** Stripe's card fields drawn like Sigrid's own: fully rounded, one 1px stroke, a crisp ink edge while typing */
-/** The same colour, see-through: Stripe takes rgba() but not color-mix() */
-const withAlpha = (rgb: string, a: number) => {
-  const [r, g, b] = rgb.match(/\d+(\.\d+)?/g) ?? ['0', '0', '0']
-  return `rgba(${r}, ${g}, ${b}, ${a})`
-}
-
 /**
  * Stripe's card fields drawn exactly like Sigrid's own `Input`: 40px, fully rounded, the control fill and the one
- * 1px stroke, the stroke's grey on hover, an ink edge and a soft halo while typing, a red edge with a problem, the
+ * 1px stroke, the stroke's grey on hover, an ink edge while typing, a red edge with a problem, the
  * label 13px regular 8px above. Its card logos and icons stay Stripe's. No box round the method: just the fields.
  */
 function appearance(): Appearance {
@@ -73,16 +67,23 @@ function appearance(): Appearance {
       spacingUnit: '4px',
       gridRowSpacing: '16px',
       gridColumnSpacing: '16px',
+      // Typing is the ink edge alone, as on every field: no ring that the frame would cut at the sides
       focusBoxShadow: 'none',
       focusOutline: 'none',
     },
     rules: {
       '.Label': { fontSize: '13px', fontWeight: '400', color: soft, marginBottom: '8px' },
-      '.Input': { border: `1px solid ${line}`, borderRadius: '999px', boxShadow: 'none', padding: '9px 16px', backgroundColor: fill, transition: 'background-color 0.2s, border-color 0.2s, box-shadow 0.2s' },
+      '.Input': {
+        border: `1px solid ${line}`,
+        borderRadius: '999px',
+        boxShadow: 'none',
+        padding: '11px 16px',
+        backgroundColor: fill,
+        transition: 'background-color 0.2s, border-color 0.2s, box-shadow 0.2s',
+      },
       '.Input:hover': { backgroundColor: hover },
-      '.Input:focus': { border: `1px solid ${text}`, backgroundColor: fill, boxShadow: `0 0 0 4px ${withAlpha(text, 0.08)}` },
+      '.Input:focus': { border: `1px solid ${text}`, backgroundColor: fill },
       '.Input--invalid': { border: `1px solid ${danger}`, boxShadow: 'none' },
-      '.Input--invalid:focus': { boxShadow: `0 0 0 4px ${withAlpha(danger, 0.15)}` },
       '.Input::placeholder': { color: soft },
       '.Error': { fontSize: '13px', marginTop: '8px' },
       // No box round the method: the fields sit straight in the Payment panel
@@ -114,6 +115,8 @@ type Pay = {
    */
   check: (show: boolean) => string | null
   address?: Address
+  /** The buyer's country: for the card, and VAT */
+  country: string
   session: Session | null
   failed: string | null
   retry: () => void
@@ -136,11 +139,13 @@ export function CheckoutPayment({
   request,
   check,
   address,
+  country,
   onPaid,
   children,
 }: {
   request: CheckoutRequest
   check: (show: boolean) => string | null
+  country: string
   address?: Address
   onPaid: (sessionId: string) => void
   children: React.ReactNode
@@ -192,6 +197,7 @@ export function CheckoutPayment({
     request,
     check,
     address,
+    country,
     session: options ? session : null,
     failed: failed ?? (stripePromise ? null : 'Payments aren’t set up here.'),
     retry: () => {
@@ -272,15 +278,45 @@ function LiveFields() {
       </StatusMessage>
     )
   }
-  // Which methods show is set by paymentMethodSetup in lib/stripe.ts
+  return <PaymentElement options={elementOptions} />
+}
+
+/**
+ * Which methods show is set by paymentMethodSetup in lib/stripe.ts. Stripe asks for no address of its own: the
+ * country (and the delivery address, when there is one) come from Sigrid's own fields and go with the payment.
+ */
+const elementOptions: StripeCheckoutPaymentElementOptions = {
+  // Tabs: with only a card there's no header at all, just the fields; Apple Pay and Google Pay become tabs beside it
+  layout: { type: 'tabs' },
+  paymentMethodOrder: ['card', 'apple_pay', 'google_pay'],
+  wallets: { applePay: 'auto', googlePay: 'auto' },
+  fields: { billingDetails: { address: 'never' } },
+}
+
+/**
+ * Stripe's real fields, for Storybook only: a test checkout's secret and the publishable test key, so the fields
+ * can be seen and checked without a login. Never used in the app.
+ */
+export function PaymentFieldsPreview({ clientSecret, publishableKey }: { clientSecret: string; publishableKey: string }) {
+  const { resolvedTheme } = useTheme()
+  const stripe = useMemo(() => loadStripe(publishableKey, { locale: 'en' }), [publishableKey])
+  // Storybook sets the theme after its stories first draw, so the colours are read a frame later
+  const [ready, setReady] = useState(false)
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => setReady(true))
+    return () => cancelAnimationFrame(frame)
+  }, [])
+  const options = useMemo(
+    () => (ready ? { clientSecret, elementsOptions: { appearance: appearance(), fonts, loader: 'never' as const } } : null),
+    // The theme is read inside appearance()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [clientSecret, ready, resolvedTheme],
+  )
+  if (!options) return <FieldsSkeleton />
   return (
-    <PaymentElement
-      options={{
-        layout: { type: 'accordion', defaultCollapsed: false, radios: 'if_multiple', spacedAccordionItems: true },
-        paymentMethodOrder: ['card', 'apple_pay', 'google_pay'],
-        wallets: { applePay: 'auto', googlePay: 'auto' },
-      }}
-    />
+    <CheckoutElementsProvider key={resolvedTheme} stripe={stripe} options={options}>
+      <LiveFields />
+    </CheckoutElementsProvider>
   )
 }
 
@@ -360,7 +396,7 @@ function PayShell() {
 }
 
 function LivePay() {
-  const { request, check, address, session, onPaid } = usePay()
+  const { request, check, address, country, session, onPaid } = usePay()
   const state = useCheckoutElements()
   const withPattern = !!request.garmentId
   const [agreed, setAgreed] = useState(false)
@@ -393,7 +429,11 @@ function LivePay() {
       setError('We couldn’t reach Sigrid, so nothing was charged. Check your connection, then press Pay again.')
       return
     }
-    const result = await checkout.confirm({ redirect: 'if_required' })
+    // Stripe asks for no address of its own, so it gets the one given here (or just the country, for a pattern alone)
+    const billingAddress = address
+      ? { name: address.name, address: { line1: address.line1, postal_code: address.postcode, city: address.city, country: address.country } }
+      : { address: { country } }
+    const result = await checkout.confirm({ redirect: 'if_required', billingAddress })
     if (result.type === 'error') {
       setPaying(false)
       setError(result.error.message)
