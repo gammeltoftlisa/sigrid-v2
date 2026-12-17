@@ -39,5 +39,6 @@ two lines what you checked and what you changed.
 changed, sync the Storybook (`node scripts/sync-from-app.mjs <this repo>` in `sewing-app`), save to memory what's
 worth keeping, and commit both repos with a message that says what changed. Never push without being asked.
 
-**Long sessions:** compacting can't be started from inside a reply. When a session has grown long (a few hundred
-thousand tokens), or a big piece of work is done, suggest `/compact` with a one-line note of what to keep.
+**Long sessions:** Claude Code compacts the conversation by itself at about 300k tokens (`autoCompactWindow: 300000`
+in `~/.claude/settings.json`). Never ask the user to type `/compact`. Before a big new piece of work in a long session,
+commit and save memory first, so nothing is lost when it compacts.
