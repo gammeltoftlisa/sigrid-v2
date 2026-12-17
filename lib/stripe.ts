@@ -3,6 +3,9 @@ import 'server-only'
 import { clerkClient } from '@clerk/nextjs/server'
 import Stripe from 'stripe'
 
+import type { PricedOrder } from '@/lib/checkout'
+import { linkSession, saveOrder } from '@/lib/server/orders'
+
 /** Stripe's SDK retries by itself, with idempotency keys, so it isn't wrapped in lib/server/fetch-with-retry */
 const TIMEOUT_MS = 10_000
 const MAX_RETRIES = 2
@@ -48,7 +51,9 @@ function paymentMethodSetup(): Promise<string> {
     })
     const params: Record<string, unknown> = { name: METHOD_SETUP }
     for (const m of new Set([...known, ...OFFERED])) params[m] = { display_preference: { preference: OFFERED.has(m) ? 'on' : 'off' } }
-    const made = await stripe.paymentMethodConfigurations.create(params as Stripe.PaymentMethodConfigurationCreateParams, { idempotencyKey: 'payment-method-setup-v1' })
+    const made = await stripe.paymentMethodConfigurations.create(params as Stripe.PaymentMethodConfigurationCreateParams, {
+      idempotencyKey: 'payment-method-setup-v1',
+    })
     return made.id
   })().catch((err) => {
     // Try again on the next checkout
@@ -82,51 +87,71 @@ export async function findPaidCheckout(userId: string, garmentId: string): Promi
   const customer = user.privateMetadata.stripeCustomerId
   if (typeof customer !== 'string') return null
   const done = await getStripe().checkout.sessions.list({ customer, status: 'complete', limit: 100 })
-  return done.data.find((s) => s.metadata?.garmentId === garmentId && s.metadata?.userId === userId && (s.payment_status === 'paid' || s.payment_status === 'no_payment_required')) ?? null
+  return (
+    done.data.find(
+      (s) =>
+        s.metadata?.garmentId === garmentId &&
+        s.metadata?.userId === userId &&
+        (s.payment_status === 'paid' || s.payment_status === 'no_payment_required'),
+    ) ?? null
+  )
 }
 
 /** A checkout stays payable for at least an hour; two tabs within the same hour share one */
 const HOUR = 3600
 
 /**
- * Starts paying for one pattern, on Sigrid's own checkout page. The card is typed into Stripe's
- * fields in that page and never reaches Sigrid. One open checkout per person and pattern, so two tabs
- * or a double click can't lead to paying twice. Returns what the page needs to show Stripe's fields.
+ * Starts paying for an order on Sigrid's own checkout page: the pattern (Sigrid's own), each shop's things and each
+ * shop's delivery, as one payment. The card is typed into Stripe's fields in that page and never reaches Sigrid.
+ * The order is priced on the server and kept (lib/server/orders.ts); the same order within the hour is the same
+ * checkout, so two tabs or a double click can't lead to paying twice.
  */
-export async function createCheckout({ userId, garmentId, name, price, origin }: { userId: string; garmentId: string; name: string; price: number; origin: string }) {
+export async function createCheckout({ userId, order, origin }: { userId: string; order: PricedOrder; origin: string }) {
   const stripe = getStripe()
   const { customerId, email } = await customerFor(userId)
-
-  const open = await stripe.checkout.sessions.list({ customer: customerId, status: 'open', limit: 100 })
-  const existing = open.data.find((s) => s.metadata?.garmentId === garmentId && s.metadata?.userId === userId && s.ui_mode === 'elements')
-  if (existing) {
-    // A list leaves the secret out, so ask for this one
-    const again = existing.client_secret ? existing : await stripe.checkout.sessions.retrieve(existing.id)
-    if (again.client_secret) return { sessionId: again.id, clientSecret: again.client_secret, email }
-  }
-
-  // The waiver is asked for on the checkout page and added when the person presses Pay
-  const metadata = { garmentId, userId, withdrawalWaiver: 'pending' }
   // Fixed within the hour, because Stripe refuses a repeated key with different values
   const bucket = Math.floor(Date.now() / 1000 / HOUR) * HOUR
+  const orderId = await saveOrder({ userId, order, email, bucket })
+  const garmentId = order.pattern?.garmentId
+
+  const line = (name: string, euros: number, quantity = 1) => ({
+    quantity,
+    price_data: { currency: 'eur', unit_amount: Math.round(euros * 100), product_data: { name } },
+  })
+  const line_items = [
+    ...(order.pattern ? [line(`${order.pattern.name} pattern`, order.pattern.price)] : []),
+    ...order.shops.flatMap((s) => [
+      ...s.items.map((i) => line(`${i.title} (${s.shop})`, i.unitEur, i.units)),
+      ...(s.shipping > 0 ? [line(`Delivery from ${s.shop}, ${s.method.label.toLowerCase()}`, s.shipping)] : []),
+    ]),
+  ]
+
+  // The waiver (for the pattern) is asked for on the checkout page and added when the person presses Pay
+  const metadata: Record<string, string> = { userId, orderId, ...(garmentId ? { garmentId, withdrawalWaiver: 'pending' } : {}) }
+  const description = [order.pattern && `Sigrid pattern: ${order.pattern.name}`, order.shops.length && `${order.shops.map((s) => s.shop).join(', ')}`]
+    .filter(Boolean)
+    .join(' + ')
   const session = await stripe.checkout.sessions.create(
     {
       mode: 'payment',
       ui_mode: 'elements',
       payment_method_configuration: await paymentMethodSetup(),
       customer: customerId,
-      line_items: [{ quantity: 1, price_data: { currency: 'eur', unit_amount: Math.round(price * 100), product_data: { name } } }],
+      line_items,
       metadata,
       // Refunds and disputes only mention the payment, so it carries who and what as well
-      payment_intent_data: { metadata: { garmentId, userId }, receipt_email: email, description: `Sigrid pattern: ${name}` },
+      payment_intent_data: { metadata, receipt_email: email, description: `Sigrid order ${orderId}: ${description}` },
       expires_at: bucket + 2 * HOUR,
       // Only used when the bank asks for a check on its own page; otherwise the checkout page carries on
-      return_url: `${origin}/garment/${garmentId}?checkout_session={CHECKOUT_SESSION_ID}`,
+      return_url: garmentId
+        ? `${origin}/garment/${garmentId}?checkout_session={CHECKOUT_SESSION_ID}`
+        : `${origin}/checkout?placed={CHECKOUT_SESSION_ID}`,
     },
-    { idempotencyKey: `checkout-cards-${userId}-${garmentId}-${bucket}` },
+    { idempotencyKey: `checkout-${orderId}` },
   )
   if (!session.client_secret) throw new Error('Stripe returned no client secret')
-  return { sessionId: session.id, clientSecret: session.client_secret, email }
+  await linkSession(orderId, session.id)
+  return { sessionId: session.id, orderId, clientSecret: session.client_secret, email, total: order.total }
 }
 
 /**
@@ -137,6 +162,8 @@ export async function acceptWaiver({ userId, sessionId }: { userId: string; sess
   const stripe = getStripe()
   const session = await stripe.checkout.sessions.retrieve(sessionId)
   if (session.metadata?.userId !== userId || session.status !== 'open') return false
-  await stripe.checkout.sessions.update(sessionId, { metadata: { ...session.metadata, withdrawalWaiver: 'accepted', withdrawalWaiverAt: new Date().toISOString() } })
+  await stripe.checkout.sessions.update(sessionId, {
+    metadata: { ...session.metadata, withdrawalWaiver: 'accepted', withdrawalWaiverAt: new Date().toISOString() },
+  })
   return true
 }

@@ -1,3 +1,4 @@
+import { orderFailed, orderPaid } from './orders'
 import 'server-only'
 
 import type Stripe from 'stripe'
@@ -11,8 +12,15 @@ const paymentIntentId = (pi: string | { id: string } | null | undefined) => (typ
 
 /** Records what a finished checkout means. Used by the webhook and by the page the buyer returns to. */
 export async function applyCheckoutSession(session: Stripe.Checkout.Session, at: number, failed = false) {
-  const { garmentId, userId, withdrawalWaiver } = session.metadata ?? {}
-  if (!garmentId || !userId) {
+  const { garmentId, userId, withdrawalWaiver, orderId } = session.metadata ?? {}
+  const paidNow = session.payment_status === 'paid' || session.payment_status === 'no_payment_required'
+  // The shops' part: kept as paid, and the order email goes out to place it with each shop
+  if (orderId) {
+    if (failed) await orderFailed(orderId)
+    else if (paidNow) await orderPaid(orderId)
+  }
+  if (!garmentId) return
+  if (!userId) {
     logEvent('warn', 'stripe.session.unknown', { sessionId: session.id })
     return
   }

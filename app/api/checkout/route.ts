@@ -6,46 +6,82 @@ import { paymentsEnabled } from '@/lib/payments'
 import { limitShared } from '@/lib/server/rate-limit'
 import { entitlementStatus } from '@/lib/server/entitlements'
 import { errorMessage, logEvent } from '@/lib/server/log'
+import { priceOnServer, setAddress } from '@/lib/server/orders'
 import { applyCheckoutSession } from '@/lib/server/stripe-events'
 import { acceptWaiver, createCheckout, findPaidCheckout } from '@/lib/stripe'
 
-const bodySchema = z.object({ garmentId: z.string().min(1).max(100) })
-
-const waiverSchema = z.object({
-  sessionId: z.string().regex(/^cs_[a-zA-Z0-9_]{1,200}$/),
-  /** The buyer asked to start straight away and knows they lose the right to cancel once they open it */
-  acceptWithdrawalWaiver: z.literal(true),
+const id = z.string().min(1).max(100)
+const bodySchema = z.object({
+  garmentId: id.optional(),
+  items: z
+    .array(
+      z.object({
+        sourceId: id,
+        handle: z.string().min(1).max(250),
+        variantId: z.number().int().positive().optional(),
+        units: z.number().int().min(1).max(500),
+      }),
+    )
+    .max(40)
+    .default([]),
+  /** Each shop's delivery method, by shop */
+  shipping: z.record(id, z.string().max(40)).default({}),
 })
 
-/** Starts paying for one pattern. The price is looked up here; the browser only says which pattern. */
+const addressSchema = z.object({
+  name: z.string().trim().min(1).max(120),
+  line1: z.string().trim().min(1).max(200),
+  postcode: z.string().trim().min(1).max(20),
+  city: z.string().trim().min(1).max(80),
+  country: z.string().length(2),
+})
+const paySchema = z.object({
+  sessionId: z.string().regex(/^cs_[a-zA-Z0-9_]{1,200}$/),
+  orderId: z.string().regex(/^ord_[a-f0-9]{24}$/),
+  /** The buyer asked to start straight away and knows they lose the right to cancel once they open it */
+  acceptWithdrawalWaiver: z.literal(true).optional(),
+  address: addressSchema.optional(),
+}).refine((b) => b.acceptWithdrawalWaiver || b.address, 'Nothing to keep')
+
+/**
+ * Starts paying for an order: a pattern, the things from the shops, or both. Every price, and each shop's delivery,
+ * is worked out here; the browser only says what, how many and which delivery.
+ */
 export async function POST(request: Request) {
   if (!paymentsEnabled) return Response.json({ error: 'Payments are off' }, { status: 404 })
   const { userId } = await auth()
   if (!userId) return Response.json({ error: 'Log in first' }, { status: 401 })
 
-  const limited = await limitShared(`checkout:${userId}`, 10, 60_000)
+  const limited = await limitShared(`checkout:${userId}`, 20, 60_000)
   if (!limited.ok) return Response.json({ error: 'Too many tries' }, { status: 429, headers: { 'Retry-After': String(limited.retryAfter) } })
 
   const parsed = bodySchema.safeParse(await request.json().catch(() => null))
   if (!parsed.success) return Response.json({ error: 'That request could not be read' }, { status: 400 })
-  const { garmentId } = parsed.data
-  const item = getCatalogItem(garmentId)
-  if (!item) return Response.json({ error: 'Unknown pattern' }, { status: 404 })
-  // Never charge for a pattern that can't be sewn yet
-  if (!getGuideOutline(garmentId)?.steps.length) return Response.json({ error: 'This guide isn’t ready yet' }, { status: 409 })
+  const { garmentId, items, shipping } = parsed.data
+  if (!garmentId && items.length === 0) return Response.json({ error: 'Nothing to pay for' }, { status: 400 })
 
   try {
-    // Never a second payment for the same pattern: not when it's owned, not while the first is still clearing,
-    // and not when Stripe has a payment the webhook hasn't told us about yet
-    const status = await entitlementStatus(userId, garmentId)
-    if (status === 'active') return Response.json({ error: 'Already yours' }, { status: 409 })
-    if (status === 'processing') return Response.json({ error: 'Your payment for this pattern is still being processed' }, { status: 409 })
-    const paid = await findPaidCheckout(userId, garmentId)
-    if (paid) {
-      await applyCheckoutSession(paid, paid.created)
-      return Response.json({ error: 'Already yours' }, { status: 409 })
+    let pattern: { garmentId: string; name: string; price: number } | undefined
+    if (garmentId) {
+      const item = getCatalogItem(garmentId)
+      if (!item) return Response.json({ error: 'Unknown pattern' }, { status: 404 })
+      // Never charge for a pattern that can't be sewn yet
+      if (!getGuideOutline(garmentId)?.steps.length) return Response.json({ error: 'This guide isn’t ready yet' }, { status: 409 })
+      // Never a second payment for the same pattern: not when it's owned, not while the first is still clearing,
+      // and not when Stripe has a payment the webhook hasn't told us about yet
+      const status = await entitlementStatus(userId, garmentId)
+      if (status === 'active') return Response.json({ error: 'Already yours' }, { status: 409 })
+      if (status === 'processing') return Response.json({ error: 'Your payment for this pattern is still being processed' }, { status: 409 })
+      const paid = await findPaidCheckout(userId, garmentId)
+      if (paid) {
+        await applyCheckoutSession(paid, paid.created)
+        return Response.json({ error: 'Already yours' }, { status: 409 })
+      }
+      pattern = { garmentId, name: item.name, price: item.price }
     }
-    const checkout = await createCheckout({ userId, garmentId, name: item.name, price: item.price, origin: new URL(request.url).origin })
+    const priced = await priceOnServer(items, shipping, pattern)
+    if ('missing' in priced) return Response.json({ error: 'Not available', missing: priced.missing }, { status: 410 })
+    const checkout = await createCheckout({ userId, order: priced.order, origin: new URL(request.url).origin })
     return Response.json(checkout, { headers: { 'Cache-Control': 'no-store' } })
   } catch (error) {
     logEvent('error', 'checkout.start', { garmentId, error: errorMessage(error) })
@@ -53,20 +89,22 @@ export async function POST(request: Request) {
   }
 }
 
-/** Pressing Pay: records that the buyer asked to start straight away, just before Stripe takes the payment */
+/** Pressing Pay: keeps where the parcels go and, with a pattern, that the buyer asked to start straight away */
 export async function PATCH(request: Request) {
   if (!paymentsEnabled) return Response.json({ error: 'Payments are off' }, { status: 404 })
   const { userId } = await auth()
   if (!userId) return Response.json({ error: 'Log in first' }, { status: 401 })
 
-  const parsed = waiverSchema.safeParse(await request.json().catch(() => null))
+  const parsed = paySchema.safeParse(await request.json().catch(() => null))
   if (!parsed.success) return Response.json({ error: 'That request could not be read' }, { status: 400 })
+  const { sessionId, orderId, acceptWithdrawalWaiver, address } = parsed.data
 
   try {
-    if (!(await acceptWaiver({ userId, sessionId: parsed.data.sessionId }))) return Response.json({ error: 'Unknown payment' }, { status: 404 })
+    if (address && !(await setAddress({ userId, orderId, address }))) return Response.json({ error: 'Unknown order' }, { status: 404 })
+    if (acceptWithdrawalWaiver && !(await acceptWaiver({ userId, sessionId }))) return Response.json({ error: 'Unknown payment' }, { status: 404 })
     return Response.json({ ok: true })
   } catch (error) {
-    logEvent('error', 'checkout.waiver', { error: errorMessage(error) })
+    logEvent('error', 'checkout.pay', { error: errorMessage(error) })
     return Response.json({ error: 'Could not save that' }, { status: 502 })
   }
 }

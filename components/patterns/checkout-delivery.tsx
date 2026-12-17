@@ -12,7 +12,7 @@ export interface DeliveryAddress {
   country: string
 }
 
-const countries = [
+export const countries = [
   { value: 'SE', label: 'Sweden' },
   { value: 'DK', label: 'Denmark' },
   { value: 'NO', label: 'Norway' },
@@ -58,11 +58,26 @@ export function CheckoutDelivery({ value, onChange }: { value: DeliveryAddress; 
           </SelectTrigger>
           <SelectContent>
             {countries.map((c) => (
-              <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>
+              <SelectItem key={c.value} value={c.value}>
+                {c.label}
+              </SelectItem>
             ))}
           </SelectContent>
         </Select>
       </Field>
     </div>
+  )
+}
+
+/** A saved address as plain lines, to check at a glance; Change opens the fields again */
+export function AddressLines({ value }: { value: DeliveryAddress }) {
+  return (
+    <address className="flex flex-col gap-1 text-sm not-italic">
+      <span>{value.name}</span>
+      <span className="text-muted-foreground">{value.line1}</span>
+      <span className="text-muted-foreground">
+        {value.postcode} {value.city}, {countries.find((c) => c.value === value.country)?.label ?? value.country}
+      </span>
+    </address>
   )
 }

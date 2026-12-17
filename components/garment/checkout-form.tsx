@@ -9,17 +9,19 @@ import { CheckoutElementsProvider, PaymentElement, useCheckoutElements } from '@
 import { IconLock, IconShieldLock } from '@tabler/icons-react'
 import { toast } from 'sonner'
 
-import { Panel } from '@/components/patterns/panel'
 import { StatusMessage } from '@/components/patterns/status-message'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
 import { formatMoney } from '@/lib/fabric/pricing'
+import type { DeliveryAddress as Address } from '@/components/patterns/checkout-delivery'
 
 // Loaded once, and only on the checkout page
 // in English, like the rest of Sigrid
-const stripePromise = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ? loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY, { locale: 'en' }) : null
+const stripePromise = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
+  ? loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY, { locale: 'en' })
+  : null
 
 /** A design token as a colour Stripe understands. Its fields live in a frame that can't read our CSS. */
 function tokenColor(name: string) {
@@ -80,8 +82,24 @@ function appearance(): Appearance {
 
 const fonts = [{ cssSrc: 'https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500&display=swap' }]
 
-type Session = { sessionId: string; clientSecret: string; email?: string }
-type Pay = { garmentId: string; price: number; session: Session | null; failed: boolean; retry: () => void }
+type Session = { sessionId: string; orderId: string; clientSecret: string; email?: string; total: number }
+
+/** What the page asks Stripe to be paid for: which pattern, which products and how many, each shop's delivery */
+export type CheckoutRequest = {
+  garmentId?: string
+  items: { sourceId: string; handle: string; variantId?: number; units: number }[]
+  shipping: Record<string, string>
+}
+type Pay = {
+  request: CheckoutRequest
+  /** What's still missing before Pay can be pressed (the address), in words; null when nothing is */
+  missing: string | null
+  address?: Address
+  session: Session | null
+  failed: string | null
+  retry: () => void
+  onPaid: (sessionId: string) => void
+}
 const PayContext = createContext<Pay | null>(null)
 const usePay = () => {
   const pay = useContext(PayContext)
@@ -95,53 +113,79 @@ const usePay = () => {
  * card goes straight to Stripe and never reaches Sigrid. Starts the checkout on the server, which looks up the price
  * and refuses a pattern you already own.
  */
-export function CheckoutPayment({ garmentId, price, children }: { garmentId: string; price: number; children: React.ReactNode }) {
+export function CheckoutPayment({
+  request,
+  missing,
+  address,
+  onPaid,
+  children,
+}: {
+  request: CheckoutRequest
+  missing: string | null
+  address?: Address
+  onPaid: (sessionId: string) => void
+  children: React.ReactNode
+}) {
   const router = useRouter()
   const { resolvedTheme } = useTheme()
   const [session, setSession] = useState<Session | null>(null)
-  const [failed, setFailed] = useState(false)
+  const [failed, setFailed] = useState<string | null>(null)
   const [attempt, setAttempt] = useState(0)
+  // A new order (another delivery, a thing taken out) is a new checkout; the same one within the hour is reused
+  const body = JSON.stringify(request)
 
   useEffect(() => {
     let live = true
-    fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ garmentId }) })
-      .then(async (res) => {
-        // Bought in another tab or on another device, or a payment for it is still clearing
-        if (res.status === 409) {
-          const { error } = (await res.json().catch(() => ({}))) as { error?: string }
-          if (error?.includes('processed')) toast.info('Your payment for this pattern is still being processed, so you can’t be charged twice. It opens as soon as it clears.', { duration: 10_000 })
-          return router.replace(`/garment/${garmentId}`)
-        }
-        if (!res.ok) throw new Error(String(res.status))
-        const next = (await res.json()) as Session
-        if (live) setSession(next)
-      })
-      .catch(() => live && setFailed(true))
+    const wait = setTimeout(() => {
+      fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body })
+        .then(async (res) => {
+          const answer = (await res.json().catch(() => ({}))) as Partial<Session> & { error?: string; missing?: string }
+          // Bought in another tab or on another device, or a payment for it is still clearing
+          if (res.status === 409 && request.garmentId) {
+            if (answer.error?.includes('processed'))
+              toast.info('Your payment for this pattern is still being processed, so you can’t be charged twice. It opens as soon as it clears.', {
+                duration: 10_000,
+              })
+            return router.replace(`/garment/${request.garmentId}`)
+          }
+          if (res.status === 410)
+            throw new Error(`${answer.missing ?? 'Something in your order'} isn’t available any more. Take it out of your bag to pay for the rest.`)
+          if (!res.ok) throw new Error('The payment form didn’t load. Nothing was charged. This is usually a connection problem.')
+          if (live) setSession(answer as Session)
+        })
+        .catch((e: Error) => live && setFailed(e.message))
+    }, 300)
     return () => {
       live = false
+      clearTimeout(wait)
     }
-  }, [garmentId, router, attempt])
+  }, [body, request.garmentId, router, attempt])
 
   // Read once the theme is known, so the fields match light or dark
   const options = useMemo(
-    () => (session && resolvedTheme ? { clientSecret: session.clientSecret, elementsOptions: { appearance: appearance(), fonts, loader: 'never' as const } } : null),
+    () =>
+      session && resolvedTheme
+        ? { clientSecret: session.clientSecret, elementsOptions: { appearance: appearance(), fonts, loader: 'never' as const } }
+        : null,
     [session, resolvedTheme],
   )
   const pay: Pay = {
-    garmentId,
-    price,
+    request,
+    missing,
+    address,
     session: options ? session : null,
-    failed: failed || !stripePromise,
+    failed: failed ?? (stripePromise ? null : 'Payments aren’t set up here.'),
     retry: () => {
-      setFailed(false)
+      setFailed(null)
       setAttempt((n) => n + 1)
     },
+    onPaid,
   }
   return (
     <PayContext.Provider value={pay}>
       {options && stripePromise ? (
-        // A new theme redraws Stripe's fields in its colours
-        <CheckoutElementsProvider key={resolvedTheme} stripe={stripePromise} options={options}>
+        // A new checkout or theme redraws Stripe's fields
+        <CheckoutElementsProvider key={`${session?.sessionId}-${resolvedTheme}`} stripe={stripePromise} options={options}>
           {children}
         </CheckoutElementsProvider>
       ) : (
@@ -173,29 +217,42 @@ function FieldsSkeleton() {
   )
 }
 
-/** How you pay: card first, one method open at a time, with the rest of what you fill in */
+/** How you pay: card first, one method open at a time. A section of the checkout's one panel, under its own heading */
 export function PaymentFields() {
   const { session, failed, retry } = usePay()
   return (
-    <Panel glass label="Payment" meta={<SecureMark />}>
+    <CheckoutStep title="Payment" meta={<SecureMark />}>
       {failed ? (
         <StatusMessage
           status="error"
-          title="The payment form didn’t load"
+          title="Paying can’t start yet"
           action={
             <Button size="sm" variant="outline" onClick={retry}>
               Try again
             </Button>
           }
         >
-          Nothing was charged. This is usually a connection problem.
+          {failed}
         </StatusMessage>
       ) : session ? (
         <LiveFields />
       ) : (
         <FieldsSkeleton />
       )}
-    </Panel>
+    </CheckoutStep>
+  )
+}
+
+/** One part of the checkout's panel: a small heading, an optional note or button on its right, then what it holds */
+export function CheckoutStep({ title, meta, children }: { title: string; meta?: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <section aria-label={title} className="flex flex-col gap-3">
+      <div className="flex min-h-8 items-center justify-between gap-3">
+        <h3 className="text-sm font-medium">{title}</h3>
+        {meta && <span className="text-xs">{meta}</span>}
+      </div>
+      {children}
+    </section>
   )
 }
 
@@ -225,7 +282,7 @@ function LiveFields() {
 export function PayAction() {
   const { session, failed } = usePay()
   if (session && !failed) return <LivePay />
-  return <PayShell reason={failed ? 'The payment form didn’t load, so nothing can be charged.' : 'Loading the payment form…'} />
+  return <PayShell reason={failed ? 'Paying can’t start yet, so nothing can be charged.' : 'Loading the payment form…'} />
 }
 
 function Waiver({ agreed, onChange, disabled }: { agreed: boolean; onChange?: (v: boolean) => void; disabled?: boolean }) {
@@ -247,7 +304,7 @@ function Trust() {
     <p className="flex items-start gap-2 text-xs text-muted-foreground">
       <IconShieldLock aria-hidden className="size-4 shrink-0" />
       <span>
-        Your card goes straight to Stripe and never reaches Sigrid. By paying you agree to the{' '}
+        Your card goes straight to Stripe, never to Sigrid. By paying you agree to the{' '}
         <Link href="/legal/terms" target="_blank" rel="noopener" className="underline underline-offset-4">
           terms
         </Link>
@@ -258,14 +315,14 @@ function Trust() {
 }
 
 function PayShell({ reason }: { reason: string }) {
-  const { price } = usePay()
+  const { session, request } = usePay()
   return (
     <div className="flex flex-col gap-4">
-      <Waiver agreed={false} disabled />
+      {request.garmentId && <Waiver agreed={false} disabled />}
       <div className="flex flex-col gap-2">
         <Button size="lg" className="w-full" disabled>
           <IconLock data-icon="inline-start" />
-          Pay {formatMoney(price, 'EUR')}
+          {session ? `Pay ${formatMoney(session.total, 'EUR')}` : 'Pay'}
         </Button>
         <p className="text-center text-xs text-muted-foreground">{reason}</p>
       </div>
@@ -275,22 +332,27 @@ function PayShell({ reason }: { reason: string }) {
 }
 
 function LivePay() {
-  const { garmentId, price, session } = usePay()
-  const router = useRouter()
+  const { request, missing, address, session, onPaid } = usePay()
   const state = useCheckoutElements()
-  const [agreed, setAgreed] = useState(false)
+  const withPattern = !!request.garmentId
+  const [agreed, setAgreed] = useState(!withPattern)
   const [paying, setPaying] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  if (state.type !== 'success' || !session) return <PayShell reason={state.type === 'error' ? 'The payment form didn’t load, so nothing can be charged.' : 'Loading the payment form…'} />
+  if (state.type !== 'success' || !session)
+    return <PayShell reason={state.type === 'error' ? 'The payment form didn’t load, so nothing can be charged.' : 'Loading the payment form…'} />
   const { checkout } = state
-  const { sessionId, email } = session
+  const { sessionId, orderId, email, total } = session
 
   const pay = async () => {
     setPaying(true)
     setError(null)
     try {
-      // The waiver goes on the payment before Stripe takes it, so it's kept with the purchase
-      const res = await fetch('/api/checkout', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sessionId, acceptWithdrawalWaiver: true }) })
+      // The address and the waiver go on the order before Stripe takes the payment, so they're kept with it
+      const res = await fetch('/api/checkout', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sessionId, orderId, address, ...(withPattern ? { acceptWithdrawalWaiver: true } : {}) }),
+      })
       if (!res.ok) throw new Error('waiver')
     } catch {
       setPaying(false)
@@ -303,14 +365,13 @@ function LivePay() {
       setError(result.error.message)
       return
     }
-    // The pattern page asks Stripe once more, unlocks it and opens the size choice
-    router.replace(`/garment/${garmentId}?checkout_session=${sessionId}`)
+    onPaid(sessionId)
   }
 
-  const disabled = !agreed || paying || !checkout.canConfirm
+  const disabled = !agreed || paying || !checkout.canConfirm || !!missing
   return (
     <div className="flex flex-col gap-4">
-      <Waiver agreed={agreed} onChange={setAgreed} />
+      {withPattern && <Waiver agreed={agreed} onChange={setAgreed} />}
       {error && (
         <StatusMessage status="error" title="The payment didn’t go through">
           {error}
@@ -319,16 +380,18 @@ function LivePay() {
       <div className="flex flex-col gap-2">
         <Button size="lg" className="w-full" disabled={disabled} onClick={pay}>
           {paying ? <Spinner data-icon="inline-start" /> : <IconLock data-icon="inline-start" />}
-          {paying ? 'Paying…' : `Pay ${formatMoney(price, 'EUR')}`}
+          {paying ? 'Paying…' : `Pay ${formatMoney(total, 'EUR')}`}
         </Button>
         <p className="text-center text-xs text-muted-foreground">
-          {!checkout.canConfirm
-            ? 'Fill in your payment details to pay.'
-            : !agreed
-              ? 'Tick the box above to pay.'
-              : email
-                ? `Your receipt goes to ${email}.`
-                : 'You’ll get a receipt by email.'}
+          {missing
+            ? missing
+            : !checkout.canConfirm
+              ? 'Fill in your payment details to pay.'
+              : !agreed
+                ? 'Tick the box above to pay.'
+                : email
+                  ? `Your receipt goes to ${email}.`
+                  : 'You’ll get a receipt by email.'}
         </p>
       </div>
       <Trust />

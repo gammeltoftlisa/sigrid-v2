@@ -8,6 +8,7 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTi
 import { GarmentCard } from '@/components/patterns/garment-card'
 import { HomeDashboard } from '@/components/patterns/home-dashboard'
 import { HomeHero } from '@/components/patterns/home-hero'
+import { OpenOrderPanel } from '@/components/patterns/open-order'
 import { PageContainer, PageHeader } from '@/components/patterns/page-header'
 import { Panel, PanelRow } from '@/components/patterns/panel'
 import { PageSection } from '@/components/patterns/page-section'
@@ -65,6 +66,7 @@ export default function HomePage() {
 
       <div className="grid-12">
         <div className="col-main flex flex-col gap-(--grid-gutter)">
+          <OpenOrderPanel />
           {active.length > 0 ? (
             <HomeDashboard projects={active} />
           ) : (

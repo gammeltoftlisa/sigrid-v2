@@ -33,6 +33,7 @@ import { amountFor, findSupply } from '@/lib/fabric/supplies'
 import type { FabricListing, FabricSearchResponse } from '@/lib/fabric/types'
 import { productHref } from '@/lib/shop/href'
 import { REVIEW, getStepHref, loadShoppingList, saveShoppingList, stepAfter, type ShoppingList } from '@/lib/shopping-list'
+import { useOpenOrder } from '@/lib/open-order'
 import { sizeLabel } from '@/lib/sizes'
 import type { Garment } from '@/lib/types'
 
@@ -501,6 +502,11 @@ export function GetFlow({ garment }: { garment: Garment }) {
   const params = useSearchParams()
   const step = params.get('step') ?? 'fabric'
   const { list, setList, mounted } = useGetList(garment.id)
+  // The order stays open on your account, at the step you're on, until you pay or cancel it
+  const { remember } = useOpenOrder()
+  useEffect(() => {
+    if (list) remember(list, step)
+  }, [list, step, remember])
   const need = getFabricNeed(garment.id)
   const [kind, setKind] = useState('all')
   const { load, retry } = useListings(queryFor(garment, step))

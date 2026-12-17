@@ -95,7 +95,8 @@ const charge = (over: object = {}) => ({ refunded: true, payment_intent: 'pi_1',
 const guideFor = () => guideRoute(new Request(`http://x.test/api/garments/${garmentId}/guide`), { params: Promise.resolve({ id: garmentId }) })
 const startCheckout = (body: object = { garmentId }) =>
   checkout(new Request('http://x.test/api/checkout', { method: 'POST', body: JSON.stringify(body) }))
-const sendWaiver = (body: object = { sessionId: 'cs_1', acceptWithdrawalWaiver: true }) =>
+const orderId = 'ord_' + 'a'.repeat(24)
+const sendWaiver = (body: object = { sessionId: 'cs_1', orderId, acceptWithdrawalWaiver: true }) =>
   waiver(new Request('http://x.test/api/checkout', { method: 'PATCH', body: JSON.stringify(body) }))
 const confirmFor = (id = 'cs_1') => confirm(new Request(`http://x.test/api/checkout/confirm?session_id=${id}`))
 
@@ -214,14 +215,15 @@ describe('coming back from Stripe', () => {
 describe('starting a checkout', () => {
   it('takes the price from the server, and uses an idempotency key', async () => {
     const res = await startCheckout({ garmentId, price: 1 })
-    expect(await res.json()).toEqual({ sessionId: 'cs_new', clientSecret: 'cs_new_secret', email: 'a@test.dev' })
+    expect(await res.json()).toMatchObject({ sessionId: 'cs_new', clientSecret: 'cs_new_secret', email: 'a@test.dev', total: garments.find((g) => g.id === garmentId)!.price })
     const [params, options] = fake.checkout.sessions.create.mock.calls[0]
     const price = garments.find((g) => g.id === garmentId)!.price
     expect(params.ui_mode).toBe('elements')
     expect(params.line_items[0].price_data.unit_amount).toBe(price * 100)
     expect(params.payment_intent_data.metadata).toMatchObject({ garmentId, userId: 'user_a' })
     expect(params.metadata.withdrawalWaiver).toBe('pending')
-    expect(options.idempotencyKey).toContain(`user_a-${garmentId}-`)
+    expect(options.idempotencyKey).toMatch(/^checkout-ord_[a-f0-9]{24}$/)
+    expect(params.metadata.orderId).toBe(options.idempotencyKey.replace('checkout-', ''))
   })
 
   it('offers cards and phone wallets only, through one setup made once', async () => {
@@ -247,11 +249,11 @@ describe('starting a checkout', () => {
     expect(fake.checkout.sessions.create.mock.calls[0][0].payment_method_configuration).toBe('pmc_made')
   })
 
-  it('a second tab gets the same open checkout, so it cannot pay twice', async () => {
-    fake.checkout.sessions.list.mockResolvedValue({ data: [{ id: 'cs_open', ui_mode: 'elements', client_secret: null, metadata: { garmentId, userId: 'user_a' } }] })
-    fake.checkout.sessions.retrieve.mockResolvedValue({ id: 'cs_open', client_secret: 'cs_open_secret' })
-    expect(await (await startCheckout()).json()).toMatchObject({ sessionId: 'cs_open', clientSecret: 'cs_open_secret' })
-    expect(fake.checkout.sessions.create).not.toHaveBeenCalled()
+  it('a second tab gets the same checkout for the same order, so it cannot pay twice', async () => {
+    await startCheckout()
+    await startCheckout()
+    const keys = fake.checkout.sessions.create.mock.calls.map((c) => (c as unknown[])[1] as { idempotencyKey: string })
+    expect(new Set(keys.map((k) => k.idempotencyKey)).size).toBe(1)
   })
 
   it('does not sell what is already owned', async () => {
@@ -282,8 +284,8 @@ describe('starting a checkout', () => {
     expect(new Set(keys.map((k) => k.idempotencyKey)).size).toBe(1)
   })
 
-  it('stops the eleventh checkout in a minute, counted across every server', async () => {
-    for (let i = 0; i < 10; i++) expect((await startCheckout()).status).not.toBe(429)
+  it('stops the twenty-first checkout in a minute, counted across every server', async () => {
+    for (let i = 0; i < 20; i++) expect((await startCheckout()).status).not.toBe(429)
     // Another server instance, with nothing in its memory, still says no
     resetRateLimitsForTests()
     const res = await startCheckout()
@@ -299,7 +301,7 @@ describe('starting a checkout', () => {
 
 describe('pressing Pay', () => {
   it('needs the waiver', async () => {
-    expect((await sendWaiver({ sessionId: 'cs_1' })).status).toBe(400)
+    expect((await sendWaiver({ sessionId: 'cs_1', orderId })).status).toBe(400)
     expect(fake.checkout.sessions.update).not.toHaveBeenCalled()
   })
 
