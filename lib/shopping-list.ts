@@ -14,6 +14,8 @@ export interface ShoppingList {
   items: string[]
   /** The product chosen for a thing: its listing id, which is in the bag */
   picks?: Record<string, string>
+  /** Things you said in the wizard you already have ("I have this"): nothing to get for them */
+  have?: string[]
 }
 
 const key = (garmentId: string) => `sigrid_list_${garmentId}`
@@ -22,6 +24,7 @@ const schema = z.strictObject({
   size: z.enum(['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL']),
   items: z.array(z.string().max(80)).max(50),
   picks: z.record(z.string().max(80), z.string().max(300)).optional(),
+  have: z.array(z.string().max(80)).max(50).optional(),
 })
 
 export function loadShoppingList(garmentId: string): ShoppingList | null {

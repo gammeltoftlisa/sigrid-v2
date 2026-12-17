@@ -25,6 +25,7 @@ import { usePurchases } from '@/hooks/use-purchases'
 import { getCatalogItem } from '@/lib/data'
 import { addToBag, removeFromBag, useBag, type BagItem } from '@/lib/fabric/bag'
 import { getFabricNeed, metersFor } from '@/lib/fabric/needs'
+import { setInKit } from '@/lib/kit'
 import { approxEur, formatMeters, formatMoney, unitsFor } from '@/lib/fabric/pricing'
 import { amountFor, findSupply } from '@/lib/fabric/supplies'
 import type { FabricListing, FabricSearchResponse } from '@/lib/fabric/types'
@@ -196,6 +197,15 @@ export function GetStep({ garment, step }: { garment: Garment; step: string }) {
   // The one you chose first, so it's there when you come back
   const listings = pick ? [...shown.filter((l) => l.id === pick), ...shown.filter((l) => l.id !== pick)] : shown
 
+  // Nothing to get for it: noted for Your order, and a tool goes into Your tools for the next pattern
+  const haveIt = () => {
+    const updated = { ...list, have: [...(list.have ?? []).filter((x) => x !== step), step] }
+    saveShoppingList(updated)
+    setList(updated)
+    if (supply?.tool) setInKit(step, true)
+    router.push(getStepHref(garment.id, next))
+  }
+
   const choose = (listing: FabricListing) => {
     if (listing.id === pick) {
       setList(unchoose(list, step))
@@ -213,6 +223,9 @@ export function GetStep({ garment, step }: { garment: Garment; step: string }) {
         step={step}
         actions={
           <>
+            <Button variant="ghost" onClick={haveIt} disabled={!!pick}>
+              I have this
+            </Button>
             <Button variant="ghost" nativeButton={false} render={<Link href={getStepHref(garment.id, next)} />} disabled={!!pick}>
               Skip
             </Button>
@@ -339,7 +352,7 @@ export function GetReview({ garment }: { garment: Garment }) {
                     )
                   }
                   title={stepName(garment.id, step)}
-                  detail={item ? `${item.listing.title} · ${item.listing.sourceName}` : 'Not chosen. You can get it later'}
+                  detail={item ? `${item.listing.title} · ${item.listing.sourceName}` : list.have?.includes(step) ? 'You have it' : 'Not chosen. You can get it later'}
                   trailing={item && <span className="text-sm tabular-nums">{formatMoney(item.units * item.listing.unitPrice, item.listing.currency)}</span>}
                 />
               )

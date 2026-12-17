@@ -27,7 +27,7 @@ export function CategoryBubble({
   const content = (
     <>
       <Icon aria-hidden />
-      <span className="max-w-full truncate">{children}</span>
+      <span className="whitespace-nowrap">{children}</span>
     </>
   )
   if (href) {
