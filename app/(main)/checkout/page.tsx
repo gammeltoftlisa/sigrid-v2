@@ -6,10 +6,9 @@ import { IconShoppingBag } from '@tabler/icons-react'
 
 import { CheckoutForm } from '@/components/garment/checkout-form'
 import { CheckoutDelivery, type DeliveryAddress } from '@/components/patterns/checkout-delivery'
-import { CheckoutSummary } from '@/components/patterns/checkout-summary'
+import { CheckoutOrder, CheckoutSummary } from '@/components/patterns/checkout-summary'
 import { PageContainer, PageHeader } from '@/components/patterns/page-header'
 import { Panel } from '@/components/patterns/panel'
-import { StatusMessage } from '@/components/patterns/status-message'
 import { Button } from '@/components/ui/button'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { useMounted } from '@/hooks/use-mounted'
@@ -17,6 +16,7 @@ import { usePurchases } from '@/hooks/use-purchases'
 import { isConnected } from '@/lib/checkout'
 import { getCatalogItem, getGarmentById, getGuideOutline } from '@/lib/data'
 import { groupBag, useBag } from '@/lib/fabric/bag'
+import { loadShoppingList } from '@/lib/shopping-list'
 import { paymentsEnabled } from '@/lib/payments'
 
 const ADDRESS_KEY = 'sigrid_delivery_address'
@@ -54,8 +54,12 @@ export default function CheckoutPage({ searchParams }: { searchParams: Promise<{
   }
 
   const garment = patternId ? getGarmentById(patternId) : null
-  // Only a pattern that can be bought, and isn't yours already, is in the order
-  const sellable = !!garment && paymentsEnabled && !!getCatalogItem(garment.id) && !!getGuideOutline(garment.id)?.steps.length && !purchases.garmentIds.includes(garment.id)
+  // The pattern is in the order unless it's yours already or can't be sewn yet; it's paid here (Sigrid's own), and
+  // free while payments are off in the beta
+  const inOrder = !!garment && !!getCatalogItem(garment.id) && !!getGuideOutline(garment.id)?.steps.length && !purchases.garmentIds.includes(garment.id)
+  const pattern = inOrder && garment ? { garment, price: paymentsEnabled ? garment.price : 0 } : undefined
+  const sellable = !!pattern && pattern.price > 0
+  const size = garment ? loadShoppingList(garment.id)?.size : undefined
   const groups = groupBag(bag)
   const parcels = groups.filter((g) => isConnected(g.sourceId))
 
@@ -63,7 +67,7 @@ export default function CheckoutPage({ searchParams }: { searchParams: Promise<{
 
   const crumbs = garment ? [{ label: garment.name, href: `/garment/${garment.id}` }, { label: 'Checkout' }] : [{ label: 'Shop', href: '/fabric' }, { label: 'Checkout' }]
 
-  if (!sellable && groups.length === 0) {
+  if (!pattern && groups.length === 0) {
     return (
       <PageContainer>
         <PageHeader breadcrumbs={crumbs} title={<>Nothing to <em className="display-italic">check out</em></>} compact />
@@ -95,13 +99,11 @@ export default function CheckoutPage({ searchParams }: { searchParams: Promise<{
     <PageContainer>
       <PageHeader breadcrumbs={crumbs} title={<>Almost <em className="display-italic">yours</em></>} compact />
 
+      {/* Your order and how to pay on the left; the summary on the right, staying in view (under the order on phones) */}
       <div className="grid-12 md:items-start">
-        {/* Your order: first on phones, beside the payment from md, and it stays in view */}
-        <div className="md:sticky md:top-(--rail-inset) md:order-last md:col-span-5 lg:col-span-4 lg:col-start-9">
-          <CheckoutSummary pattern={sellable && garment ? { garment, price: garment.price } : undefined} groups={groups} />
-        </div>
+        <div className="flex flex-col gap-(--grid-gutter) md:col-span-7 lg:col-span-8">
+          <CheckoutOrder pattern={pattern} groups={groups} />
 
-        <div className="flex flex-col gap-(--grid-gutter) md:col-span-7 lg:col-span-6">
           {/* Only with something to send: a pattern is a PDF. Paying for a shop's things here comes with the order backend */}
           {parcels.length > 0 && (
             <Panel glass label="Delivery">
@@ -109,15 +111,22 @@ export default function CheckoutPage({ searchParams }: { searchParams: Promise<{
             </Panel>
           )}
 
-          {sellable && garment ? (
-            <CheckoutForm garmentId={garment.id} price={garment.price} />
-          ) : (
-            <Panel glass label="Payment">
-              <StatusMessage status="info" title="Nothing to pay at Sigrid yet">
-                The shops in your order don’t take orders through Sigrid yet, so you finish at each one from Your order. Your bag stays here until you empty it.
-              </StatusMessage>
-            </Panel>
-          )}
+          {sellable && garment && <CheckoutForm garmentId={garment.id} price={garment.price} />}
+        </div>
+
+        <div className="md:sticky md:top-(--rail-inset) md:col-span-5 lg:col-span-4">
+          <CheckoutSummary
+            pattern={pattern}
+            groups={groups}
+            action={
+              pattern && !sellable ? (
+                // Free while payments are off: the pattern is yours as you start
+                <Button size="lg" className="w-full" nativeButton={false} render={<Link href={`/garment/${pattern.garment.id}${size ? `?start=${size}` : ''}`} />}>
+                  Start sewing
+                </Button>
+              ) : undefined
+            }
+          />
         </div>
       </div>
     </PageContainer>
