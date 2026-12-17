@@ -135,7 +135,7 @@ export function PieceEditor({
               onValueChange={([s]) => onSize(s)}
             />
             {sizes.length > 1 && doneSizes.length < sizes.length ? (
-              <Button variant="outline" size="xs" disabled={!sizeDone} onClick={() => onPiece(gradePiece(pattern, piece, size))}>
+              <Button variant="outline" size="sm" disabled={!sizeDone} onClick={() => onPiece(gradePiece(pattern, piece, size))}>
                 <IconWand data-icon="inline-start" />
                 {sizeDone ? `Fill ${sizes.filter((s) => s !== size && !pieceSizeDone(piece, s)).join(', ')} from ${size}` : `Finish ${size}, then fill the rest`}
               </Button>
@@ -245,7 +245,7 @@ function ShapeMenu({ blank, piece, onPick }: { blank: boolean; piece: StudioPiec
   const [open, setOpen] = useState(false)
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger render={<Button variant="ghost" size="xs" className="shrink-0 text-muted-foreground" />}>
+      <PopoverTrigger render={<Button variant="ghost" size="sm" className="shrink-0 text-muted-foreground" />}>
         {blank ? 'Start from a shape' : 'Change shape'}
         <IconChevronDown data-icon="inline-end" />
       </PopoverTrigger>
@@ -281,11 +281,11 @@ function CurveField({ label, value, onChange }: { label: string; value: number; 
   const [text, setText] = useState(value ? String(value) : '')
   if (!open) {
     return (
-      <button type="button" aria-label={`${label}: straight. Add a curve`} onClick={() => setOpen(true)} className="glass-inset-hover -mx-1 inline-flex items-center gap-1.5 rounded-full px-2 py-1">
+      <Button variant="ghost" size="sm" aria-label={`${label}: straight. Add a curve`} onClick={() => setOpen(true)} className="-mx-3 text-muted-foreground">
         <Glyph d="M8 2 L8 16" />
         Straight side
         <span className="text-foreground">· Add a curve</span>
-      </button>
+      </Button>
     )
   }
   return (
@@ -316,7 +316,7 @@ function CurveField({ label, value, onChange }: { label: string; value: number; 
       <span className="text-muted-foreground" title="A plus number curves the side out, a minus number curves it in">+ out · − in</span>
       <Button
         variant="ghost"
-        size="icon-xs"
+        size="icon-sm"
         aria-label="Make the side straight"
         onClick={() => {
           setText('')
@@ -352,14 +352,11 @@ function QuietPick<T extends string>({
     <Popover>
       <PopoverTrigger
         aria-label={`${label}: ${current.text}. Change`}
-        className={cn(
-          'glass-inset-hover -mx-1 inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-xs',
-          isDefault ? 'text-muted-foreground' : 'font-medium text-foreground',
-        )}
+        render={<Button variant="ghost" size="sm" className={cn('-mx-3', isDefault ? 'text-muted-foreground' : 'text-foreground')} />}
       >
         <Glyph d={current.glyph} />
         {current.text}
-        <IconChevronDown className="size-4 opacity-60" aria-hidden />
+        <IconChevronDown data-icon="inline-end" aria-hidden />
       </PopoverTrigger>
       <PopoverContent align="start" className="w-auto gap-1 p-1.5">
         {options.map((o) => (
@@ -368,7 +365,7 @@ function QuietPick<T extends string>({
             type="button"
             aria-pressed={o.value === value}
             onClick={() => onChange(o.value)}
-            className={cn('menu-option flex items-center gap-2 px-3 py-2 text-left text-sm', o.value === value && 'step-row-active font-medium')}
+            className="menu-option flex items-center gap-2 px-3 py-2 text-left text-sm"
           >
             <Glyph d={o.glyph} />
             {o.text}

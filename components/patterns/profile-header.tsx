@@ -1,4 +1,5 @@
 import { cn } from 'cn'
+import { Badge } from '@/components/ui/badge'
 
 import { Stipple } from './product-grid'
 
@@ -64,6 +65,7 @@ export function ProfileHeader({
 }
 
 /** A small pill label, e.g. "Example profile" */
+/** A small grey tag in a card (Example profile): Badge, secondary */
 export function Pill({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <span className={cn('pill inline-flex h-6 items-center gap-1 rounded-full px-2.5 text-xs font-medium', className)}>{children}</span>
+  return <Badge variant="secondary" className={className}>{children}</Badge>
 }

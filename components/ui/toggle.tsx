@@ -5,18 +5,18 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 
 const toggleVariants = cva(
-  "group/toggle inline-flex items-center justify-center gap-1 rounded-lg text-sm font-medium whitespace-nowrap transition-all outline-none hover:bg-muted hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 aria-pressed:bg-muted data-[state=on]:bg-muted dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/toggle inline-flex items-center justify-center gap-2 rounded-full border border-transparent text-sm font-normal whitespace-nowrap text-foreground transition-[background-color,border-color,color,box-shadow] duration-200 ease-(--ease-out-soft) outline-none hover:inset-shadow-film active:inset-shadow-film-press focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-pressed:border-foreground aria-pressed:bg-control aria-[current=page]:border-foreground aria-[current=page]:bg-control aria-pressed:hover:inset-shadow-film data-[state=on]:border-foreground data-[state=on]:bg-control [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:transition-[translate,fill] [&_svg]:duration-200 [&_svg]:ease-(--ease-out-soft) hover:[&_svg]:-translate-y-px aria-pressed:[&_.tabler-icon-heart]:fill-current [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
         default: "bg-transparent",
-        outline: "border border-input bg-transparent hover:bg-muted",
+        outline: "border-input bg-control ",
       },
       size: {
         default:
-          "h-8 min-w-8 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
-        sm: "h-7 min-w-7 rounded-[min(var(--radius-md),12px)] px-2.5 text-[0.8rem] has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",
-        lg: "h-9 min-w-9 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
+          "h-10 min-w-10 px-4 pointer-coarse:h-11 has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3",
+        sm: "h-8 min-w-8 px-3 text-xs pointer-coarse:h-10 has-data-[icon=inline-end]:pr-2.5 has-data-[icon=inline-start]:pl-2.5",
+        tile: "h-18 min-w-20 flex-col gap-1.5 rounded-md px-3 text-xs [&_svg:not([class*='size-'])]:size-6",
       },
     },
     defaultVariants: {

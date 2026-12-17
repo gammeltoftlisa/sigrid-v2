@@ -1,12 +1,14 @@
 import Link from 'next/link'
 
-import { Button } from '@/components/ui/button'
+import { cn } from 'cn'
+import { Toggle, toggleVariants } from '@/components/ui/toggle'
 import type { SewingIcon } from '@/components/icons/sewing-icons'
 
 /**
- * A category as a bubble with its picture, in a CategoryRow under a browsing bar: the shop's categories and
- * Explore's types alike. With `href` it goes somewhere (the one you're in is marked current); with `onClick` it
- * picks a filter on the page (the chosen one is pressed). Either way it looks the same.
+ * A category as a square bubble, its picture over its name, in a CategoryRow under a browsing bar: the shop's
+ * categories and Explore's kinds alike. It is a Toggle (outline, tile). With `href` it goes somewhere (the one
+ * you're in is current); with `onClick` it picks a filter on the page (the chosen one is pressed). Either way the
+ * chosen one is white with a 1px ink line.
  */
 export function CategoryBubble({
   href,
@@ -24,20 +26,26 @@ export function CategoryBubble({
 }) {
   const content = (
     <>
-      <Icon data-icon="inline-start" aria-hidden />
-      {children}
+      <Icon aria-hidden />
+      <span className="max-w-full truncate">{children}</span>
     </>
   )
   if (href) {
     return (
-      <Button variant="outline" nativeButton={false} className="category-bubble shrink-0" render={<Link href={href} scroll={false} aria-current={active ? 'page' : undefined} />}>
+      <Link
+        href={href}
+        scroll={false}
+        aria-current={active ? 'page' : undefined}
+        data-slot="toggle"
+        className={cn(toggleVariants({ variant: 'outline', size: 'tile' }), 'shrink-0')}
+      >
         {content}
-      </Button>
+      </Link>
     )
   }
   return (
-    <Button variant="outline" className="category-bubble shrink-0" aria-pressed={active} onClick={onClick}>
+    <Toggle variant="outline" size="tile" className="shrink-0" pressed={!!active} onPressedChange={() => onClick?.()}>
       {content}
-    </Button>
+    </Toggle>
   )
 }

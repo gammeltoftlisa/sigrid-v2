@@ -21,7 +21,7 @@ export function FilterTags({ tags, onClear }: { tags: FilterTag[]; onClear: () =
   return (
     <div role="group" aria-label="Chosen filters" className="flex flex-wrap items-center gap-2 pb-3">
       {tags.map((tag) => (
-        <Button key={tag.id} variant="outline" size="sm" className="filter-tag" aria-label={`Remove filter: ${tag.label}`} onClick={tag.onRemove}>
+        <Button key={tag.id} variant="outline" size="sm" aria-pressed aria-label={`Remove filter: ${tag.label}`} onClick={tag.onRemove}>
           {tag.swatch && <Swatch option={tag.swatch} />}
           {tag.label}
           <IconX data-icon="inline-end" aria-hidden />

@@ -1,14 +1,13 @@
 'use client'
 
-import { useId } from 'react'
-import { motion } from 'motion/react'
 import { cn } from 'cn'
 
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 
 /**
- * Single-choice filter as an Apple-style glass segmented control (All / Tops / Bottoms …).
- * A soft white thumb slides to the chosen segment. Scrolls sideways on phones.
+ * A segmented control: two or three ways to look at the same thing (Patterns / Makers). Tabs, default variant: one
+ * white pill with a 1px stroke; the chosen word sits on a white bubble with a 1px ink line that glides to the next.
+ * Hover lays a film on the word under the pointer only. Scrolls sideways on phones. For more options, use a Select.
  */
 export function CategoryTabs<T extends string>({
   options,
@@ -26,30 +25,16 @@ export function CategoryTabs<T extends string>({
   counts?: Partial<Record<T, number>>
   className?: string
 }) {
-  const underline = useId()
   return (
-    <ToggleGroup
-      aria-label={label}
-      value={[value]}
-      onValueChange={(v) => v[0] && onValueChange(v[0] as T)}
-      className={cn('glass-control scroll-row flex w-fit max-w-full gap-0 overflow-x-auto rounded-full p-1', className)}
-    >
-      {options.map((o) => (
-        <ToggleGroupItem key={o} value={o} data-tab data-segment className="relative shrink-0">
-          <span className="relative z-10">
+    <Tabs value={value} onValueChange={(v) => onValueChange(v as T)} className={cn('max-w-full', className)}>
+      <TabsList aria-label={label} className="scroll-row max-w-full overflow-x-auto">
+        {options.map((o) => (
+          <TabsTrigger key={o} value={o} className="shrink-0">
             {o}
-            {counts?.[o] !== undefined && <span className="ml-1.5 text-muted-foreground tabular-nums">{counts[o]}</span>}
-          </span>
-          {o === value && (
-            <motion.span
-              layoutId={underline}
-              aria-hidden
-              className="segment-thumb absolute inset-0 rounded-full"
-              transition={{ type: 'spring', stiffness: 420, damping: 38 }}
-            />
-          )}
-        </ToggleGroupItem>
-      ))}
-    </ToggleGroup>
+            {counts?.[o] !== undefined && <span className="text-muted-foreground tabular-nums">{counts[o]}</span>}
+          </TabsTrigger>
+        ))}
+      </TabsList>
+    </Tabs>
   )
 }

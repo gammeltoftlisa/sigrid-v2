@@ -140,7 +140,7 @@ export default function PatternPage({ params }: { params: Promise<{ id: string }
 
   const header = (
     <div className="top-bar flex h-14 shrink-0 items-center gap-1 px-4 md:px-8 print:hidden">
-      <Button variant="outline" size="icon-lg" aria-label="Back" onClick={() => router.back()}>
+      <Button variant="outline" size="icon" aria-label="Back" onClick={() => router.back()}>
         <IconChevronLeft />
       </Button>
       <PageBreadcrumbs

@@ -5,8 +5,8 @@ import { cn } from 'cn'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 
 /**
- * A row of small choice chips: frosted tiles that turn lighter when chosen, like every control.
- * Single choice by default; `multiple` lets several be on at once.
+ * A row of choice chips: a ToggleGroup of outline toggles, 8px apart. The chosen ones are white with a 1px ink line.
+ * Single choice by default; `multiple` lets several be on at once. Up to about six options; more belong in a Select.
  */
 export function ChipGroup<T extends string>({
   label,
@@ -27,6 +27,7 @@ export function ChipGroup<T extends string>({
   return (
     <ToggleGroup
       aria-label={label}
+      variant="outline"
       multiple={multiple}
       spacing={2}
       value={value}
@@ -37,7 +38,6 @@ export function ChipGroup<T extends string>({
         <ToggleGroupItem
           key={o.value}
           value={o.value}
-          data-shape="tile"
         >
           {o.label}
         </ToggleGroupItem>

@@ -230,40 +230,47 @@ Every failure says **what happened**, **why** (usually a connection problem) and
 
 ## 6. Controls
 
-Five kinds of control. Each has one look and one size, and all share the same three states. The rules are in "The control system" at the end of `globals.css`.
+Every control is a shadcn component in `components/ui`, built the shadcn way: its whole look is its own Tailwind classes and `cva` variants over the tokens in `globals.css` ("The control system"). **Nothing styles a control from outside**: no rule in `globals.css` reaches into a component, no page adds `bg-…`, `h-…`, `rounded-…` or `shadow-…` to one, and no value is hardcoded. To change how a control looks, change its component; to change a colour, change a token. Patterns compose these components and never rebuild them.
 
-| Kind | What it's for | Use | Height |
+| Kind | What it's for | Component | Variants and sizes |
 | --- | --- | --- | --- |
-| **Button** | Does something | `Button`: default (ink, the one main action), `outline` (white), `ghost` (text), `destructive` (red outline) | 40px. `lg` 44px only for the one main action and a button paired beside it. `sm` 32px inside rows and cards. Icon buttons: 40px in bars (`icon-lg`), 32px in rows and cards |
-| **Field** | You type, or pick from a list of more than a few | `Input`, `Textarea`, `SearchSuggest`, `Select`, `FilterDropdown`. A dropdown is a field with a chevron, never a button | 40px (44px on touch) |
-| **Choice chip** | Picks one (or a few) of a handful of options shown at once | `CategoryBubble` (the shop's categories, Explore's kinds of garment), `ChipGroup`, `SizePicker`, `CategoryTabs` (segmented, 2–3 options) | 40px (size tiles 48px, two lines) |
-| **Filter tag** | A chosen filter you can take off (×) | `FilterTags` | 32px |
-| **Item tile** | Things to choose by what they are: what you have, what to get | `ItemTiles`: the picture on top, the name under it, in tiles that wrap. **Never a line round them**: one see-through ink fill, so they read on the page, on white and on grey alike: 5% at rest, 9% on hover, 13% pressed, 11% with a small ink check when chosen (15% on hover). Tiles that can't be chosen keep the rest fill with the name in grey | 88px tall |
-| **Tag** | Says something, does nothing: Coming soon, Draft, a level | `Pill`, `Badge`, `StatusBadge`, `PhotoLabel` on photos | 24px |
-| **Switch / checkbox** | A yes/no setting / an agreement | `Switch`, `Checkbox`, `RadioGroup` | Switch 28 × 48px, so it reads beside 40px buttons. Checkbox and radio 20px |
+| **Button** | Does something | `Button` | `default` (filled ink: the one main action), `outline` (white with a stroke: secondary), `ghost` (no fill: tertiary, toolbars), `destructive` (red words and line), `link` (underlined words inside text). Sizes: `lg` 44 (only the one main action and a button paired with it), `default` 40, `sm` 32 (in rows, cards, filter tags), `icon` 40, `icon-sm` 32 |
+| **Field** | You type | `Input`, `Textarea`, `InputGroup` (a field with an icon or a button in it, e.g. search), `SearchSuggest` | One size: 40 (44 on touch). Textarea grows from 80 |
+| **Dropdown** | Pick one from more than about six, or options that needn't be seen at once | `Select` (`FilterDropdown`, `PriceDropdown` open a popover with the same trigger, `selectTriggerClass`) | `default` 40, `sm` 32. A dropdown is a field with a chevron, never a button |
+| **Menu** | Actions on something (⋯) | `DropdownMenu` | Rows 32 |
+| **Choice chip** | Pick one (or a few) of up to about six, shown at once | `Toggle` / `ToggleGroup`: `ChipGroup`, `SizePicker` (`outline`, 40); `CategoryBubble`, `ItemTiles` (`outline`, `tile`: the picture over the name, 72 tall) | `default` 40, `sm` 32, `tile` 72 |
+| **Segmented control** | Two or three views of the same thing (Patterns / Makers) | `Tabs` (default variant): `CategoryTabs` | 40 |
+| **Page tabs** | Parts of one page (Details, Tools, Patterns) | `Tabs variant="line"`: `PageTabs` | Words over one line |
+| **Filter tag** | A chosen filter you can take off | `Button variant="outline" size="sm" aria-pressed` with an × at the end: `FilterTags` | 32 |
+| **Tag** | Says something, does nothing | `Badge`: `default` (white, on photos: `PhotoLabel`), `secondary` (grey: `Pill`, levels, things you can't choose), `success`, `warning`, `destructive`, `info` (`StatusBadge`), `solid` (ink, rare) | 24 |
+| **Yes / no** | A setting / an agreement / one of a few in a form | `Switch` (28 × 48) / `Checkbox` (20) / `RadioGroup` (20) | One size each |
+| **Slider** | A range you can also type | `Slider` (name each handle with `thumbLabels`) | 2px track, 20 handles |
+| **A row that works like a button** | A row you press in a panel or a list, a search suggestion, a guide step, the rail's links, breadcrumbs, text typed in place | `PanelRow` (`press-row`), `.menu-option`, `.guide-step`, `.inline-field`, or `data-control` on anything new | Takes the same film as a button (below) |
 
-**Sizes, the whole scale.** Heights: 44 (the one main action; the least anything is tapped at on a phone), 40 (every other button, field, dropdown, chip, category bubble and segmented control), 32 (small buttons and filter tags, 40 on touch), 28 (switches), 24 (tags), 20 (checkboxes, radios, slider handles). Icons: 16 in buttons, fields, chips, menus and tags; 20 in rows, the rail and the tab bar; 32 in empty states. Icon bubbles: 32 in rows, 40 for a supply's picture. Avatars: 32 in rows, 40 in bars, 64/80 on You. Nothing in between. The rules are the "Sizes" block at the end of `globals.css`.
+**When to use which.** An action: a `Button`. Up to about six options that all fit: choice chips. More, or options that don't need to be seen at once: a `Select`. Two or three views: the segmented control. A yes/no setting: `Switch`. An agreement: `Checkbox`. A status: a `Badge`. Never a button styled as a choice, a chip used as an action, a tag that can be pressed, or a raw `<button>`/`<input>` in a page.
 
-**When to use which.** Up to about six options that all fit: choice chips. More, or options that don't need to be seen at once: a dropdown. A yes/no setting: `Switch`. An agreement: `Checkbox`. An action: a button. Never a button styled as a choice or a chip used as an action.
+**Icons in controls.** Any button may have an icon before its words (`data-icon="inline-start"`), `ghost` included; an arrow or chevron after them (`data-icon="inline-end"`) says it goes somewhere or opens something. **`link` never has an icon**: it's words in a sentence. Icon-only buttons are `icon` / `icon-sm` with an `aria-label`. Icons are 16px in every control; don't size them.
 
-**Sort and filters, quietly.** Beside the shop's products they lie free on the page with nothing written above them: no "Sort by", "Filter by", "Sort and filter" or result count. Sort comes first, marked by its sort icon; each filter dropdown names itself. There they have no fill and no shadow, only a clearly visible 1px stroke all the way round (the mat's tone, darker than the page), so each one reads as a field and the products still lead; they take the field's hover fill under the pointer.
+**Sizes, the whole scale.** Heights: 44 (the one main action; the least anything is tapped at on a phone), 40 (every other button, field, dropdown, chip and segmented control), 32 (small buttons, small dropdowns, filter tags; 40 on touch), 28 (switches), 24 (tags), 20 (checkboxes, radios, slider handles). Tiles 72. Nothing in between: there is no `xs`, no `icon-lg`, no `secondary` button.
 
-**Containers name themselves with a title.** Every `Panel`, `ProductGrid`, `SettingsSection` and `FormPanel` has its name in `title-md`, never a small grey label. No count beside it ("Your patterns 3"): only Explore and the Shop show how many, on **Show all**. Progress ("5 / 24") and a stat ("3 steps" this week) are not counts. Rows in a panel are not boxes: nothing filled, a hairline between (`.panel-row`), the hover grey when they can be pressed. Label–value lists (`DetailList`, the stats on Home) are the same quiet rows.
+**Sort and filters, quietly.** Beside the shop's products they lie free on the page with nothing written above them: no "Sort by", "Filter by" or result count. Sort comes first, marked by its sort icon; each filter dropdown names itself.
 
-**States, the same for every control:**
-- **Every control but the primary is a see-through ink fill, never a line round it** (outline and secondary buttons, category bubbles, choice chips, filter tags, item tiles; the `--ink-*` tokens at the end of `globals.css`). One tone, deeper with each state, so a control reads the same on the page, on white, on grey and on glass, in light and dark (the ink is bone in dark mode). **Rest:** 5%. No lift, no stroke. Fields (inputs, dropdowns) keep their white with a stroke.
-- **Hover:** 9%. **Pressed:** 13%. Pressing never moves a control. A ghost button has no fill at rest, then the same hover and pressed. The ink primary turns a touch lighter on hover.
-- **Chosen** (pressed, selected, current, an active filter): **14% and medium text** (18% under the pointer); item tiles add a small ink check. **Disabled:** the rest tone with grey text. **Only the primary button is solid ink.** The rail's and tab bar's current page, the segmented control's thumb and the current guide step keep their white with a 1px ink line: they're navigation, not buttons.
-- **Button groups** (the segmented control): hovering a word you haven't chosen fills only that word's pill with the stroke's grey, never the whole group.
-- **Typing or open** (fields): white, a 1px ink edge and a soft halo. **Problem:** a 1px red edge and text under the field. **Read-only:** the same field with muted text and a button beside it ("Change").
-- **Tags** never take these states: the 5% ink fill everywhere, no stroke, no lift, no hover.
+**Containers name themselves with a title.** Every `Panel`, `ProductGrid`, `SettingsSection` and `FormPanel` has its name in `title-md`. Rows in a panel are not boxes: nothing filled, a hairline between (`.panel-row`), the film when they can be pressed.
+
+**States, the same for every control** (the tokens are `--film-*`, `--control`, `--input`, `--ring`):
+- **Rest:** white (`bg-control`) with one 1px stroke (`border-input`). Only the one main action is filled ink. Ghost and rows have no fill. **No shadow behind any control or popup**: they're told apart by their stroke.
+- **Hover:** a see-through film over the control's own colour, never a grey fill: **black at 5%** on white and light things, **white at 12%** on the ink button. In dark mode it flips: white 5% on dark things, black 8% on the light main button. `hover:inset-shadow-film` (`-ink` on ink).
+- **Pressed:** the same film, twice as strong (10% / 20%; dark 10% / 16%). `active:inset-shadow-film-press`. **Nothing moves or changes size** on hover or press.
+- **Chosen** (a pressed toggle, a selected chip, the current page, an active filter, the current tab): **white with ink words and one 1px ink line** (`aria-pressed:border-foreground`). In a list (a dropdown, a menu, a picker) the chosen row keeps an **active background, the pressed film**, with medium words and a check.
+- **Focus** (keyboard): a 2px ink outline, 2px outside. **Typing or open** (fields, dropdowns): an ink edge and a soft halo (`ring-4 ring-foreground/8`). **Problem:** a red edge and the error under the field (`aria-invalid`). **Disabled:** 50%.
+- **Tags** never take these states: no hover, no film, no line.
 
 - Labels: 13px medium, 8px above the field. Every field has a visible label; placeholders are examples.
-- **Never text under a field or a setting.** What it means goes in an `InfoTip`: a small (i) right after the label (`LabelWithTip`, or `tip` on `SettingsRow`), shown on hover, focus or tap. Only an error sits under a field.
-- A dropdown is full width unless a row of controls needs a set size (`w-40`). Its open list is always exactly as wide as the field. Long options wrap. Lists scroll after about 8 rows.
-- Inside a list: 4px padding, 32px rows, a pill in the hover grey; the chosen row has a check and medium text.
-- The slider is a 2px ink track with small handles; it can always be typed into as well.
+- **Never text under a field or a setting.** What it means goes in an `InfoTip` after the label. Only an error sits under a field.
+- A dropdown is full width unless a row of controls needs a set size (`w-40`). Its open list is exactly as wide as the field and scrolls after about 8 rows.
 - Touch targets are at least 44×44px on phones.
+
+**Motion, matched to the control** (all on `--ease-out-soft`, off with reduced motion): films fade in 200ms. A button's end arrow nudges 2px on hover; + and × turn a quarter, a bin wiggles, a loader spins. A dropdown's chevron turns over when it opens; lists and popovers fade and grow in from 95%. Chosen rows' check pops in. A toggle's icon lifts 1px on hover; a heart fills when chosen. The tabs' marker glides to the chosen tab (500ms). A switch's thumb slides (300ms). A checkbox's tick draws itself in; a radio's dot grows from nothing. A slider's handle gets a halo under the pointer.
 
 ## 7. Layout
 
@@ -288,9 +295,9 @@ Five kinds of control. Each has one look and one size, and all share the same th
 | --- | --- |
 | A page title | `PageHeader` (optional `kicker`) |
 | The pattern studio's list | Your patterns as `GarmentCard`s in a `ProductGrid`, tagged Draft or Published; delete is on the pattern's own page |
-| Main / secondary / quiet action | `Button` (black, stitched) / `variant="outline"` (frosted pill) / `variant="ghost"` |
+| Main / secondary / quiet action | `Button` (filled ink) / `variant="outline"` (white with a stroke) / `variant="ghost"` (no fill) |
 | Delete or reset | `Button variant="destructive"` (outlined text) + `AlertDialog` that says what will be lost |
-| Icon-only action | `Button size="icon-lg"` + `aria-label` |
+| Icon-only action | `Button size="icon"` (40; `icon-sm` 32 in rows and cards) + `aria-label` |
 | Text input | `Field` > `FieldLabel` + `Input` |
 | Choose one of 6+ | `Select` |
 | A setting / an agreement | `Switch` / `Checkbox` |
@@ -318,7 +325,7 @@ Five kinds of control. Each has one look and one size, and all share the same th
 | A pattern's photos | `GarmentGallery`: one photo at a time, swipe or arrows on hover, dots for how many. One photo is just `GarmentImage`. Studio patterns keep up to 6 (`setPhotos()`), the first is the cover |
 | The picture for a supply or tool | `supplyIcon()`: from the shop's own icons (`components/shop/category-icons.ts`), the thing itself. Anything without a picture of its own gets `ItemIcon`, a box, never a shopping bag |
 | An icon in a round bubble | `.icon-bubble` (`size-7` to `size-10`): a soft fill, no outline. `StepDot` "upcoming" is the same |
-| A row you press in a panel or dialog | `PanelRow` with `href` or `onClick` (or `.press-row` + `data-control`): a soft fill at rest, the control states on hover. Never `hover:bg-background` |
+| A row you press in a panel or dialog | `PanelRow` with `href` or `onClick` (or `data-control` on anything new): nothing filled at rest, the control film on hover and press, the pressed film when chosen. Never `hover:bg-…` |
 | Text typed in place (studio) | `InlineText`, `InlineTextarea`, `InlinePick` (`.inline-field`): reads like the page, the field's hover and typing states |
 | A product in the store | `ShopCard` (`FabricCard` plus its choice of size or colour) in a `ProductGrid separate`. The photo stands on its own, square (`aspect-square`, lower than a pattern's 4:5) with the same shadow as the container; under it, after the gutter, one white container holds the name, one line with only what matters for that kind of thing (`shopDetails()`: fibre and width for fabric, brand and fibre for thread, what needles are for; at most two facts, never what the name already says), and the price with a round **+** to its right (a check once it's in the bag). Products sit apart with the gutter between them. A row that scrolls sideways fades out at an end where there's more (the products themselves turn see-through over a short eased 2.5rem from the row's edge, no overlay, and no fade at an end with nothing more), and has no Show all at its end: "Show all" is a ghost text button with an arrow beside the row's title |
 | A fabric for a pattern | `FabricCard` in a `ProductGrid` |
@@ -371,7 +378,7 @@ One easing everywhere: `[0.22, 1, 0.36, 1]` (`ease` in `patterns/reveal.tsx`, `-
 | --- | --- |
 | Atmosphere | `Atmosphere`: a cutting mat and tiny dots behind every screen. Nothing moves |
 | Sliding marker (tabs, navigation) | Built into `CategoryTabs`, `AppSidebar`, `AppTabBar` |
-| Hover | Buttons lift 1px and turn a bit lighter (`--control-hover`), never swap colour; `hover-zoom` on photos |
+| Hover | Controls take the see-through film (§6), never move or swap colour; `hover-zoom` on photos |
 
 No bounce. Reduced motion is respected everywhere (`MotionConfig reducedMotion="user"` plus the global CSS rule).
 

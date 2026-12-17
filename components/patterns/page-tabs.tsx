@@ -1,7 +1,5 @@
 'use client'
 
-import { useId } from 'react'
-import { motion } from 'motion/react'
 import { cn } from 'cn'
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -13,9 +11,9 @@ export interface PageTab<T extends string> {
 }
 
 /**
- * Parts of one page, one at a time (You: Details, Tools, Patterns). Words on the page over one 1px stroke with
- * round ends; the chosen word is ink and medium, the rest muted. A 1px ink line under the chosen word glides to the
- * next one on the navigation's spring. Arrow keys move between tabs. Not for filtering: that's CategoryTabs.
+ * Parts of one page, one at a time (You: Details, Tools, Patterns). Tabs, line variant: words on the page over one
+ * 1px stroke; the chosen word is ink, the rest muted, and a 1px ink line glides under the chosen one. Arrow keys move
+ * between tabs. Not for filtering: that's CategoryTabs.
  */
 export function PageTabs<T extends string>({
   tabs,
@@ -30,21 +28,12 @@ export function PageTabs<T extends string>({
   label: string
   className?: string
 }) {
-  const line = useId()
   return (
     <Tabs value={value} onValueChange={(v) => onValueChange(v as T)} className={cn('gap-(--grid-gutter)', className)}>
-      <TabsList variant="line" aria-label={label} className="page-tabs">
+      <TabsList variant="line" aria-label={label}>
         {tabs.map((t) => (
-          <TabsTrigger key={t.value} value={t.value} className="page-tab">
+          <TabsTrigger key={t.value} value={t.value}>
             {t.label}
-            {t.value === value && (
-              <motion.span
-                layoutId={line}
-                aria-hidden
-                className="page-tab-line"
-                transition={{ type: 'spring', bounce: 0.22, duration: 0.5 }}
-              />
-            )}
           </TabsTrigger>
         ))}
       </TabsList>

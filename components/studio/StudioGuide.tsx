@@ -339,10 +339,10 @@ export function StudioGuide({
                 </button>
                 {pieces.length > 1 && (
                   <span className="flex shrink-0 opacity-0 transition-opacity group-hover/piece:opacity-100 group-focus-within/piece:opacity-100 pointer-coarse:opacity-100">
-                    <Button variant="ghost" size="icon-xs" aria-label={`Move ${p.name} up`} disabled={i === 0} onClick={() => movePiece(i, -1)}>
+                    <Button variant="ghost" size="icon-sm" aria-label={`Move ${p.name} up`} disabled={i === 0} onClick={() => movePiece(i, -1)}>
                       <IconArrowUp />
                     </Button>
-                    <Button variant="ghost" size="icon-xs" aria-label={`Move ${p.name} down`} disabled={i === pieces.length - 1} onClick={() => movePiece(i, 1)}>
+                    <Button variant="ghost" size="icon-sm" aria-label={`Move ${p.name} down`} disabled={i === pieces.length - 1} onClick={() => movePiece(i, 1)}>
                       <IconArrowDown />
                     </Button>
                   </span>
@@ -556,14 +556,14 @@ export function StudioGuide({
             <StageProgress journeys={journeys} completedUntil={0} total={steps.length} />
           </div>
           <div className="flex items-center gap-2">
-            <Button variant="outline" size="icon-lg" onClick={() => setSelected(Math.max(0, current - 1))} disabled={current <= 0} aria-label="Previous step">
+            <Button variant="outline" size="icon" onClick={() => setSelected(Math.max(0, current - 1))} disabled={current <= 0} aria-label="Previous step">
               <IconChevronLeft />
             </Button>
             <Button size="lg" className="flex-1" onClick={() => addStep(current + 1, step.group)}>
               <IconPlus data-icon="inline-start" />
               Add step
             </Button>
-            <Button variant="outline" size="icon-lg" onClick={() => setSelected(Math.min(steps.length - 1, current + 1))} disabled={current >= steps.length - 1} aria-label="Next step">
+            <Button variant="outline" size="icon" onClick={() => setSelected(Math.min(steps.length - 1, current + 1))} disabled={current >= steps.length - 1} aria-label="Next step">
               <IconChevronRight />
             </Button>
           </div>

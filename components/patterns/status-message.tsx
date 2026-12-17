@@ -3,12 +3,14 @@
 import {
   IconAlertCircleFilled,
   IconCircleCheckFilled,
-  IconCircleX,
+  IconX,
   IconCircleXFilled,
   IconInfoCircleFilled,
   type Icon,
 } from "@tabler/icons-react"
 import { cn } from "cn"
+
+import { Button } from "@/components/ui/button"
 
 type Status = "success" | "error" | "warning" | "info" | "neutral"
 
@@ -61,14 +63,9 @@ function StatusMessage({
       </div>
       {action && <div className="shrink-0 self-center">{action}</div>}
       {onDismiss && (
-        <button
-          type="button"
-          onClick={onDismiss}
-          aria-label="Dismiss"
-          className="status-dismiss -my-1 -mr-1 flex size-8 shrink-0 items-center justify-center self-center rounded-(--radius) outline-none transition-colors"
-        >
-          <IconCircleX className="size-5" stroke={1.5} />
-        </button>
+        <Button variant="ghost" size="icon-sm" onClick={onDismiss} aria-label="Dismiss" className="-my-1 -mr-1 self-center">
+          <IconX />
+        </Button>
       )}
     </div>
   )

@@ -89,7 +89,7 @@ export function BackButton({ to, className }: { to?: string; className?: string 
   return (
     <Button
       variant="outline"
-      size="icon-lg"
+      size="icon"
       aria-label="Back"
       className={className}
       onClick={() => (to ? router.push(to) : router.back())}

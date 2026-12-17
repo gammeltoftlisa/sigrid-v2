@@ -130,7 +130,7 @@ export function GetWizardBar({
   return (
     <section aria-label="Getting what you need" className={cn('get-bar glass-panel', className)}>
       <div className="get-bar-row">
-        <Button variant="outline" size="icon-lg" nativeButton={false} render={<Link href={backTo.href} />} aria-label={backTo.label}>
+        <Button variant="outline" size="icon" nativeButton={false} render={<Link href={backTo.href} />} aria-label={backTo.label}>
           <IconChevronLeft />
         </Button>
         <div className="flex min-w-0 flex-1 flex-col gap-1">

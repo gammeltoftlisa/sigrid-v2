@@ -4,6 +4,7 @@ import { useId } from 'react'
 import { IconCheck } from '@tabler/icons-react'
 
 import { Input } from '@/components/ui/input'
+import { Toggle } from '@/components/ui/toggle'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { SECTION_ICONS, SECTION_PRESETS, type SectionIconKey } from './section-icons'
 
@@ -52,9 +53,8 @@ export function SectionPicker({
                       onChange({ title: p.title, icon: p.icon })
                       onOpenChange(false)
                     }}
-                    data-control
                     aria-pressed={chosen}
-                    className="flex w-full items-center gap-2 rounded-(--control-radius) border border-transparent px-1.5 py-1.5 text-left text-sm transition-colors"
+                    className="menu-option flex w-full items-center gap-2 px-1.5 py-1.5 text-left text-sm"
                   >
                     <span className="icon-bubble size-8">
                       <P size={15} aria-hidden />
@@ -78,18 +78,18 @@ export function SectionPicker({
               const { Icon, label } = SECTION_ICONS[key]
               const on = key === icon
               return (
-                <button
+                <Toggle
                   key={key}
-                  type="button"
+                  variant="outline"
+                  size="sm"
                   aria-label={label}
-                  aria-pressed={on}
                   title={label}
-                  onClick={() => onChange({ icon: key })}
-                  data-control
-                  className="flex aspect-square items-center justify-center rounded-(--control-radius) border border-(--stroke) bg-(--app-panel) text-foreground transition-colors"
+                  pressed={on}
+                  onPressedChange={() => onChange({ icon: key })}
+                  className="aspect-square w-full px-0"
                 >
-                  <Icon size={16} aria-hidden />
-                </button>
+                  <Icon aria-hidden />
+                </Toggle>
               )
             })}
           </div>

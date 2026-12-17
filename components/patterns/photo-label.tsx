@@ -1,6 +1,6 @@
-import { cn } from 'cn'
+import { Badge } from '@/components/ui/badge'
 
-/** A small glass pill over a photo: a condition tag, "In progress", a photo credit. Position it with absolute classes. */
+/** A tag over a photo: a condition, "In progress", a photo credit. A white Badge; position it with absolute classes. */
 export function PhotoLabel({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <span className={cn('glass-chip eyebrow rounded-full px-2.5 py-1', className)}>{children}</span>
+  return <Badge className={className}>{children}</Badge>
 }

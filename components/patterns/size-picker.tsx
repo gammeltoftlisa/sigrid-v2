@@ -7,8 +7,8 @@ import { euSizes } from '@/lib/sizes'
 import type { StandardSize } from '@/lib/types'
 
 /**
- * Pick one letter size (EU number alongside). `current` marks the size a project
- * is already in, so it stays recognisable while choosing another.
+ * Pick one letter size: a ToggleGroup of outline toggles, one line each (the letter, then the EU number in grey).
+ * `current` marks the size a project is already in with a small dot, so it stays recognisable while choosing another.
  */
 export function SizePicker({
   sizes,
@@ -45,16 +45,12 @@ export function SizePicker({
         <ToggleGroupItem
           key={s}
           value={s}
-          data-shape="tile"
-          data-size-picker
           aria-label={`Size ${names?.[s] ?? s}, ${details?.[s] ?? `EU ${euSizes[s]}`}${current === s ? ', current size' : ''}`}
-          className="h-12 w-full flex-col gap-0 rounded-(--control-radius)"
+          className="w-full min-w-0 gap-1.5 px-2"
         >
-          <span className="font-medium">{names?.[s] ?? s}</span>
-          <span className="text-xs font-normal opacity-70 tabular-nums">
-            {details?.[s] ?? `EU ${euSizes[s]}`}
-            {current === s && ' · now'}
-          </span>
+          <span>{names?.[s] ?? s}</span>
+          <span className="truncate text-xs text-muted-foreground tabular-nums">{details?.[s] ?? euSizes[s]}</span>
+          {current === s && <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-foreground" />}
         </ToggleGroupItem>
       ))}
     </ToggleGroup>

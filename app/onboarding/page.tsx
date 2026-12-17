@@ -98,7 +98,7 @@ function Onboarding() {
       <div className="col-center flex flex-col">
       <div className="flex h-12 items-center justify-between">
         {step > 0 ? (
-          <Button variant="ghost" size="icon-lg" aria-label="Back" className="-ml-2" onClick={back}>
+          <Button variant="ghost" size="icon" aria-label="Back" className="-ml-2" onClick={back}>
             <IconArrowLeft />
           </Button>
         ) : (

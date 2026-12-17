@@ -75,14 +75,14 @@ export function CategoryRow({ label, products, children }: { label: string; prod
       </div>
       {more.left && (
         <div className={cn('absolute inset-y-0 left-0 z-10 flex items-center pointer-coarse:hidden', products && 'pl-2')}>
-          <Button variant="outline" size="icon-lg" aria-label={`Scroll ${where} left`} className="category-arrow rounded-full" onClick={() => go(-1)}>
+          <Button variant="outline" size="icon" aria-label={`Scroll ${where} left`} className="category-arrow" onClick={() => go(-1)}>
             <IconChevronLeft />
           </Button>
         </div>
       )}
       {more.right && (
         <div className={cn('absolute inset-y-0 right-0 z-10 flex items-center pointer-coarse:hidden', products && 'pr-2')}>
-          <Button variant="outline" size="icon-lg" aria-label={`Scroll ${where} right`} className="category-arrow rounded-full" onClick={() => go(1)}>
+          <Button variant="outline" size="icon" aria-label={`Scroll ${where} right`} className="category-arrow" onClick={() => go(1)}>
             <IconChevronRight />
           </Button>
         </div>

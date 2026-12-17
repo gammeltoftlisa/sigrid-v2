@@ -9,7 +9,7 @@ const level: Record<Difficulty, number> = { Beginner: 1, Intermediate: 2, Advanc
  */
 export function DifficultyBadge({ difficulty, className }: { difficulty: Difficulty; className?: string }) {
   return (
-    <Badge variant="outline" className={className}>
+    <Badge variant="secondary" className={className}>
       <span aria-hidden className="flex items-end gap-px">
         {[1, 2, 3].map((n) => (
           <span

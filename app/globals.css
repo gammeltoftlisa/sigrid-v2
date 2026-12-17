@@ -118,7 +118,6 @@
   /* Fills for the main button, lines and the italic headline word */
   /* Every main button (CTA) is black with light text; in dark mode it turns light, or it would vanish */
   --cta-fill: linear-gradient(#1C2026, #1C2026);
-  --cta-hover: linear-gradient(#3C4046, #3C4046);
   --cta-ink: #FFFFFF;
   --ink-fill: linear-gradient(rgb(var(--tri-primary)), rgb(var(--tri-primary)));  /* the italic headline word */
   --atmo-opacity: 1;
@@ -266,7 +265,6 @@
   --tri-primary: 241 243 240;      /* on dark the ink would vanish: the login's light ink instead */
   --primary-foreground: #0F1110;
   --cta-fill: linear-gradient(#F1F3F0, #F1F3F0);
-  --cta-hover: linear-gradient(#FFFFFF, #FFFFFF);
   --cta-ink: #0F1110;
   color-scheme: dark;
 
@@ -362,7 +360,7 @@
   padding-right: 0.08em; /* the italic overhang would be clipped by the text fill */
 }
 @media (forced-colors: active) { .display-italic { -webkit-text-fill-color: currentColor; background: none; } }
-:root :is(.eyebrow, .kicker, [data-slot="badge"], [data-slot="select-label"], .todo-mark) {
+:root :is(.eyebrow, .kicker, .todo-mark) {
   font-family: var(--font-mono);
   font-size: 0.6875rem;
   line-height: 1rem;
@@ -414,88 +412,18 @@
 .cutting-mat-major { stroke-width: 1.3; }
 
 /* Controls: pill buttons, soft fields */
-:root [data-slot="toggle-group-item"] { border-radius: var(--control-radius); }
-:root :is([data-slot="input-group"], [data-slot="select-trigger"], input:not([type="checkbox"], [type="radio"]), textarea) {
-  border-radius: var(--field-radius);
-}
-:root .group\/button { border-radius: 999px; }
-:root .group\/button:is(.size-6, .size-7, .size-8, .size-9, [class*="size-icon"]) { border-radius: 999px; }
-:root [data-slot="badge"] { border-radius: 999px; }
-:root .group\/button:not(:is(.size-6, .size-7, .size-8, .size-9)) {
-  font-size: var(--text-sm);
-  font-weight: 500;
-}
-:root .group\/button.h-9 { height: 2.75rem; padding-inline: 1.5rem; }
-:root .group\/button.h-8 { height: 2.5rem; padding-inline: 1.125rem; }
-:root .group\/button.h-7 { font-size: var(--text-xs); height: 2rem; padding-inline: 0.875rem; }
-@media (pointer: coarse) { :root .group\/button.h-7 { height: 2.5rem; } }
-:root .group\/button { transition: background-color .3s ease, border-color .3s ease, color .3s ease, transform .25s var(--ease-out-soft), box-shadow .3s ease; }
-:root .group\/button:hover:not(:disabled) { transform: translateY(-1px); }
 /* Pressing never moves a button: it keeps its hover position, so nothing jumps under the finger (and a button placed
    with translate, like the gallery's arrows, stays put) */
-:root .group\/button:active:not(:disabled) { transform: translateY(-1px); }
 
 /* Primary: solid black (light in dark mode) */
-:root .group\/button[data-variant="default"] {
-  background: var(--cta-fill);
-  color: var(--cta-ink);
-  border: 1px dashed var(--stitch-cta, color-mix(in srgb, var(--cta-ink) 50%, transparent));
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28);
-}
-:root .group\/button[data-variant="default"]:hover:not(:disabled) {
-  background: var(--cta-hover);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.32);
-}
-:root .group\/button[data-variant="default"]:disabled {
-  opacity: 1;
-  background: var(--app-hover);
-  border-color: var(--app-border);
-  color: var(--app-text-faint);
-  box-shadow: none;
-}
 /* Ghost: a frosted tile that lifts in on hover, not a colour swap */
-:root .group\/button[data-variant="ghost"]:hover:not(:disabled) {
-  box-shadow: inset 0 1px 0 var(--sheen);
-}
 /* Destructive: quiet outlined text, never a coloured block */
-:root .group\/button.bg-destructive\/10 {
-  background: transparent;
-  border: 1px dashed color-mix(in oklch, var(--destructive) 40%, transparent);
-  color: var(--destructive);
-}
-:root .group\/button.bg-destructive\/10:hover { background: color-mix(in oklch, var(--destructive) 8%, transparent); }
 
 /* ─── Form fields: frosted at rest, whiter on hover, solid white with a crisp ink edge in use ─────
    No ring around a field: the edge and the fill say it's active. data-preview shows a state in Storybook. */
 :root { --field-focus-ring: rgb(var(--tri-primary) / 0.18); }
-:root :is([data-slot="input"], [data-slot="select-trigger"], [data-slot="input-group"], [data-slot="textarea"]) {
-  background-color: var(--glass-fill);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
-  border: var(--stitch-border) !important;
-  box-shadow: inset 0 1px 0 var(--sheen);
-  transition: background-color 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
-}
-:root :is([data-slot="input"], [data-slot="select-trigger"], [data-slot="input-group"], [data-slot="textarea"]):is(:hover, [data-preview="hover"]):not(:disabled, [data-disabled], :has(:disabled), :focus-visible, :focus-within, [data-popup-open], [aria-invalid="true"], :has([aria-invalid="true"])) {
-  background-color: var(--glass-hover) !important;
-  border-color: var(--app-border-strong) !important;
-}
-:root :is([data-slot="input"], [data-slot="textarea"]):is(:focus-visible, [data-preview="focus"]),
-:root [data-slot="select-trigger"]:is(:focus-visible, [data-popup-open], [data-preview="focus"]),
-:root [data-slot="input-group"]:is(:focus-within, [data-preview="focus"]) {
-  background-color: var(--app-elev) !important;
-  border: 1px solid rgb(var(--tri-primary)) !important;
-  box-shadow: none !important;
-  outline: none !important;
-}
 /* Something's wrong: a clear edge, whatever state it's in */
-:root :is([data-slot="input"], [data-slot="select-trigger"], [data-slot="input-group"], [data-slot="textarea"])[aria-invalid="true"],
-:root [data-slot="input-group"]:has([aria-invalid="true"]) {
-  border: 1px solid var(--destructive) !important;
-  box-shadow: none !important;
-}
 /* Long notes: the box grows with the text, so no drag handle in the rounded corner */
-:root [data-slot="textarea"] { min-height: 5rem; padding: 0.625rem 0.875rem; resize: none; scrollbar-width: thin; }
 /* The browser's clear button in a search field, drawn as our own icon */
 :root input[type="search"]::-webkit-search-cancel-button {
   -webkit-appearance: none; appearance: none;
@@ -506,24 +434,13 @@
 }
 /* Saved logins and addresses: keep our look, not the browser's blue or yellow box */
 :root input:-webkit-autofill { -webkit-text-fill-color: var(--foreground); transition: background-color 99999s ease-out !important; }
-:root [data-slot="input-group"] [data-slot="input-group-control"]:focus-visible { box-shadow: none !important; }
-:root [data-slot="input-group"] [data-slot="input-group-addon"] { color: var(--muted-foreground); }
-:root :is([data-slot="input"], [data-slot="input-group-control"], [data-slot="textarea"])::placeholder { color: var(--muted-foreground); }
 :root [data-slot="field"] { gap: 0.5rem; }
 :root [data-slot="field-label"] { font-size: 0.8125rem; line-height: 1.125rem; font-weight: 500; }
 :root [data-slot="field-group"] { gap: 1.25rem; }
 
 /* Slider: a fine ink track, small glass handles */
-:root [data-slot="slider-range"] { background: rgb(var(--tri-primary)); }
-:root [data-slot="slider-thumb"] { background: var(--app-elev); box-shadow: inset 0 1px 0 var(--sheen), inset 0 0 0 1px var(--app-border-strong); transition: box-shadow 0.15s ease; }
 
 /* Badges become plain mono caps (status badges keep their colour, see below) */
-:root [data-slot="badge"]:not([data-status]) {
-  border: 0;
-  background: transparent;
-  padding-inline: 0;
-  color: var(--muted-foreground);
-}
 
 /* ─── Status ─────────────────────────────────────────────────────────────────────
    One recipe for badges, messages and toasts: a tint of the bright accent,
@@ -533,21 +450,6 @@
 [data-status="warning"] { --status: var(--warning); --status-solid: var(--warning-solid); }
 [data-status="info"] { --status: var(--info); --status-solid: var(--info-solid); }
 [data-status="neutral"] { --status: var(--muted-foreground); --status-solid: color-mix(in oklch, var(--muted-foreground) 55%, var(--background)); }
-
-:root [data-slot="badge"][data-status] { border: 0; padding-inline: 0.625rem; }
-:root [data-slot="badge"][data-status]:not([data-status="neutral"]) {
-  color: var(--status);
-  background: color-mix(in oklch, var(--status-solid) 18%, var(--status-base));
-}
-:root [data-slot="badge"][data-status]:not([data-status="neutral"]):not(:has(svg))::before {
-  content: "";
-  width: 0.375rem;
-  height: 0.375rem;
-  border-radius: 9999px;
-  background: var(--status-solid);
-  margin-right: 0.25rem;
-  box-shadow: 0 0 0 3px color-mix(in oklch, var(--status-solid) 22%, transparent);
-}
 
 .status-message {
   background: color-mix(in oklch, var(--status-solid) 16%, var(--status-base));
@@ -566,35 +468,8 @@
 [data-sonner-toast][data-type="info"] [data-icon] { color: var(--info-solid); }
 
 /* Filter chips become text tabs with a ink underline */
-:root [data-slot="toggle-group-item"]:not([data-shape="tile"]) {
-  height: 2.25rem;
-  padding-inline: 0;
-  margin-right: 1.5rem;
-  border: 0;
-  border-bottom: 1px solid transparent;
-  border-radius: 0;
-  background: transparent !important;
-  color: var(--muted-foreground) !important;
-  font-size: var(--text-sm);
-  font-weight: 500;
-}
-:root [data-slot="toggle-group-item"]:not([data-shape="tile"]):last-child { margin-right: 0; }
-:root [data-slot="toggle-group-item"]:not([data-shape="tile"])[data-pressed] {
-  color: var(--foreground) !important;
-  border-bottom-color: rgb(var(--tri-primary));
-}
 /* Size tiles: frosted, ink when chosen */
-:root [data-slot="toggle-group-item"][data-shape="tile"] { border-radius: var(--control-radius); border: 1px solid transparent; }
-:root [data-slot="tabs-trigger"]:not([data-active]) { color: var(--muted-foreground); }
 /* PageTabs: words on the page over one 1px stroke; the chosen word is ink with a 1px ink line under it that glides (motion) */
-:root .page-tabs[data-slot="tabs-list"] { position: relative; display: flex; width: 100%; height: auto; justify-content: flex-start; gap: 1.5rem; padding: 0; border-radius: 0; background: transparent; }
-:root .page-tabs[data-slot="tabs-list"]::before { content: ""; position: absolute; inset-inline: 0; bottom: 0; height: 1px; border-radius: 9999px; background: var(--stroke); }
-:root .page-tabs [data-slot="tabs-trigger"].page-tab { position: relative; flex: none; height: 2.5rem; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; font-size: var(--text-sm); font-weight: 400; color: var(--muted-foreground); transition: color 0.2s var(--ease-out-soft); }
-:root .page-tabs [data-slot="tabs-trigger"].page-tab:hover { color: var(--foreground); }
-:root .page-tabs [data-slot="tabs-trigger"].page-tab[data-active] { font-weight: 500; color: var(--foreground); }
-:root .page-tabs [data-slot="tabs-trigger"].page-tab::after { display: none; }
-:root .page-tabs [data-slot="tabs-trigger"].page-tab:focus-visible { border-radius: 0.25rem; }
-:root .page-tab-line { position: absolute; inset-inline: 0; bottom: 0; z-index: 1; height: 1px; border-radius: 9999px; background: var(--foreground); }
 
 /* Product tiles: no box of their own. They sit in a ProductGrid, with a stroke between them */
 :root [data-slot="card"][data-variant="product"] {
@@ -629,12 +504,13 @@
   color: var(--muted-foreground);
   transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
-:root [data-slot="breadcrumb-link"]:hover { color: var(--foreground); background-color: var(--hover-in); box-shadow: inset 0 1px 0 var(--sheen); }
-:root [data-slot="breadcrumb-link"]:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--field-focus-ring); color: var(--foreground); }
+:root [data-slot="breadcrumb-link"]:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; color: var(--foreground); }
+/* One line, always: on a phone the trail scrolls sideways instead of wrapping */
+:root [data-slot="breadcrumb-list"] { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+:root :is([data-slot="breadcrumb-link"], [data-slot="breadcrumb-page"]) { white-space: nowrap; }
 :root [data-slot="breadcrumb-page"] { color: var(--foreground); font-weight: 500; padding-inline: 0.375rem; }
 :root [data-slot="breadcrumb-separator"] { color: var(--app-text-faint); }
 :root [data-slot="breadcrumb-separator"] > svg { width: 0.875rem; height: 0.875rem; stroke-width: 2; }
-:root .top-bar > .group\/button[aria-label="Back"] { width: 2.5rem; height: 2.5rem; margin-left: 0; margin-right: 0.25rem; }
 
 /* ─── Liquid glass: the material ─────────────────────────────────────────────────
    Glass = a neutral see-through tint + a soft blur + a specular top edge, over the
@@ -650,18 +526,11 @@ html { background: var(--app-bg); }
    `clip` rather than `hidden`, so sticky side panels keep working. */
 html, body { overflow-x: clip; }
 body { background: transparent !important; isolation: isolate; }
-:root *, :root *::before, :root *::after { border-color: var(--app-border); }
 
 /* Every glass surface is this one material: the same fill, blur, edge and lift, from the tokens above.
    Panels, cards, bars, sheets, dialogs, the guide sheet, Clerk's cards, menus, dropdowns, selects,
    popovers, toasts, tooltips and chips on photos all list here, and none sets its own. */
-.glass-surface, .glass-panel, .glass-control,
-:root [data-slot="card"]:not([data-variant="product"]),
-.glass, .glass-bar, .glass-surface-soft, .done-dialog,
-:root [data-slot="sheet-content"], :root [data-slot="dialog-content"], :root [data-slot="alert-dialog-content"], :root [data-slot="drawer-content"],
-:root .cl-userProfile-root .cl-cardBox,
-.glass-chip, .glass-menu,
-:root :is([data-slot="tooltip-content"], [data-slot="select-content"], [data-slot="popover-content"], [data-slot="dropdown-menu-content"], [data-sonner-toast]) {
+.glass-surface, .glass-panel, :root [data-slot="card"]:not([data-variant="product"]), .glass, .glass-bar, .glass-surface-soft, .done-dialog, :root [data-slot="sheet-content"], :root [data-slot="dialog-content"], :root [data-slot="alert-dialog-content"], :root [data-slot="drawer-content"], :root .cl-userProfile-root .cl-cardBox, .glass-chip, .glass-menu, :root :is( [data-sonner-toast]) {
   background-color: var(--glass-fill) !important;
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
@@ -671,10 +540,9 @@ body { background: transparent !important; isolation: isolate; }
 }
 
 /* Menus and toasts: the same glass; Tailwind's own text colour on them yields to the glass's */
-:root :is(.glass-menu, [data-slot="select-content"], [data-slot="popover-content"], [data-slot="dropdown-menu-content"], [data-slot="tooltip-content"], [data-sonner-toast]) {
+:root :is(.glass-menu, [data-sonner-toast]) {
   color: var(--foreground) !important;
 }
-:root [data-slot="tooltip-content"] :is(svg[class*="fill-foreground"], [class*="bg-foreground"]) { display: none; }
 /* Behind a modal: the page washed light and heavily blurred, so nothing on it can be read and the modal's
    glass lands near white. A dark backdrop turns the glass gray, so the wash is the page's own colour. */
 :root :is([data-slot="sheet-overlay"], [data-slot="dialog-overlay"], [data-slot="alert-dialog-overlay"], [data-slot="drawer-overlay"]), :root .guide-overlay, :root .cl-modalBackdrop {
@@ -684,77 +552,46 @@ body { background: transparent !important; isolation: isolate; }
 }
 
 /* Outline and secondary buttons: a frosted glass pill */
-:root .group\/button:is([data-variant="outline"], [data-variant="secondary"]) {
-  background-color: var(--glass-fill) !important;
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
-  border: var(--stitch-border) !important;
-  color: var(--foreground);
-  box-shadow: var(--glass-edge);
-}
 
 
 /* Buttons in a product container: there's nothing behind them to blur */
-:root .product-grid .group\/button:is([data-variant="outline"], [data-variant="secondary"]) {
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
 
 /* Inside glass: tiles, rows, fields and buttons become .glass-inset (no backdrop-filter) */
 .glass-inset,
-:is(.glass, .glass-bar, .glass-surface, .glass-surface-soft, .glass-panel, .glass-control, [data-slot="sheet-content"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="card"]:not([data-variant="product"])) :is(
-  .glass-panel, .glass-control, [data-slot="card"]:not([data-variant="product"]), [data-slot="alert"], [data-slot="inset"],
-  .group\/button:is([data-variant="outline"], [data-variant="secondary"]),
-  [data-slot="input"], [data-slot="select-trigger"], [data-slot="input-group"], [data-slot="textarea"],
-  [data-slot="toggle-group-item"][data-shape="tile"]:not([data-pressed])
-) {
+:is(.glass, .glass-bar, .glass-surface, .glass-surface-soft, .glass-panel, [data-slot="sheet-content"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="card"]:not([data-variant="product"])) :is(
+  .glass-panel, [data-slot="card"]:not([data-variant="product"]), [data-slot="alert"], [data-slot="inset"]) {
   background-color: var(--glass-inset) !important;
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
   box-shadow: none;
 }
 /* Blocks inside glass have no glass of their own: a soft fill keeps rows and tiles readable, no line */
-:is(.glass, .glass-bar, .glass-surface, .glass-surface-soft, .glass-panel, .glass-control, .done-dialog, [data-slot="sheet-content"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="drawer-content"], [data-slot="card"]:not([data-variant="product"])) :is(.bg-card, [data-slot="toggle-group-item"][data-shape="tile"]:not([data-pressed])) { background-color: var(--soft-fill) !important; }
+:is(.glass, .glass-bar, .glass-surface, .glass-surface-soft, .glass-panel, .done-dialog, [data-slot="sheet-content"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="drawer-content"], [data-slot="card"]:not([data-variant="product"])) :is(.bg-card) { background-color: var(--soft-fill) !important; }
 /* Dialog footers are part of the same glass, with no tint of their own */
 :root :is([data-slot="dialog-footer"], [data-slot="alert-dialog-footer"]) { background: transparent; }
 /* Rows in a panel: chosen and hovered rows are a lift of the same glass, never a solid block */
-:root [data-state].bg-background, :root a[data-state]:hover { background-color: var(--glass-hover) !important; }
 /* A row being dragged floats over other rows: it has to be solid */
 :root .bg-card.z-20 { background-color: var(--app-elev) !important; }
 /* Cards and rows sitting directly on the page (bg-card) are the same glass; inside glass they stay insets */
-:root .bg-card:not([data-variant="product"]):not(:is(.product-grid, .glass, .glass-bar, .glass-surface, .glass-surface-soft, .glass-panel, .glass-control, .done-dialog, .bg-card, [data-slot="sheet-content"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="drawer-content"], [data-slot="card"]:not([data-variant="product"])) *) {
+:root .bg-card:not([data-variant="product"]):not(:is(.product-grid, .glass, .glass-bar, .glass-surface, .glass-surface-soft, .glass-panel, .done-dialog, .bg-card, [data-slot="sheet-content"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="drawer-content"], [data-slot="card"]:not([data-variant="product"])) *) {
   background-color: var(--glass-fill);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
-}
-:is(.glass, .glass-bar, .glass-surface, .glass-panel, [data-slot="sheet-content"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="card"]:not([data-variant="product"])) .group\/button:is([data-variant="outline"], [data-variant="secondary"]):hover:not(:disabled),
-.glass-inset-hover:hover {
-  box-shadow: inset 0 1px 0 var(--sheen);
 }
 :is(.glass, .glass-surface, .glass-panel) [class*="bg-muted"][class*="rounded-full"]:not([data-slot="avatar-fallback"]) { background-color: var(--soft-fill); }
 :root :is([data-slot="inset"], .bg-card) [data-slot="progress-track"] { background-color: var(--app-border-strong) !important; }
 
 /* On the plain page: tiles and fields are frosted fills */
-:root [data-slot="toggle-group-item"][data-shape="tile"]:not([data-pressed]) { background-color: var(--control-rest); }
 
 /* States */
-:root [data-slot="switch"]:not([data-checked]) { background-color: var(--app-border-strong); }
-:root [data-slot="switch"][data-checked] { background-color: rgb(var(--tri-primary)); }
-:root [data-slot="checkbox"][data-checked], :root [data-slot="radio-group-item"][data-checked] { background-color: rgb(var(--tri-primary)); border-color: rgb(var(--tri-primary)) !important; color: var(--primary-foreground); }
 
 /* Reduced transparency: glass turns solid */
 @media (prefers-reduced-transparency: reduce) {
-  .glass, .glass-bar, .glass-surface, .glass-surface-soft, .glass-panel, .glass-control, .glass-chip, .glass-menu, .done-dialog,
-  :root .cl-userProfile-root .cl-cardBox,
-  :root :is([data-slot="select-content"], [data-slot="popover-content"], [data-slot="dropdown-menu-content"], [data-slot="tooltip-content"], [data-slot="sheet-content"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"]),
-  :root :is([data-slot="card"]:not([data-variant="product"]), [data-slot="alert"], [data-slot="empty"].border),
-  :root .group\/button:is([data-variant="outline"], [data-variant="secondary"], [data-variant="default"]),
-  :root [data-sonner-toast] {
+  .glass, .glass-bar, .glass-surface, .glass-surface-soft, .glass-panel, .glass-chip, .glass-menu, .done-dialog, :root .cl-userProfile-root .cl-cardBox, :root :is( [data-slot="sheet-content"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"]), :root :is([data-slot="card"]:not([data-variant="product"]), [data-slot="alert"], [data-slot="empty"].border), :root [data-sonner-toast] {
     background-color: var(--app-panel) !important;
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }
-  :root .group\/button[data-variant="default"] { background-color: rgb(var(--tri-primary)) !important; }
   .atmosphere { display: none; }
 }
 
@@ -764,8 +601,7 @@ body { background: transparent !important; isolation: isolate; }
 .rail-link { transition: background-color .2s ease, color .2s ease, outline-color .2s ease, transform .2s var(--ease-out-soft); }
 .rail-link > svg { transition: transform .25s var(--ease-out-soft); }
 @media (hover: hover) { .rail-link:hover > svg { transform: translateY(-1px); } }
-.rail-link:active { transform: scale(0.94); }
-@media (prefers-reduced-motion: reduce) { .rail-link, .rail-link > svg { transition: none; } .rail-link:active { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .rail-link, .rail-link > svg { transition: none; } }
 
 /* Horizontal rows (filters, carousels): keep the page gutter when scrolled, and fade
    the trailing edge on phones so it's clear there's more */
@@ -993,22 +829,6 @@ body { background: transparent !important; isolation: isolate; }
    light or dark (the ink is bone in dark mode):
      the ink tones of every control (--ink-*, at the end of this file), and chosen adds an ink check
      can't be chosen: the rest tone, the name and picture in grey, nothing on hover · focus: the 2px ring */
-.item-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: 0.5rem; }
-:root .item-tile {
-  position: relative; display: flex; width: 100%; min-height: 5.5rem; flex-direction: column; align-items: center; justify-content: center;
-  gap: 0.5rem; padding: 0.75rem 0.5rem; border: 0; border-radius: var(--card-radius); background-color: var(--ink-rest);
-  color: var(--foreground); font-size: var(--text-xs); line-height: 1.125rem; font-weight: 500; text-align: center;
-  transition: background-color .15s var(--ease-out-soft);
-}
-:root button.item-tile { cursor: pointer; }
-:root button.item-tile:hover { background-color: var(--ink-hover); }
-:root button.item-tile:active { background-color: var(--ink-press); }
-:root .item-tile[aria-pressed="true"] { background-color: var(--ink-chosen); }
-:root .item-tile[aria-pressed="true"]:hover { background-color: var(--ink-chosen-hover); }
-.item-tile-check { position: absolute; top: 0.375rem; right: 0.375rem; display: grid; place-items: center; width: 1rem; height: 1rem; border-radius: 9999px; background-color: var(--primary); color: var(--primary-foreground); }
-:root .item-tile[data-disabled] { color: var(--muted-foreground); }
-:root .item-tile:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
-@media (prefers-reduced-motion: reduce) { .item-tile { transition: none; } }
 
 /* ─── Getting what a pattern takes (/garment/[id]/get): a bar that stays, then the products, as in the shop ─── */
 .get-page { display: flex; flex-direction: column; gap: var(--grid-gutter); }
@@ -1050,12 +870,7 @@ body { background: transparent !important; isolation: isolate; }
 .shop-body::-webkit-scrollbar { display: none; }
 /* Floats over the products as they pass under it: nothing behind it but them */
 .shop-bar { position: sticky; top: 0; z-index: 30; flex-shrink: 0; display: flex; align-items: center; gap: 0.5rem; height: var(--bar-height); padding: 0.375rem; border-radius: 9999px; }
-.shop-bar .group\/button { box-shadow: none !important; }
-.shop-bar [data-slot="input-group"] { border-radius: 9999px; height: 2.5rem; }
 /* Everything in the bar is one height: 40px pills, so a search, dropdowns and a switch line up */
-.shop-bar [data-slot="select-trigger"] { border-radius: 9999px; height: 2.5rem; }
-:root .shop-bar .glass-control { padding: 0.125rem; }
-:root .shop-bar [data-slot="toggle-group-item"][data-segment] { height: 2.25rem; }
 /* The filters stay in view while the products pass, and scroll inside themselves if they're taller than the room */
 /* The shop's filters are one column narrower than a side panel: 3 of 12 on lg, 2 from xl; the products take the rest */
 @media (min-width: 1024px) {
@@ -1070,9 +885,7 @@ body { background: transparent !important; isolation: isolate; }
 :root h1.shop-title { --h1-size: 1.75rem; line-height: 1.1; }
 /* Categories on one line that fades out softly where there's more: swipe or scroll sideways, or use the arrows over the ends */
 .category-row { display: flex; gap: 0.5rem; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
-:root .category-bubble { height: 2.75rem !important; padding-inline: 1rem !important; gap: 0.5rem; }
 /* Solid, so nothing shows through it as the row passes under */
-:root .category-arrow, :root .product-grid .group\/button.category-arrow { background-color: var(--app-elev) !important; -webkit-backdrop-filter: none; backdrop-filter: none; opacity: 1; }
 .category-row::-webkit-scrollbar { display: none; }
 /* A colour in a filter dropdown */
 .swatch-dot { flex-shrink: 0; width: 0.875rem; height: 0.875rem; border-radius: 9999px; }
@@ -1312,7 +1125,7 @@ body:has(.auth-shell) .atmosphere { display: none; }
 }
 :root:root:root:root:root .auth-card .cl-socialButtonsBlockButton:hover,
 :root:root:root:root:root .auth-card .cl-formFieldInput:not([type="checkbox"]):hover { box-shadow: inset 0 0 0 1px var(--field-line-hover) !important; }
-:root:root:root:root:root .auth-card .cl-socialButtonsBlockButton:hover { background: var(--hover-in) !important; }
+:root:root:root:root:root .auth-card .cl-socialButtonsBlockButton:hover { box-shadow: inset 0 0 0 100vmax var(--film-hover) !important; }
 :root:root:root:root:root .auth-card .cl-formFieldInput:not([type="checkbox"]):focus {
   background: var(--sheet) !important; box-shadow: inset 0 0 0 1px var(--ink), 0 0 0 4px color-mix(in srgb, var(--mat-tone) 35%, transparent) !important;
 }
@@ -1327,7 +1140,7 @@ body:has(.auth-shell) .atmosphere { display: none; }
   transition: background-color 0.2s ease;
 }
 :root:root:root:root:root .auth-card .cl-formButtonPrimary::before, :root:root:root:root:root .auth-card .cl-formButtonPrimary::after { display: none !important; }
-:root:root:root:root:root .auth-card .cl-formButtonPrimary:hover { background: color-mix(in srgb, var(--ink) 86%, var(--sheet)) !important; }
+:root:root:root:root:root .auth-card .cl-formButtonPrimary:hover { box-shadow: inset 0 0 0 100vmax var(--film-ink-hover) !important; }
 :root:root:root:root:root .auth-card .cl-formButtonPrimary * { color: inherit !important; }
 :root:root:root:root:root .auth-card .cl-formButtonPrimary svg { display: none; }
 
@@ -1348,7 +1161,7 @@ body:has(.auth-shell) .atmosphere { display: none; }
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28) !important;
   min-height: 2.5rem; font-size: var(--text-sm); font-weight: 500; text-transform: none;
 }
-:root .cl-formButtonPrimary:hover { background: var(--cta-hover) !important; }
+:root .cl-formButtonPrimary:hover { box-shadow: inset 0 0 0 100vmax var(--film-ink-hover) !important; }
 :root :is(.cl-formButtonReset, .cl-profileSectionPrimaryButton, .cl-userProfile-root .cl-menuButton.cl-button) {
   background-color: var(--glass-fill) !important;
   border: var(--stitch-border) !important;
@@ -1359,8 +1172,7 @@ body:has(.auth-shell) .atmosphere { display: none; }
   font-size: var(--text-sm); font-weight: 500;
 }
 :root :is(.cl-formButtonReset, .cl-profileSectionPrimaryButton, .cl-userProfile-root .cl-menuButton.cl-button):hover {
-  background-color: var(--glass-hover) !important;
-  border-color: color-mix(in srgb, var(--app-text) 32%, transparent) !important;
+  box-shadow: inset 0 0 0 100vmax var(--film-hover) !important;
 }
 :root .cl-userProfile-root .cl-profileSection__danger .cl-profileSectionPrimaryButton { color: var(--destructive) !important; border-color: color-mix(in srgb, var(--destructive) 40%, transparent) !important; }
 :root .cl-formFieldInput:not([type="checkbox"]) { background-color: var(--app-elev) !important; border-radius: var(--field-radius) !important; min-height: 2.25rem; font-size: var(--text-sm); padding-inline: 0.875rem !important; }
@@ -1404,7 +1216,7 @@ body:has(.auth-shell) .atmosphere { display: none; }
   width: auto; min-height: 2.25rem; padding-inline: 1rem !important; border-radius: 9999px !important; background: transparent !important; box-shadow: none !important; opacity: 1;
   color: var(--muted-foreground) !important; font-size: var(--text-sm); font-weight: 500;
 }
-:root .cl-userProfile-root .cl-navbarButton:hover { color: var(--foreground) !important; background: var(--glass-hover) !important; }
+:root .cl-userProfile-root .cl-navbarButton:hover { color: var(--foreground) !important; box-shadow: inset 0 0 0 100vmax var(--film-hover) !important; }
 :root .cl-userProfile-root .cl-navbarButton.cl-active { color: var(--foreground) !important; background: var(--app-elev) !important; box-shadow: var(--glass-edge) !important; }
 :root .cl-userProfile-root .cl-navbarButtonText { color: inherit; font: inherit; }
 
@@ -1425,20 +1237,9 @@ body:has(.auth-shell) .atmosphere { display: none; }
 :root { --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1); }  /* the house easing: one curve everywhere */
 
 /* Trailing arrows nudge forward on hover */
-.group\/button [data-icon="inline-end"] { transition: transform 0.25s var(--ease-out-soft); }
-.group\/button:hover [data-icon="inline-end"] { transform: translateX(3px); }
 
 /* Category tabs and navigation draw their own sliding underline */
-:root [data-slot="toggle-group-item"][data-tab] { border-bottom-color: transparent !important; position: relative; }
 /* Segmented control: pill segments with a sliding glass thumb */
-:root [data-slot="toggle-group-item"][data-segment] {
-  height: 2.25rem;
-  margin-right: 0;
-  padding-inline: 1rem;
-  border-radius: 9999px;
-  font-size: var(--text-sm);
-}
-@media (pointer: coarse) { :root [data-slot="toggle-group-item"][data-segment] { height: 2.5rem; } }
 
 * {
   -webkit-tap-highlight-color: transparent;
@@ -1449,64 +1250,22 @@ body:has(.auth-shell) .atmosphere { display: none; }
    fully rounded, 16px muted icons. Buttons: 40px, 44px large, 32px small (the chip size).
    Chips: 32px (40px on touch). Dropdown lists open 6px below their field at exactly its width,
    with 4px padding and fully rounded 32px rows whose text lines up with the field's. */
-:root :is([data-slot="select-trigger"][data-size="default"], [data-slot="input-group"], [data-slot="input"]) { height: 2.25rem !important; }
-@media (pointer: coarse) {
-  :root :is([data-slot="select-trigger"][data-size="default"], [data-slot="input-group"], [data-slot="input"]) { height: 2.75rem !important; }
-  :root [data-slot="select-trigger"][data-size="sm"] { height: 2.5rem !important; }
-}
-:root :is([data-slot="input"], [data-slot="input-group-control"], [data-slot="select-trigger"], [data-slot="textarea"]) {
-  font-size: var(--text-sm) !important;
-}
-:root [data-slot="select-trigger"][data-size="sm"] { height: 2rem !important; }
-:root [data-slot="input"] { padding-inline: 0.875rem !important; }
-:root [data-slot="select-trigger"] { padding-inline: 0.875rem 0.75rem !important; }
-:root [data-slot="select-trigger"] > svg { transition: rotate 0.15s ease; }
-:root [data-slot="select-trigger"][data-popup-open] > svg { rotate: 180deg; }
-:root [data-slot="input-group"] [data-slot="input-group-addon"] { padding-left: 0.875rem; padding-right: 0; }
-:root [data-slot="input-group"] [data-slot="input-group-addon"] svg { width: 1rem; height: 1rem; }
-:root [data-slot="input-group"] [data-slot="input-group-control"] { padding-left: 0.5rem; padding-right: 0.875rem; }
-:root [data-slot="select-trigger"] svg { width: 1rem; height: 1rem; color: var(--muted-foreground); }
-:root [data-slot="select-trigger"] [data-slot="select-value"] { font-weight: 400; }
 
 /* Filter chips */
-:root [data-slot="toggle-group-item"][data-shape="tile"]:not([data-size-picker]) { height: 2rem !important; font-size: var(--text-xs) !important; padding-inline: 0.75rem !important; border-radius: 9999px; }
-@media (pointer: coarse) { :root [data-slot="toggle-group-item"][data-shape="tile"]:not([data-size-picker]) { height: 2.5rem !important; } }
 
 /* Dropdown menus */
-:root :is([data-slot="select-content"], [data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"]) { padding: 0.25rem; border-radius: var(--card-radius); scrollbar-width: thin; }
-:root :is([data-slot="select-item"], [data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-checkbox-item"], [data-slot="dropdown-menu-radio-item"], [data-slot="dropdown-menu-sub-trigger"]) {
-  min-height: 2rem;
-  padding-block: 0.375rem;
-  padding-left: 0.625rem;
-  border-radius: var(--menu-row-radius);
-  font-size: var(--text-sm);
-}
-:root [data-slot="select-item"] { padding-right: 2rem; }
-:root :is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-sub-trigger"]) { padding-right: 0.625rem; }
 /* The option you're on, in every dropdown, by mouse or keyboard: a rounded pill in the page's colour */
 :root [data-variant="destructive"]:is(:focus, [data-highlighted]) { background: color-mix(in srgb, var(--destructive) 10%, transparent) !important; color: var(--destructive); }
 /* The same pill for lists of choices built by hand inside a popover */
-.menu-option { border-radius: var(--menu-row-radius); transition: background-color 0.1s ease; }
-:root [data-slot="select-item"][data-selected] { font-weight: 500; }
-:root [data-slot="select-label"] {
-  padding: 0.625rem 0.625rem 0.25rem;
-  color: var(--muted-foreground);
-}
-:root [data-slot="select-separator"] { display: none; }
-:root [data-slot="slider-thumb"] { width: 0.875rem !important; height: 0.875rem !important; }
-@media (pointer: coarse) { :root [data-slot="slider-thumb"] { width: 1.25rem !important; height: 1.25rem !important; } }
-:root [data-slot="slider-track"] { height: 2px !important; }
 
 /* ─── Keyboard focus: always visible (WCAG 2.4.7 / 2.4.11) ─────────────────────── */
-:root a:focus-visible, :root button:focus-visible, :root [role="button"]:focus-visible, :root summary:focus-visible {
+:root a:focus-visible, :root [role="button"]:focus-visible, :root summary:focus-visible {
   outline: 2px solid var(--foreground) !important;
   outline-offset: 2px;
 }
 /* Product tiles: the link covers the whole tile, so the tile shows the ring */
 :root [data-variant="product"]:has(a:focus-visible) { outline: 2px solid var(--foreground); outline-offset: -4px; border-radius: var(--image-radius); }
 :root [data-variant="product"] a:focus-visible { outline: none !important; }
-:root [data-slot="input-group"]:focus-within { outline: 2px solid var(--foreground); outline-offset: 1px; }
-:root [data-slot="slider-thumb"]:has(:focus-visible) { outline: 2px solid var(--foreground); outline-offset: 2px; }
 
 /* ─── Design tokens added for patterns (use these, never arbitrary values) ─────── */
 @theme inline {
@@ -1561,7 +1320,7 @@ body:has(.auth-shell) .atmosphere { display: none; }
 /* The Panel's hairline progress is a thread of stitches too */
 .panel-progress { background: var(--cta-fill) !important; -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 7px, transparent 7px 11px); mask-image: repeating-linear-gradient(90deg, #000 0 7px, transparent 7px 11px); }
 /* Tracks: a faint row of stitches under the progress (or slider) thread */
-:root [data-slot="progress-track"], :root [data-slot="slider-track"], .stitch-track {
+:root [data-slot="progress-track"], .stitch-track {
   background: repeating-linear-gradient(90deg, var(--app-border-strong) 0 7px, transparent 7px 11px) !important;
 }
 
@@ -1588,7 +1347,7 @@ body:has(.auth-shell) .atmosphere { display: none; }
   background-image: none !important;
 }
 :root [data-required][data-empty="true"]::placeholder { color: var(--foreground); opacity: 0.85; }
-:root :is(button, [role="button"])[data-required][data-empty="true"] { color: var(--foreground) !important; }
+:root :is( [role="button"])[data-required][data-empty="true"] { color: var(--foreground) !important; }
 /* Rows that still need something: the same grey fill, and a small "To do" mark */
 :root [data-missing] { background-color: var(--stroke); }
 :root [data-missing]:focus-visible { outline: 2px solid var(--foreground) !important; outline-offset: 2px; }
@@ -1616,11 +1375,6 @@ body:has(.auth-shell) .atmosphere { display: none; }
   background-color: var(--soft-fill) !important;
   box-shadow: none !important;
 }
-.done-dialog .group\/button:is([data-variant="outline"], [data-variant="secondary"]) {
-  background-color: var(--glass-inset) !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
-}
 /* Steps: the active one is tinted with the palette, an opened one sits on the inset */
 .step-row-active { background: color-mix(in srgb, rgb(var(--tri-primary)) 12%, transparent); box-shadow: inset 0 0 0 1px rgb(var(--tri-primary) / 0.25); }
 /* The step on screen (the one you're looking at, not necessarily the one you're on):
@@ -1645,49 +1399,12 @@ body:has(.auth-shell) .atmosphere { display: none; }
 .guide-step { border: 1px solid transparent; transition: background-color 0.15s ease; }
 
 
-/* ─── Controls: one set of states for every button that isn't the black primary ─────────────────
-   Buttons (outline, secondary, ghost), chips and size tiles, the segmented control, the shop's
-   category bubbles, the nav's current-tab marker, guide steps, menu rows and the studio's small
-   toggles. Rest is the glass (or nothing, inside glass); hover is --control-hover; chosen
-   (aria-pressed, data-pressed, aria-current, a sliding thumb) is --control-active, and stays so on hover.
-   Mark a custom control with data-control to get the same; data-preview="hover" shows hover in Storybook.
-   Keep this block last: it wins on order. */
-:root :is(
-  .group\/button:is([data-variant="outline"], [data-variant="secondary"], [data-variant="ghost"]),
-  [data-slot="toggle-group-item"][data-shape="tile"], [data-slot="toggle-group-item"][data-segment],
-  .category-bubble, .nav-link, .guide-step, [data-control], .glass-inset-hover,
-  .cl-socialButtonsBlockButton, .cl-formButtonReset, .cl-profileSectionPrimaryButton, .cl-userProfile-root .cl-menuButton.cl-button
-):is(:hover, [data-preview="hover"]):not(:disabled, [aria-pressed="true"], [aria-expanded="true"][data-control], [data-pressed], [aria-current]:not([aria-current="false"])) {
-  background-color: var(--control-hover) !important;
-}
-:root :is(
-  .group\/button:is([data-variant="outline"], [data-variant="secondary"], [data-variant="ghost"])[aria-pressed="true"],
-  [data-slot="toggle-group-item"][data-shape="tile"][data-pressed],
-  .category-bubble[aria-current="page"], .guide-step[aria-current]:not([aria-current="false"]),
-  [data-control]:is([aria-pressed="true"], [aria-expanded="true"], [aria-current]:not([aria-current="false"]), [data-on]),
-  .segment-thumb, .control-thumb
-) {
-  background-color: var(--control-active) !important;
-  border: 1px dashed var(--control-border-active) !important;
-  color: var(--foreground) !important;
-  box-shadow: inset 0 1px 0 var(--sheen) !important;
-}
-/* One line at most: the chosen control's stitch is its edge, never a second line inside it */
-/* Menu rows: the same hover and chosen fills, inside the menu's glass */
-:root :is([data-slot="select-item"], [data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-checkbox-item"], [data-slot="dropdown-menu-radio-item"], [data-slot="dropdown-menu-sub-trigger"], .menu-option):is(:hover, :focus, [data-highlighted]):not([data-variant="destructive"]) {
-  background-color: var(--control-hover) !important;
-  color: var(--foreground);
-  outline: none;
-}
-:root :is([data-slot="select-item"][data-selected], [data-slot="dropdown-menu-checkbox-item"][data-checked], [data-slot="dropdown-menu-radio-item"][data-checked]) {
-  background-color: var(--control-active) !important;
-  outline: none;
-}
 
 /* No drop shadows anywhere: containers, buttons, menus and controls are flat, separated by their edges and fills.
    This cancels Tailwind's shadow-* utilities (in shadcn parts and anywhere else); focus rings use their own
    variable and stay. */
-:root *, :root *::before, :root *::after { --tw-shadow: 0 0 #0000 !important; --tw-inset-shadow: 0 0 #0000 !important; }
+:root *, :root *::before, :root *::after { --tw-shadow: 0 0 #0000 !important; }
+/* …but not the inset film: hover and pressed are an inset-shadow (inset-shadow-film), so that one stays */
 
 /* Deleting the account happens in Settings → Your data (app/api/me), which also deletes everything Sigrid holds.
    Clerk's own delete button would remove only the login, so it's hidden. */
@@ -1711,12 +1428,10 @@ body:has(.auth-shell) .atmosphere { display: none; }
 .search-media { display: flex; width: 2.5rem; aspect-ratio: 4 / 5; overflow: hidden; border-radius: var(--thumb-radius); align-items: center; justify-content: center; background: var(--app-hover); }
 .search-media > * { width: 100%; height: 100%; }
 .search-media > svg { width: 1.125rem; height: 1.125rem; color: var(--muted-foreground); }
-.search-suggest [role="option"] .search-title { color: var(--muted-foreground); }
 .search-hit { background: none; color: var(--foreground); font-weight: 500; }
 /* "See all results" stays in reach at the bottom while the suggestions scroll above it */
 .search-see-all { position: sticky; bottom: -0.5rem; margin-bottom: -0.5rem; padding-bottom: 0.75rem !important; background: var(--app-elev); }
 /* Two-line rows with a picture: the corner of a tile, not a pill */
-:root .search-suggest .menu-option { border-radius: var(--control-radius); }
 
 /* ─── Sewing guide: the step card (components/sewing/StepCard) ─────────────────────────────────────
    One step at a time: where you are, what to do, and the buttons right under it. */
@@ -1738,8 +1453,7 @@ body:has(.auth-shell) .atmosphere { display: none; }
 .press-row { border-color: transparent !important; background-color: var(--soft-fill); }
 /* The studio's write-in-place text: reads like the page, takes the field states when you reach for it */
 .inline-field { border-radius: var(--control-radius); outline: 1px dashed transparent; outline-offset: -1px; transition: background-color .15s ease, outline-color .15s ease; }
-.inline-field:hover { background-color: var(--hover-in); }
-.inline-field:focus-visible, .inline-field[aria-expanded="true"] { background-color: var(--app-elev); outline: 1px solid var(--foreground); }
+.inline-field:focus-visible, .inline-field[aria-expanded="true"] { background-color: var(--control); outline: 1px solid var(--foreground); }
 /* The tip (StepTip): always there, never behind a tap; the one shaded box on the card, labelled, so advice
    never looks like a fact or an instruction */
 .step-tip { display: flex; flex-direction: column; gap: 0.25rem; padding: 0.75rem 1rem; background: var(--soft-fill); border-radius: var(--control-radius); font-size: var(--text-sm); line-height: 1.5; }
@@ -1771,42 +1485,17 @@ body:has(.auth-shell) .atmosphere { display: none; }
 /* The headline's second line: the same face, upright, in the soft ink. Two tones instead of an italic */
 :root:root:root:root .display-italic { font-style: normal; background: none; -webkit-text-fill-color: currentColor; color: var(--muted-foreground); padding-right: 0; }
 /* Labels: the login's field label. Quiet sentence-sized text, no mono, no capitals */
-:root:root:root:root :is(.eyebrow, .kicker, [data-slot="select-label"], .todo-mark) {
+:root:root:root:root :is(.eyebrow, .kicker, .todo-mark) {
   font-family: var(--font-sans); font-size: var(--text-xs); line-height: 1.125rem; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--muted-foreground);
 }
-:root:root:root:root [data-slot="badge"] { font-family: var(--font-sans); font-size: var(--text-2xs); line-height: 1rem; font-weight: 500; letter-spacing: 0; text-transform: none; }
 :root:root:root:root .cl-userProfile-root .cl-profileSectionTitleText { font-family: var(--font-sans); font-size: var(--text-xs); letter-spacing: 0; text-transform: none; }
 :root:root:root:root .cl-userProfile-root :is(.cl-navbar h1, .cl-actionCard .cl-headerTitle) { font-weight: 500; letter-spacing: -0.02em; }
 
 /* Buttons. The main one is solid ink; the rest are white pills with one fine line, like Continue with Google */
-:root:root:root:root .group\/button { border-color: transparent !important; box-shadow: none !important; outline: none; }
-:root:root:root:root .group\/button:hover:not(:disabled) { transform: none; }
-:root:root:root:root .group\/button[data-variant="default"] { border: 0 !important; background: var(--cta-fill); color: var(--cta-ink); }
-:root:root:root:root .group\/button[data-variant="default"]:hover:not(:disabled) { background: var(--cta-hover); }
-:root:root:root:root .group\/button[data-variant="default"]:disabled { background: var(--control-hover); color: var(--app-text-faint); }
-:root:root:root:root .group\/button:is([data-variant="outline"], [data-variant="secondary"]) { background-color: var(--control-rest) !important; box-shadow: inset 0 0 0 1px var(--line) !important; color: var(--foreground); }
-:root:root:root:root .group\/button[data-variant="ghost"] { background-color: transparent; }
-:root:root:root:root .group\/button.bg-destructive\/10 { background: transparent; color: var(--destructive); box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--destructive) 35%, transparent) !important; }
-:root:root:root:root .group\/button.bg-destructive\/10:hover:not(:disabled) { background: color-mix(in oklch, var(--destructive) 7%, transparent); }
 
 /* Fields: white, one fine line; the line darkens on hover; typing gives an ink line and a soft grey halo */
-:root:root:root:root :is([data-slot="input"], [data-slot="select-trigger"], [data-slot="input-group"], [data-slot="textarea"]) {
-  background-color: var(--app-grey) !important; border: 0 !important; box-shadow: none !important;
-  transition: box-shadow 0.2s ease, background-color 0.2s ease;
-}
-:root:root:root:root :is([data-slot="input"], [data-slot="select-trigger"], [data-slot="input-group"], [data-slot="textarea"]):hover:not(:focus-visible, :focus-within, [data-popup-open], :disabled) { background-color: var(--hover-in) !important; box-shadow: inset 0 0 0 1px var(--app-text-faint) !important; }
-:root:root:root:root :is([data-slot="select-trigger"], [data-slot="input-group"]) { background-color: var(--app-panel) !important; box-shadow: inset 0 0 0 1px var(--field-line) !important; }
-:root:root:root:root :is([data-slot="select-trigger"], [data-slot="input-group"]):hover:not(:focus-visible, :focus-within, [data-popup-open], :disabled) { background-color: var(--hover-in) !important; box-shadow: inset 0 0 0 1px var(--field-line-hover) !important; }
-:root:root:root:root :is([data-slot="input"], [data-slot="textarea"]):focus-visible,
-:root:root:root:root [data-slot="select-trigger"]:is(:focus-visible, [data-popup-open]),
-:root:root:root:root [data-slot="input-group"]:focus-within { background-color: var(--app-elev) !important; box-shadow: inset 0 0 0 1px var(--foreground), 0 0 0 4px var(--focus-halo) !important; outline: none !important; }
-:root:root:root:root :is([data-slot="input"], [data-slot="select-trigger"], [data-slot="textarea"])[aria-invalid="true"],
-:root:root:root:root [data-slot="input-group"]:has([aria-invalid="true"]) { box-shadow: inset 0 0 0 1px var(--destructive) !important; }
-:root:root:root:root [data-slot="input-group"] :is([data-slot="input-group-control"], [data-slot="input"]) { background: transparent !important; border: 0 !important; box-shadow: none !important; }
 :root:root:root:root [data-slot="field-label"] { color: var(--muted-foreground); }
-:root:root:root:root :is([data-slot="checkbox"], [data-slot="radio-group-item"]):not([data-checked]) { border-color: var(--indicator) !important; background: var(--app-elev); }
 /* What has to be seen to be used keeps the mat's own tone, not the light grey: a switch that's off, a checkbox's edge */
-:root:root:root:root [data-slot="switch"]:not([data-checked]) { background-color: var(--indicator); }
 
 /* Containers: white, lifted off the page like the login form */
 :root:root:root:root :is(.glass-surface, .glass-panel, .glass-control, .glass, .glass-surface-soft, .glass-chip, .product-grid, .solid-panel,
@@ -1819,19 +1508,18 @@ body:has(.auth-shell) .atmosphere { display: none; }
 :root:root:root:root :is(.done-dialog, [data-slot="sheet-content"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="drawer-content"]) {
   background-color: var(--app-panel) !important; border: 0 !important; box-shadow: var(--menu-lift) !important;
 }
-:root:root:root:root :is(.glass-menu, .search-suggest, [data-slot="tooltip-content"], [data-slot="select-content"], [data-slot="popover-content"], [data-slot="dropdown-menu-content"], [data-sonner-toast]) {
-  background-color: var(--menu-fill) !important; border: 0 !important; box-shadow: var(--menu-lift) !important;
+/* Menus, the search's suggestions and toasts: like every popup (Select, DropdownMenu, Popover), white with one 1px stroke and no shadow */
+:root:root:root:root :is(.glass-menu, .search-suggest, [data-sonner-toast]) {
+  background-color: var(--control) !important; border: 1px solid var(--stroke) !important; box-shadow: none !important;
 }
 /* Tooltips: the ink, like the main button */
-:root:root:root:root [data-slot="tooltip-content"] { background-color: var(--foreground) !important; color: var(--background) !important; box-shadow: none !important; }
 :root:root:root:root .search-see-all { background: var(--menu-fill); border-top: 1px solid var(--app-border); }
 /* Inside a container, nothing gets a lift of its own: a container in a container is a square of the mat */
 :root:root:root:root :is(.glass-surface, .glass-panel, .glass, .product-grid, .solid-panel, [data-slot="card"], [data-slot="sheet-content"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="drawer-content"])
-  :is(.glass-surface, .glass-panel, .glass-control, .glass-chip, .solid-panel, [data-slot="card"]:not([data-variant="product"]), [data-slot="alert"], [data-slot="empty"].border) {
+  :is(.glass-surface, .glass-panel, .glass-chip, .solid-panel, [data-slot="card"]:not([data-variant="product"]), [data-slot="alert"], [data-slot="empty"].border) {
   background-color: var(--soft-fill) !important; box-shadow: none !important;
 }
 /* …except a segmented control, which keeps its fine line so it reads as one control */
-:root:root:root:root .glass-control { background-color: var(--soft-fill) !important; box-shadow: none !important; }
 
 /* Rows, tips, bubbles and insets inside a container: a square of the mat, no line */
 :root:root:root:root :is(.bg-card, [data-slot="inset"], .press-row, .step-tip, .icon-bubble, .cl-actionCard) { border: 0 !important; box-shadow: none !important; }
@@ -1845,51 +1533,20 @@ body:has(.auth-shell) .atmosphere { display: none; }
 
 /* Clerk's controls in Manage account: the same white pills and fields */
 :root:root:root:root .cl-formButtonPrimary { background: var(--cta-fill) !important; color: var(--cta-ink) !important; border: 0 !important; box-shadow: none !important; }
-:root:root:root:root .cl-formButtonPrimary:hover { background: var(--cta-hover) !important; }
+:root:root:root:root .cl-formButtonPrimary:hover { box-shadow: inset 0 0 0 100vmax var(--film-ink-hover) !important; }
 :root:root:root:root :is(.cl-formButtonReset, .cl-profileSectionPrimaryButton, .cl-socialButtonsBlockButton, .cl-userProfile-root .cl-menuButton.cl-button) { background-color: var(--control-rest) !important; border: 0 !important; box-shadow: inset 0 0 0 1px var(--line) !important; }
 :root:root:root:root .cl-formFieldInput { background-color: var(--app-grey) !important; border: 0 !important; box-shadow: none !important; }
 :root:root:root:root .cl-formFieldInput:focus { background-color: var(--app-elev) !important; box-shadow: inset 0 0 0 1px var(--foreground), 0 0 0 4px var(--focus-halo) !important; }
-:root:root:root:root .cl-userProfile-root .cl-navbarButton.cl-active { background: var(--control-active) !important; box-shadow: none !important; }
+:root:root:root:root .cl-userProfile-root .cl-navbarButton.cl-active { background: var(--control) !important; box-shadow: inset 0 0 0 1px var(--foreground) !important; }
 
 /* Progress: a plain ink line on a faint track */
 :root:root:root:root :is([data-slot="progress-indicator"], .panel-progress) { -webkit-mask-image: none; mask-image: none; transform: none; }
-:root:root:root:root :is([data-slot="progress-track"], [data-slot="slider-track"], .stitch-track, .stage-segment) { background: var(--app-grey) !important; }
+:root:root:root:root :is([data-slot="progress-track"], .stitch-track, .stage-segment) { background: var(--app-grey) !important; }
 :root:root:root:root [data-slot="progress-indicator"] { background: var(--foreground); }
-:root:root:root:root [data-slot="slider-thumb"] { background: var(--app-elev); box-shadow: inset 0 0 0 1px var(--indicator), 0 0 6px -1px rgb(var(--shadow-blue) / 0.35); }
 
-/* Control states. Hover: the mat's grey, and a line that has one darkens. Chosen: a deeper square of the mat */
-:root:root:root:root :is(
-  .group\/button:is([data-variant="outline"], [data-variant="secondary"], [data-variant="ghost"]),
-  [data-slot="toggle-group-item"][data-shape="tile"], [data-slot="toggle-group-item"][data-segment],
-  .category-bubble, .nav-link, .guide-step, [data-control], .glass-inset-hover, .inline-field
-):is(:hover, [data-preview="hover"]):not(:disabled, [aria-pressed="true"], [data-pressed], [aria-current]:not([aria-current="false"])) {
-  background-color: var(--control-hover) !important; outline: none;
-}
-:root:root:root:root :is(.group\/button:is([data-variant="outline"], [data-variant="secondary"]), [data-slot="toggle-group-item"][data-shape="tile"], .category-bubble):is(:hover, [data-preview="hover"]):not(:disabled, [aria-pressed="true"], [data-pressed], [aria-current]:not([aria-current="false"])) {
-  box-shadow: inset 0 0 0 1px var(--line-hover) !important;
-}
-:root:root:root:root :is(
-  .group\/button:is([data-variant="outline"], [data-variant="secondary"], [data-variant="ghost"])[aria-pressed="true"],
-  .category-bubble[aria-current="page"], .guide-step[aria-current]:not([aria-current="false"]),
-  [data-control]:is([aria-pressed="true"], [aria-expanded="true"], [aria-current]:not([aria-current="false"]), [data-on]),
-  .segment-thumb, .control-thumb
-) {
-  background-color: var(--control-active) !important; border-color: transparent !important; box-shadow: none !important; outline: none;
-}
-/* Sizes and filter chips: white with the fine line at rest; picked, the line turns ink, like a field you're in */
-:root:root:root:root [data-slot="toggle-group-item"][data-shape="tile"] { border: 0 !important; }
-:root:root:root:root [data-slot="toggle-group-item"][data-shape="tile"]:not([data-pressed]) { background-color: var(--app-grey) !important; box-shadow: none; }
-:root:root:root:root [data-slot="toggle-group-item"][data-shape="tile"][data-pressed] { background-color: var(--control-hover) !important; box-shadow: inset 0 0 0 1px var(--foreground) !important; color: var(--foreground) !important; font-weight: 500; }
-/* Shop categories: white pills with the line, like every other control on the page */
-:root:root:root:root .category-bubble:not([aria-current="page"]) { box-shadow: inset 0 0 0 1px var(--line) !important; }
-:root:root:root:root .step-row-active { box-shadow: none; background: var(--control-hover); }
 
-/* Menus: rows are pills in the mat's grey on hover, deeper when chosen */
-:root:root:root:root :is([data-slot="select-item"], [data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-checkbox-item"], [data-slot="dropdown-menu-radio-item"], [data-slot="dropdown-menu-sub-trigger"], .menu-option):is(:hover, :focus, [data-highlighted]):not([data-variant="destructive"]) { background-color: var(--control-hover) !important; }
 
 /* Links read like the login's: ink, a thin underline that firms up on hover */
-:root:root:root:root :is(main, [data-slot="dialog-content"], [data-slot="sheet-content"]) p a:not(.group\/button) { color: var(--foreground); text-decoration-color: color-mix(in srgb, currentColor 30%, transparent); text-underline-offset: 3px; }
-:root:root:root:root :is(main, [data-slot="dialog-content"], [data-slot="sheet-content"]) p a:not(.group\/button):hover { text-decoration-color: currentColor; }
 
 /* The shop: each product's photo on its own, and under it, after the gutter, its details in a white container.
    The products sit apart with the gutter between them, nothing shared round them */
@@ -1953,14 +1610,11 @@ body:has(.auth-shell) .atmosphere { display: none; }
 :root:root:root:root:root body:has(.auth-shell) .consent-banner .title-sm { font-family: inherit; font-size: var(--text-sm); font-weight: 500; line-height: 1.3; }
 :root:root:root:root:root body:has(.auth-shell) .consent-banner p { font-size: var(--text-xs); line-height: 1.45; color: #676D75; }
 :root:root:root:root:root[data-theme="dark"] body:has(.auth-shell) .consent-banner p { color: #A2A9A4; }
-:root:root:root:root:root body:has(.auth-shell) .consent-banner .group\/button { height: 2.25rem; font-size: var(--text-sm); background: #FFFFFF !important; border-radius: 9999px !important; border: 0 !important; box-shadow: inset 0 0 0 1px #DCE3EC !important; }
-:root:root:root:root:root body:has(.auth-shell) .consent-banner .group\/button:hover { box-shadow: inset 0 0 0 1px #BCC8D6 !important; }
 :root:root:root:root:root[data-theme="dark"] body:has(.auth-shell) .consent-banner { background: #151816 !important; color: #F1F3F0; }
-:root:root:root:root:root[data-theme="dark"] body:has(.auth-shell) .consent-banner .group\/button { background: #232A31 !important; }
 
 /* The rail: no container, only bubbles. The logo and each destination float on the page as white bubbles with
    the blue lift; the current one is the ink bubble that glides between them */
-:root:root:root:root .rail-bubble { background-color: var(--app-panel); box-shadow: var(--surface-lift); }
+:root:root:root:root .rail-bubble { background-color: var(--control); box-shadow: inset 0 0 0 1px var(--stroke); }
 :root:root:root:root .rail-marker { background-color: var(--foreground); }
 :root:root:root:root .rail-link[aria-current="page"] { color: var(--background); }
 /* An initial avatar: the login's field line round it, so it shows on white */
@@ -1999,95 +1653,30 @@ body:has(.auth-shell) .atmosphere { display: none; }
 :root[data-theme="dark"] { --field-line-in: color-mix(in srgb, var(--mat-tone) 22%, var(--app-panel)); --hover-in: color-mix(in srgb, var(--mat-tone) 16%, var(--app-panel)); --control-hover: var(--hover-in); --glass-hover: var(--hover-in); }
 
 /* Sizes: buttons 40 (lg 44, sm 32), fields 40, choice chips 40, filter tags 32, tags 24 */
-:root:root:root:root:root :is([data-slot="input"], [data-slot="input-group"], [data-slot="select-trigger"][data-size="default"]) { height: 2.5rem !important; }
-:root:root:root:root:root [data-slot="select-trigger"][data-size="sm"] { height: 2rem !important; }
-@media (pointer: coarse) { :root:root:root:root:root :is([data-slot="input"], [data-slot="input-group"], [data-slot="select-trigger"][data-size="default"]) { height: 2.75rem !important; } }
-:root:root:root:root:root .category-bubble { height: 2.5rem !important; padding-inline: 0.875rem 1rem !important; }
-:root:root:root:root:root [data-slot="toggle-group-item"][data-shape="tile"]:not([data-size-picker]) { height: 2.5rem; padding-inline: 1rem; border-radius: 9999px; }
-:root:root:root:root:root :is([data-slot="badge"], .pill) { height: 1.5rem; display: inline-flex; align-items: center; padding-inline: 0.625rem; border-radius: 9999px; font-size: var(--text-2xs); font-weight: 500; }
+:root:root:root:root:root :is( .pill) { height: 1.5rem; display: inline-flex; align-items: center; padding-inline: 0.625rem; border-radius: 9999px; font-size: var(--text-2xs); font-weight: 500; }
 
 /* Rest: white with the page-coloured stroke */
-:root:root:root:root:root :is(
-  .group\/button:is([data-variant="outline"], [data-variant="secondary"]), [data-slot="input"], [data-slot="textarea"], [data-slot="input-group"], [data-slot="select-trigger"],
-  .category-bubble, [data-slot="toggle-group-item"][data-shape="tile"], .glass-control
-) { background-color: var(--app-panel) !important; box-shadow: inset 0 0 0 1px var(--field-line) !important; border: 0 !important; }
 /* …on the page itself, lifted like everything that sits on it */
-:root:root:root:root:root :is(
-  .group\/button:is([data-variant="outline"], [data-variant="secondary"]), [data-slot="input"], [data-slot="textarea"], [data-slot="input-group"], [data-slot="select-trigger"], .category-bubble, [data-slot="toggle-group-item"][data-shape="tile"], .glass-control
-):not(:is(.shop-bar, .product-info, .solid-panel, .glass-panel, .product-grid, .form-panel, .product-buy, .home-hero-text, [data-slot="card"], [data-slot="alert"], [data-slot="empty"],
-  [data-slot="sheet-content"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="drawer-content"], [data-slot="popover-content"], .glass-menu, .garment-image, .product-image, .action-bar, nav.glass) *) {
-  box-shadow: inset 0 0 0 1px var(--field-line), var(--surface-lift) !important;
-}
 /* …inside a white container: still white, with the stroke one step deeper than the page so it shows on white */
-:root:root:root:root:root:root :is(.solid-panel, .glass-panel, .form-panel, .product-buy, .product-info, [data-slot="card"]:not([data-variant="product"]), [data-slot="sheet-content"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="drawer-content"], [data-slot="popover-content"])
-  :is([data-slot="input"], [data-slot="textarea"], [data-slot="input-group"], [data-slot="select-trigger"], [data-slot="toggle-group-item"][data-shape="tile"], .category-bubble, .glass-control, .group\/button:is([data-variant="outline"], [data-variant="secondary"])) {
-  background-color: var(--app-panel) !important; box-shadow: inset 0 0 0 1px var(--field-line-in) !important;
-}
 
 /* Button sizes, one rule: 44 the one main action (lg) and a button paired beside it, 40 every other button and every
    icon button in a bar (icon-lg), 32 small buttons and icon buttons inside rows and cards (sm, icon, icon-sm, icon-xs) */
-:root:root:root:root:root .group\/button.h-6 { height: 2rem; padding-inline: 0.875rem; font-size: var(--text-xs); }
-:root:root:root:root:root .group\/button.size-9 { width: 2.5rem; height: 2.5rem; }
-:root:root:root:root:root .group\/button:is(.size-8, .size-7, .size-6) { width: 2rem; height: 2rem; }
-@media (pointer: coarse) { :root:root:root:root:root .group\/button:is(.size-8, .size-7, .size-6, .h-6) { min-width: 2.5rem; height: 2.5rem; } }
 
 /* Hover: the page's grey (a shade deeper inside a container) */
-:root:root:root:root:root :is(
-  .group\/button:is([data-variant="outline"], [data-variant="secondary"], [data-variant="ghost"]), [data-slot="input"], [data-slot="textarea"], [data-slot="input-group"], [data-slot="select-trigger"],
-  .category-bubble, [data-slot="toggle-group-item"]
-):hover:not(:disabled, :focus-visible, :focus-within, [data-popup-open], [aria-pressed="true"], [data-pressed], [aria-current]:not([aria-current="false"])) { background-color: var(--hover-in) !important; }
-:root:root:root:root:root :is(.solid-panel, .glass-panel, .form-panel, .product-buy, .shop-bar, [data-slot="card"]:not([data-variant="product"]), [data-slot="sheet-content"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="drawer-content"], [data-slot="popover-content"])
-  :is(.group\/button:is([data-variant="outline"], [data-variant="secondary"], [data-variant="ghost"]), [data-slot="input"], [data-slot="textarea"], [data-slot="input-group"], [data-slot="select-trigger"], [data-slot="toggle-group-item"]):hover:not(:disabled, :focus-visible, :focus-within, [data-popup-open], [aria-pressed="true"], [data-pressed], [aria-current]:not([aria-current="false"])) {
-  background-color: var(--hover-in) !important;
-}
 
 /* Hover, wherever the control is: the same soft grey a search field gets in its bar. Never the page's own grey,
    which made a control on the page look see-through. A control on the page keeps its lift while you point at it. */
-:root:root:root:root:root:root:root :is(
-  .group\/button:is([data-variant="outline"], [data-variant="secondary"]), [data-slot="input"], [data-slot="textarea"], [data-slot="input-group"], [data-slot="select-trigger"],
-  .category-bubble, [data-slot="toggle-group-item"][data-shape="tile"]
-):hover:not(:disabled, :focus-visible, :focus-within, [data-popup-open], [aria-pressed="true"], [data-pressed], [aria-current]:not([aria-current="false"])) {
-  background-color: var(--hover-in) !important; box-shadow: inset 0 0 0 1px var(--field-line-in) !important;
-}
-:root:root:root:root:root:root:root :is(
-  .group\/button:is([data-variant="outline"], [data-variant="secondary"]), [data-slot="input"], [data-slot="textarea"], [data-slot="input-group"], [data-slot="select-trigger"], .category-bubble, [data-slot="toggle-group-item"][data-shape="tile"]
-):hover:not(:disabled, :focus-visible, :focus-within, [data-popup-open], [aria-pressed="true"], [data-pressed], [aria-current]:not([aria-current="false"])):not(:is(.shop-bar, .product-info, .solid-panel, .glass-panel, .product-grid, .form-panel, .product-buy, .home-hero-text, [data-slot="card"], [data-slot="alert"], [data-slot="empty"],
-  [data-slot="sheet-content"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="drawer-content"], [data-slot="popover-content"], .glass-menu, .garment-image, .product-image, .action-bar, nav.glass) *) {
-  box-shadow: inset 0 0 0 1px var(--field-line-in), var(--surface-lift) !important;
-}
 /* A ghost button on the page has no fill of its own, so its hover is the same soft grey, never the page's */
-:root:root:root:root:root:root:root .group\/button[data-variant="ghost"]:hover:not(:disabled, [aria-pressed="true"], [aria-current]:not([aria-current="false"])) { background-color: var(--hover-in) !important; }
 
 /* Typing or open: white, a crisp ink edge and a soft halo, wherever the field is */
-:root:root:root:root:root :is([data-slot="input"], [data-slot="textarea"]):focus-visible,
-:root:root:root:root:root [data-slot="select-trigger"]:is(:focus-visible, [data-popup-open]),
-:root:root:root:root:root [data-slot="input-group"]:focus-within { background-color: var(--app-elev) !important; box-shadow: inset 0 0 0 1px var(--foreground), 0 0 0 4px var(--focus-halo) !important; }
-:root:root:root:root:root :is([data-slot="input"], [data-slot="select-trigger"], [data-slot="textarea"])[aria-invalid="true"],
-:root:root:root:root:root [data-slot="input-group"]:has([aria-invalid="true"]) { box-shadow: inset 0 0 0 1px var(--destructive) !important; }
-:root:root:root:root:root [data-slot="input-group"] :is([data-slot="input-group-control"], [data-slot="input"]) { background: transparent !important; box-shadow: none !important; height: auto !important; }
-:root:root:root:root:root :is([data-slot="input"], [data-slot="textarea"]):is(:disabled, [readonly]) { color: var(--muted-foreground); }
 
 /* Chosen: ink with white text, the same for every chip, tile, segment, toggle and filter tag, on the page or in a container */
-:root:root:root:root:root:root:root:root:root:root:root :is(
-  .category-bubble[aria-current="page"], .category-bubble[aria-pressed="true"],
-  [data-slot="toggle-group-item"][data-shape="tile"][data-pressed],
-  .group\/button:is([data-variant="outline"], [data-variant="secondary"], [data-variant="ghost"])[aria-pressed="true"],
-  .filter-tag
-) { background-color: var(--chosen-fill) !important; color: var(--chosen-ink) !important; box-shadow: none !important; font-weight: 500; }
-:root:root:root:root:root:root:root:root:root:root:root :is(.category-bubble[aria-current="page"], .category-bubble[aria-pressed="true"], [data-slot="toggle-group-item"][data-shape="tile"][data-pressed], .filter-tag):hover { background-color: var(--chosen-hover) !important; }
-:root:root:root:root:root :is(.category-bubble[aria-current="page"], .category-bubble[aria-pressed="true"], [data-slot="toggle-group-item"][data-pressed]) svg { color: currentColor; }
 /* The segmented control: a stroked track, the chosen segment an ink thumb that slides */
-:root:root:root:root:root .glass-control { padding: 0.1875rem; }
-:root:root:root:root:root .glass-control .segment-thumb { background-color: var(--chosen-fill) !important; box-shadow: none !important; border: 0 !important; }
-:root:root:root:root:root .glass-control [data-slot="toggle-group-item"][data-segment] { background: transparent !important; color: var(--muted-foreground); }
-:root:root:root:root:root .glass-control [data-slot="toggle-group-item"][data-segment]:is([data-pressed], [aria-pressed="true"]) { color: var(--chosen-ink) !important; font-weight: 500; }
-:root:root:root:root:root .glass-control [data-slot="toggle-group-item"][data-segment]:hover:not([data-pressed]) { color: var(--foreground); background: transparent !important; }
 
 /* Tags: say something, do nothing. The page's grey on white, white on the page; never a stroke or a lift */
-:root:root:root:root:root :is([data-slot="badge"]:not([data-status]):not([data-variant="outline"]), [data-slot="badge"][data-status="neutral"], .pill) { background-color: var(--app-grey) !important; color: var(--foreground) !important; box-shadow: none !important; border: 0 !important; }
-:root:root:root:root:root [data-slot="badge"][data-status="neutral"] { color: var(--muted-foreground) !important; }
+:root:root:root:root:root :is( .pill) { background-color: var(--app-grey) !important; color: var(--foreground) !important; box-shadow: none !important; border: 0 !important; }
 /* …a tag straight on the page is white instead, so it doesn't sink into it */
-:root:root:root:root:root :is([data-slot="badge"]:not([data-status]):not([data-variant="outline"]), [data-slot="badge"][data-status="neutral"], .pill):not(:is(.solid-panel, .glass-panel, .product-grid, .form-panel, .product-info, .home-hero-text, [data-slot="card"], [data-slot="sheet-content"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="drawer-content"], [data-slot="popover-content"], .shop-bar) *) { background-color: var(--app-panel) !important; }
+:root:root:root:root:root :is( .pill):not(:is(.solid-panel, .glass-panel, .product-grid, .form-panel, .product-info, .home-hero-text, [data-slot="card"], [data-slot="sheet-content"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="drawer-content"], .shop-bar) *) { background-color: var(--app-panel) !important; }
 
 /* A container you fill in and save (FormPanel): white, a real title, the fields, Save at the bottom right */
 .form-panel { display: flex; flex-direction: column; gap: 1rem; padding: var(--container-pad); border-radius: var(--radius); background-color: var(--app-panel); box-shadow: var(--surface-lift); }
@@ -2103,7 +1692,6 @@ body:has(.auth-shell) .atmosphere { display: none; }
    step) keeps a stroke */
 :root:root:root:root:root:root .panel-row { position: relative; background-color: transparent !important; box-shadow: none !important; }
 :root:root:root:root:root:root .panel-row + .panel-row::before { content: ""; position: absolute; inset-inline: 0.625rem; top: -0.3125rem; height: 1px; border-radius: 9999px; background: var(--stroke); pointer-events: none; }
-:root:root:root:root:root:root .panel-row.press-row:hover { background-color: var(--hover-in) !important; }
 :root:root:root:root:root:root .panel-row[data-state="active"] { box-shadow: inset 0 0 0 1px var(--foreground) !important; }
 :root:root:root:root:root:root .panel-row:is(:hover, [data-state="active"]) + .panel-row::before, :root:root:root:root:root:root .panel-row:is(:hover, [data-state="active"])::before { border-color: transparent; }
 /* Every container names itself with a real title (title-md), like FormPanel; rows line up under it */
@@ -2150,10 +1738,8 @@ body:has(.auth-shell) .atmosphere { display: none; }
 .settings-row { position: relative; }
 .settings-row + .settings-row::before { content: ""; position: absolute; inset-inline: 0; top: 0; height: 1px; border-radius: 9999px; background: var(--stroke); }
 .settings-link { border-radius: var(--control-radius); margin-inline: -0.5rem; padding-inline: 0.5rem; transition: background-color .15s ease; }
-.settings-link:hover { background-color: var(--hover-in); }
 .settings-control { display: flex; flex-shrink: 0; align-items: center; justify-content: flex-end; gap: 0.5rem; }
 /* Every button and dropdown in a settings row is one width, so they line up down the page */
-.settings-control > :is(button, a, [data-slot="select-trigger"]):not([role="switch"]) { width: 10.5rem; }
 /* The (i) beside a label: small to look at, a full 44px to tap */
 .info-tip { position: relative; }
 .info-tip::after { content: ""; position: absolute; inset: -0.75rem; }
@@ -2166,31 +1752,11 @@ body:has(.auth-shell) .atmosphere { display: none; }
    Icons   16  inside buttons, fields, chips, menus and tags
            20  in rows, the rail and the tab bar; 32 in empty states
    Avatars 32  in rows · 40 in bars · 64 / 80 your card on You */
-:root:root:root:root:root [data-slot="switch"] { width: 3rem !important; height: 1.75rem !important; padding: 0.1875rem; border: 0 !important; }
-:root:root:root:root:root [data-slot="switch-thumb"] { translate: none !important; transition: transform .2s var(--ease-out-soft); width: 1.375rem !important; height: 1.375rem !important; box-shadow: 0 1px 3px rgb(0 0 0 / 0.18); }
-:root:root:root:root:root [data-slot="switch"][data-checked] [data-slot="switch-thumb"] { transform: translateX(1.25rem) !important; }
-:root:root:root:root:root [data-slot="switch"]:not([data-checked]) [data-slot="switch-thumb"] { transform: translateX(0) !important; }
-:root:root:root:root:root :is([data-slot="checkbox"], [data-slot="radio-group-item"]) { width: 1.25rem !important; height: 1.25rem !important; }
-:root:root:root:root:root [data-slot="checkbox"] { border-radius: var(--radius-xs) !important; }
-:root:root:root:root:root [data-slot="checkbox"] svg { width: 0.875rem; height: 0.875rem; }
-:root:root:root:root:root [data-slot="slider-thumb"] { width: 1.25rem !important; height: 1.25rem !important; }
-@media (pointer: coarse) { :root:root:root:root:root [data-slot="slider-thumb"] { width: 1.5rem !important; height: 1.5rem !important; } }
-:root:root:root:root:root :is(.group\/button, [data-slot="input-group"], [data-slot="select-trigger"], .category-bubble, [data-slot="toggle-group-item"], [data-slot="badge"], .filter-tag) svg:not([class*="size-"]) { width: 1rem; height: 1rem; }
 /* Choice chips and segmented controls are 40px with the body text size, as tall as the buttons and fields beside them */
-:root:root:root:root:root:root [data-slot="toggle-group-item"][data-shape="tile"]:not([data-size-picker]) { height: 2.5rem !important; font-size: var(--text-sm) !important; padding-inline: 1rem !important; border-radius: 9999px !important; }
-:root:root:root:root:root:root [data-slot="toggle-group-item"][data-segment] { height: 2.5rem !important; font-size: var(--text-sm) !important; }
-:root:root:root:root:root:root :is(.category-bubble, [data-slot="select-trigger"]:not([data-size="sm"]), [data-slot="input-group"]) { min-height: 2.5rem; }
 /* Floating lists and menus are medium things: the card radius, with rows following it */
-:root:root:root:root:root :is(.glass-menu, .search-suggest, [data-slot="select-content"], [data-slot="popover-content"], [data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"], [data-sonner-toast]) { border-radius: var(--card-radius) !important; }
-:root:root:root:root:root [data-slot="tooltip-content"] { border-radius: var(--thumb-radius) !important; }
+:root:root:root:root:root :is(.glass-menu, .search-suggest, [data-sonner-toast]) { border-radius: var(--card-radius) !important; }
 /* Beside the shop's products, sort and filters are quiet: no fill and no shadow, only the one stroke (--stroke) all the
    way round, so the products lead. They take the hover fill like any field when the pointer is on them, and the normal white once open */
-:root:root:root:root:root:root:root .shop-filters-free :is([data-slot="select-trigger"], [data-slot="popover-trigger"], .group\/button[data-variant="outline"], [data-slot="input-group"]):not(:hover, [data-popup-open], :focus-visible) {
-  background-color: transparent !important; box-shadow: inset 0 0 0 1px var(--stroke) !important;
-}
-:root:root:root:root:root:root:root .shop-filters-free :is([data-slot="select-trigger"], [data-slot="popover-trigger"], .group\/button[data-variant="outline"], [data-slot="input-group"]):hover {
-  box-shadow: inset 0 0 0 1px var(--stroke) !important;
-}
 /* A pattern's maker above its name: avatar and handle, a quiet link */
 .maker-byline { display: flex; width: fit-content; align-items: center; gap: 0.5rem; font-size: var(--text-sm); color: var(--muted-foreground); text-underline-offset: 4px; }
 .maker-byline:hover { color: var(--foreground); text-decoration: underline; }
@@ -2216,7 +1782,6 @@ body:has(.auth-shell) .atmosphere { display: none; }
 :root:root:root:root .auth-shell, :root:root:root:root .auth-card { --field-line: var(--stroke); --field-line-hover: var(--stroke); --sheet-line: var(--stroke); }
 [data-slot="separator"] { border-radius: 9999px; background-color: var(--stroke) !important; }
 /* Buttons inside the studio's to-do bar sit in a container, so they keep only their line, never the page's lift */
-:root:root:root:root:root:root:root:root .todo-bar .group\/button:is([data-variant="outline"], [data-variant="secondary"]) { box-shadow: inset 0 0 0 1px var(--stroke) !important; }
 
 /* ─── Chosen is a black line, not a black fill ──────────────────────────────────────────────────────────────
    Only the primary button is solid ink. The rail's and tab bar's current page, the segmented control's thumb and the
@@ -2227,22 +1792,15 @@ body:has(.auth-shell) .atmosphere { display: none; }
   --chosen-hover: var(--stroke);
 }
 :root:root:root:root:root:root:root:root:root:root:root:root :is(
-  .guide-step[aria-current]:not([aria-current="false"]),
-  [data-control]:is([aria-pressed="true"], [aria-current]:not([aria-current="false"]), [data-on])
-) { background-color: var(--chosen-fill) !important; color: var(--chosen-ink) !important; box-shadow: inset 0 0 0 1px var(--chosen-line) !important; }
+  .guide-step[aria-current]:not([aria-current="false"])) { background-color: var(--chosen-fill) !important; color: var(--chosen-ink) !important; box-shadow: inset 0 0 0 1px var(--chosen-line) !important; }
 /* The current page in the rail and the tab bar: the gliding bubble is white with an ink line, the icon stays ink */
 :root:root:root:root:root:root .rail-marker,
 :root:root:root:root:root:root .control-thumb { background-color: var(--chosen-fill) !important; box-shadow: inset 0 0 0 1px var(--chosen-line) !important; }
 :root:root:root:root:root:root .rail-link[aria-current="page"] { color: var(--chosen-ink); }
 /* Button groups (the segmented control): the thumb is white with an ink line, its word ink */
-:root:root:root:root:root:root .glass-control .segment-thumb { background-color: var(--chosen-fill) !important; box-shadow: inset 0 0 0 1px var(--chosen-line) !important; }
-:root:root:root:root:root:root .glass-control [data-slot="toggle-group-item"][data-segment]:is([data-pressed], [aria-pressed="true"]) { color: var(--chosen-ink) !important; }
 /* …and hovering a group only lights the one word you point at, never the whole group */
-:root:root:root:root:root:root:root:root .glass-control [data-slot="toggle-group-item"][data-segment]:hover:not([data-pressed], [aria-pressed="true"]) { background-color: var(--stroke) !important; color: var(--foreground); border-radius: 9999px; }
 /* The button group in a browsing bar (Explore's Patterns / Makers) is exactly as tall as the search beside it:
    40px in all, its words 36px pills inside a 2px edge */
-:root:root:root:root:root:root:root:root .shop-bar .glass-control { height: 2.5rem; padding: 0.125rem; flex-shrink: 0; }
-:root:root:root:root:root:root:root:root .shop-bar .glass-control [data-slot="toggle-group-item"][data-segment] { height: 2.25rem !important; padding-inline: 0.875rem; }
 /* Everything that sits on the page has the lift behind it: the product page's photo too, like every card and container */
 :root:root:root:root:root:root .product-detail-photo > .product-image { box-shadow: var(--surface-lift) !important; }
 /* The details container holds every detail: the description under the title, the Details list under a line at the end */
@@ -2266,31 +1824,78 @@ body:has(.auth-shell) .atmosphere { display: none; }
   --ink-chosen: rgb(var(--tri-primary) / 0.14);
   --ink-chosen-hover: rgb(var(--tri-primary) / 0.18);
 }
-:root:root:root:root:root:root:root:root:root:root :is(.group\/button:is([data-variant="outline"], [data-variant="secondary"]), [data-slot="toggle-group-item"][data-shape="tile"]) {
-  background-color: var(--ink-rest) !important; box-shadow: none !important; border: 0 !important; color: var(--foreground);
-}
-:root:root:root:root:root:root:root:root:root:root .group\/button[data-variant="ghost"] { background-color: transparent !important; box-shadow: none !important; }
-:root:root:root:root:root:root:root:root:root:root :is(.group\/button:is([data-variant="outline"], [data-variant="secondary"], [data-variant="ghost"]), [data-slot="toggle-group-item"][data-shape="tile"]):is(:hover, [data-preview="hover"]):not(:disabled, [aria-disabled="true"], [aria-pressed="true"], [data-pressed], [aria-current]:not([aria-current="false"]), .filter-tag) {
-  background-color: var(--ink-hover) !important; box-shadow: none !important;
-}
-:root:root:root:root:root:root:root:root:root:root :is(.group\/button:is([data-variant="outline"], [data-variant="secondary"], [data-variant="ghost"]), [data-slot="toggle-group-item"][data-shape="tile"]):active:not(:disabled, [aria-disabled="true"]) {
-  background-color: var(--ink-press) !important;
-}
 /* Chosen: a deeper tone and medium text, no line */
-:root:root:root:root:root:root:root:root:root:root :is(
-  .group\/button:is([data-variant="outline"], [data-variant="secondary"], [data-variant="ghost"]):is([aria-pressed="true"], [aria-current]:not([aria-current="false"])),
-  [data-slot="toggle-group-item"][data-shape="tile"][data-pressed], .filter-tag
-) { background-color: var(--ink-chosen) !important; box-shadow: none !important; color: var(--foreground) !important; font-weight: 500; }
-:root:root:root:root:root:root:root:root:root:root :is(
-  .group\/button:is([data-variant="outline"], [data-variant="secondary"], [data-variant="ghost"]):is([aria-pressed="true"], [aria-current]:not([aria-current="false"])),
-  [data-slot="toggle-group-item"][data-shape="tile"][data-pressed], .filter-tag
-):hover { background-color: var(--ink-chosen-hover) !important; }
 /* Disabled: the same tone, the text in grey */
-:root:root:root:root:root:root:root:root:root:root :is(.group\/button:is([data-variant="outline"], [data-variant="secondary"]), [data-slot="toggle-group-item"][data-shape="tile"]):is(:disabled, [aria-disabled="true"], [data-disabled]) {
-  background-color: var(--ink-rest) !important; color: var(--muted-foreground) !important; opacity: 1;
-}
-:root:root:root:root:root:root:root:root:root:root .group\/button[data-variant="ghost"]:is(:disabled, [aria-disabled="true"]) { color: var(--muted-foreground) !important; opacity: 1; }
 /* Tags: the rest tone, everywhere, nothing on hover */
-:root:root:root:root:root:root:root:root:root:root :is([data-slot="badge"]:not([data-status]), [data-slot="badge"][data-status="neutral"], .pill) {
+:root:root:root:root:root:root:root:root:root:root :is( .pill) {
   background-color: var(--ink-rest) !important; box-shadow: none !important; border: 0 !important;
 }
+
+/* ─── The control system ─────────────────────────────────────────────────────────────────────────────
+   Every control is a shadcn component in components/ui, styled only by its own Tailwind classes over these
+   tokens: nothing here reaches into a component. The rules (DESIGN.md §6):
+     rest      white (--control) with a 1px --stroke line; only the one main action is filled ink
+     hover     a see-through film over the control's own colour: black on light things, white on dark things
+     pressed   the same film, twice as strong. Nothing moves, nothing changes size
+     chosen    white with ink words and one 1px ink line; a chosen row in a list keeps the pressed film
+     focus     a 2px ink outline, 2px out; a field you type in gets an ink edge and a soft halo
+     disabled  50%
+   No shadows behind controls or popups. */
+@theme inline {
+  --color-control: var(--control);
+  --inset-shadow-film: inset 0 0 0 100vmax var(--film-hover);
+  --inset-shadow-film-press: inset 0 0 0 100vmax var(--film-press);
+  --inset-shadow-film-ink: inset 0 0 0 100vmax var(--film-ink-hover);
+  --inset-shadow-film-ink-press: inset 0 0 0 100vmax var(--film-ink-press);
+  --animate-wiggle: wiggle 400ms var(--ease-out-soft);
+}
+@keyframes wiggle {
+  0%, 100% { rotate: 0deg; }
+  25% { rotate: -10deg; }
+  60% { rotate: 8deg; }
+}
+@keyframes draw { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
+/* The tick in a checkbox draws itself in */
+@utility draw-in {
+  & path { stroke-dasharray: 24; animation: draw 280ms var(--ease-out-soft) both; }
+}
+:root {
+  --control: #FFFFFF;
+  --input: var(--stroke);
+  --ring: rgb(var(--tri-primary));
+  --film-hover: rgb(0 0 0 / 0.05);           /* on white and the page: a black film */
+  --film-press: rgb(0 0 0 / 0.1);
+  --film-ink-hover: rgb(255 255 255 / 0.12); /* on the ink button: a white film */
+  --film-ink-press: rgb(255 255 255 / 0.2);
+}
+:root[data-theme="dark"] {
+  --control: var(--app-panel);
+  --input: var(--stroke);
+  --film-hover: rgb(255 255 255 / 0.05);     /* dark things: a white film */
+  --film-press: rgb(255 255 255 / 0.1);
+  --film-ink-hover: rgb(0 0 0 / 0.08);       /* the light main button: a black film */
+  --film-ink-press: rgb(0 0 0 / 0.16);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-slot] , [data-slot] * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+
+/* ─── Things that work like a button but aren't one ──────────────────────────────────────────────────
+   A row you press in a panel or a list (PanelRow, settings links, search suggestions, the guide's steps, the studio's
+   typed-in-place text, breadcrumbs, the rail's links) takes exactly the same film as a Button: no grey fill, no
+   shadow. Mark a new one with data-control. The current one keeps its 1px ink line. */
+:root :is(.press-row, .settings-link, .menu-option, .guide-step, .inline-field, .nav-link, .rail-link, [data-control], [data-slot="breadcrumb-link"]) {
+  transition: box-shadow 150ms var(--ease-out-soft), color 150ms var(--ease-out-soft);
+}
+:root :is(.press-row, .settings-link, .menu-option, .guide-step, .inline-field, .nav-link, .rail-link, [data-control], [data-slot="breadcrumb-link"]):is(:hover, [data-highlighted], [aria-selected="true"]):not(:disabled, [aria-current]:not([aria-current="false"])) {
+  box-shadow: inset 0 0 0 100vmax var(--film-hover);
+}
+:root :is(.press-row, .settings-link, .menu-option, .guide-step, .inline-field, .nav-link, .rail-link, [data-control], [data-slot="breadcrumb-link"]):active:not(:disabled) {
+  box-shadow: inset 0 0 0 100vmax var(--film-press);
+}
+:root .menu-option { border-radius: 9999px; }
+/* The chosen row in a list keeps an active background: the pressed film, with medium words */
+:root :is(.menu-option, [data-control], .press-row):is([aria-pressed="true"], [aria-selected="true"], [data-selected]) {
+  box-shadow: inset 0 0 0 100vmax var(--film-press); font-weight: 500;
+}
+:root [data-slot="breadcrumb-link"] { border-radius: 9999px; }

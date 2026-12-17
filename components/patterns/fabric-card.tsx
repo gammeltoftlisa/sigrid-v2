@@ -130,7 +130,7 @@ export function FabricCard({
           </p>
           <Button
             variant="outline"
-            size="icon-lg"
+            size="icon"
             aria-pressed={inBag}
             aria-label={inBag ? `Remove ${listing.title} from your bag` : `Add ${listing.title} to your bag`}
             onClick={onToggleBag}

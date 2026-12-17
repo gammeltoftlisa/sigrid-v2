@@ -13,10 +13,10 @@ button per view) and Nielsen Norman Group's guidance on primary and secondary ac
 
 | Level | Variant | Use for | Examples in Sigrid |
 | --- | --- | --- | --- |
-| Primary | `default` (black, stitched) | The one main action of the view | Start sewing / Continue sewing, Mark done, Continue (onboarding), Go to payment, New pattern, Publish |
-| Secondary | `outline` | Real alternatives and supporting actions | Print, Settings, View pattern, Pattern studio, a second project's Continue |
-| Tertiary | `ghost` | Low-stakes, reversible, or "not now" | Skip for now, Clear filters, See all, Use another photo, Cancel in a toolbar |
-| Destructive | `destructive` (quiet red outline) | Deleting or ending something | Delete my sewing, Delete my account |
+| Primary | `default` (filled ink) | The one main action of the view | Start sewing / Continue sewing, Mark done, Continue (onboarding), Go to payment, New pattern, Publish |
+| Secondary | `outline` (white, 1px stroke) | Real alternatives and supporting actions | Print, Settings, View pattern, Pattern studio, a second project's Continue |
+| Tertiary | `ghost` (no fill) | Low-stakes, reversible, or "not now" | Skip for now, Clear filters, See all, Use another photo, Cancel in a toolbar |
+| Destructive | `destructive` (red words and a red line on white) | Deleting or ending something | Delete my sewing, Delete my account |
 
 ## Rules
 
@@ -30,12 +30,18 @@ button per view) and Nielsen Norman Group's guidance on primary and secondary ac
    that matters to this person keeps the primary (New pattern); the other drops to outline. Several equal choices
    (checking out at several shops) are all secondary; with only one, it's primary.
 4. **Never the same action twice.** If the main button already does it, don't repeat it elsewhere on the view.
-5. **Destructive is never primary on a page.** It's a quiet red outline. Only the final confirm inside a
-   "Delete …?" dialog is red-filled (`AlertDialogAction variant="destructive"`), next to a safe Cancel.
+5. **Destructive is never primary on a page.** It's red words on white with a red line. The final confirm
+   inside a "Delete …?" dialog is the same `destructive` button (`AlertDialogAction variant="destructive"`), next to
+   a safe Cancel: nothing in Sigrid is red-filled.
 6. **Order:** in a row, the primary goes last (rightmost), secondary before it, tertiary first. Stacked on phones,
    the primary goes on top and spans the width. Cancel never sits where the primary usually is.
 7. **Size follows weight:** the primary is `size="lg"` in pages, dialogs and bars; secondary and tertiary match its
-   height when they sit beside it, and are smaller (`sm`) when they sit inside rows and cards.
+   height when they sit beside it, and are smaller (`sm`, 32) when they sit inside rows and cards. The sizes are
+   `lg` 44, `default` 40, `sm` 32, `icon` 40, `icon-sm` 32: nothing else.
+10. **Icons:** any button may lead with an icon (`data-icon="inline-start"`), `ghost` included; an arrow or chevron
+   at the end (`data-icon="inline-end"`) means it goes somewhere or opens something. `link` never has an icon.
+11. **States are built in** (DESIGN.md §6): a see-through film on hover and a stronger one when pressed, white with
+   an ink line when chosen (`aria-pressed`). Never add `bg-…`, `shadow-…`, `h-…` or `rounded-…` to a button.
 8. **Disabled primaries say why** (a line under, or the label: "Choose a size to continue").
 9. **Error and empty states** follow the same rule: their one way forward is primary when nothing else on the view
    is; otherwise it's outline.

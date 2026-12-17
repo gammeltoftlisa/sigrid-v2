@@ -106,7 +106,7 @@ export default function StepCard({
         </div>
         <div className="flex items-center gap-2">
           {!allDone && (
-            <Button variant="outline" size="icon-lg" onClick={() => onPreview(viewStep - 1)} disabled={viewStep === 0} aria-label="Previous step">
+            <Button variant="outline" size="icon" onClick={() => onPreview(viewStep - 1)} disabled={viewStep === 0} aria-label="Previous step">
               <IconChevronLeft />
             </Button>
           )}
@@ -122,7 +122,7 @@ export default function StepCard({
             </Button>
           )}
           {!allDone && (
-            <Button variant="outline" size="icon-lg" onClick={() => onPreview(viewStep + 1)} disabled={viewStep >= total - 1} aria-label="Next step">
+            <Button variant="outline" size="icon" onClick={() => onPreview(viewStep + 1)} disabled={viewStep >= total - 1} aria-label="Next step">
               <IconChevronRight />
             </Button>
           )}
