@@ -105,12 +105,14 @@ export function ShopProduct({
         disabled={!available}
         onClick={() => {
           const updated = chooseFor(inWizard.list, inWizard.item, listing)
-          // The product's photo flies into the thing's row in the panel
-          launchFly(inWizard.item, listing.image, document.querySelector('.product-detail-layout img'))
-          setList(updated)
-          // On to the first thing still open; with everything chosen, back to this thing's step, where Next goes to the checkout
+          // The product's photo flies into the thing's row in the panel and lands; then on to the first thing still open
+          // (with everything chosen, back to this thing's step, where Next goes to the checkout)
           const open = firstOpen(updated)
-          router.push(getStepHref(inWizard.garmentId, open === REVIEW ? inWizard.item : open))
+          const next = getStepHref(inWizard.garmentId, open === REVIEW ? inWizard.item : open)
+          router.prefetch(next)
+          const flight = launchFly(inWizard.item, document.querySelector('.product-detail-layout img'))
+          setList(updated)
+          flight.then(() => router.push(next))
         }}
       >
         {available ? 'Choose this and go on' : 'Sold out at the shop'}

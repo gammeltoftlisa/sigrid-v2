@@ -10,6 +10,9 @@ import { coversLength, formatMeters, formatMoney, pricePerMeter, unitsFor } from
 import type { FabricCondition, FabricListing } from '@/lib/fabric/types'
 import { PhotoLabel } from '@/components/patterns/photo-label'
 
+/** The photo's sizes, shared with what fetches photos ahead (the wizard), so both ask for the same file */
+export const CARD_PHOTO_SIZES = '(min-width: 1536px) 20vw, (min-width: 768px) 30vw, 50vw'
+
 const conditionTag: Record<FabricCondition, string | null> = {
   new: null,
   deadstock: 'Deadstock',
@@ -75,7 +78,7 @@ export function FabricCard({
             alt=""
             fill
             loading={eager ? 'eager' : 'lazy'}
-            sizes="(min-width: 1536px) 20vw, (min-width: 768px) 30vw, 50vw"
+            sizes={CARD_PHOTO_SIZES}
             className="object-cover hover-zoom"
           />
         ) : (

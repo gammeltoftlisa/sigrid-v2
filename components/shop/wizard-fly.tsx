@@ -4,45 +4,74 @@ import { useEffect, useState, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
 import { motion } from 'motion/react'
 
-import { ease } from '@/components/patterns/reveal'
 
 /**
  * Choosing a product in the wizard: its photo flies from where it is (a card, or the product's own page) into the
  * thing's row in the panel, shrinking into the small rounded square that takes the icon's place.
  *
- * The page usually moves on to the next thing at the same moment, so the photo can't be one element that travels:
- * where it starts is measured when + is pressed, a copy flies above everything, and the row's own photo shows once
- * it lands. Not with reduced motion.
+ * Where it starts is measured when + is pressed, a copy flies above everything into the row on this page, and the
+ * row's own photo shows once it lands. Only then does the page move on (launchFly resolves on landing), so the
+ * whole flight is seen first. Not with reduced motion.
  */
 type Fly = { step: string; src: string; from: DOMRect; fromRadius: string }
 
 let pending: Fly | null = null
 /** The thing whose row is waiting for its photo: the row keeps it hidden until the copy lands */
 let landing: string | null = null
+/** Waiting for the photo to land (or for the flight to be called off) */
+let landed: (() => void) | null = null
+/** The thing whose photo just landed: the row's photo gives a small bounce */
+let popped: string | null = null
 const listeners = new Set<() => void>()
 const notify = () => listeners.forEach((l) => l())
 const setLanding = (step: string | null) => {
   landing = step
+  if (!step) {
+    // A breath after it lands, so the bounce is seen, then the page may move on
+    const go = landed
+    landed = null
+    if (go) setTimeout(go, 160)
+  }
   notify()
 }
-
-/** The step whose photo is still in the air, so its row waits */
-export function useLanding() {
-  return useSyncExternalStore(
-    (l) => {
-      listeners.add(l)
-      return () => listeners.delete(l)
-    },
-    () => landing,
-    () => null,
-  )
+const pop = (step: string) => {
+  popped = step
+  notify()
+  setTimeout(() => {
+    if (popped === step) {
+      popped = null
+      notify()
+    }
+  }, 450)
 }
 
-/** Press +: remember the photo and where it is */
-export function launchFly(step: string, src: string | undefined, photo: Element | null | undefined) {
-  if (!src || !photo || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-  pending = { step, src, from: photo.getBoundingClientRect(), fromRadius: getComputedStyle(photo).borderRadius }
+const subscribe = (l: () => void) => {
+  listeners.add(l)
+  return () => {
+    listeners.delete(l)
+  }
+}
+
+/** How a row's photo should show: hidden while it's in the air, bouncing as it lands */
+export function useLanding(): { landing: string | null; popped: string | null } {
+  const l = useSyncExternalStore(subscribe, () => landing, () => null)
+  const p = useSyncExternalStore(subscribe, () => popped, () => null)
+  return { landing: l, popped: p }
+}
+
+/** Press +: remember the photo and where it is. Resolves once it has landed in its row (at once without a flight) */
+export function launchFly(step: string, photo: Element | null | undefined): Promise<void> {
+  // The picture already on screen (Next's own copy of it, loaded), never the shop's address again
+  const img = photo instanceof HTMLImageElement ? photo : photo?.querySelector('img')
+  const shown = img?.complete && img.naturalWidth > 0 ? img.currentSrc || img.src : undefined
+  if (!shown || !photo || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return Promise.resolve()
+  landed?.()
+  pending = { step, src: shown, from: photo.getBoundingClientRect(), fromRadius: getComputedStyle(photo).borderRadius }
+  // The card's own photo gives a little as it's picked up
+  img?.animate([{ transform: 'scale(1)' }, { transform: 'scale(0.94)' }, { transform: 'scale(1)' }], { duration: 380, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' })
+  const done = new Promise<void>((resolve) => (landed = resolve))
   setLanding(step)
+  return done
 }
 
 /** Where a photo is, inside a card or on a product's page */
@@ -86,18 +115,46 @@ export function WizardFly() {
 
   if (!fly) return null
   const land = () => {
+    pop(fly.step)
     setLanding(null)
     setFly(null)
   }
+  // Flown by its centre: the copy keeps the starting size and is moved and scaled, so it stays sharp and round
+  const { from, to } = fly
+  const dx = to.left + to.width / 2 - (from.left + from.width / 2)
+  const dy = to.top + to.height / 2 - (from.top + from.height / 2)
+  const end = to.width / from.width
+  // The hop: up above the higher of the two ends, then down into the row
+  // Small by the top of the hop, so it never hides what's under it for long
+  const mid = Math.max(end * 2.4, 0.32)
+  const rise = Math.min(0, dy) - Math.min(110, 36 + Math.hypot(dx, dy) * 0.16)
+  // …and never above the top of the screen
+  const apex = Math.max(rise, 16 - (from.top + from.height / 2) + (from.height * mid) / 2)
+  const px = (v: string) => parseFloat(v) || 0
   return createPortal(
     <motion.img
       src={fly.src}
       alt=""
       aria-hidden
-      className="pointer-events-none fixed top-0 left-0 z-50 object-cover"
-      initial={{ x: fly.from.left, y: fly.from.top, width: fly.from.width, height: fly.from.height, borderRadius: fly.fromRadius }}
-      animate={{ x: fly.to.left, y: fly.to.top, width: fly.to.width, height: fly.to.height, borderRadius: fly.toRadius }}
-      transition={{ duration: 0.65, ease }}
+      className="pointer-events-none fixed z-50 object-cover shadow-(--menu-lift)"
+      style={{ left: from.left, top: from.top, width: from.width, height: from.height, transformOrigin: '50% 50%' }}
+      initial={{ x: 0, y: 0, scale: 1, rotate: 0, borderRadius: px(fly.fromRadius) }}
+      animate={{
+        // Lifted a little as you press, then thrown: slow up to the top of the hop, faster down into place
+        x: [0, 0, dx],
+        y: [0, -6, apex, dy],
+        scale: [1, 1.06, mid, end],
+        rotate: [0, -4, -8, 0],
+        borderRadius: [px(fly.fromRadius), px(fly.fromRadius), px(fly.toRadius) / end],
+      }}
+      transition={{
+        duration: 0.9,
+        x: { duration: 0.9, times: [0, 0.12, 1], ease: [0.45, 0, 0.3, 1] },
+        y: { duration: 0.9, times: [0, 0.12, 0.5, 1], ease: ['easeOut', [0.35, 0.1, 0.4, 1], [0.6, 0, 0.9, 0.5]] },
+        scale: { duration: 0.9, times: [0, 0.12, 0.48, 1], ease: ['easeOut', [0.15, 0.6, 0.3, 1], [0.5, 0, 0.8, 0.6]] },
+        rotate: { duration: 0.9, times: [0, 0.12, 0.5, 1], ease: 'easeInOut' },
+        borderRadius: { duration: 0.9, times: [0, 0.12, 1] },
+      }}
       onAnimationComplete={land}
     />,
     document.body,

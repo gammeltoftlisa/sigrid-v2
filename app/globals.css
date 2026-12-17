@@ -849,7 +849,13 @@ body { background: transparent !important; isolation: isolate; }
    itself stays clear when it's the one on screen */
 :root:root:root:root:root:root:root:root:root:root:root:root:root .guide-step.wizard-step[aria-current]:not([aria-current="false"]) { background-color: transparent !important; box-shadow: none !important; }
 .wizard-step-marker { position: absolute; inset: 0; border-radius: inherit; background: var(--chosen-fill); box-shadow: inset 0 0 0 1px var(--chosen-line); pointer-events: none; }
-.wizard-step > :not(.wizard-step-marker) { position: relative; }
+.wizard-step-marker { z-index: 0; }
+/* Above every row's marker, so the one gliding past never covers a row */
+.wizard-step > :not(.wizard-step-marker) { position: relative; z-index: 1; }
+/* A chosen photo lands in its row with a small bounce (transform only) */
+.fly-pop { animation: fly-pop 0.42s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes fly-pop { 0% { transform: scale(1.25); } 45% { transform: scale(0.9); } 75% { transform: scale(1.04); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .fly-pop { animation: none; } }
 /* A product's page inside the wizard: the page already has its padding, so the product's own goes */
 .get-main .product-detail-top, .get-main .product-detail-layout { padding-inline: 0; }
 .get-main .product-detail-top { padding-top: 0; }

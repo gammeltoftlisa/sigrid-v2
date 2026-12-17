@@ -1,11 +1,11 @@
 'use client'
 
-import { createElement, useEffect, useRef, useState } from 'react'
+import { createElement, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { IconCheck, IconChevronLeft, IconZoomQuestion } from '@tabler/icons-react'
-import { motion } from 'motion/react'
+import { AnimatePresence, motion } from 'motion/react'
 import { cn } from 'cn'
 
 import { Button } from '@/components/ui/button'
@@ -19,6 +19,8 @@ import { FabricCard } from '@/components/patterns/fabric-card'
 import { PageContainer } from '@/components/patterns/page-header'
 import { ease } from '@/components/patterns/reveal'
 import { WizardFly, launchFly, photoOf, useLanding } from './wizard-fly'
+import { waveIn, waveOut } from './wizard-wave'
+import { cachedListings, loadListings, queryFor, warmPhotos } from './wizard-data'
 import { StepDot } from '@/components/patterns/panel'
 import { ProductGrid } from '@/components/patterns/product-grid'
 import { StatusMessage } from '@/components/patterns/status-message'
@@ -106,6 +108,14 @@ export function wizardProductHref(listing: FabricListing, garmentId: string, ste
 
 // ─── Where you are: the panel ───────────────────────────────────────────────────
 
+/** Text that changes in the panel rolls over: the old up and away, the new up from below (text only, never the glass) */
+const roll = {
+  initial: { y: 12, opacity: 0 },
+  animate: { y: 0, opacity: 1 },
+  exit: { y: -12, opacity: 0 },
+  transition: { type: 'spring', visualDuration: 0.35, bounce: 0.12 },
+} as const
+
 type WizardRow = {
   step: string
   name: string
@@ -142,7 +152,14 @@ function useWizard(garment: Pick<Garment, 'id' | 'name'>, list: ShoppingList, st
       <div className="flex items-baseline justify-between gap-3">
         <p className="eyebrow min-w-0 truncate text-muted-foreground">{rows[at]?.name}</p>
         <p className="shrink-0 text-xs font-medium text-brand-ink tabular-nums">
-          {chosen} of {list.items.length} chosen
+          <span className="relative inline-flex overflow-hidden align-bottom">
+            <AnimatePresence mode="popLayout" initial={false}>
+              <motion.span key={chosen} {...roll} className="inline-block">
+                {chosen}
+              </motion.span>
+            </AnimatePresence>
+          </span>{' '}
+          of {list.items.length} chosen
         </p>
       </div>
       <ProgressSegments
@@ -179,9 +196,19 @@ function WizardPattern({ garment }: { garment: Pick<Garment, 'id' | 'name' | 'ph
  * is chosen for it), its name, how much or what you chose. The one on screen has the chosen line. Any row opens its
  * thing, in any order.
  */
-function WizardList({ garmentId, rows, at, onPick }: { garmentId: string; rows: WizardRow[]; at: number; onPick?: () => void }) {
+/** A plain click moves in place when the wizard can; a new tab or window opens as a link always does */
+const inPlace = (onGo: ((step: string) => void) | undefined, step: string) =>
+  onGo
+    ? (e: React.MouseEvent) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return
+        e.preventDefault()
+        onGo(step)
+      }
+    : undefined
+
+function WizardList({ garmentId, rows, at, onGo }: { garmentId: string; rows: WizardRow[]; at: number; onGo?: (step: string) => void }) {
   const ref = useRef<HTMLOListElement>(null)
-  const landing = useLanding()
+  const { landing, popped } = useLanding()
   // The row you're on is brought into view inside the panel (only the panel's list moves, never the page)
   useEffect(() => {
     const row = ref.current?.querySelector<HTMLElement>('[aria-current="step"]')
@@ -197,12 +224,12 @@ function WizardList({ garmentId, rows, at, onPick }: { garmentId: string; rows: 
     }
   }, [at])
   return (
-    <ol ref={ref} className="flex flex-col gap-1" aria-label="What you’re getting">
+    <ol ref={ref} className="isolate flex flex-col gap-1" aria-label="What you’re getting">
       {rows.map((r, i) => (
         <li key={r.step}>
           <Link
             href={getStepHref(garmentId, r.step)}
-            onClick={onPick}
+            onClick={inPlace(onGo, r.step)}
             aria-current={i === at ? 'step' : undefined}
             className="guide-step wizard-step relative flex w-full items-center gap-3 rounded-(--control-radius) px-2.5 py-2 text-left outline-none"
           >
@@ -215,33 +242,44 @@ function WizardList({ garmentId, rows, at, onPick }: { garmentId: string; rows: 
                 transition={{ type: 'spring', bounce: 0.22, duration: 0.5 }}
               />
             )}
-            {r.image ? (
-              // What you chose: its photo in place of the icon, a small square with rounded corners. The photo flies
-              // here from where you chose it (WizardFly)
-              <span data-fly-target={r.step} className={cn('relative size-8 shrink-0 overflow-hidden rounded-(--thumb-radius)', landing === r.step && 'invisible')}>
-                <Image src={r.image} alt="" fill sizes="32px" className="object-cover" />
-              </span>
-            ) : (
-              <StepDot state={r.chosen ? 'done' : i === at ? 'active' : 'upcoming'}>
-                {r.chosen ? (
-                  // A check that lands once something is chosen
-                  <motion.span
-                    key="chosen"
-                    initial={{ scale: 0.4, rotate: -20 }}
-                    animate={{ scale: 1, rotate: 0 }}
-                    transition={{ type: 'spring', bounce: 0.3, duration: 0.45 }}
-                    className="flex"
-                  >
-                    <IconCheck size={14} />
-                  </motion.span>
-                ) : (
-                  createElement(r.Icon, { className: 'size-3.5' })
-                )}
-              </StepDot>
-            )}
+            {/* The icon's place, where a chosen photo lands (WizardFly). The icon stays until the photo arrives, then
+                the photo takes its place: a small square with rounded corners */}
+            <span data-fly-target={r.step} className="relative flex size-7 shrink-0 rounded-(--thumb-radius)">
+              {r.image && landing !== r.step ? (
+                <span className={cn('relative size-7 overflow-hidden rounded-(--thumb-radius)', popped === r.step && 'fly-pop')}>
+                  <Image src={r.image} alt="" fill sizes="28px" className="object-cover" />
+                </span>
+              ) : (
+                <StepDot state={r.chosen && landing !== r.step ? 'done' : i === at ? 'active' : 'upcoming'}>
+                  {r.chosen && landing !== r.step ? (
+                    // A check when what was chosen has no photo
+                    <motion.span
+                      key="chosen"
+                      initial={{ scale: 0.4, rotate: -20 }}
+                      animate={{ scale: 1, rotate: 0 }}
+                      transition={{ type: 'spring', bounce: 0.3, duration: 0.45 }}
+                      className="flex"
+                    >
+                      <IconCheck size={14} />
+                    </motion.span>
+                  ) : (
+                    createElement(r.Icon, { className: 'size-3.5' })
+                  )}
+                </StepDot>
+              )}
+            </span>
             <span className="relative flex min-w-0 flex-1 flex-col">
               <span className={cn('truncate text-sm', i === at && 'font-medium')}>{r.name}</span>
-              {r.detail && <span className="truncate text-xs text-muted-foreground tabular-nums">{r.detail}</span>}
+              {r.detail && (
+                // What it says rolls over when it changes: the amount, then what you chose
+                <span className="relative flex overflow-hidden">
+                  <AnimatePresence mode="popLayout" initial={false}>
+                    <motion.span key={r.detail} {...roll} className="block truncate text-xs text-muted-foreground tabular-nums">
+                      {r.detail}
+                    </motion.span>
+                  </AnimatePresence>
+                </span>
+              )}
             </span>
           </Link>
         </li>
@@ -269,6 +307,7 @@ export function GetWizardPanel({
   list,
   step,
   back,
+  onGo,
   actions,
   className,
 }: {
@@ -277,6 +316,8 @@ export function GetWizardPanel({
   step: string
   /** Where ‹ goes instead of the thing before: from a product's page, back to all of its kind */
   back?: { href: string; label: string }
+  /** Moves to another thing in place (the wizard's own steps); without it the rows are plain links */
+  onGo?: (step: string) => void
   /** The step's own buttons, after ‹ */
   actions?: React.ReactNode
   className?: string
@@ -289,12 +330,12 @@ export function GetWizardPanel({
     >
       <div className="wizard-scroll container-pad flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
         <WizardPattern garment={garment} />
-        <WizardList garmentId={garment.id} rows={rows} at={at} />
+        <WizardList garmentId={garment.id} rows={rows} at={at} onGo={onGo} />
       </div>
       <WizardFly />
       <footer className="container-foot flex flex-col gap-3 divider-top">
         {where}
-        <WizardButtons garmentId={garment.id} rows={rows} at={at} actions={actions} back={back} />
+        <WizardButtons garmentId={garment.id} rows={rows} at={at} actions={actions} back={back} onGo={onGo} />
       </footer>
     </section>
   )
@@ -307,12 +348,14 @@ function WizardButtons({
   at,
   actions,
   back,
+  onGo,
 }: {
   garmentId: string
   rows: WizardRow[]
   at: number
   actions?: React.ReactNode
   back?: { href: string; label: string }
+  onGo?: (step: string) => void
 }) {
   const before = rows[at - 1]
   const to =
@@ -325,7 +368,13 @@ function WizardButtons({
       : { href: `/garment/${garmentId}`, label: 'Back to the pattern' })
   return (
     <div className="flex items-center gap-2">
-      <Button variant="outline" size="icon" nativeButton={false} render={<Link href={to.href} />} aria-label={to.label}>
+      <Button
+        variant="outline"
+        size="icon"
+        nativeButton={false}
+        render={<Link href={to.href} onClick={!back && before ? inPlace(onGo, before.step) : undefined} />}
+        aria-label={to.label}
+      >
         <IconChevronLeft />
       </Button>
       <div className="flex flex-1 gap-2 [&>*]:flex-1">{actions}</div>
@@ -337,7 +386,16 @@ function WizardButtons({
  * A wizard page, laid out as the guide: the panel in the narrow column, beside the products or a product's page.
  * On a phone the same panel sits above them.
  */
-export function GetWizardLayout({ wizard, children }: { wizard: React.ComponentProps<typeof GetWizardPanel>; children: React.ReactNode }) {
+export function GetWizardLayout({
+  wizard,
+  slide = true,
+  children,
+}: {
+  wizard: React.ComponentProps<typeof GetWizardPanel>
+  /** A product's page slides in from the side you went; the wizard's own steps move card by card instead */
+  slide?: boolean
+  children: React.ReactNode
+}) {
   const dir = useStepDirection(wizard.list, wizard.step)
   return (
     <PageContainer className="get-page">
@@ -345,11 +403,9 @@ export function GetWizardLayout({ wizard, children }: { wizard: React.ComponentP
         <aside className="get-side">
           <GetWizardPanel {...wizard} />
         </aside>
-        {/* What's on screen slides in from the side you went: from the right going on, from the left going back.
-            Transform only, so the glass buttons on the cards keep their blur */}
+        {/* Transform only, so the glass buttons on the cards keep their blur */}
         <motion.div
-          key={wizard.step}
-          initial={{ x: dir * 32 }}
+          initial={slide ? { x: dir * 32 } : false}
           animate={{ x: 0 }}
           transition={{ duration: 0.4, ease }}
           className="get-main flex min-w-0 flex-col gap-(--grid-gutter)"
@@ -379,44 +435,83 @@ function useStepDirection(list: ShoppingList, step: string) {
 
 // ─── A step ────────────────────────────────────────────────────────────────────────────────────────────
 
-type Load = { key: string; state: 'loading' } | { key: string; state: 'done'; data: FabricSearchResponse } | { key: string; state: 'error' }
+type Load = { state: 'loading' } | { state: 'done'; data: FabricSearchResponse } | { state: 'error' }
 
-/** One thing on the list: the products that suit it, as in the shop. + chooses one and goes on */
-export function GetStep({ garment, step }: { garment: Garment; step: string }) {
+/** A thing's products: at once when they're already here, else fetched (once, shared with fetching ahead) */
+function useListings(query: string) {
+  const [attempt, setAttempt] = useState(0)
+  const [result, setResult] = useState<{ key: string; load: Load } | null>(null)
+  const key = `${query}/${attempt}`
+  const cached = cachedListings(query)
+  const load: Load = cached ? { state: 'done', data: cached } : result?.key === key ? result.load : { state: 'loading' }
+  useEffect(() => {
+    if (cachedListings(query)) return
+    let live = true
+    loadListings(query)
+      .then((data) => live && setResult({ key, load: { state: 'done', data } }))
+      .catch(() => live && setResult({ key, load: { state: 'error' } }))
+    return () => {
+      live = false
+    }
+  }, [query, key])
+  return { load, retry: () => setAttempt((a) => a + 1) }
+}
+
+/**
+ * The wizard (/garment/[id]/get?step=…): one page the whole way through. Moving between things only changes the
+ * address (history.pushState), so the panel stays as it is (its line glides, its list keeps its place), and only
+ * the products change: they give way, and the next thing's arrive as a wave from the side you went. The products
+ * of everything still to come are fetched ahead, photos included, while you choose. Back and forward work as ever.
+ */
+export function GetFlow({ garment }: { garment: Garment }) {
   const router = useRouter()
+  const params = useSearchParams()
+  const step = params.get('step') ?? 'fabric'
   const { list, setList, mounted } = useGetList(garment.id)
   const need = getFabricNeed(garment.id)
-  const supply = step === 'fabric' ? null : findSupply(garment.id, step)
   const [kind, setKind] = useState('all')
+  const { load, retry } = useListings(queryFor(garment, step))
 
-  // The same search the shop makes for this pattern
-  const query = supply?.search
-    ? `q=${encodeURIComponent(supply.search)}`
-    : garment.published
-      ? `q=${encodeURIComponent(need.choices[0].query)}`
-      : `garment=${garment.id}`
-  const [attempt, setAttempt] = useState(0)
-  const requestKey = `${query}/${attempt}`
-  const [result, setResult] = useState<Load | null>(null)
-  const load: Load = result?.key === requestKey ? result : { key: requestKey, state: 'loading' }
+  // Everything still to come, fetched ahead one after another, with the photos the first cards will show
+  const ahead = list ? list.items.filter((s) => s !== step && !list.picks?.[s]).join(',') : ''
   useEffect(() => {
-    const ctrl = new AbortController()
-    fetch(`/api/fabrics?${query}`, {
-      signal: AbortSignal.any([ctrl.signal, AbortSignal.timeout(30_000)]),
-    })
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-      .then((data: FabricSearchResponse) => {
-        if (!Array.isArray(data?.listings)) throw new Error('Unexpected answer')
-        setResult({ key: requestKey, state: 'done', data })
-      })
-      .catch(() => !ctrl.signal.aborted && setResult({ key: requestKey, state: 'error' }))
-    return () => ctrl.abort()
-  }, [query, requestKey])
+    let live = true
+    ;(async () => {
+      for (const s of ahead.split(',').filter(Boolean)) {
+        if (!live) return
+        const data = await loadListings(queryFor(garment, s)).catch(() => null)
+        if (data) warmPhotos(data.listings)
+      }
+    })()
+    return () => {
+      live = false
+    }
+  }, [ahead, garment])
 
-  if (!mounted) return <PageContainer />
+  // The products arrive as a wave: from the side you went when the thing changes, from just below when they've
+  // loaded after the placeholders or another kind of fabric is picked
+  const index = (s: string) => (s === REVIEW ? (list?.items.length ?? 0) : (list?.items.indexOf(s) ?? 0))
+  const phase = load.state === 'done' ? `done:${kind}` : load.state
+  const seen = useRef<{ step: string; phase: string } | null>(null)
+  useLayoutEffect(() => {
+    if (!list) return
+    const before = seen.current
+    seen.current = { step, phase }
+    if (!before) return
+    if (before.step !== step) waveIn(Math.sign(index(step) - index(before.step)) || 1, 'side')
+    else if (before.phase !== phase) waveIn(0, 'below')
+  })
+
+  // An old link to the last step: past the last thing is the checkout
+  useEffect(() => {
+    if (step === REVIEW) router.replace(getStepHref(garment.id, REVIEW))
+  }, [step, router, garment.id])
+
+  if (!mounted || step === REVIEW) return <PageContainer />
   if (!list || !list.items.includes(step)) return <NoList garment={garment} />
 
   const next = stepAfter(list, step)
+  const open = firstOpen(list, step)
   const pick = list.picks?.[step]
   const meters = step === 'fabric' ? metersFor(need, list.size) : undefined
   const all = load.state === 'done' ? load.data.listings : []
@@ -425,34 +520,57 @@ export function GetStep({ garment, step }: { garment: Garment; step: string }) {
   // The one you chose first, so it's there when you come back
   const listings = pick ? [...shown.filter((l) => l.id === pick), ...shown.filter((l) => l.id !== pick)] : shown
 
+  // To another thing: these products give way, then only the address changes. Past the last thing is the checkout
+  const go = async (target: string) => {
+    if (target === step) return
+    await waveOut(Math.sign(index(target) - index(step)))
+    if (target === REVIEW) return router.push(getStepHref(garment.id, REVIEW))
+    setKind('all')
+    window.history.pushState(null, '', getStepHref(garment.id, target))
+  }
+  const follow = (target: string) => (e: React.MouseEvent) => {
+    // A plain click moves in place; a new tab or window opens as a link always does
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return
+    e.preventDefault()
+    go(target)
+  }
+
   const choose = (listing: FabricListing) => {
     if (listing.id === pick) {
       setList(unchoose(list, step))
       return
     }
     const updated = chooseFor(list, step, listing)
-    // Its photo flies into the thing's row in the panel
-    launchFly(step, listing.image, photoOf(document, listing.id))
+    // Its photo hops into the thing's row and lands; only then on to the first thing still without a product.
+    // With everything chosen you stay, and Next is the way to the checkout
+    const after = firstOpen(updated)
+    const flight = launchFly(step, photoOf(document, listing.id))
     setList(updated)
-    // On to the first thing still without a product, wherever you came from. With everything chosen you stay,
-    // and Next is the way to the checkout
-    const open = firstOpen(updated)
-    if (open !== REVIEW) router.push(getStepHref(garment.id, open))
+    if (after !== REVIEW) flight.then(() => go(after))
   }
 
   return (
     <GetWizardLayout
+      slide={false}
       wizard={{
         garment,
         list,
         step,
+        onGo: go,
         actions: (
           <>
-            <Button size="lg" variant="outline" nativeButton={false} render={<Link href={getStepHref(garment.id, next)} />} disabled={!!pick}>
+            <Button size="lg" variant="outline" nativeButton={false} render={<Link href={getStepHref(garment.id, next)} onClick={follow(next)} />} disabled={!!pick}>
               Skip
             </Button>
-            <Button size="lg" nativeButton={false} render={<Link href={getStepHref(garment.id, firstOpen(list, step))} />} disabled={!pick}>
-              {firstOpen(list, step) === REVIEW ? 'Go to checkout' : 'Next'}
+            <Button size="lg" nativeButton={false} render={<Link href={getStepHref(garment.id, open)} onClick={follow(open)} />} disabled={!pick}>
+              {/* Rolls over to Go to checkout once everything is chosen */}
+              <span className="relative inline-flex overflow-hidden">
+                <AnimatePresence mode="popLayout" initial={false}>
+                  <motion.span key={open === REVIEW ? 'checkout' : 'next'} {...roll} className="inline-block">
+                    {open === REVIEW ? 'Go to checkout' : 'Next'}
+                  </motion.span>
+                </AnimatePresence>
+              </span>
             </Button>
           </>
         ),
@@ -485,7 +603,7 @@ export function GetStep({ garment, step }: { garment: Garment; step: string }) {
           status="error"
           title="The shops didn’t answer"
           action={
-            <Button variant="outline" size="sm" onClick={() => setAttempt((a) => a + 1)}>
+            <Button variant="outline" size="sm" onClick={retry}>
               Try again
             </Button>
           }
@@ -518,7 +636,7 @@ export function GetStep({ garment, step }: { garment: Garment; step: string }) {
               {listings.map((l, i) => (
                 <FabricCard
                   key={l.id}
-                  eager={i < 4}
+                  eager={i < 8}
                   listing={l}
                   meters={meters}
                   size={sizeLabel(list.size, garment)}
@@ -533,7 +651,6 @@ export function GetStep({ garment, step }: { garment: Garment; step: string }) {
     </GetWizardLayout>
   )
 }
-
 
 /** The list isn't in this browser: start again from the pattern */
 function NoList({ garment }: { garment: Garment }) {
