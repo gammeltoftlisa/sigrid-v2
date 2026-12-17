@@ -44,7 +44,7 @@ export default function SettingsPage() {
     try {
       await eraseAccountSewing()
     } catch {
-      toast.error('Couldn’t reach your account, so nothing was deleted. This is usually a connection problem.', {
+      toast.error('We couldn’t reach your account, so nothing was deleted. This is usually a connection problem.', {
         action: { label: 'Try again', onClick: () => void deleteData() },
       })
       return
@@ -91,7 +91,7 @@ export default function SettingsPage() {
 
         <SettingsSection title="Your data">
           <DownloadDataRow />
-          <SettingsRow title="Delete my sewing" tip="Removes your projects, progress and size. Your account and the patterns you’ve bought stay.">
+          <SettingsRow title="Delete your sewing" tip="Removes your projects, progress and size. Your account and the patterns you’ve bought stay.">
             <AlertDialog>
               <AlertDialogTrigger render={<Button variant="destructive" />}>
                 <IconTrash data-icon="inline-start" />
@@ -101,13 +101,13 @@ export default function SettingsPage() {
                 <AlertDialogHeader>
                   <AlertDialogTitle>Delete your sewing?</AlertDialogTitle>
                   <AlertDialogDescription>
-                    Your projects, progress, size, sewing history, fabric bag and profile picture on this device will be deleted, along with your projects, progress, size and sewing history on your account. Your login and patterns you’ve bought stay. This can’t be undone.
+                    Your projects, progress, size, sewing history, bag and photo on this device will be deleted, along with your projects, progress, size and sewing history on your account. Your login and patterns you’ve bought stay. This can’t be undone.
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
                   <AlertDialogCancel>Keep it</AlertDialogCancel>
                   <AlertDialogAction variant="destructive" onClick={deleteData}>
-                    Delete my sewing
+                    Delete your sewing
                   </AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>

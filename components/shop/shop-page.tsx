@@ -149,7 +149,7 @@ export function useShopBag() {
     }
     // One metre (or one item) to start, changeable in the bag
     addToBag({ listing, units: unitsFor(listing, 1), garmentId: '' })
-    toast('Added to your bag', { action: { label: 'View bag', onClick: () => setBagOpen(true) } })
+    toast('Added to your bag.', { action: { label: 'View your bag', onClick: () => setBagOpen(true) } })
   }
   return { bag, bagOpen, setBagOpen, inBag, toggleBag }
 }
@@ -298,7 +298,7 @@ function ShopHome({ state }: { state: State }) {
         {failed && !data && (
           <StatusMessage
             status="error"
-            title="We couldn’t open the shop"
+            title="The shop didn’t open"
             action={
               <Button variant="outline" size="sm" onClick={() => setAttempt((a) => a + 1)}>
                 Try again
@@ -392,7 +392,7 @@ function ShopBrowse({ state }: { state: State }) {
   const sortAndFilters = (
     <>
       <Select items={SORTS} value={sort} onValueChange={(v) => go({ sort: v as ShopSort })}>
-        <SelectTrigger aria-label="Sort by" className="w-full">
+        <SelectTrigger aria-label="Sort" className="w-full">
           <IconArrowsSort aria-hidden />
           <SelectValue />
         </SelectTrigger>
@@ -442,7 +442,7 @@ function ShopBrowse({ state }: { state: State }) {
         {failed === key && (!response || loaded?.key !== key) && (
           <StatusMessage
             status="error"
-            title={response ? 'These results didn’t load' : 'We couldn’t open the shop'}
+            title={response ? 'These results didn’t load' : 'The shop didn’t open'}
             action={
               <Button variant="outline" size="sm" onClick={() => setAttempt((a) => a + 1)}>
                 Try again

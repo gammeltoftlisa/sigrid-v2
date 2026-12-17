@@ -49,7 +49,7 @@ export function ConsentRow({ kind }: { kind: 'analytics' | 'marketing' }) {
       await answer([{ kind: kind as ConsentKind, granted }], 'settings')
       toast.success(granted ? copy.on : copy.off)
     } catch {
-      toast.error('Couldn’t save that, so nothing changed. This is usually a connection problem.', {
+      toast.error('We couldn’t save that, so nothing changed. This is usually a connection problem.', {
         action: { label: 'Try again', onClick: () => void set(granted) },
       })
     } finally {
@@ -72,7 +72,7 @@ export function DownloadDataRow() {
       const res = await fetch('/api/me/export', { cache: 'no-store' })
       if (!res.ok) throw new Error(String(res.status))
       const account = await res.json()
-      // What's only kept in this browser: projects not yet synced, the fabric bag, the profile picture
+      // What's only kept in this browser: projects not yet synced, the fabric bag, the photo
       const thisDevice: Record<string, string> = {}
       for (const key of Object.keys(localStorage).filter((k) => k.startsWith('sigrid_'))) thisDevice[key] = localStorage.getItem(key) ?? ''
       const file = new Blob([JSON.stringify({ ...account, thisDevice }, null, 2)], { type: 'application/json' })
@@ -83,7 +83,7 @@ export function DownloadDataRow() {
       a.click()
       URL.revokeObjectURL(url)
     } catch {
-      toast.error('Couldn’t put your data together just now. This is usually a connection problem.', {
+      toast.error('We couldn’t put your data together just now. This is usually a connection problem.', {
         action: { label: 'Try again', onClick: () => void download() },
       })
     } finally {
@@ -92,8 +92,8 @@ export function DownloadDataRow() {
   }
   return (
     <SettingsRow
-      title="Download my data"
-      tip="Everything Sigrid holds about you, as one file you can keep or take elsewhere. Your projects, progress and size come from your account; your photo and fabric bag from this device."
+      title="Download your data"
+      tip="Everything Sigrid holds about you, as one file you can keep or take elsewhere. Your projects, progress and size come from your account; your photo and bag from this device."
     >
       <Button variant="outline" disabled={busy} onClick={download}>
         <IconDownload data-icon="inline-start" />
@@ -111,7 +111,7 @@ export function DeleteAccountRow() {
       const res = await fetch('/api/me', { method: 'DELETE' })
       if (!res.ok) throw new Error(String(res.status))
     } catch {
-      toast.error('Couldn’t delete your account, so nothing was deleted. This is usually a connection problem.', {
+      toast.error('We couldn’t delete your account, so nothing was deleted. This is usually a connection problem.', {
         action: { label: 'Try again', onClick: () => void remove() },
       })
       return
@@ -126,13 +126,13 @@ export function DeleteAccountRow() {
   }
   return (
     <SettingsRow
-      title="Delete my account"
+      title="Delete your account"
       tip="Your login, sewing, size, answers and everything on this device. Receipts for patterns you bought are kept 7 years, as Swedish bookkeeping law requires, then deleted."
     >
       <AlertDialog>
         <AlertDialogTrigger render={<Button variant="destructive" />}>
           <IconTrash data-icon="inline-start" />
-          Delete account
+          Delete your account
         </AlertDialogTrigger>
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -143,9 +143,9 @@ export function DeleteAccountRow() {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Keep my account</AlertDialogCancel>
+            <AlertDialogCancel>Keep your account</AlertDialogCancel>
             <AlertDialogAction variant="destructive" onClick={remove}>
-              Delete my account
+              Delete your account
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

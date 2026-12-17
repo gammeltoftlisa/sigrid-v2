@@ -82,7 +82,7 @@ export function ShopLayout({
 
       {panel && (
         <PanelSheet open={sheetOpen ?? false} onOpenChange={(open) => onSheetOpenChange?.(open)} title={sheetTitle} footer={sheetFooter}>
-          <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-4 pb-4">{panel}</div>
+          <div className="container-body flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">{panel}</div>
         </PanelSheet>
       )}
     </PageContainer>

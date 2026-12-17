@@ -26,7 +26,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 /** One product from the shop: every photo, the shop's full description, and what it's made of */
 export default async function ProductPage({ params, searchParams }: Props) {
   const { shop, handle } = await params
-  const variant = Number((await searchParams).variant) || undefined
+  const sp = await searchParams
+  const variant = Number(sp.variant) || undefined
+  // Opened from the wizard that gets what a pattern takes: which pattern, and which thing
+  const wizard = typeof sp.for === 'string' && typeof sp.item === 'string' ? { garmentId: sp.for, item: sp.item } : undefined
   const product = await getProduct(decode(shop), decode(handle))
 
   if (!product) {
@@ -39,5 +42,5 @@ export default async function ProductPage({ params, searchParams }: Props) {
     )
   }
 
-  return <ShopProduct {...product} initialVariant={variant} />
+  return <ShopProduct {...product} initialVariant={variant} wizard={wizard} />
 }

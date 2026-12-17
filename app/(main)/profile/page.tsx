@@ -1,6 +1,8 @@
 'use client'
 
+import { Suspense } from 'react'
 import Link from 'next/link'
+import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { IconRuler2, IconSettings } from '@tabler/icons-react'
 
 import { Button } from '@/components/ui/button'
@@ -10,6 +12,8 @@ import { ProfileHeader } from '@/components/patterns/profile-header'
 import { YourDetails, SewingProfile } from '@/components/patterns/profile-details'
 import { ProfilePhoto } from '@/components/patterns/profile-photo'
 import { MadePatterns, OwnedPatterns } from '@/components/patterns/your-patterns'
+import { YourTools } from '@/components/patterns/your-tools'
+import { PageTabs } from '@/components/patterns/page-tabs'
 import { useMounted } from '@/hooks/use-mounted'
 import { loadPatterns } from '@/lib/studio/patterns'
 
@@ -19,9 +23,27 @@ import { loadPatterns } from '@/lib/studio/patterns'
  * (appearance, privacy, your data, login) is in Settings.
  * There's no account type: anyone can make patterns, and once you've made one, Made by you shows under your patterns.
  */
-export default function YouPage() {
+/** What's beside your card, one part at a time; the address keeps the part, so a link can open it (?tab=tools) */
+const TABS = { Details: 'details', Tools: 'tools', Patterns: 'patterns' } as const
+type Tab = keyof typeof TABS
+
+// Reading the address needs a Suspense boundary, or the build can't prerender the page
+export default function YouPageWithTabs() {
+  return (
+    <Suspense>
+      <YouPage />
+    </Suspense>
+  )
+}
+
+function YouPage() {
   const mounted = useMounted()
   const hasMade = mounted && loadPatterns().length > 0
+  const router = useRouter()
+  const pathname = usePathname()
+  const slug = useSearchParams().get('tab')
+  const tab = (Object.keys(TABS) as Tab[]).find((t) => TABS[t] === slug) ?? 'Details'
+  const show = (t: Tab) => router.replace(t === 'Details' ? pathname : `${pathname}?tab=${TABS[t]}`, { scroll: false })
 
   return (
     <PageContainer>
@@ -45,11 +67,17 @@ export default function YouPage() {
           }
         />
         <div className="col-main flex flex-col gap-(--grid-gutter)">
-          {/* Who you are: your details and your sewing, each saved with its own Save */}
-          <YourDetails />
-          <SewingProfile />
-          <OwnedPatterns />
-          {hasMade && <MadePatterns />}
+          <PageTabs
+            label="Your profile"
+            value={tab}
+            onValueChange={show}
+            tabs={[
+              // Who you are: your details and your sewing, each saved with its own Save
+              { value: 'Details', label: 'Details', content: <><YourDetails /><SewingProfile /></> },
+              { value: 'Tools', label: 'Tools', content: <YourTools /> },
+              { value: 'Patterns', label: 'Patterns', content: <><OwnedPatterns />{hasMade && <MadePatterns />}</> },
+            ]}
+          />
         </div>
       </div>
     </PageContainer>

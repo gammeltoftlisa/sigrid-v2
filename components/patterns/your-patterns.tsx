@@ -35,7 +35,7 @@ export function OwnedPatterns({ primary = true }: { primary?: boolean }) {
     return (
       <StatusMessage
         status="error"
-        title="We couldn’t load your patterns"
+        title="Your patterns didn’t load"
         action={
           <Button variant="outline" size="sm" onClick={() => refresh().catch(() => {})}>
             Try again
@@ -85,7 +85,7 @@ export function OwnedPatterns({ primary = true }: { primary?: boolean }) {
   }
 
   return (
-    <ProductGrid label="Your patterns" meta={owned.length}>
+    <ProductGrid label="Your patterns">
       <div className="tiles">
         {owned.map((g) => {
           const project = projects.find((p) => p.garment.id === g.id)
@@ -116,7 +116,6 @@ export function MadePatterns() {
   const mounted = useMounted()
   const router = useRouter()
   const patterns = mounted ? loadPatterns() : []
-  const published = patterns.filter((p) => p.publishedAt).length
 
   const startNew = () => router.push(`/studio/${createPattern().id}`)
 
@@ -143,7 +142,7 @@ export function MadePatterns() {
   }
 
   return (
-    <ProductGrid label="Made by you" meta={published > 0 ? `${published} published` : undefined}>
+    <ProductGrid label="Made by you">
       <div className="tiles">
         {patterns.map((p) => (
           <GarmentCard

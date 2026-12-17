@@ -65,5 +65,5 @@ export function ProfileHeader({
 
 /** A small pill label, e.g. "Example profile" */
 export function Pill({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <span className={cn('inline-flex h-6 items-center gap-1 rounded-full bg-(--soft-fill) px-2.5 text-xs font-medium', className)}>{children}</span>
+  return <span className={cn('pill inline-flex h-6 items-center gap-1 rounded-full px-2.5 text-xs font-medium', className)}>{children}</span>
 }

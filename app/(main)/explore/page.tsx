@@ -288,7 +288,7 @@ export default function ExplorePage({ searchParams }: { searchParams: Promise<{ 
           </>
         }
       >
-        <div className="flex flex-col gap-2 px-4 pb-4">
+        <div className="container-body flex flex-col gap-2">
           {levelSelect('w-full')}
         </div>
       </PanelSheet>

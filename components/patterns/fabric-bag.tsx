@@ -46,7 +46,7 @@ function BagLine({ item, index, onOpenProduct }: { item: BagItem; index: number;
 
   const remove = () => {
     removeFromBag(listing.id)
-    toast(`Removed ${name} from your bag`, { action: { label: 'Undo', onClick: () => restoreToBag(item, index) } })
+    toast(`Removed ${name} from your bag.`, { action: { label: 'Undo', onClick: () => restoreToBag(item, index) } })
   }
 
   const go = (children: React.ReactNode, className: string, decorative?: boolean) =>
@@ -120,13 +120,13 @@ function ShopGroup({ group, only, positions, onOpenProduct }: { group: BagGroup;
         </span>
       </header>
 
-      <ul className="flex flex-col divide-rounded px-3">
+      <ul className="container-x flex flex-col divide-rounded">
         {group.items.map((item) => (
           <BagLine key={item.listing.id} item={item} index={positions.get(item.listing.id) ?? 0} onOpenProduct={onOpenProduct} />
         ))}
       </ul>
 
-      <footer className="flex flex-col gap-2 divider-top p-3">
+      <footer className="container-foot flex flex-col gap-2 divider-top">
         <div className="flex items-baseline justify-between gap-3 text-sm">
           <span>Subtotal</span>
           <span className="font-medium tabular-nums">{formatMoney(group.total, group.currency)}</span>
@@ -138,7 +138,7 @@ function ShopGroup({ group, only, positions, onOpenProduct }: { group: BagGroup;
               Check out at {group.sourceName}
               <IconExternalLink data-icon="inline-end" />
             </Button>
-            <p className="text-center text-xs text-muted-foreground">Opens their basket with these in it, in a new tab.</p>
+            <p className="text-center text-xs text-muted-foreground">Opens the shop’s own checkout with these in it, in a new tab.</p>
           </>
         ) : (
           <p className="text-xs text-muted-foreground">Open each piece to buy it from the seller.</p>
@@ -199,7 +199,7 @@ export function FabricBagSheet({ items, open, onOpenChange }: { items: BagItem[]
         </Empty>
       ) : (
         <ScrollArea className="min-h-0 flex-1">
-          <div className="flex flex-col gap-3 p-4 pt-0">
+          <div className="container-body flex flex-col gap-3">
             {groups.map((g) => (
               <ShopGroup key={g.key} group={g} only={groups.length === 1} positions={positions} onOpenProduct={close} />
             ))}

@@ -15,7 +15,7 @@ import { IconBulb } from '@tabler/icons-react'
 export function StepTools({ children }: { children: React.ReactNode }) {
   return (
     <section aria-label="You’ll need" className="step-tools divider-top">
-      <p className="eyebrow text-muted-foreground">You’ll need</p>
+      <p className="eyebrow text-muted-foreground">You need</p>
       <ul>{children}</ul>
     </section>
   )

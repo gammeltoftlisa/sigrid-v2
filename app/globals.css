@@ -586,6 +586,15 @@
 /* Size tiles: frosted, ink when chosen */
 :root [data-slot="toggle-group-item"][data-shape="tile"] { border-radius: var(--control-radius); border: 1px solid transparent; }
 :root [data-slot="tabs-trigger"]:not([data-active]) { color: var(--muted-foreground); }
+/* PageTabs: words on the page over one 1px stroke; the chosen word is ink with a 1px ink line under it that glides (motion) */
+:root .page-tabs[data-slot="tabs-list"] { position: relative; display: flex; width: 100%; height: auto; justify-content: flex-start; gap: 1.5rem; padding: 0; border-radius: 0; background: transparent; }
+:root .page-tabs[data-slot="tabs-list"]::before { content: ""; position: absolute; inset-inline: 0; bottom: 0; height: 1px; border-radius: 9999px; background: var(--stroke); }
+:root .page-tabs [data-slot="tabs-trigger"].page-tab { position: relative; flex: none; height: 2.5rem; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; font-size: var(--text-sm); font-weight: 400; color: var(--muted-foreground); transition: color 0.2s var(--ease-out-soft); }
+:root .page-tabs [data-slot="tabs-trigger"].page-tab:hover { color: var(--foreground); }
+:root .page-tabs [data-slot="tabs-trigger"].page-tab[data-active] { font-weight: 500; color: var(--foreground); }
+:root .page-tabs [data-slot="tabs-trigger"].page-tab::after { display: none; }
+:root .page-tabs [data-slot="tabs-trigger"].page-tab:focus-visible { border-radius: 0.25rem; }
+:root .page-tab-line { position: absolute; inset-inline: 0; bottom: 0; z-index: 1; height: 1px; border-radius: 9999px; background: var(--foreground); }
 
 /* Product tiles: no box of their own. They sit in a ProductGrid, with a stroke between them */
 :root [data-slot="card"][data-variant="product"] {
@@ -860,9 +869,9 @@ body { background: transparent !important; isolation: isolate; }
      24px  gap-6   blocks in a column with no container around them (a product page's info column, rows of
                    products on the shop's front)
    Containers (tokens):
-     --container-pad  inside every white container                            16px · 20px
+     --container-pad  inside every container, on all four sides               16px · 24px
      --grid-gutter    between containers, in every direction                  16px
-     container head   a container's label row (Panel, ProductGrid)            12px × 16px
+     container head   a container's title row: the padding above and beside, 16px to what follows
    The page (tokens):
      --page-top      top of every page, above its title or breadcrumbs: 24px, level with the rail's logo bubble
      --title-gap     the page's title block to its first container            24px · 32px
@@ -870,7 +879,7 @@ body { background: transparent !important; isolation: isolate; }
      --page-bottom   below the last container                                 32px · 48px
    Pages never add their own top padding or margins between blocks. */
 :root { --container-pad: 1rem; }
-@media (min-width: 768px) { :root { --container-pad: 1.25rem; } }
+@media (min-width: 768px) { :root { --container-pad: 1.5rem; } }
 :root { --page-top: 1.5rem; --page-bottom: 2rem; --title-gap: 1.5rem; --section-gap: 2.5rem; }
 @media (min-width: 768px) { :root { --page-top: 1.5rem; --page-bottom: 3rem; --title-gap: 2rem; --section-gap: 3rem; } }
 :root .page { row-gap: var(--grid-gutter); padding-top: var(--page-top); padding-bottom: var(--page-bottom); }
@@ -878,7 +887,6 @@ body { background: transparent !important; isolation: isolate; }
 /* Breadcrumbs and back: a 40px line, 16px above what follows */
 :root .top-bar { min-height: 2.5rem; margin-bottom: 0.25rem; }
 :root .page > .page-section:not(:first-child) { margin-top: calc(var(--section-gap) - var(--grid-gutter)); }
-.container-head { min-height: 2.75rem; padding: 0.75rem 1rem; }
 /* Beside the rail: 16px + the rail's 8px inset = one 24px gutter on the left; 32px on the right */
 @media (min-width: 768px) { :root .page { padding-left: 0.75rem; padding-right: 0.75rem; } }
 
@@ -936,8 +944,11 @@ body { background: transparent !important; isolation: isolate; }
 /* The way back sits above everything, photo included, as on every deeper page; the quick action (the bag) at its end */
 .product-detail-top { display: flex; min-height: 2.5rem; align-items: center; justify-content: space-between; gap: 0.75rem; padding: var(--page-top) 1rem 0.75rem; }
 .product-detail-layout { display: flex; flex-direction: column; gap: 1.5rem; padding-inline: 1rem; }
-/* Info column rhythm: 24px between its blocks (header → buy box → about → rows) */
+/* Info column rhythm: 24px between its blocks (the first container → details → more containers → the action) */
 .product-detail-info { display: flex; flex-direction: column; gap: 1.5rem; }
+/* Phones have the ActionBar above the tab bar instead */
+.product-action { display: none; }
+@media (min-width: 768px) { .product-action { display: block; } }
 /* The buy box: the one place to look, a white container like every other */
 .product-buy { display: flex; flex-direction: column; gap: 1rem; padding: var(--container-pad); border-radius: var(--radius); background-color: var(--app-panel); box-shadow: var(--surface-lift); }
 .product-detail-more { padding: var(--section-gap) 1rem 0; }
@@ -951,7 +962,11 @@ body { background: transparent !important; isolation: isolate; }
      Neither column has anything under it, so the photo and the details end on the same line and the next section
      follows both at once */
   .product-detail-photo { grid-column: span 5; position: sticky; top: var(--rail-inset); height: calc(100svh - 2 * var(--rail-inset) - 3.25rem); }
-  .product-detail-info { grid-column: span 7; position: sticky; top: var(--rail-inset); }
+  /* The details scroll; they're at least as tall as the photo, so the action bar's resting place is level with
+     the photo's foot */
+  .product-detail-info { grid-column: span 7; min-height: calc(100svh - 2 * var(--rail-inset) - 3.25rem); }
+  /* The one main action, always in reach: it rides the foot of the screen until the column ends */
+  .product-action { position: sticky; bottom: var(--rail-inset); z-index: 20; margin-top: auto; }
   @supports (animation-timeline: scroll()) {
     .product-detail-photo { animation: product-photo-fill linear both; animation-timeline: scroll(nearest block); animation-range: 0 3.25rem; }
   }
@@ -972,6 +987,38 @@ body { background: transparent !important; isolation: isolate; }
 .gallery-dot[data-on] { width: 1rem; background: var(--foreground); }
 @media (prefers-reduced-motion: reduce) { .gallery-track { scroll-behavior: auto; } .gallery-dot { transition: none; } }
 @media (max-width: 767.98px) { .guide-canvas-pane { height: 32vh; } }
+
+/* ─── Item tiles (ItemTiles): things to choose, the picture over the name. Never a line round them ───
+   One see-through ink tone, deeper with each state, so a tile reads the same on the page, on white and on grey,
+   light or dark (the ink is bone in dark mode):
+     the ink tones of every control (--ink-*, at the end of this file), and chosen adds an ink check
+     can't be chosen: the rest tone, the name and picture in grey, nothing on hover · focus: the 2px ring */
+.item-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: 0.5rem; }
+:root .item-tile {
+  position: relative; display: flex; width: 100%; min-height: 5.5rem; flex-direction: column; align-items: center; justify-content: center;
+  gap: 0.5rem; padding: 0.75rem 0.5rem; border: 0; border-radius: var(--card-radius); background-color: var(--ink-rest);
+  color: var(--foreground); font-size: var(--text-xs); line-height: 1.125rem; font-weight: 500; text-align: center;
+  transition: background-color .15s var(--ease-out-soft);
+}
+:root button.item-tile { cursor: pointer; }
+:root button.item-tile:hover { background-color: var(--ink-hover); }
+:root button.item-tile:active { background-color: var(--ink-press); }
+:root .item-tile[aria-pressed="true"] { background-color: var(--ink-chosen); }
+:root .item-tile[aria-pressed="true"]:hover { background-color: var(--ink-chosen-hover); }
+.item-tile-check { position: absolute; top: 0.375rem; right: 0.375rem; display: grid; place-items: center; width: 1rem; height: 1rem; border-radius: 9999px; background-color: var(--primary); color: var(--primary-foreground); }
+:root .item-tile[data-disabled] { color: var(--muted-foreground); }
+:root .item-tile:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .item-tile { transition: none; } }
+
+/* ─── Getting what a pattern takes (/garment/[id]/get): a bar that stays, then the products, as in the shop ─── */
+.get-page { display: flex; flex-direction: column; gap: var(--grid-gutter); }
+.get-bar { display: flex; flex-direction: column; gap: 0.75rem; padding: var(--container-pad); border-radius: var(--radius); }
+.get-page > .get-bar { position: sticky; top: 0.5rem; z-index: 20; }
+.get-bar-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+.get-bar-actions { display: flex; gap: 0.5rem; }
+/* Phones: both ways on share a row under the name */
+@media (max-width: 767.98px) { .get-bar-actions { width: 100%; } .get-bar-actions > * { flex: 1; } }
+@media (min-width: 768px) { .get-page > .get-bar { top: var(--rail-inset); } }
 
 /* ─── Settings: one container, a stroke between groups, the label beside its rows ─── */
 /* Settings: one container per kind, one under the other, never side by side; kept to a readable width so a
@@ -1598,76 +1645,6 @@ body:has(.auth-shell) .atmosphere { display: none; }
 .guide-step { border: 1px solid transparent; transition: background-color 0.15s ease; }
 
 
-/* Guide scenes: a step played out flat on the net, one plain fabric for every guide (lib/guide-animation) */
-.gs-stage { position: absolute; inset: 0; }
-:root { --scene-shadow: 33 26 18; --scene-rim: transparent; --scene-cord: #181512; --scene-thread: #2B251F; --scene-pool: rgb(255 255 255 / .5); }
-:root[data-theme="dark"] { --scene-shadow: 0 0 0; --scene-rim: rgb(240 236 225 / .34); --scene-cord: #8C8479; --scene-thread: #CFC8BA; --scene-pool: rgb(255 255 255 / .4); }
-/* ─── The flat scene ─── */
-.fv-gl { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.fv { display: block; overflow: hidden; --f-right: #CDC6BA; --f-wrong: #CDC6BA; --f-interf: #CDC6BA; --edge: rgb(46 38 28 / .34); --edge-paper: #6E5A47; --thread: #1E1914; }
-.fv-shadow.far { fill: rgb(var(--scene-shadow) / .13); } .fv-shadow.near { fill: rgb(var(--scene-shadow) / .2); }
-.fv-contact { fill: rgb(var(--scene-shadow) / .3); }
-.fv-turnshadow { fill: rgb(var(--scene-shadow) / .34); }
-.fv-patch { stroke-width: .6; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
-.fv-patch-edge { stroke: rgb(46 38 28 / .34); stroke-width: .9; vector-effect: non-scaling-stroke; stroke-linecap: round; }
-.fv-face.right { fill: var(--f-right); } .fv-face.wrong { fill: var(--f-wrong); }
-.fv-face.interfacing { fill: var(--f-interf); fill-opacity: .9; } .fv-face.paper { fill: #FFFDF8; fill-opacity: .93; }
-.fv-edge { stroke: var(--edge); stroke-width: .9; vector-effect: non-scaling-stroke; }
-.fv-edge.interfacing { stroke-dasharray: 1.5 3; stroke-linecap: round; }
-.fv-edge.paper { stroke: var(--edge-paper); stroke-dasharray: 7 4; }
-.fv-grain { fill: none; stroke: var(--edge-paper); stroke-width: 1.1; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
-.fv-papertext { font-family: var(--font-mono); fill: var(--edge-paper); }
-.fv-label { font-family: var(--font-mono); font-weight: 500; fill: #1E1914; }
-.fv-label-bg { fill: rgb(255 255 255 / .62); stroke: rgb(30 25 20 / .22); stroke-width: 1; stroke-dasharray: 2.5 2; }
-.fv-line { fill: none; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
-.fv-line.stitch { stroke: rgb(30 25 20 / .72); stroke-width: .8; stroke-dasharray: 2.2 1.5; stroke-linecap: butt; }
-.fv-line.top { stroke: rgb(30 25 20 / .78); stroke-width: .95; stroke-dasharray: 3.2 1.6; stroke-linecap: butt; }
-.fv-line.baste { stroke: rgb(30 25 20 / .55); stroke-width: .8; stroke-dasharray: 7 5; stroke-linecap: butt; }
-.fv-line.tack { stroke: rgb(30 25 20 / .72); stroke-width: .8; }
-.fv-line.zigzag, .fv-line.blind { stroke: rgb(30 25 20 / .66); stroke-width: .6; stroke-linecap: butt; }
-.fv-line.overlock { stroke: rgb(30 25 20 / .6); stroke-width: .55; stroke-linecap: butt; }
-.fv-line.overlock-edge { stroke: rgb(30 25 20 / .28); stroke-width: .6; }
-.fv-line.satin { stroke: rgb(30 25 20 / .78); stroke-width: .55; }
-.fv-line.seam { stroke: rgb(40 32 22 / .32); stroke-width: .8; }
-.fv-line.seam-edge { stroke: rgb(46 38 28 / .28); stroke-width: .8; }
-.fv-line.fold { stroke: rgb(46 38 28 / .6); stroke-width: 1.2; stroke-dasharray: 7 5; }
-.fv-foldtext { font-family: var(--font-mono); fill: rgb(46 38 28 / .7); }
-.fv-line.chalk { stroke: #FFFDF8; stroke-width: 1.6; }
-.fv-line.cut { stroke: #1E1914; stroke-width: 1.3; stroke-linecap: butt; }
-.fv-pin .sh, .fv-pin .un, .fv-pin .hi { fill: none; vector-effect: non-scaling-stroke; stroke-linecap: round; }
-.fv-pin .sh { stroke: #666B71; stroke-width: 1.5; } .fv-pin .hi { stroke: #E6E8EA; stroke-width: .5; }
-.fv-pin .un { stroke: #5C6066; stroke-width: 1; stroke-dasharray: 1 3; opacity: .4; }
-.fv-pin .hd { fill: url(#tg-ball); } .fv-pin .gl { fill: rgb(255 255 255 / .8); }
-.fv-pinsh path { fill: none; stroke: rgb(30 22 14 / .2); stroke-width: 1.6; vector-effect: non-scaling-stroke; }
-.fv-pinsh circle { fill: rgb(30 22 14 / .2); }
-
-/* Tools: objects lit from the top left in Sigrid's ink, bone and steel, with its dashed stitching */
-.t-steel { fill: url(#tg-steel); stroke: rgb(30 25 20 / .3); stroke-width: .7; vector-effect: non-scaling-stroke; }
-.t-steel2 { fill: url(#tg-steel2); } .t-screw { fill: url(#tg-screw); stroke: rgb(30 25 20 / .3); stroke-width: .5; vector-effect: non-scaling-stroke; }
-.t-blade { fill: url(#tg-blade); stroke: rgb(30 25 20 / .34); stroke-width: .7; vector-effect: non-scaling-stroke; }
-.t-bevel { fill: url(#tg-bevel); } .t-seam { fill: none; stroke: rgb(30 25 20 / .22); stroke-width: .6; vector-effect: non-scaling-stroke; }
-.t-sole { fill: url(#tg-sole); stroke: rgb(30 25 20 / .4); stroke-width: .8; vector-effect: non-scaling-stroke; }
-.t-ink { fill: url(#tg-ink); stroke: var(--scene-rim); stroke-width: .8; vector-effect: non-scaling-stroke; }
-.t-ink2 { fill: url(#tg-ink2); } .t-handle { fill: url(#tg-handle); stroke: rgb(0 0 0 / .5); stroke-width: .7; vector-effect: non-scaling-stroke; }
-.t-recess { fill: url(#tg-recess); } .t-sheen { fill: rgb(255 255 255 / .09); }
-.t-gleam { fill: none; stroke: rgb(255 255 255 / .3); stroke-width: .12; stroke-linecap: round; }
-.t-stitch { fill: none; stroke: rgb(248 245 238 / .46); stroke-width: .8; stroke-dasharray: 3.2 2.6; stroke-linecap: round; vector-effect: non-scaling-stroke; }
-.t-stitch-d { fill: none; stroke: rgb(33 28 22 / .26); stroke-width: .8; stroke-dasharray: 3.2 2.6; stroke-linecap: round; vector-effect: non-scaling-stroke; }
-.t-body { fill: url(#tg-body); stroke: rgb(30 25 20 / .34); stroke-width: .8; vector-effect: non-scaling-stroke; }
-.t-under { fill: url(#tg-under); } .t-bed { fill: url(#tg-bed); stroke: rgb(30 25 20 / .3); stroke-width: .8; vector-effect: non-scaling-stroke; }
-.t-bone { fill: url(#tg-bone); stroke: rgb(30 25 20 / .28); stroke-width: .8; vector-effect: non-scaling-stroke; } .t-bone2 { fill: url(#tg-bone2); }
-.t-lcd { fill: url(#tg-lcd); stroke: rgb(0 0 0 / .5); stroke-width: .6; vector-effect: non-scaling-stroke; }
-.t-lcd-line { fill: none; stroke: #EFEADE; stroke-width: 1.1; stroke-dasharray: 3 2; vector-effect: non-scaling-stroke; }
-.t-hl { fill: rgb(255 255 255 / .62); } .t-screen { fill: #EFEADE; } .t-spool { fill: url(#tg-spool); stroke: var(--scene-rim); stroke-width: .7; vector-effect: non-scaling-stroke; }
-.t-wrap { fill: none; stroke: rgb(255 255 255 / .16); stroke-width: .1; }
-.t-rib { fill: none; stroke: rgb(255 255 255 / .2); } .t-slot { fill: none; stroke: #3A352E; stroke-width: .14; stroke-linecap: round; } .t-steel-s { fill: none; stroke: #868C92; }
-.t-thread-s { fill: none; stroke: var(--scene-thread); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
-.t-steam { fill: url(#tg-steam); } .t-dust { fill: #fff; } .t-light { fill: var(--scene-pool); }
-.fv-sil * { fill: rgb(var(--scene-shadow) / .22); stroke: none; }
-.fv-sil.near * { fill: rgb(var(--scene-shadow) / .36); }
-.fv-sil .t-steel-s { fill: none; stroke: rgb(var(--scene-shadow) / .2); }
-.fv-sil :is(.t-thread-s, .t-rib, .t-stitch, .t-stitch-d, .t-gleam, .t-slot, .t-seam, .t-wrap, .t-lcd-line, .t-sheen, .t-steam, .t-hl, .t-light, .t-dust, .t-screen, .t-recess) { display: none; }
-
 /* ─── Controls: one set of states for every button that isn't the black primary ─────────────────
    Buttons (outline, secondary, ghost), chips and size tiles, the segmented control, the shop's
    category bubbles, the nav's current-tab marker, guide steps, menu rows and the studio's small
@@ -1917,7 +1894,6 @@ body:has(.auth-shell) .atmosphere { display: none; }
 /* The shop: each product's photo on its own, and under it, after the gutter, its details in a white container.
    The products sit apart with the gutter between them, nothing shared round them */
 :root:root:root:root .product-grid.product-grid-separate.product-grid-separate { background: transparent !important; box-shadow: none !important; border-radius: 0; overflow: visible; }
-:root:root:root:root .product-grid-separate > .product-grid-header { padding-inline: 0.25rem; }
 :root:root:root:root .product-grid-separate :is(.tiles, .tiles-row, .maker-rows) { gap: var(--grid-gutter); margin: 0; }
 :root:root:root:root .product-grid-separate .tiles { row-gap: calc(var(--grid-gutter) * 2); }
 /* The photo and its details belong together: closer to each other (8px) than one product is to the next */
@@ -1998,7 +1974,7 @@ body:has(.auth-shell) .atmosphere { display: none; }
 .home-hero-photo { overflow: hidden; border-radius: var(--card-radius); box-shadow: var(--surface-lift); aspect-ratio: var(--aspect-product); }
 @media (min-width: 1024px) {
   .home-hero { grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: stretch; }
-  .home-hero-text { grid-column: span 6; padding: 2rem; gap: 1.5rem; }
+  .home-hero-text { grid-column: span 6; gap: 1.5rem; }
   .home-hero-photos { grid-column: span 6; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--grid-gutter); align-items: center; }
 }
 
@@ -2092,13 +2068,13 @@ body:has(.auth-shell) .atmosphere { display: none; }
 :root:root:root:root:root :is([data-slot="input"], [data-slot="textarea"]):is(:disabled, [readonly]) { color: var(--muted-foreground); }
 
 /* Chosen: ink with white text, the same for every chip, tile, segment, toggle and filter tag, on the page or in a container */
-:root:root:root:root:root:root:root:root:root :is(
+:root:root:root:root:root:root:root:root:root:root:root :is(
   .category-bubble[aria-current="page"], .category-bubble[aria-pressed="true"],
   [data-slot="toggle-group-item"][data-shape="tile"][data-pressed],
   .group\/button:is([data-variant="outline"], [data-variant="secondary"], [data-variant="ghost"])[aria-pressed="true"],
   .filter-tag
 ) { background-color: var(--chosen-fill) !important; color: var(--chosen-ink) !important; box-shadow: none !important; font-weight: 500; }
-:root:root:root:root:root:root:root:root:root :is(.category-bubble[aria-current="page"], .category-bubble[aria-pressed="true"], [data-slot="toggle-group-item"][data-shape="tile"][data-pressed], .filter-tag):hover { background-color: var(--chosen-hover) !important; }
+:root:root:root:root:root:root:root:root:root:root:root :is(.category-bubble[aria-current="page"], .category-bubble[aria-pressed="true"], [data-slot="toggle-group-item"][data-shape="tile"][data-pressed], .filter-tag):hover { background-color: var(--chosen-hover) !important; }
 :root:root:root:root:root :is(.category-bubble[aria-current="page"], .category-bubble[aria-pressed="true"], [data-slot="toggle-group-item"][data-pressed]) svg { color: currentColor; }
 /* The segmented control: a stroked track, the chosen segment an ink thumb that slides */
 :root:root:root:root:root .glass-control { padding: 0.1875rem; }
@@ -2120,6 +2096,9 @@ body:has(.auth-shell) .atmosphere { display: none; }
 .detail-list > div + div { position: relative; }
 .detail-list > div + div::before { content: ""; position: absolute; inset-inline: 0; top: 0; height: 1px; border-radius: 9999px; background: var(--stroke); }
 .detail-list > div:first-child { padding-top: 0.25rem; }
+/* What a pattern needs: the same quiet rows, a line between */
+.need-list > li + li { position: relative; }
+.need-list > li + li::before { content: ""; position: absolute; inset-inline: 0; top: 0; height: 1px; border-radius: 9999px; background: var(--stroke); }
 /* Rows in a panel: nothing filled, a hairline between, the hover grey when you can press them. The current one (a guide's
    step) keeps a stroke */
 :root:root:root:root:root:root .panel-row { position: relative; background-color: transparent !important; box-shadow: none !important; }
@@ -2128,9 +2107,38 @@ body:has(.auth-shell) .atmosphere { display: none; }
 :root:root:root:root:root:root .panel-row[data-state="active"] { box-shadow: inset 0 0 0 1px var(--foreground) !important; }
 :root:root:root:root:root:root .panel-row:is(:hover, [data-state="active"]) + .panel-row::before, :root:root:root:root:root:root .panel-row:is(:hover, [data-state="active"])::before { border-color: transparent; }
 /* Every container names itself with a real title (title-md), like FormPanel; rows line up under it */
-:root:root:root:root:root .container-head { min-height: 3.25rem; padding: 1rem 1rem 0.5rem; }
-:root:root:root:root:root .panel-row { padding-inline: 0.25rem; }
-:root:root:root:root:root .panel-row.press-row { padding-inline: 0.5rem; margin-inline: -0.25rem; width: calc(100% + 0.5rem); }
+/* ─── Container padding: one rule for every container ──────────────────────────────────────────────
+   Everything in a container starts exactly at --container-pad (16px on phones, 24px from md) from each edge:
+   its title, its text, its rows, its buttons. Nothing starts closer or further in.
+     .container-pad    padding on all four sides (a container with no title row)
+     .container-head   a title row: the padding above and beside it, nothing under
+     .container-body   what follows a title row: 16px under the title, the padding beside and below
+     .container-foot   a foot under a line: the padding on all four sides
+     .container-x      the padding beside only
+   A row you can press keeps its hover fill a little past the text (into the padding), so its text still lines up. */
+:root:root:root:root:root .container-pad { padding: var(--container-pad); }
+:root:root:root:root:root .container-head { min-height: 0; padding: var(--container-pad) var(--container-pad) 0; }
+:root:root:root:root:root .container-body { padding: 1rem var(--container-pad) var(--container-pad); }
+:root:root:root:root:root .container-foot { padding: var(--container-pad); }
+:root:root:root:root:root .container-x { padding-inline: var(--container-pad); }
+/* A product container's title row sits over a line, so the padding goes all the way round it */
+:root:root:root:root:root .product-grid-header.container-head { padding: var(--container-pad); }
+/* With no container round it (separate product tiles), the title is on the page: no padding, 16px to the tiles */
+:root:root:root:root:root .product-grid-separate > .container-head { padding: 0 0 1rem; }
+:root:root:root:root:root .panel-row { padding-inline: 0; }
+:root:root:root:root:root .panel-row:is(.press-row, [data-state="active"]) { padding-inline: 0.5rem; margin-inline: -0.5rem; width: calc(100% + 1rem); }
+:root:root:root:root:root:root:root .panel-row + .panel-row::before { inset-inline: 0; }
+:root:root:root:root:root:root:root .panel-row + .panel-row:is(.press-row, [data-state="active"])::before { inset-inline: 0.5rem; }
+/* Settings rows that are links reach into the padding the same way, so their line starts at the text */
+.settings-row.settings-link::before { inset-inline: 0.5rem !important; }
+/* Product tiles' white box, pop-ups, notices and empty states are containers too */
+:root:root:root:root:root .product-grid-separate .product-info { padding: var(--container-pad); }
+:root:root:root:root:root :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"]) { padding: var(--container-pad); }
+:root:root:root:root:root :is([data-slot="dialog-footer"], [data-slot="alert-dialog-footer"]) { margin: 0; padding: 0; border-top: 0; }
+:root:root:root:root:root [data-slot="dialog-close"], :root:root:root:root:root [data-slot="sheet-content"] > [data-slot="sheet-close"] { top: calc(var(--container-pad) - 0.25rem); right: calc(var(--container-pad) - 0.25rem); }
+:root:root:root:root:root [data-slot="drawer-header"] { padding: var(--container-pad) var(--container-pad) 0; }
+:root:root:root:root:root [data-slot="drawer-footer"] { padding-inline: var(--container-pad); }
+:root:root:root:root:root :is([data-slot="alert"], [data-slot="empty"].border) { padding: var(--container-pad); }
 
 /* The shop's sort and filters, free on the page: room around them so the fields' soft lift isn't cut off where the column scrolls */
 .shop-filters-scroll { margin: -1rem; padding: 1rem; }
@@ -2186,6 +2194,10 @@ body:has(.auth-shell) .atmosphere { display: none; }
 /* A pattern's maker above its name: avatar and handle, a quiet link */
 .maker-byline { display: flex; width: fit-content; align-items: center; gap: 0.5rem; font-size: var(--text-sm); color: var(--muted-foreground); text-underline-offset: 4px; }
 .maker-byline:hover { color: var(--foreground); text-decoration: underline; }
+/* A designer from outside Sigrid: their name is a link, so it's underlined at rest */
+.pattern-credit { font-size: var(--text-sm); color: var(--muted-foreground); }
+.pattern-credit a { color: var(--foreground); text-decoration: underline; text-decoration-color: var(--stroke); text-underline-offset: 4px; }
+.pattern-credit a:hover { text-decoration-color: currentColor; }
 
 /* ─── Strokes: one strength, one width, round ends. Keep this block last ─────────────────────────────────────
    Every line in the app (a field's or button's edge, a divider between rows, a container's header line, the
@@ -2207,24 +2219,17 @@ body:has(.auth-shell) .atmosphere { display: none; }
 :root:root:root:root:root:root:root:root .todo-bar .group\/button:is([data-variant="outline"], [data-variant="secondary"]) { box-shadow: inset 0 0 0 1px var(--stroke) !important; }
 
 /* ─── Chosen is a black line, not a black fill ──────────────────────────────────────────────────────────────
-   Only the primary button is solid ink. Everything else that is chosen, current or pressed (the rail's and tab
-   bar's current page, category bubbles, choice chips and size tiles, the segmented control's thumb, filter tags,
-   pressed outline buttons) stays white with ink text and gets one 1px ink line round it. Keep this block last. */
+   Only the primary button is solid ink. The rail's and tab bar's current page, the segmented control's thumb and the
+   current guide step stay white with ink text and one 1px ink line round them. Buttons, chips, category bubbles and
+   filter tags are not here: they take the ink fills at the end of this file. */
 :root, :root[data-theme="dark"] {
   --chosen-fill: var(--app-panel); --chosen-ink: var(--foreground); --chosen-line: var(--foreground);
   --chosen-hover: var(--stroke);
 }
-:root:root:root:root:root:root:root:root:root:root :is(
-  .category-bubble[aria-current="page"], .category-bubble[aria-pressed="true"],
-  [data-slot="toggle-group-item"][data-shape="tile"][data-pressed],
-  .group\/button:is([data-variant="outline"], [data-variant="secondary"], [data-variant="ghost"])[aria-pressed="true"],
-  .filter-tag, .guide-step[aria-current]:not([aria-current="false"]),
+:root:root:root:root:root:root:root:root:root:root:root:root :is(
+  .guide-step[aria-current]:not([aria-current="false"]),
   [data-control]:is([aria-pressed="true"], [aria-current]:not([aria-current="false"]), [data-on])
 ) { background-color: var(--chosen-fill) !important; color: var(--chosen-ink) !important; box-shadow: inset 0 0 0 1px var(--chosen-line) !important; }
-:root:root:root:root:root:root:root:root:root:root :is(
-  .category-bubble[aria-current="page"], .category-bubble[aria-pressed="true"],
-  [data-slot="toggle-group-item"][data-shape="tile"][data-pressed], .filter-tag
-):hover { background-color: var(--chosen-hover) !important; }
 /* The current page in the rail and the tab bar: the gliding bubble is white with an ink line, the icon stays ink */
 :root:root:root:root:root:root .rail-marker,
 :root:root:root:root:root:root .control-thumb { background-color: var(--chosen-fill) !important; box-shadow: inset 0 0 0 1px var(--chosen-line) !important; }
@@ -2247,3 +2252,45 @@ body:has(.auth-shell) .atmosphere { display: none; }
 .read-more-clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 .read-more-clamp::before { content: ''; float: right; height: calc(100% - 1lh); }
 :root:root:root:root:root:root:root:root .read-more-clamp > .read-more-toggle { float: right; clear: both; height: 1lh !important; min-height: 0 !important; margin-left: 0.25rem; padding: 0; line-height: inherit; }
+
+/* ─── Ink fills: every control but the primary, and every tag ───────────────────────────────────────────────
+   One see-through ink tone, deeper with each state, so a control reads the same on the page, on white, on grey and
+   on glass, light or dark (the ink is bone in dark mode). Never a line round it, never a lift. Only the primary
+   button is solid ink. Comes last, so it wins over the older white-with-a-stroke rules above.
+     rest 5% · hover 9% · pressed 13% · chosen 14% and medium text (18% under the pointer)
+     disabled: the rest tone, grey text · ghost: no fill at rest, then the same hover and pressed · tags: rest only */
+:root {
+  --ink-rest: rgb(var(--tri-primary) / 0.05);
+  --ink-hover: rgb(var(--tri-primary) / 0.09);
+  --ink-press: rgb(var(--tri-primary) / 0.13);
+  --ink-chosen: rgb(var(--tri-primary) / 0.14);
+  --ink-chosen-hover: rgb(var(--tri-primary) / 0.18);
+}
+:root:root:root:root:root:root:root:root:root:root :is(.group\/button:is([data-variant="outline"], [data-variant="secondary"]), [data-slot="toggle-group-item"][data-shape="tile"]) {
+  background-color: var(--ink-rest) !important; box-shadow: none !important; border: 0 !important; color: var(--foreground);
+}
+:root:root:root:root:root:root:root:root:root:root .group\/button[data-variant="ghost"] { background-color: transparent !important; box-shadow: none !important; }
+:root:root:root:root:root:root:root:root:root:root :is(.group\/button:is([data-variant="outline"], [data-variant="secondary"], [data-variant="ghost"]), [data-slot="toggle-group-item"][data-shape="tile"]):is(:hover, [data-preview="hover"]):not(:disabled, [aria-disabled="true"], [aria-pressed="true"], [data-pressed], [aria-current]:not([aria-current="false"]), .filter-tag) {
+  background-color: var(--ink-hover) !important; box-shadow: none !important;
+}
+:root:root:root:root:root:root:root:root:root:root :is(.group\/button:is([data-variant="outline"], [data-variant="secondary"], [data-variant="ghost"]), [data-slot="toggle-group-item"][data-shape="tile"]):active:not(:disabled, [aria-disabled="true"]) {
+  background-color: var(--ink-press) !important;
+}
+/* Chosen: a deeper tone and medium text, no line */
+:root:root:root:root:root:root:root:root:root:root :is(
+  .group\/button:is([data-variant="outline"], [data-variant="secondary"], [data-variant="ghost"]):is([aria-pressed="true"], [aria-current]:not([aria-current="false"])),
+  [data-slot="toggle-group-item"][data-shape="tile"][data-pressed], .filter-tag
+) { background-color: var(--ink-chosen) !important; box-shadow: none !important; color: var(--foreground) !important; font-weight: 500; }
+:root:root:root:root:root:root:root:root:root:root :is(
+  .group\/button:is([data-variant="outline"], [data-variant="secondary"], [data-variant="ghost"]):is([aria-pressed="true"], [aria-current]:not([aria-current="false"])),
+  [data-slot="toggle-group-item"][data-shape="tile"][data-pressed], .filter-tag
+):hover { background-color: var(--ink-chosen-hover) !important; }
+/* Disabled: the same tone, the text in grey */
+:root:root:root:root:root:root:root:root:root:root :is(.group\/button:is([data-variant="outline"], [data-variant="secondary"]), [data-slot="toggle-group-item"][data-shape="tile"]):is(:disabled, [aria-disabled="true"], [data-disabled]) {
+  background-color: var(--ink-rest) !important; color: var(--muted-foreground) !important; opacity: 1;
+}
+:root:root:root:root:root:root:root:root:root:root .group\/button[data-variant="ghost"]:is(:disabled, [aria-disabled="true"]) { color: var(--muted-foreground) !important; opacity: 1; }
+/* Tags: the rest tone, everywhere, nothing on hover */
+:root:root:root:root:root:root:root:root:root:root :is([data-slot="badge"]:not([data-status]), [data-slot="badge"][data-status="neutral"], .pill) {
+  background-color: var(--ink-rest) !important; box-shadow: none !important; border: 0 !important;
+}

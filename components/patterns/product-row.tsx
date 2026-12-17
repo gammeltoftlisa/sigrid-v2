@@ -31,7 +31,7 @@ export function ProductRow({
 }) {
   return (
     <section aria-labelledby={`row-${id}`} className="flex flex-col gap-3">
-      <div className="flex items-center justify-between gap-4 px-1">
+      <div className="flex items-center justify-between gap-4">
         <h2 id={`row-${id}`} className="page-section-title">{title}</h2>
         <Button
           variant="ghost"

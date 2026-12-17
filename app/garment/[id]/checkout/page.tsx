@@ -12,6 +12,8 @@ import { usePurchases } from '@/hooks/use-purchases'
 import { creators, getCatalogItem, getGarmentById, getGuideOutline } from '@/lib/data'
 import { pricesIncludeVat } from '@/lib/legal'
 import { paymentsEnabled } from '@/lib/payments'
+import { useBag } from '@/lib/fabric/bag'
+import { formatMoney } from '@/lib/fabric/pricing'
 
 /** What one payment gets you. Kept to what is true for every pattern. */
 const included = ['The pattern in your size, to print', 'A step-by-step sewing guide', 'Yours to keep, no subscription']
@@ -27,6 +29,8 @@ export default function CheckoutPage({ params }: { params: Promise<{ id: string 
   const creator = garment.creatorId ? creators.find((c) => c.id === garment.creatorId) : null
   const purchases = usePurchases()
   const owned = purchases.garmentIds.includes(id)
+  // What you put in the bag for this pattern on the way here
+  const forThis = useBag().filter((i) => i.garmentId === id)
   const sellable = paymentsEnabled && !!getCatalogItem(id) && !!getGuideOutline(id)?.steps.length
 
   useEffect(() => {
@@ -69,6 +73,23 @@ export default function CheckoutPage({ params }: { params: Promise<{ id: string 
               <span className="title-md tabular-nums">€{garment.price}</span>
             </div>
             <p className="px-1 text-xs text-muted-foreground">{pricesIncludeVat ? 'One payment, in euros, including VAT.' : 'One payment, in euros.'}</p>
+            {forThis.length > 0 && (
+              <section aria-labelledby="from-shops" className="divider-top flex flex-col gap-2 px-1 pt-3">
+                <h3 id="from-shops" className="title-sm">Also for this pattern</h3>
+                <ul className="flex flex-col gap-2 text-sm">
+                  {forThis.map((b) => (
+                    <li key={b.listing.id} className="flex items-baseline justify-between gap-3">
+                      <span className="flex min-w-0 flex-col gap-1">
+                        <span className="truncate">{b.listing.title}</span>
+                        <span className="text-xs text-muted-foreground">{b.listing.sourceName}</span>
+                      </span>
+                      <span className="tabular-nums text-muted-foreground">{formatMoney(b.units * b.listing.unitPrice, b.listing.currency)}</span>
+                    </li>
+                  ))}
+                </ul>
+                <p className="text-xs text-muted-foreground">These are in your bag. You pay each shop from there, after this. This payment is only the pattern.</p>
+              </section>
+            )}
           </Panel>
         </div>
 

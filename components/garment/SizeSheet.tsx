@@ -56,18 +56,20 @@ export default function SizeSheet({ garment, open, onClose, initialSize, onConfi
 
   const title = isChange ? 'Change size' : 'Choose your size'
   const description = isChange
-    ? `You’re sewing ${garment.name} in ${sizeLabel(progress.size)}.`
-    : 'Your pattern is drafted in this size. You can change it later, though that starts the steps again.'
+    ? `You’re sewing ${garment.name} in ${sizeLabel(progress.size, garment)}.`
+    : garment.sizeDetails
+      ? 'Each size is the same bag, made bigger or smaller. You can change it later, though that starts the steps again.'
+      : 'Your pattern is drafted in this size. You can change it later, though that starts the steps again.'
 
   const confirmLabel = !size
     ? 'Choose a size to continue'
     : !isChange
-      ? `Start sewing in ${sizeLabel(size)}`
+      ? `Start sewing in ${sizeLabel(size, garment)}`
       : !changed
-        ? `Keep ${sizeLabel(size)}`
+        ? `Keep ${sizeLabel(size, garment)}`
         : willReset
-          ? `Restart in ${sizeLabel(size)}`
-          : `Change to ${sizeLabel(size)}`
+          ? `Restart in ${sizeLabel(size, garment)}`
+          : `Change to ${sizeLabel(size, garment)}`
 
   const confirm = () => {
     if (!size) return
@@ -77,9 +79,9 @@ export default function SizeSheet({ garment, open, onClose, initialSize, onConfi
 
   const body = (
     <div className="flex flex-col gap-4">
-      <SizePicker sizes={garment.sizes} value={size} onValueChange={setSize} current={progress?.size} />
+      <SizePicker sizes={garment.sizes} value={size} onValueChange={setSize} current={progress?.size} names={garment.sizeNames} details={garment.sizeDetails} />
 
-      {size ? (
+      {garment.sizeDetails ? null : size ? (
         <dl className="grid grid-cols-3 gap-2">
           {chartFields.map((f) => (
             <div key={f} className="flex flex-col gap-0.5 rounded-(--control-radius) bg-card px-3 py-2 text-center">
@@ -93,24 +95,26 @@ export default function SizeSheet({ garment, open, onClose, initialSize, onConfi
       )}
 
       <ul className="flex flex-col gap-2 text-sm text-muted-foreground">
-        {!isChange && size && size === initialSize && <li>Your size from Settings.</li>}
+        {!isChange && size && size === initialSize && <li>Your size, from your profile.</li>}
         {size && (
           <li className="flex items-start gap-2">
             <IconColorSwatch className="mt-0.5 size-4 shrink-0" aria-hidden />
             <span className="tabular-nums">
-              {metersFor(need, size)} m of {fabric.name.toLowerCase()} for {sizeLabel(size)}
+              {metersFor(need, size)} m of {fabric.name.toLowerCase()} for {sizeLabel(size, garment)}
             </span>
           </li>
         )}
-        <li className="flex items-start gap-2">
-          <IconBulb className="mt-0.5 size-4 shrink-0" aria-hidden />
-          Between two sizes? Go for the larger one. It’s easier to take in than let out.
-        </li>
+        {!garment.sizeDetails && (
+          <li className="flex items-start gap-2">
+            <IconBulb className="mt-0.5 size-4 shrink-0" aria-hidden />
+            Between two sizes? Go for the larger one. It’s easier to take in than let out.
+          </li>
+        )}
       </ul>
 
       {willReset && (
         <StatusMessage status="warning" title="This starts the steps again">
-          You’ve done {progress.done} of {progress.total} steps in {sizeLabel(progress.size)}. A new size means new pattern
+          You’ve done {progress.done} of {progress.total} steps in {sizeLabel(progress.size, garment)}. A new size means new pattern
           pieces, so you’ll begin again from the first step.
         </StatusMessage>
       )}
@@ -145,7 +149,7 @@ export default function SizeSheet({ garment, open, onClose, initialSize, onConfi
           <DrawerTitle>{title}</DrawerTitle>
           <DrawerDescription>{description}</DrawerDescription>
         </DrawerHeader>
-        <div className="overflow-y-auto px-4 pt-2">{body}</div>
+        <div className="container-body overflow-y-auto">{body}</div>
         <DrawerFooter className="pt-4 pb-safe">{confirmButton}</DrawerFooter>
       </DrawerContent>
     </Drawer>

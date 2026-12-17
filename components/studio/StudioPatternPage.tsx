@@ -7,7 +7,6 @@ import { IconCamera, IconListCheck, IconPrinter, IconRuler2, IconScissors, IconS
 import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
 import { photoFromFile } from '@/lib/studio/photo'
-import { ActionBar } from '@/components/patterns/action-bar'
 import { ChipGroup } from '@/components/patterns/chip-group'
 import { Panel, PanelRow, StepDot } from '@/components/patterns/panel'
 import { GarmentGallery } from '@/components/garment/GarmentGallery'
@@ -118,9 +117,9 @@ export function StudioPatternPage({
         price: <InlineNumber required todo="price" label="Price" unit="€" unitBefore value={pattern.price} placeholder="0" onChange={(price) => onChange({ price })} />,
         meta: (
           <p className="flex flex-wrap items-center gap-x-1 text-xs text-muted-foreground">
-            <InlinePick label="Difficulty" text={pattern.difficulty} placeholder="Difficulty">
+            <InlinePick label="Level" text={pattern.difficulty} placeholder="Level">
               <ChipGroup
-                label="Difficulty"
+                label="Level"
                 options={DIFFICULTIES.map((d) => ({ value: d, label: d }))}
                 value={[pattern.difficulty]}
                 onValueChange={([difficulty]) => onChange({ difficulty })}
@@ -150,7 +149,7 @@ export function StudioPatternPage({
           </p>
         ),
       }}
-      buy={<div className="hidden md:block">{cta}</div>}
+      action={cta}
       about={
         <InlineTextarea
           required
@@ -172,7 +171,7 @@ export function StudioPatternPage({
             todo={!isDone('guide', pattern)}
             leading={<StepDot state="upcoming"><IconListCheck className="size-3.5" /></StepDot>}
             title={plural(pattern.steps.length, 'step')}
-            detail="Stop after any step, your progress is saved."
+            detail="Stop after any step. Your progress is saved."
           />
           <EditRow
             leading={<StepDot state="upcoming"><IconShirt className="size-3.5" /></StepDot>}
@@ -229,8 +228,6 @@ export function StudioPatternPage({
           />
         </Panel>
 
-        {/* Phones: the main button stays reachable, as on the garment page */}
-        <ActionBar>{cta}</ActionBar>
     </ProductDetail>
   )
 }
@@ -271,7 +268,7 @@ function PhotoControls({ photos, shown, onChange }: { photos: string[]; shown: n
           onClick={() => {
             const before = photos
             onChange(photos.filter((_, i) => i !== current))
-            toast('Photo removed', { action: { label: 'Undo', onClick: () => onChange(before) } })
+            toast('Photo removed.', { action: { label: 'Undo', onClick: () => onChange(before) } })
           }}
         >
           {photos.length > 1 ? `Remove photo ${current + 1}` : 'Remove photo'}

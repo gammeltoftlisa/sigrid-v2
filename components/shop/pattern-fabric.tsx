@@ -164,7 +164,7 @@ export function PatternFabric({ params }: { params: Params }) {
     }
     // Garment view: the length for the size. Store: one metre (or one item) to start, changeable in the bag.
     addToBag({ listing, units: unitsFor(listing, meters ?? 1), garmentId: garment?.id ?? '' })
-    toast('Added to your bag', { action: { label: 'View bag', onClick: () => setBagOpen(true) } })
+    toast('Added to your bag.', { action: { label: 'View your bag', onClick: () => setBagOpen(true) } })
   }
 
   const secondhandQuery = need?.secondhandQuery ?? 'tyg'
@@ -227,7 +227,7 @@ export function PatternFabric({ params }: { params: Params }) {
         value={needed}
         onValueChange={(v) => router.replace(v === 'fabric' ? hrefFor({ garment: garment.id }) : hrefFor({ garment: garment.id, supply: v as string }), { scroll: false })}
       >
-        <SelectTrigger aria-label="What you’ll need" className="w-full">
+        <SelectTrigger aria-label="What you need" className="w-full">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -247,13 +247,13 @@ export function PatternFabric({ params }: { params: Params }) {
         </SelectContent>
       </Select>
 
-      <Select items={sizes.map((s) => ({ value: s, label: `Size ${sizeLabel(s)}` }))} value={size} onValueChange={(v) => setPickedSize(v as StandardSize)}>
+      <Select items={sizes.map((s) => ({ value: s, label: `Size ${sizeLabel(s, garment)}` }))} value={size} onValueChange={(v) => setPickedSize(v as StandardSize)}>
         <SelectTrigger aria-label="Your size" className="w-full tabular-nums">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
           {sizes.map((s) => (
-            <SelectItem key={s} value={s}>Size {sizeLabel(s)}</SelectItem>
+            <SelectItem key={s} value={s}>Size {sizeLabel(s, garment)}</SelectItem>
           ))}
         </SelectContent>
       </Select>
@@ -358,7 +358,7 @@ export function PatternFabric({ params }: { params: Params }) {
         {load.state === 'error' && (
           <StatusMessage
             status="error"
-            title="We couldn’t reach the shops"
+            title="The shops didn’t answer"
             action={
               <Button variant="outline" size="sm" onClick={() => setAttempt((a) => a + 1)}>
                 Try again

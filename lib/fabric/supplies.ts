@@ -1,4 +1,5 @@
 import { findPublishedSupplies } from '@/lib/published'
+import type { StandardSize } from '@/lib/types'
 
 /**
  * What you'll need besides the fabric, for each pattern. Only what the pattern's guide or description
@@ -11,17 +12,26 @@ export interface Supply {
   detail?: string
   /** What to look for in the shop. Without it, the shops don't carry it */
   search?: string
+  /** A tool you keep: once it's in Your tools, no pattern asks you to buy it again */
+  tool?: boolean
+  /** How much to buy, one short amount ("0.5 m", "30 cm", "1 spool"): the same for every size, or per size */
+  amount?: string | Partial<Record<StandardSize, string>>
 }
+
+/** How much of a supply a size takes, if the pattern says */
+export const amountFor = (supply: Supply, size: StandardSize | undefined): string | undefined =>
+  typeof supply.amount === 'string' ? supply.amount : size ? supply.amount?.[size] : undefined
 
 /** Everything you need for any pattern */
 export const basics: Supply[] = [
-  { id: 'thread', name: 'Thread', detail: 'To match your fabric', search: 'thread' },
-  { id: 'pins', name: 'Pins', search: 'pins' },
-  { id: 'scissors', name: 'Fabric scissors', search: 'scissors' },
-  { id: 'chalk', name: 'Tailor’s chalk', search: 'chalk' },
-  { id: 'tape-measure', name: 'Tape measure', search: 'tape measure' },
-  { id: 'seam-ripper', name: 'Seam ripper', detail: 'For when a seam wanders', search: 'seam ripper' },
-  { id: 'iron', name: 'Iron', detail: 'You’ll press after most seams' },
+  { id: 'thread', name: 'Thread', detail: 'To match your fabric', search: 'thread', amount: '1 spool' },
+  { id: 'machine', name: 'Sewing machine', detail: 'Every pattern here is sewn on a machine', tool: true },
+  { id: 'pins', name: 'Pins', search: 'pins', tool: true },
+  { id: 'scissors', name: 'Fabric scissors', search: 'scissors', tool: true },
+  { id: 'chalk', name: 'Tailor’s chalk', search: 'chalk', tool: true },
+  { id: 'tape-measure', name: 'Tape measure', search: 'tape measure', tool: true },
+  { id: 'seam-ripper', name: 'Seam ripper', detail: 'For when a seam wanders', search: 'seam ripper', tool: true },
+  { id: 'iron', name: 'Iron', detail: 'You’ll press after most seams', tool: true },
 ]
 
 const forPattern: Record<string, { supplies: Supply[]; /** It has a guide, so the list is complete */ complete?: boolean }> = {
@@ -38,7 +48,7 @@ const forPattern: Record<string, { supplies: Supply[]; /** It has a guide, so th
     supplies: [
       { id: 'lace', name: 'Lace', detail: 'The same size as the hip band', search: 'lace' },
       { id: 'zip', name: '20 cm invisible zip', search: 'invisible zip' },
-      { id: 'zip-foot', name: 'Zip foot', detail: 'To sew close to the zip’s teeth. Check it fits your machine' },
+      { id: 'zip-foot', name: 'Zip foot', detail: 'To sew close to the zip’s teeth. Check it fits your machine', tool: true },
       { id: 'fine-needle', name: 'Fine machine needle', detail: 'For soft fabric', search: 'microtex needle' },
       { id: 'cloth', name: 'Pressing cloth', detail: 'A clean cotton cloth protects the lace' },
     ],
@@ -66,6 +76,22 @@ const forPattern: Record<string, { supplies: Supply[]; /** It has a guide, so th
     ],
   },
   'tfd-western-trousers': { supplies: [] },
+  'toiletry-bag': {
+    complete: true,
+    supplies: [
+      // How much to buy, as simply as it can be said: metres of 140–150 cm wide cloth, rounded up to the next 10 cm,
+      // from the pattern's cutting list (Tilda, Windy Days); the zip at the next length shops sell. Exact cutting
+      // sizes are in the guide's steps, where they're needed.
+      { id: 'lining', name: 'Lining fabric', detail: 'A light cotton', search: 'cotton lining', amount: { S: '0.4 m', M: '0.5 m', L: '0.7 m' } },
+      { id: 'wadding', name: 'Wadding', detail: 'Thin cotton wadding, from a quilting shop', amount: { S: '0.4 m', M: '0.5 m', L: '0.7 m' } },
+      { id: 'trim-fabric', name: 'Fabric for the tabs and binding', detail: 'Leftover outer fabric works', amount: '0.2 m' },
+      { id: 'zip', name: 'Zip', search: 'zip', amount: { S: '25 cm', M: '30 cm', L: '45 cm' } },
+      { id: 'zip-foot', name: 'Zip foot', detail: 'To sew close to the zip’s teeth. Check it fits your machine', tool: true },
+      { id: 'hand-needle', name: 'Hand needle', detail: 'For the binding', search: 'hand sewing needles', tool: true },
+      { id: 'printer', name: 'Printer', detail: 'For one pattern piece on A4, or a print shop', tool: true },
+      { id: 'paper-scissors', name: 'Paper scissors', tool: true },
+    ],
+  },
 }
 
 export interface PatternSupplies {
@@ -90,3 +116,9 @@ export const findSupply = (garmentId: string, id: string | null | undefined) => 
 
 /** The shop's page for a supply, for this pattern */
 export const supplyHref = (garmentId: string, supply: Supply) => `/fabric?garment=${garmentId}&supply=${supply.id}`
+
+/** Every tool any pattern can ask for, once each: what can go in Your tools */
+export function allTools(): Supply[] {
+  const seen = new Set<string>()
+  return [...basics, ...Object.values(forPattern).flatMap((p) => p.supplies)].filter((s) => s.tool && !seen.has(s.id) && !!seen.add(s.id))
+}

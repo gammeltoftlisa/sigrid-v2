@@ -39,3 +39,15 @@ export function MakerByline({ creator }: { creator: Pick<Creator, 'id' | 'name' 
     </Link>
   )
 }
+
+/** Who designed a pattern that isn't a Sigrid maker's: "Pattern by Tilda", the name a link to their own site */
+export function PatternCredit({ credit }: { credit: { name: string; url: string } }) {
+  return (
+    <p className="pattern-credit">
+      Pattern by{' '}
+      <a href={credit.url} target="_blank" rel="noopener">
+        {credit.name}
+      </a>
+    </p>
+  )
+}

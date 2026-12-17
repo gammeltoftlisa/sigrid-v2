@@ -224,5 +224,113 @@ export const guideOutlines: Record<string, GuideOutline> = {
       4
     ],
     "pieces": 3
+  },
+  "toiletry-bag": {
+    "steps": [
+      {
+        "title": "Print the pattern",
+        "tool": "printer"
+      },
+      {
+        "title": "Cut out the paper piece",
+        "tool": "paper-scissors"
+      },
+      {
+        "title": "Cut the outer fabric",
+        "tool": "scissors"
+      },
+      {
+        "title": "Cut the lining and wadding",
+        "tool": "scissors"
+      },
+      {
+        "title": "Cut the tabs and binding",
+        "tool": "scissors"
+      },
+      {
+        "title": "Join the outer pieces",
+        "tool": "needle"
+      },
+      {
+        "title": "Press the seam open",
+        "tool": "iron"
+      },
+      {
+        "title": "Cut the side notches",
+        "tool": "scissors"
+      },
+      {
+        "title": "Layer the quilt sandwich",
+        "tool": "pins"
+      },
+      {
+        "title": "Quilt the layers",
+        "tool": "needle"
+      },
+      {
+        "title": "Trim the edges",
+        "tool": "scissors"
+      },
+      {
+        "title": "Sew on the first side of the zip",
+        "tool": "zip-foot"
+      },
+      {
+        "title": "Sew on the second side",
+        "tool": "zip-foot"
+      },
+      {
+        "title": "Turn it right side out"
+      },
+      {
+        "title": "Fold the tab strips",
+        "tool": "iron"
+      },
+      {
+        "title": "Sew the tabs",
+        "tool": "needle"
+      },
+      {
+        "title": "Attach the tabs",
+        "tool": "needle"
+      },
+      {
+        "title": "Turn it wrong side out"
+      },
+      {
+        "title": "Press the binding",
+        "tool": "iron"
+      },
+      {
+        "title": "Bind the short sides",
+        "tool": "needle"
+      },
+      {
+        "title": "Stitch the binding by hand",
+        "tool": "hand-needle"
+      },
+      {
+        "title": "Box the corners",
+        "tool": "needle"
+      },
+      {
+        "title": "Bind the corners",
+        "tool": "needle"
+      },
+      {
+        "title": "Turn and press",
+        "tool": "iron"
+      }
+    ],
+    "stages": [
+      2,
+      3,
+      6,
+      3,
+      4,
+      5,
+      1
+    ],
+    "pieces": 1
   }
 }

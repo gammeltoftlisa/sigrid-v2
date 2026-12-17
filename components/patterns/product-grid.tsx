@@ -56,7 +56,7 @@ export function ProductGrid({
 /** The same filled container around one large product photo, as on a garment page */
 export function ProductFrame({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className={cn('product-grid p-3', className)}>
+    <div className={cn('product-grid container-pad', className)}>
       <Stipple />
       {children}
     </div>

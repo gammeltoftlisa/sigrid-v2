@@ -16,12 +16,18 @@ export function SizePicker({
   onValueChange,
   current,
   label = 'Size',
+  names,
+  details,
 }: {
   sizes: StandardSize[]
   value: StandardSize | null
   onValueChange: (size: StandardSize) => void
   current?: StandardSize
   label?: string
+  /** Sizes that aren't body sizes (a bag's Small, Medium, Large), shown instead of the letter */
+  names?: Partial<Record<StandardSize, string>>
+  /** The second line instead of the EU size, such as the finished size */
+  details?: Partial<Record<StandardSize, string>>
 }) {
   return (
     <div className="@container w-full">
@@ -41,12 +47,12 @@ export function SizePicker({
           value={s}
           data-shape="tile"
           data-size-picker
-          aria-label={`Size ${s}, EU ${euSizes[s]}${current === s ? ', current size' : ''}`}
+          aria-label={`Size ${names?.[s] ?? s}, ${details?.[s] ?? `EU ${euSizes[s]}`}${current === s ? ', current size' : ''}`}
           className="h-12 w-full flex-col gap-0 rounded-(--control-radius)"
         >
-          <span className="font-medium">{s}</span>
+          <span className="font-medium">{names?.[s] ?? s}</span>
           <span className="text-xs font-normal opacity-70 tabular-nums">
-            EU {euSizes[s]}
+            {details?.[s] ?? `EU ${euSizes[s]}`}
             {current === s && ' · now'}
           </span>
         </ToggleGroupItem>

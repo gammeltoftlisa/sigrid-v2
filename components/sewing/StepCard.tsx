@@ -56,7 +56,7 @@ export default function StepCard({
   return (
     <section aria-label="This step" className="glass-panel step-card flex min-h-0 flex-1 flex-col overflow-hidden rounded-(--radius) border">
       {/* What to do: the only part that scrolls, when an instruction is long */}
-      <div className="min-h-0 flex-1 overflow-y-auto p-4">
+      <div className="container-pad min-h-0 flex-1 overflow-y-auto">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={allDone ? 'done' : viewStep}
@@ -95,9 +95,9 @@ export default function StepCard({
       </div>
 
       {/* Where you are, then what to do about it, right under what you read */}
-      <footer className="flex flex-col gap-3 divider-top p-3">
+      <footer className="container-foot flex flex-col gap-3 divider-top">
         {/* Where you are: quiet, by the button that moves it, so the line fills as you press */}
-        <div className="flex flex-col gap-2 px-1 pb-1">
+        <div className="flex flex-col gap-2">
           <div className="flex items-baseline justify-between gap-3">
             <p className="eyebrow min-w-0 truncate text-muted-foreground">{allDone ? 'Finished' : (journey?.title ?? 'Step')}</p>
             <p className="shrink-0 text-xs font-medium text-brand-ink tabular-nums">{allDone ? `${total} of ${total}` : `Step ${viewStep + 1} of ${total}`}</p>

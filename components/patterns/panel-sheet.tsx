@@ -23,12 +23,12 @@ export function PanelSheet({
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent className="panel-sheet gap-0 p-0">
-        <SheetHeader className="p-4 pr-12">
+        <SheetHeader className="container-head pr-12">
           <SheetTitle>{title}</SheetTitle>
           {description && <SheetDescription>{description}</SheetDescription>}
         </SheetHeader>
         <div className="flex min-h-0 flex-1 flex-col">{children}</div>
-        {footer && <SheetFooter className="flex-row gap-2 p-4">{footer}</SheetFooter>}
+        {footer && <SheetFooter className="container-foot flex-row gap-2">{footer}</SheetFooter>}
       </SheetContent>
     </Sheet>
   )

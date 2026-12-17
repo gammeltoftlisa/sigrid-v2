@@ -55,7 +55,7 @@ function CurrentProject({ project }: { project: ProjectSummary }) {
 
 /** Home for someone who is sewing: one project gets the whole container, several share it in equal cards. */
 export function HomeDashboard({ projects }: { projects: ProjectSummary[] }) {
-  if (projects.length > 1) return <ProjectGrid label="In progress" projects={projects} count />
+  if (projects.length > 1) return <ProjectGrid label="In progress" projects={projects} />
   return (
     <ProductGrid separate={false} label="In progress">
       <div className="p-3">

@@ -3,7 +3,7 @@ import { auth } from '@clerk/nextjs/server'
 import { exportAccount } from '@/lib/account-data'
 import { limitShared } from '@/lib/server/rate-limit'
 
-/** Download my data: everything held about the logged-in person, as JSON */
+/** Download your data: everything held about the logged-in person, as JSON */
 export async function GET() {
   const { userId } = await auth()
   if (!userId) return Response.json({ error: 'Log in first' }, { status: 401 })

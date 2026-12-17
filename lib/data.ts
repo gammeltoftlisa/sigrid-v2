@@ -72,6 +72,21 @@ export const garments: Garment[] = [
     sizes: ['XS', 'S', 'M', 'L', 'XL'],
     description: 'A close-fitting striped shirt with a long pointed collar and deep cuffs, shaped through the waist. Matching the stripes takes patience, and it’s worth it.',
   },
+  {
+    id: 'toiletry-bag',
+    name: 'Toiletry Bag',
+    category: 'Accessories',
+    difficulty: 'Beginner',
+    estimatedTime: '3–4 hours',
+    price: 8,
+    isCreator: false,
+    sizes: ['S', 'M', 'L'],
+    sizeNames: { S: 'Small', M: 'Medium', L: 'Large' },
+    sizeDetails: { S: '15 × 8.5 × 8.5 cm', M: '20 × 12 × 12 cm', L: '30 × 17 × 17 cm' },
+    patternPdf: 'https://www.tildasworld.com/wp-content/uploads/2021/09/Toiletries-Bags.pdf',
+    credit: { name: 'Tilda, Windy Days', url: 'https://www.tildasworld.com' },
+    description: 'A roomy quilted bag with a zip across the top and a little tab at each end. Three sizes from one pattern piece, and a good first project with a zip.',
+  },
 ]
 
 export const creators: Creator[] = [

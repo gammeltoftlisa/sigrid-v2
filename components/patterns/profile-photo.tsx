@@ -18,7 +18,7 @@ export function UserAvatar({ className }: { className?: string }) {
   const avatar = useAvatar()
   return (
     <Avatar className={className}>
-      {avatar && <AvatarImage src={avatar} alt="Your profile picture" />}
+      {avatar && <AvatarImage src={avatar} alt="Your photo" />}
       <AvatarFallback className="bg-foreground/7 text-foreground">
         <IconUser className="size-1/2" aria-hidden />
       </AvatarFallback>
@@ -60,7 +60,7 @@ function PhotoFramer({ photo, frame, onChange }: { photo: ImageBitmap; frame: Ph
           width={PREVIEW * 2}
           height={PREVIEW * 2}
           role="img"
-          aria-label="Preview of your profile picture"
+          aria-label="Preview of your photo"
           className="size-full touch-none cursor-grab active:cursor-grabbing"
           onPointerDown={(e) => {
             e.currentTarget.setPointerCapture(e.pointerId)
@@ -185,7 +185,7 @@ export function ProfilePhoto({ children, className }: { children?: React.ReactNo
     if (!photo) return
     try {
       saveAvatar(photo, frame)
-      toast.success('Profile picture saved.')
+      toast.success('Your photo is saved.')
       close()
     } catch (e) {
       // Usually the device is full, which trying again won't fix, so this explains instead of offering a button
@@ -198,7 +198,7 @@ export function ProfilePhoto({ children, className }: { children?: React.ReactNo
       <button
         type="button"
         onClick={() => setOpen(true)}
-        aria-label={avatar ? 'Change profile picture' : 'Add a profile picture'}
+        aria-label={avatar ? 'Change your photo' : 'Add your photo'}
         className={cn('group/photo relative mx-auto w-full max-w-sm shrink-0 rounded-full', dragging && !open && 'outline-2 outline-offset-4 outline-foreground', className)}
       >
         <UserAvatar className="aspect-square size-auto w-full [&_svg]:stroke-1 [&_svg]:text-muted-foreground" />
@@ -221,7 +221,7 @@ export function ProfilePhoto({ children, className }: { children?: React.ReactNo
       <Dialog open={open} onOpenChange={(next) => (next ? setOpen(true) : close())}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>{photo ? 'Frame your photo' : 'Add a profile picture'}</DialogTitle>
+            <DialogTitle>{photo ? 'Frame your photo' : 'Add your photo'}</DialogTitle>
             <DialogDescription>
               {photo ? 'Drag the photo to move it. What’s inside the circle is saved.' : 'It’s saved on this device only.'}
             </DialogDescription>
@@ -255,7 +255,7 @@ export function ProfilePhoto({ children, className }: { children?: React.ReactNo
               <Button onClick={save}>Save photo</Button>
             </div>
           ) : avatar && !busy && (
-            <Button variant="ghost" className="w-fit" onClick={() => { removeAvatar(); toast('Profile picture removed.'); close() }}>
+            <Button variant="ghost" className="w-fit" onClick={() => { removeAvatar(); toast('Your photo is removed.'); close() }}>
               <IconTrash data-icon="inline-start" />
               Remove current photo
             </Button>

@@ -34,19 +34,16 @@ import {
 import { ChipGroup } from '@/components/patterns/chip-group'
 import { PanelSheet } from '@/components/patterns/panel-sheet'
 import { StepDot } from '@/components/patterns/panel'
-import PatternCanvas from '@/components/sewing/PatternCanvas'
 import { StageProgress } from '@/components/sewing/StageProgress'
 import { StepTip, StepTool, StepTools } from '@/components/sewing/step-parts'
 import { ACTION_LABELS } from '@/components/sewing/actions'
 import { TOOLS, type Tool } from '@/components/sewing/tools'
-import { standardSizes } from '@/lib/data'
 import { groupIntoJourneys } from '@/lib/journeys'
 import {
   actionFromTitle,
   duplicateStep,
   baseSize,
   insertStep,
-  isDrawable,
   newPiece,
   pieceSizeDone,
   moveStep,
@@ -60,8 +57,7 @@ import {
 } from '@/lib/studio/patterns'
 import type { StandardSize } from '@/lib/types'
 import { PieceEditor } from './PieceEditor'
-import { isSecondCut, pieceOf, stepPieceIds } from '@/lib/assembly'
-import type { JoinKind } from '@/lib/types'
+import { pieceOf, stepPieceIds } from '@/lib/assembly'
 import { PieceShape } from './PieceShape'
 import { InlinePick, InlineText, InlineTextarea, TodoMark } from './Inline'
 import { SectionPicker } from './SectionPicker'
@@ -141,20 +137,11 @@ export function StudioGuide({
       }),
     })
     onPieceFocus(rest[0]?.id ?? '')
-    toast('Piece deleted', { action: { label: 'Undo', onClick: () => onChange(before) } })
+    toast('Piece deleted.', { action: { label: 'Undo', onClick: () => onChange(before) } })
   }
   const current = Math.min(selected, steps.length - 1)
   const step = steps[current]
   const sections = sectionsOf(steps)
-  const piece = step?.pieceId ? pieces.find((p) => p.id === step.pieceId && isDrawable(p)) : undefined
-  // The pieces this step is about; joined ones are drawn together, as the sewer will see them
-  const stepIds = step ? stepPieceIds(step) : []
-  const drawablePieces = pieces.filter(isDrawable)
-  const labelOf = (pid: string) => {
-    const p = pieces.find((x) => x.id === pieceOf(pid))
-    return p ? `${p.label}${isSecondCut(pid) ? '²' : ''}` : '?'
-  }
-  const drawingText = stepIds.length === 0 ? 'none' : stepIds.map(labelOf).join(' + ')
 
   const setSteps = (next: StudioStep[]) => onChange({ steps: next })
   const update = (patch: Partial<StudioStep>) => setSteps(steps.map((s, i) => (i === current ? { ...s, ...patch } : s)))
@@ -195,7 +182,7 @@ export function StudioGuide({
   const deleteStep = (index = current) => {
     setSteps(steps.filter((_, i) => i !== index))
     setSelected(Math.max(0, index <= current ? current - 1 : current))
-    toast('Step deleted', { action: { label: 'Undo', onClick: () => onChange({ steps }) } })
+    toast('Step deleted.', { action: { label: 'Undo', onClick: () => onChange({ steps }) } })
   }
   const move = (from: number, dir: -1 | 1) => {
     const m = moveStep(steps, from, dir)
@@ -329,7 +316,7 @@ export function StudioGuide({
 
   // ── All steps: the whole guide, as the sewer's list, with everything to build it ──
   const list = (
-    <div ref={listRef} className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-4 pb-4">
+    <div ref={listRef} className="container-body flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">
       {/* First step of the guide: the pattern pieces and their measurements in every size */}
       <div className="overflow-hidden rounded-(--control-radius) border">
         <button type="button" onClick={() => pickPiece(pieceFocus ?? pieces[0]?.id ?? '')} aria-current={pieceFocus !== null ? 'step' : undefined} className="guide-step flex w-full items-center gap-3 px-2.5 py-2.5 text-left">
@@ -473,7 +460,7 @@ export function StudioGuide({
           <p className="eyebrow min-w-0 truncate text-muted-foreground">Pattern pieces</p>
           <p className="shrink-0 text-xs font-medium text-brand-ink tabular-nums">{pieces.length === 0 ? 'None yet' : `${piecesDone} of ${pieces.length} measured`}</p>
         </header>
-        <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-1 pb-4">
+        <div className="container-body min-h-0 flex-1 overflow-y-auto">
           {focusedPiece ? (
             <PieceEditor
               // A fresh editor per piece, so nothing typed or opened on one piece shows on the next
@@ -494,7 +481,7 @@ export function StudioGuide({
             </div>
           )}
         </div>
-        <footer className="flex items-center gap-2 divider-top p-3">
+        <footer className="container-foot flex items-center gap-2 divider-top">
           {focusedPiece ? (
             <Button variant="outline" size="lg" className="flex-1" onClick={() => onPieceFocus(null)} disabled={steps.length === 0}>
               <IconNeedleThread data-icon="inline-start" />
@@ -512,7 +499,7 @@ export function StudioGuide({
     card = (
       <section aria-label="This step" className="glass-panel step-card flex min-h-0 flex-1 flex-col overflow-hidden rounded-(--radius) border">
         {/* What to do, written where it will be read */}
-        <div className="min-h-0 flex-1 overflow-y-auto p-4">
+        <div className="container-pad min-h-0 flex-1 overflow-y-auto">
           <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-2">
               <div className="flex items-center gap-2">
@@ -560,8 +547,8 @@ export function StudioGuide({
         </div>
 
         {/* Where you are, as the sewer sees it, then the sewer's ‹ Mark done › bar; here the middle button adds the next step */}
-        <footer className="flex flex-col gap-3 divider-top p-3">
-          <div className="flex flex-col gap-2 px-1 pb-1">
+        <footer className="container-foot flex flex-col gap-3 divider-top">
+          <div className="flex flex-col gap-2">
             <div className="flex items-baseline justify-between gap-3">
               <p className="eyebrow min-w-0 truncate text-muted-foreground">{step.group}</p>
               <p className="shrink-0 text-xs font-medium text-brand-ink tabular-nums">Step {current + 1} of {steps.length}</p>
@@ -589,11 +576,11 @@ export function StudioGuide({
         <header className="container-head">
           <p className="eyebrow text-muted-foreground">Sewing steps</p>
         </header>
-        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 pt-1 pb-4">
+        <div className="container-body flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto">
           <h2 className="title-lg">Write the <em className="display-italic">sewing steps</em></h2>
           <p className="max-w-prose text-base text-muted-foreground">You write each step right here, exactly where sewers will read it.</p>
         </div>
-        <footer className="divider-top p-3">
+        <footer className="container-foot divider-top">
           <Button size="lg" className="w-full" onClick={addSection}>
             <IconPlus data-icon="inline-start" />
             Add the first step
@@ -603,71 +590,14 @@ export function StudioGuide({
     )
   }
 
-  // ── The picture: the piece, the step's drawing, or the empty floor ──
-  let picture: React.ReactNode
+  // ── The picture: only a pattern piece being measured has one. Pictures of the steps come later ──
+  let picture: React.ReactNode = null
   if (pieceFocus !== null) {
     picture = focusedPiece ? (
       <PieceShape piece={focusedPiece} sizes={pattern.sizes} active={activeSize} highlight={activeLine} />
     ) : (
       <div className="flex h-full items-center justify-center text-muted-foreground">
         <IconRulerMeasure className="size-8" aria-hidden />
-      </div>
-    )
-  } else if (step) {
-    picture = (
-      <>
-        <PatternCanvas key={`${step.id}-${stepIds.join('+')}-${step.action}`} steps={steps} index={current} pieces={drawablePieces} measurements={standardSizes.M} />
-        {/* Which pieces the drawing shows: on the picture, where you see the result */}
-        <div className="glass-chip absolute top-3 left-3 flex items-center gap-1 rounded-full py-1 pr-2 pl-3 text-xs">
-          Drawing
-          <InlinePick className="mx-0 font-medium" label="Drawing" text={stepIds.length === 1 && piece ? `${piece.label} · ${piece.name}` : drawingText} placeholder="none">
-            {pieces.length === 0 ? (
-              <Button variant="outline" size="sm" onClick={() => onPieceFocus('')}>
-                Add pattern pieces
-              </Button>
-            ) : (
-              <div className="flex flex-col gap-2">
-                <ChipGroup
-                  multiple
-                  label="Drawing"
-                  options={pieces.flatMap((p) => [
-                    { value: p.id, label: `${p.label} · ${p.name}` },
-                    // A piece cut twice can join its own second cut (two halves, two collar layers)
-                    ...(p.quantity >= 2 ? [{ value: `${p.id}#2`, label: `${p.label}² · second ${p.name.toLowerCase()}` }] : []),
-                  ])}
-                  value={stepIds}
-                  onValueChange={(ids) => {
-                    // Keep the order they were picked in: the first one is the base the others join
-                    const ordered = [...stepIds.filter((x) => ids.includes(x)), ...ids.filter((x) => !stepIds.includes(x))]
-                    update({ pieceId: pieceOf(ordered[0] ?? '') || undefined, pieceIds: ordered.length > 1 ? ordered : undefined, secondPieceId: undefined })
-                  }}
-                />
-                {stepIds.length > 1 && (
-                  <div className="flex flex-col gap-1.5">
-                    <p className="text-xs text-muted-foreground">How {stepIds.slice(1).map(labelOf).join(' + ')} {stepIds.length > 2 ? 'go' : 'goes'} onto {labelOf(stepIds[0])}</p>
-                    <ChipGroup<JoinKind>
-                      label="How the pieces meet"
-                      options={[
-                        { value: 'side', label: 'Side by side' },
-                        { value: 'top', label: 'Onto the top edge' },
-                        { value: 'layer', label: 'Laid on top' },
-                      ]}
-                      value={[step.join ?? 'side']}
-                      onValueChange={([join]) => update({ join })}
-                    />
-                  </div>
-                )}
-                <p className="max-w-72 text-xs text-muted-foreground">Pick two or more when this step joins pieces; the first is the one the others go onto. What earlier steps joined stays together.</p>
-              </div>
-            )}
-          </InlinePick>
-        </div>
-      </>
-    )
-  } else {
-    picture = (
-      <div className="flex h-full items-center justify-center text-muted-foreground">
-        <IconNeedleThread className="size-8" aria-hidden />
       </div>
     )
   }
@@ -683,13 +613,19 @@ export function StudioGuide({
         {list}
       </PanelSheet>
 
-      {/* One step at a time, the same frame as the sewer's guide. Phones: the picture on top. */}
+      {/* One step at a time, the same frame as the sewer's guide: the card in the middle. A piece being measured
+          has its drawing beside the card (on top on phones). */}
       <div className="guide-body px-4 pb-3 md:pr-8 md:pb-6 md:pl-4">
-        <div className="order-2 flex min-h-0 flex-1 flex-col md:order-none md:col-span-6 lg:col-span-5 xl:col-span-4">{card}</div>
-        <div className="order-1 guide-canvas-pane flex shrink-0 flex-col md:order-none md:col-span-6 md:h-auto md:min-h-0 lg:col-span-7 xl:col-span-8">
-          {/* The cloth and tools lie straight on the page: no frame, no grid */}
-          <div className="relative min-h-0 flex-1 overflow-hidden">{picture}</div>
-        </div>
+        {picture ? (
+          <>
+            <div className="order-2 flex min-h-0 flex-1 flex-col md:order-none md:col-span-6 lg:col-span-5 xl:col-span-4">{card}</div>
+            <div className="order-1 guide-canvas-pane flex shrink-0 flex-col md:order-none md:col-span-6 md:h-auto md:min-h-0 lg:col-span-7 xl:col-span-8">
+              <div className="relative min-h-0 flex-1 overflow-hidden">{picture}</div>
+            </div>
+          </>
+        ) : (
+          <div className="flex min-h-0 flex-1 flex-col md:col-span-8 md:col-start-3 lg:col-span-6 lg:col-start-4">{card}</div>
+        )}
       </div>
     </>
   )

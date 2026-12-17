@@ -2,13 +2,12 @@
 
 import { use, useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { IconChecklist, IconArrowRight, IconListCheck, IconPrinter, IconShirt } from '@tabler/icons-react'
+import { IconArrowRight, IconListCheck, IconPrinter } from '@tabler/icons-react'
 
-import { ActionBar } from '@/components/patterns/action-bar'
 import { PageBreadcrumbs } from '@/components/patterns/page-breadcrumbs'
 import { Panel, PanelRow, StepDot } from '@/components/patterns/panel'
 import { Button } from '@/components/ui/button'
-import { MakerByline } from '@/components/patterns/creator-avatar'
+import { MakerByline, PatternCredit } from '@/components/patterns/creator-avatar'
 import { GarmentGallery } from '@/components/garment/GarmentGallery'
 import { ProductGrid } from '@/components/patterns/product-grid'
 import { GarmentCard } from '@/components/patterns/garment-card'
@@ -19,12 +18,11 @@ import { garmentPhoto } from '@/lib/garment-photos'
 import SizeSheet from '@/components/garment/SizeSheet'
 import { useMounted } from '@/hooks/use-mounted'
 import { usePurchases } from '@/hooks/use-purchases'
-import { WhatYouNeedDialog } from '@/components/patterns/what-you-need'
-import { suppliesFor } from '@/lib/fabric/supplies'
+import { PatternNeeds } from '@/components/patterns/pattern-needs'
+import { BuyNeedsDialog } from '@/components/patterns/buy-needs'
+import { getStepHref, loadShoppingList, saveShoppingList } from '@/lib/shopping-list'
 import { catalogGarments, creators, getCatalogItem, getGarmentById, getGuideOutline } from '@/lib/data'
 import { paymentsEnabled } from '@/lib/payments'
-import { getFabricNeed, metersFor } from '@/lib/fabric/needs'
-import { formatMeters } from '@/lib/fabric/pricing'
 import { loadProject, saveProject, type ProjectState } from '@/lib/projects'
 import { loadSavedSize, sizeLabel } from '@/lib/sizes'
 import type { StandardSize } from '@/lib/types'
@@ -35,12 +33,10 @@ export default function GarmentDetailPage({ params }: { params: Promise<{ id: st
   const { id } = use(params)
   const router = useRouter()
   const garment = getGarmentById(id)
-  const fabricNeed = getFabricNeed(id)
   const creator = garment.isCreator && garment.creatorId ? creators.find((c) => c.id === garment.creatorId) : null
   // Stable per id: a published pattern's outline is rebuilt from storage on every call
   const guide = useMemo(() => getGuideOutline(id), [id])
   const totalSteps = guide?.steps.length ?? 0
-  const supplies = suppliesFor(id)
 
   // Project state lives in the browser, so read it after mount
   const mounted = useMounted()
@@ -48,8 +44,9 @@ export default function GarmentDetailPage({ params }: { params: Promise<{ id: st
   const [started, setStarted] = useState<ProjectState | undefined>(undefined)
   const project = started ?? (mounted ? loadProject(id) : null)
   const profileSize = mounted ? loadSavedSize() : null
-  const [needsOpen, setNeedsOpen] = useState(false)
   const [sizeSheetOpen, setSizeSheetOpen] = useState(false)
+  // Before a pattern is started or bought: what it takes, and the chance to get what you're missing in the same order
+  const [buyOpen, setBuyOpen] = useState(false)
 
   const done = project ? Math.min(project.completedUntil, totalSteps) : 0
   const finished = !!project && totalSteps > 0 && done >= totalSteps
@@ -68,11 +65,6 @@ export default function GarmentDetailPage({ params }: { params: Promise<{ id: st
     enterGuide()
   }
 
-  const fabricSize = project?.size ?? (profileSize && garment.sizes.includes(profileSize) ? profileSize : null)
-  const fabricMeters = metersFor(fabricNeed, fabricSize ?? (garment.sizes.includes('M') ? 'M' : garment.sizes[0]))
-
-  // Every fabric the pattern recommends: "Cotton jersey · Organic cotton jersey · Viscose jersey"
-  const fabricNames = fabricNeed.choices.map((c) => c.name).join(' · ')
 
   // Starting a project is what needs paying for, and the server checks it again before sending the guide
   const purchases = usePurchases()
@@ -118,38 +110,61 @@ export default function GarmentDetailPage({ params }: { params: Promise<{ id: st
       })
   }, [purchasesLoading, refreshPurchases, router, id, confirmAttempt])
 
-  const onCta = () => (needsPaying ? buy() : inProgress ? enterGuide() : setSizeSheetOpen(true))
+  const onCta = () => (inProgress || finished ? (inProgress ? enterGuide() : setSizeSheetOpen(true)) : setBuyOpen(true))
+
+  // From the buy dialog: one step per thing ticked, then your order (or straight to paying or sewing). Products
+  // already chosen for a thing that's still ticked are kept, so coming back doesn't lose them
+  const continueFromNeeds = (size: StandardSize, items: string[]) => {
+    setBuyOpen(false)
+    const before = loadShoppingList(id)
+    const picks = Object.fromEntries(Object.entries(before?.picks ?? {}).filter(([item]) => items.includes(item)))
+    saveShoppingList({ garmentId: id, size, items, picks })
+    if (items.length > 0) router.push(getStepHref(id, items[0]))
+    else if (needsPaying) buy()
+    else startProject(size)
+  }
+
+  // Back from the shop's list, nothing left to pay: start in the size chosen before
+  useEffect(() => {
+    const start = new URLSearchParams(window.location.search).get('start') as StandardSize | null
+    if (!start || !garment.sizes.includes(start) || needsPaying || loadProject(id)) return
+    saveProject(id, { size: start, completedUntil: 0 })
+    router.replace(`/garment/${id}/guide`)
+  }, [needsPaying, garment.sizes, id, router])
+  // What you came to do is sew it: the price rides along until it's yours
   const ctaLabel = needsPaying
-    ? `Buy pattern · €${garment.price}`
+    ? `Start sewing · €${garment.price}`
     : inProgress
       ? 'Continue sewing'
       : finished
         ? 'Sew it again'
-        : paymentsEnabled && getCatalogItem(id)
-          ? 'Start sewing'
-          : `Start sewing · €${garment.price}`
-  const stepsRow = totalSteps > 0 && (
+        : `Start sewing · €${garment.price}`
+  // A started project's next step, in the size it's sewn in
+  const stepsRow = totalSteps > 0 && project && (
     <PanelRow
-                  leading={<StepDot state={project ? 'active' : 'upcoming'}><IconListCheck className="size-3.5" /></StepDot>}
-                  title={project ? (finished ? 'Every step done' : `Next: ${guide!.steps[done]?.title ?? ''}`) : `${totalSteps} steps`}
-                  detail={project ? sizeLabel(project.size) : 'Stop after any step, your progress is saved.'}
-                />
+      leading={<StepDot state="active"><IconListCheck className="size-3.5" /></StepDot>}
+      title={finished ? 'Every step done' : `Next: ${guide!.steps[done]?.title ?? ''}`}
+      detail={sizeLabel(project.size, garment)}
+    />
   )
   // Somewhere to go next: the same maker's other patterns, else something at the same level
   const fromMaker = creator ? catalogGarments.filter((g) => g.creatorId === creator.id && g.id !== id) : []
   const more = (fromMaker.length > 0 ? fromMaker : catalogGarments.filter((g) => g.difficulty === garment.difficulty && g.id !== id)).slice(0, 4)
   // The guide isn't written yet, so it can't be started or bought
   const comingSoon = mounted && totalSteps === 0
-  const sizeRange = `${garment.sizes[0]}–${garment.sizes[garment.sizes.length - 1]}`
+  // The sizes as the pattern names them: "Small, Medium, Large", or a range of letters
+  const sizeRange = garment.sizeNames
+    ? garment.sizes.map((s) => garment.sizeNames?.[s] ?? s).join(', ')
+    : `${garment.sizes[0]}–${garment.sizes[garment.sizes.length - 1]}`
 
-  const printHref = `/garment/${id}/pattern?print=true${project ? `&size=${project.size}` : ''}`
+  const printHref = garment.patternPdf ?? `/garment/${id}/pattern?print=true${project ? `&size=${project.size}` : ''}`
 
   // Not knowing what you own mustn't offer to sell you something you may have: check again first
   const ownershipUnknown = paymentsEnabled && purchases.failed && !project
   const cta = ownershipUnknown ? (
     <div className="flex flex-col gap-2">
       <p className="text-xs text-muted-foreground">We couldn’t check which patterns you own. This is usually a connection problem.</p>
-      <Button size="lg" className="w-full" onClick={() => purchases.refresh().catch(() => toast.error('Still couldn’t check. Look at your connection, then try again.'))}>
+      <Button size="lg" className="w-full" onClick={() => purchases.refresh().catch(() => toast.error('We still couldn’t check. Look at your connection, then try again.'))}>
         Check again
       </Button>
     </div>
@@ -169,6 +184,8 @@ export default function GarmentDetailPage({ params }: { params: Promise<{ id: st
     { label: 'Level', value: garment.difficulty },
     { label: 'Time', value: garment.estimatedTime },
     { label: 'Sizes', value: sizeRange },
+    ...(totalSteps > 0 ? [{ label: 'Steps', value: `${totalSteps}` }] : []),
+    ...(guide && guide.pieces > 0 ? [{ label: 'Pattern pieces', value: `${guide.pieces}` }] : []),
   ]
 
   return (
@@ -188,13 +205,14 @@ export default function GarmentDetailPage({ params }: { params: Promise<{ id: st
           </GarmentGallery>
         }
         header={{
-          kicker: creator && <MakerByline creator={creator} />,
+          // Who made it, always: a maker on Sigrid, or the designer the pattern comes from
+          kicker: creator ? <MakerByline creator={creator} /> : garment.credit && <PatternCredit credit={garment.credit} />,
           title: garment.name,
           price: `€${garment.price}`,
-          meta: 'Printable pattern and step-by-step guide',
+          meta: 'Printable pattern and step-by-step guide, every size included',
         }}
         facts={facts}
-        buy={<div className="hidden md:block">{cta}</div>}
+        action={cta}
         about={
           garment.description && (
             <ReadMore preview={garment.description} label="About this pattern">
@@ -214,53 +232,38 @@ export default function GarmentDetailPage({ params }: { params: Promise<{ id: st
           )
         }
       >
-        {/* What's in it and what it takes: each row opens more, so the page itself stays short */}
-        <Panel
-          glass
-          label={finished ? 'Finished' : project ? 'Your project' : 'What’s included'}
-          meta={project ? `${done} / ${totalSteps}` : undefined}
-          progress={project && totalSteps ? (done / totalSteps) * 100 : undefined}
-        >
-          {project && stepsRow}
-          <PanelRow
-            href={`/fabric?garment=${id}`}
-            leading={<StepDot state="upcoming"><IconShirt className="size-3.5" /></StepDot>}
-            title={fabricNames}
-            detail={`${formatMeters(fabricMeters)}${fabricSize ? ` for ${sizeLabel(fabricSize)}` : ''} · Find fabric`}
-          />
-          {guide && guide.pieces > 0 && (
-            <PanelRow
-              leading={<StepDot state="upcoming"><IconPrinter className="size-3.5" /></StepDot>}
-              title={`Pattern · ${guide.pieces} pieces`}
-              detail={project ? `Ready to print in ${sizeLabel(project.size)}` : 'Ready once you choose a size'}
-              trailing={
-                project && (
+        {/* A started project: where you are, and the pattern to print */}
+        {project && (
+          <Panel glass label={finished ? 'Finished' : 'Your project'} meta={`${done} / ${totalSteps}`} progress={totalSteps ? (done / totalSteps) * 100 : undefined}>
+            {stepsRow}
+            {guide && guide.pieces > 0 && (
+              <PanelRow
+                leading={<StepDot state="upcoming"><IconPrinter className="size-3.5" /></StepDot>}
+                title="Print the pattern"
+                detail={`Ready in ${sizeLabel(project.size, garment)}`}
+                trailing={
                   <Button size="sm" variant="outline" nativeButton={false} render={<a href={printHref} target="_blank" rel="noopener" />}>
                     Print
                   </Button>
-                )
-              }
-            />
-          )}
-          {!project && stepsRow}
-          <PanelRow
-            onClick={() => setNeedsOpen(true)}
-            leading={<StepDot state="upcoming"><IconChecklist className="size-3.5" /></StepDot>}
-            title="What you’ll need"
-            detail={`${supplies.special.length + supplies.basics.length + 1} things`}
-          />
-        </Panel>
+                }
+              />
+            )}
+          </Panel>
+        )}
 
-        {/* Phones: action stays reachable, just above the tab bar */}
-        <ActionBar>{cta}</ActionBar>
+        {/* What it takes, as plain lists: nothing here is included, so it never says so */}
+        {/* Opens in your size: keyed, since your size is only known after mount */}
+        <PatternNeeds key={project?.size ?? profileSize ?? 'none'} garment={garment} initialSize={project?.size ?? profileSize} />
+
       </ProductDetail>
 
-      <WhatYouNeedDialog
-        open={needsOpen}
-        onOpenChange={setNeedsOpen}
-        garmentId={id}
-        fabric={{ name: 'Fabric', detail: `${formatMeters(fabricMeters)}${fabricSize ? ` for ${sizeLabel(fabricSize)}` : ''}: ${fabricNames}` }}
-        supplies={supplies}
+      <BuyNeedsDialog
+        key={buyOpen ? 'open' : 'closed'}
+        garment={garment}
+        open={buyOpen}
+        onOpenChange={setBuyOpen}
+        initialSize={project?.size ?? (profileSize && garment.sizes.includes(profileSize) ? profileSize : garment.sizes.includes('M') ? 'M' : garment.sizes[0])}
+        onContinue={continueFromNeeds}
       />
       <SizeSheet
         garment={garment}

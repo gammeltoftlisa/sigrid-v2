@@ -13,7 +13,7 @@ export const clerkLocalization = {
       connectedAccountsSection: { title: 'Connected accounts', primaryButton: 'Connect an account' },
       passwordSection: { title: 'Password', primaryButton__updatePassword: 'Change password', primaryButton__setPassword: 'Set a password' },
       activeDevicesSection: { title: 'Devices', destructiveAction: 'Log out of this device' },
-      dangerSection: { title: 'Delete account', deleteAccountButton: 'Delete account' },
+      dangerSection: { title: 'Delete your account', deleteAccountButton: 'Delete your account' },
     },
   },
 }

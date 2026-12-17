@@ -2,13 +2,12 @@
 
 import { useId, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { IconCheck, IconExternalLink, IconPlus, IconTruck } from '@tabler/icons-react'
+import { IconCheck, IconChevronRight, IconExternalLink, IconPlus, IconTruck } from '@tabler/icons-react'
 
 import { Button } from '@/components/ui/button'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { GarmentGallery } from '@/components/garment/GarmentGallery'
-import { ActionBar } from '@/components/patterns/action-bar'
 import { ChipGroup } from '@/components/patterns/chip-group'
 import { FabricBagButton, FabricBagSheet } from '@/components/patterns/fabric-bag'
 import { PageBreadcrumbs } from '@/components/patterns/page-breadcrumbs'
@@ -26,6 +25,9 @@ import type { ShopItem } from '@/lib/shop/types'
 import { asListing } from './shop-card'
 import { ShopCard } from './shop-card'
 import { useShopBag } from './shop-page'
+import { GetWizardBar, chooseFor, stepName, useGetList } from './get-wizard'
+import { getGarmentById } from '@/lib/data'
+import { getStepHref, stepAfter } from '@/lib/shopping-list'
 
 const baseOf = (src: string) => src.split('?')[0]
 
@@ -47,6 +49,7 @@ export function ShopProduct({
   partial,
   more,
   initialVariant,
+  wizard,
 }: {
   item: ShopItem
   photos: string[]
@@ -57,8 +60,12 @@ export function ShopProduct({
   partial: boolean
   more: ShopItem[]
   initialVariant?: number
+  /** Opened inside the wizard for a pattern: the wizard's bar on top, and the button chooses this for that thing */
+  wizard?: { garmentId: string; item: string }
 }) {
   const router = useRouter()
+  const { list, setList } = useGetList(wizard?.garmentId)
+  const inWizard = wizard && list?.items.includes(wizard.item) ? { ...wizard, list, garment: getGarmentById(wizard.garmentId) } : null
   const { bag, bagOpen, setBagOpen, inBag, toggleBag } = useShopBag()
   const [picked, setPicked] = useState<number | undefined>(() => item.variants?.find((v) => v.id === initialVariant)?.id)
   const variant = item.variants?.find((v) => v.id === picked) ?? item.variants?.[0]
@@ -87,6 +94,27 @@ export function ShopProduct({
 
   const choices = item.variants?.map((v) => ({ value: String(v.id), label: v.label })) ?? []
   const choiceLabel = optionName ?? 'Choose one'
+
+  // In the wizard: one button, the same every time. It chooses this (in place of anything chosen before) and goes on
+  const wizardCta = inWizard && (
+    <div className="flex flex-col gap-2">
+      <Button
+        size="lg"
+        className="w-full"
+        disabled={!available}
+        onClick={() => {
+          setList(chooseFor(inWizard.list, inWizard.item, listing))
+          router.push(getStepHref(inWizard.garmentId, stepAfter(inWizard.list, inWizard.item)))
+        }}
+      >
+        {available ? 'Choose this and go on' : 'Sold out at the shop'}
+        {available && <IconChevronRight data-icon="inline-end" />}
+      </Button>
+      <p className="text-center text-xs text-muted-foreground">
+        {inWizard.list.picks?.[inWizard.item] === listing.id ? 'This is your choice. ' : ''}It goes in your bag. You pay {item.sourceName} after the pattern.
+      </p>
+    </div>
+  )
 
   const cta = (
     <div className="flex flex-col gap-2">
@@ -143,16 +171,26 @@ export function ShopProduct({
     <>
       <ProductDetail
         breadcrumbs={
-          <PageBreadcrumbs
-            items={[
-              { label: 'Shop', href: '/fabric' },
-              // The subcategory says enough ("Linens"), and the name keeps its room on a phone
-              ...(category ? [{ label: subLabel(category, item.sub), href: `/fabric?category=${category.id}&sub=${encodeURIComponent(item.sub)}` }] : []),
-              { label: item.title },
-            ]}
-          />
+          inWizard ? (
+            <GetWizardBar
+              className="w-full"
+              garment={inWizard.garment}
+              list={inWizard.list}
+              step={inWizard.item}
+              back={{ href: getStepHref(inWizard.garmentId, inWizard.item), label: `Back to all ${stepName(inWizard.garmentId, inWizard.item).toLowerCase()}` }}
+            />
+          ) : (
+            <PageBreadcrumbs
+              items={[
+                { label: 'Shop', href: '/fabric' },
+                // The subcategory says enough ("Linens"), and the name keeps its room on a phone
+                ...(category ? [{ label: subLabel(category, item.sub), href: `/fabric?category=${category.id}&sub=${encodeURIComponent(item.sub)}` }] : []),
+                { label: item.title },
+              ]}
+            />
+          )
         }
-        aside={<FabricBagButton count={bag.length} onClick={() => setBagOpen(true)} />}
+        aside={!inWizard && <FabricBagButton count={bag.length} onClick={() => setBagOpen(true)} />}
         photo={
           <GarmentGallery
             name={item.title}
@@ -185,13 +223,11 @@ export function ShopProduct({
             </ReadMore>
           )
         }
-        buy={
-          <>
-            {choice}
-            <div className="hidden md:block">{cta}</div>
-          </>
-        }
+        buy={choice}
+        action={wizardCta || cta}
         more={
+          // In the wizard, only this thing: nothing else to wander off to
+          !inWizard &&
           more.length > 0 && (
             <ProductGrid label={`More ${category ? subLabel(category, item.sub).toLowerCase() : 'like this'}`}>
               <div className="tiles">
@@ -229,8 +265,6 @@ export function ShopProduct({
           />
         </Panel>
 
-        {/* Phones: the main action stays reachable, just above the tab bar */}
-        <ActionBar>{cta}</ActionBar>
       </ProductDetail>
 
       <FabricBagSheet items={bag} open={bagOpen} onOpenChange={setBagOpen} />

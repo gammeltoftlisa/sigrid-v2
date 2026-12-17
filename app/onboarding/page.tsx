@@ -72,7 +72,7 @@ function Onboarding() {
       if (reAgree) router.replace('/home')
       else next()
     } catch {
-      toast.error('Couldn’t save your answers, so you can’t continue yet. This is usually a connection problem.', {
+      toast.error('We couldn’t save your answers, so you can’t continue yet. This is usually a connection problem.', {
         action: { label: 'Try again', onClick: () => void agree() },
       })
     } finally {
@@ -160,7 +160,7 @@ function Onboarding() {
                 The size you usually buy. You can change it anytime.
               </p>
             </div>
-            <SizePicker sizes={allSizes} value={size} onValueChange={setSize} label="Your usual size" />
+            <SizePicker sizes={allSizes} value={size} onValueChange={setSize} label="Your size" />
           </div>
         )}
       </div>
@@ -171,7 +171,7 @@ function Onboarding() {
           {step === SIZE ? (
             <div className="flex flex-col gap-2">
               <Button size="lg" className="w-full" disabled={!size} onClick={finish}>
-                Save my size
+                Save your size
               </Button>
               <Button size="lg" variant="ghost" className="w-full" onClick={finish}>
                 Skip for now

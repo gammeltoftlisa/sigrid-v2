@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from 'react'
 
-/** The profile picture, saved on this device only. */
+/** The photo, saved on this device only. */
 const KEY = 'sigrid_avatar'
 const EVENT = 'sigrid-avatar'
 /** Saved as a square: sharp at the full width of Profile's side panel, small enough for local storage */
@@ -81,7 +81,7 @@ export function drawFramed(ctx: CanvasRenderingContext2D, photo: ImageBitmap, fr
   ctx.drawImage(photo, roomX + frame.x * roomX, roomY + frame.y * roomY, side, side, 0, 0, size, size)
 }
 
-/** Saves the framed photo as the profile picture. Throws a message that can be shown to the user when it can't. */
+/** Saves the framed photo as the photo. Throws a message that can be shown to the user when it can't. */
 export function saveAvatar(photo: ImageBitmap, frame: PhotoFrame) {
   const canvas = document.createElement('canvas')
   canvas.width = SIZE

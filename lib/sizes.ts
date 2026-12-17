@@ -1,6 +1,6 @@
 import { writeRaw } from './local-store'
 import { sewingSaved } from './sewing-store'
-import type { StandardSize } from './types'
+import type { Garment, StandardSize } from './types'
 
 export const allSizes: StandardSize[] = ['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL']
 
@@ -15,7 +15,8 @@ export const euSizes: Record<StandardSize, number> = {
   XXL: 44,
 }
 
-export const sizeLabel = (size: StandardSize) => `${size} / ${euSizes[size]}`
+/** "M / 38", or a garment's own name for the size (a bag's "Medium") */
+export const sizeLabel = (size: StandardSize, garment?: Pick<Garment, 'sizeNames'> | null) => garment?.sizeNames?.[size] ?? `${size} / ${euSizes[size]}`
 
 const STORAGE_KEY = 'sigrid_user_size'
 

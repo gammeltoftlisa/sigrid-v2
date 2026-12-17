@@ -124,6 +124,17 @@ const needs: FabricNeed[] = [
       { id: 'faux-suede', name: "Faux suede or printed fur for the yoke", why: "A small piece of contrast for the yoke. The edges don’t fray, which helps at the points.", ease: 'Harder', query: 'faux suede', match: ['suede','faux'] },
     ],
   },
+  {
+    // The outer fabric only: the lining, wadding and the fabric for the tabs and binding are supplies
+    garmentId: 'toiletry-bag',
+    meters: { S: 0.2, M: 0.3, L: 0.4 },
+    secondhandQuery: 'bomullstyg',
+    choices: [
+      { id: 'quilting-cotton', name: "Quilting cotton", why: "Firm, easy to sew, and the print stays crisp when you quilt it.", ease: 'Easy', query: 'quilting cotton', match: ['cotton'] },
+      { id: 'canvas', name: "Cotton canvas", why: "A little sturdier, so the bag stands up on its own.", ease: 'Easy', query: 'cotton canvas', match: ['canvas'] },
+      { id: 'linen', name: "Linen or linen blend", why: "Soft and natural. Press it well before you cut.", ease: 'Easy', query: 'linen', match: ['linen'], isEco: true },
+    ],
+  },
 ]
 
 export function getFabricNeed(garmentId: string): FabricNeed {

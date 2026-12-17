@@ -2,7 +2,7 @@ import type { PieceOutline } from './piece-outline'
 
 export type Difficulty = 'Beginner' | 'Intermediate' | 'Advanced'
 export type FitType = 'Oversized' | 'Relaxed' | 'Regular' | 'Fitted' | 'Tailored'
-export type GarmentCategory = 'Tops' | 'Bottoms' | 'Dresses' | 'Outerwear'
+export type GarmentCategory = 'Tops' | 'Bottoms' | 'Dresses' | 'Outerwear' | 'Accessories'
 export type StandardSize = 'XXS' | 'XS' | 'S' | 'M' | 'L' | 'XL' | 'XXL'
 
 export interface Garment {
@@ -23,6 +23,14 @@ export interface Garment {
   photos?: string[]
   /** Published from the pattern studio on this device */
   published?: boolean
+  /** Sizes that aren't body sizes, like a bag's Small, Medium and Large: shown instead of "M / 38" */
+  sizeNames?: Partial<Record<StandardSize, string>>
+  /** A line under each size where there's no body size to show, such as the finished size */
+  sizeDetails?: Partial<Record<StandardSize, string>>
+  /** The printable pattern is the maker's own PDF, every size in one file */
+  patternPdf?: string
+  /** Who drew the pattern, when it's someone else's free pattern */
+  credit?: { name: string; url: string }
 }
 
 export interface Creator {
@@ -119,7 +127,7 @@ export interface SewingStep2D {
   secondPieceId?: string
   fabricSide?: FabricSide
   annotation?: StepAnnotation
-  tool?: 'scissors' | 'pins' | 'needle' | 'iron' | 'chalk' | 'ruler'
+  tool?: 'scissors' | 'pins' | 'needle' | 'iron' | 'chalk' | 'ruler' | 'printer' | 'paper-scissors' | 'zip-foot' | 'hand-needle'
   measurement?: string
   tip?: string
 }
@@ -134,6 +142,11 @@ export interface GarmentGuide {
   keepSections?: boolean
   /** The maker's icon per section title (keys of the studio's section icons) */
   sectionIcons?: Record<string, string>
+  /**
+   * Numbers that change with the size, written into the steps as {name}: "Cut two {outer}" reads
+   * "Cut two 31.8 × 21.6 cm" in M. Filled in by fillSteps (lib/guide-values.ts) once the size is known.
+   */
+  values?: Partial<Record<StandardSize, Record<string, string>>>
 }
 
 /** A guide's outline: see getGuideOutline in lib/data.ts */

@@ -141,17 +141,17 @@ export default function PrivacyPage() {
       <LegalSection title="Your rights, and how to use them">
         <ul>
           <li>
-            <strong>See and take your data:</strong> Settings → Your data → <em>Download my data</em> gives you everything we hold, as one file.
+            <strong>See and take your data:</strong> Settings → Your data → <em>Download your data</em> gives you everything we hold, as one file.
           </li>
           <li>
-            <strong>Delete it:</strong> Settings → Your data → <em>Delete my sewing</em> or <em>Delete my account</em>. Purchase records stay for the
+            <strong>Delete it:</strong> Settings → Your data → <em>Delete your sewing</em> or <em>Delete your account</em>. Purchase records stay for the
             bookkeeping period above.
           </li>
           <li>
             <strong>Withdraw consent:</strong> Settings → Privacy. Saying no is as easy as saying yes, and doesn’t affect anything else.
           </li>
           <li>
-            <strong>Correct it, restrict it or object:</strong> change your name, size and experience in Settings, or write to {business.email}.
+            <strong>Correct it, restrict it or object:</strong> change your name, size and level on You, or write to {business.email}.
           </li>
         </ul>
         <p>

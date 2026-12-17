@@ -3,6 +3,11 @@ import {
   CardiganIcon as Cardigan,
   CircleDotIcon as CircleDot,
   ClipIcon as Clip,
+  ShoppingBag02Icon as ShoppingBag02,
+  PackageIcon as Package,
+  PrinterIcon as Printer,
+  RulerIcon as Ruler,
+  ToolsIcon as Tools,
   Dress02Icon as Dress02,
   Dress05Icon as Dress05,
   DropletIcon as Droplet,
@@ -146,6 +151,21 @@ export const SewingButtonIcon = drawn('SewingButtonIcon', [
   'M10.5 13.5h.01',
   'M13.5 13.5h.01',
 ])
+/** A sewing machine from the side: bed, pillar, arm, the head with its needle, the handwheel */
+export const SewingMachineIcon = drawn('SewingMachineIcon', [
+  'M4 16.5h16a1 1 0 0 1 1 1v2H3v-2a1 1 0 0 1 1-1Z',
+  'M18 16.5V6.5a2 2 0 0 0-2-2H6.5a2 2 0 0 0-2 2v3h4',
+  'M8.5 9.5h5.5a1 1 0 0 1 1 1v6',
+  'M6.5 9.5V13',
+  'M5.5 13h2',
+  'M18 6.5h1.5a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H18',
+])
+/** A presser foot, for a zip foot or a walking foot: the shank and the foot under it */
+export const PresserFootIcon = drawn('PresserFootIcon', [
+  'M10 3.5h3v8h-3Z',
+  'M8.5 11.5h6.2l3.8 4.6a.8.8 0 0 1-.62 1.3H8.5a1 1 0 0 1-1-1v-3.9a1 1 0 0 1 1-1Z',
+  'M11.5 17.4v3',
+])
 /** Corduroy and ribbing: a piece of cloth with its ribs */
 export const RibsIcon = drawn('RibsIcon', ['M5.5 4h13a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z', 'M8.5 4v16', 'M12 4v16', 'M15.5 4v16'])
 /** A stitched line: topstitching, tape, binding */
@@ -163,6 +183,13 @@ export const ThimbleIcon = drawn('ThimbleIcon', ['M7 20h10', 'M7.5 20V11a4.5 4.5
 
 // ── From Hugeicons ──────────────────────────────────────────────────────────
 export const HangerIcon = huge('HangerIcon', Hanger)
+export const BagIcon = huge('BagIcon', ShoppingBag02)
+/** Anything with no picture of its own: a thing in your sewing box */
+export const ItemIcon = huge('ItemIcon', Package)
+export const PrinterIcon = huge('PrinterIcon', Printer)
+export const RulerIcon = huge('RulerIcon', Ruler)
+/** A machine part or attachment: a zip foot, a walking foot */
+export const MachinePartIcon = huge('MachinePartIcon', Tools)
 export const TeeIcon = huge('TeeIcon', Shirt01)
 export const BlouseIcon = huge('BlouseIcon', Dress05)
 export const DressIcon = huge('DressIcon', Dress02)

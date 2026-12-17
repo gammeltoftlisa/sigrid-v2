@@ -37,7 +37,7 @@ export function AccountIdentity() {
 export function LoginRow() {
   const { openUserProfile } = useClerk()
   return (
-    <SettingsRow title="Login and security" tip="Your password, sign-in methods and the devices you’re logged in on.">
+    <SettingsRow title="Login and security" tip="Your password, how you log in, and the devices you’re logged in on.">
       <Button variant="outline" onClick={() => openUserProfile()}>
         <IconShieldLock data-icon="inline-start" />
         Manage

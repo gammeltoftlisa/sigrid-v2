@@ -68,7 +68,7 @@ export default function HomePage() {
           {active.length > 0 ? (
             <HomeDashboard projects={active} />
           ) : (
-            <ProductGrid label="In progress" meta={0} separate={false}>
+            <ProductGrid label="In progress" separate={false}>
               <Empty>
                 <EmptyHeader>
                   <EmptyMedia variant="icon"><IconNeedleThread /></EmptyMedia>
@@ -87,7 +87,7 @@ export default function HomePage() {
             </ProductGrid>
           )}
 
-          <ProductGrid label="Finished" meta={finished.length} separate={finished.length > 0}>
+          <ProductGrid label="Finished" separate={finished.length > 0}>
             {finished.length > 0 ? (
               <div className="tiles">
                 {finished.map(({ garment }) => (
@@ -107,7 +107,7 @@ export default function HomePage() {
 
         <div className="col-side flex flex-col gap-(--grid-gutter)">
           <SewingDashboard activity={activity} projects={projects} />
-          <Panel label="Your bag" meta={bag.length}>
+          <Panel label="Your bag">
             <PanelRow
               href="/fabric"
               leading={<span className="icon-bubble size-8"><IconShoppingBag className="size-4" aria-hidden /></span>}

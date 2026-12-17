@@ -48,7 +48,7 @@ export default function StudioPage() {
           <EmptyContent>{newButton}</EmptyContent>
         </Empty>
       ) : (
-        <ProductGrid label="Your patterns" meta={patterns.length || undefined}>
+        <ProductGrid label="Your patterns">
           <div className="tiles">
             {patterns.map((p) => (
                 <GarmentCard

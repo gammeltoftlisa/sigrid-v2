@@ -61,7 +61,7 @@ export function SewingDashboard({ activity, projects }: { activity: StepDone[]; 
   ]
 
   return (
-    <Panel label="This week" meta={`${stepsThisWeek} ${stepsThisWeek === 1 ? 'step' : 'steps'}`} bodyClassName="gap-4 px-4 pb-4">
+    <Panel label="This week" meta={`${stepsThisWeek} ${stepsThisWeek === 1 ? 'step' : 'steps'}`} bodyClassName="gap-4">
       {/* The day's own letter is ringed when you sewed that day */}
       <ul className="flex justify-between">
         {week.map((d) => (

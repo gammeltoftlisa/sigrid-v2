@@ -216,7 +216,7 @@ export default function PatternPage({ params }: { params: Promise<{ id: string }
           <p className="text-base text-muted-foreground">Every piece at full size, ready to print and tape together.</p>
         </header>
 
-        <Panel label="Pieces" meta={layouts.length}>
+        <Panel label="Pieces">
           <div className="tiles">
             {layouts.map((l) => (
               <Inset key={l.piece.id} className="flex flex-col gap-3 p-3">

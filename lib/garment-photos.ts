@@ -17,6 +17,7 @@ const photos: Record<string, GarmentPhoto> = {
   'Sequin Chiffon Camisole': { src: '/garments/sequin-chiffon-camisole.jpg', alt: 'Sheer taupe camisole with thin straps, a sequinned neckline and a pointed hem, laid flat' },
   'Smocked Stripe Blouse': { src: '/garments/smocked-stripe-blouse.jpg', alt: 'Cropped blue striped blouse with full sleeves and shirring at the waist and cuffs' },
   'Off-Shoulder Fringe Top': { src: '/garments/off-shoulder-fringe-top.jpg', alt: 'Black fitted off-shoulder top with long fringe across the neckline and hem' },
+  'Toiletry Bag': { src: '/garments/toiletry-bag.jpg', alt: 'Three quilted toiletry bags in pink and blue flowered cotton on a bathroom counter, the smallest open with make-up brushes' },
   'Western Yoke Trousers': { src: '/garments/western-yoke-trousers.jpg', alt: 'High-waisted wide navy trousers with a pointed brown and white western yoke' },
 }
 

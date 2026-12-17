@@ -202,7 +202,7 @@ export function SearchSuggest({
           <div id={listId} role="listbox" aria-label={`Suggestions for ${query}`} className="flex flex-col gap-3">
             {failed ? (
               <div className="flex items-center justify-between gap-3 px-2 py-1.5">
-                <p className="text-sm text-muted-foreground">Couldn’t look that up just now. This is usually a connection problem.</p>
+                <p className="text-sm text-muted-foreground">We couldn’t look that up just now. This is usually a connection problem.</p>
                 {onRetry && <Button variant="outline" size="sm" onClick={onRetry}>Try again</Button>}
               </div>
             ) : items.length === 0 && !loading ? (

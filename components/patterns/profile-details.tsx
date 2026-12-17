@@ -48,7 +48,7 @@ export function YourDetails() {
       setLast(null)
       toast.success('Saved.')
     } catch {
-      toast.error('Couldn’t save, so your name is unchanged. This is usually a connection problem.', { action: { label: 'Try again', onClick: () => void save() } })
+      toast.error('We couldn’t save, so your name is unchanged. This is usually a connection problem.', { action: { label: 'Try again', onClick: () => void save() } })
     } finally {
       setSaving(false)
     }
@@ -72,7 +72,7 @@ export function YourDetails() {
         </FieldLabel>
         <div className="flex gap-2">
           <Input id="email" aria-labelledby="email-label" type="email" value={user.primaryEmailAddress?.emailAddress ?? ''} readOnly className="min-w-0 flex-1" />
-          <Button type="button" variant="outline" onClick={() => openUserProfile()}>Change</Button>
+          <Button type="button" variant="ghost" onClick={() => openUserProfile()}>Change</Button>
         </div>
       </Field>
     </FormPanel>
@@ -111,7 +111,7 @@ export function SewingProfile() {
       setDraftLevel(null)
       toast.success('Saved.')
     } catch {
-      toast.error('Couldn’t save, so your sewing details are unchanged. This is usually a connection problem.', { action: { label: 'Try again', onClick: () => void save() } })
+      toast.error('We couldn’t save, so your sewing details are unchanged. This is usually a connection problem.', { action: { label: 'Try again', onClick: () => void save() } })
     } finally {
       setSaving(false)
     }
@@ -122,7 +122,7 @@ export function SewingProfile() {
       <div className="grid gap-4 sm:grid-cols-2">
         <Field>
           <FieldLabel>
-            <LabelWithTip tip="New patterns start in this size. You can choose another for each pattern."><span id="my-size">My size</span></LabelWithTip>
+            <LabelWithTip tip="New patterns start in this size. You can choose another for each pattern."><span id="my-size">Your size</span></LabelWithTip>
           </FieldLabel>
           <Select items={sizeOptions} value={shownSize} onValueChange={(v) => v && setDraftSize(v as StandardSize)}>
             <SelectTrigger aria-labelledby="my-size" className="w-full">
@@ -137,7 +137,7 @@ export function SewingProfile() {
         </Field>
         <Field>
           <FieldLabel>
-            <LabelWithTip tip="Home shows patterns at your level first. Nothing is hidden or locked."><span id="my-experience">Experience</span></LabelWithTip>
+            <LabelWithTip tip="Home shows patterns at your level first. Nothing is hidden or locked."><span id="my-experience">Your level</span></LabelWithTip>
           </FieldLabel>
           <Select items={levelOptions} value={shownLevel} onValueChange={(v) => v && setDraftLevel(v as Difficulty)}>
             <SelectTrigger aria-labelledby="my-experience" className="w-full">

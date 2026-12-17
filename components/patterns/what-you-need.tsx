@@ -2,7 +2,8 @@
 
 import Link from 'next/link'
 import { cn } from 'cn'
-import { IconChevronRight, IconShirt, type Icon } from '@tabler/icons-react'
+import { IconChevronRight } from '@tabler/icons-react'
+import { FabricIcon, type SewingIcon } from '@/components/icons/sewing-icons'
 
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { supplyHref, type PatternSupplies } from '@/lib/fabric/supplies'
@@ -14,7 +15,7 @@ interface Thing {
   name: string
   detail?: string
   href?: string
-  Icon: Icon
+  Icon: SewingIcon
 }
 
 function Tile({ thing }: { thing: Thing }) {
@@ -56,13 +57,13 @@ export function WhatYouNeedDialog({
   supplies: PatternSupplies
 }) {
   const toThing = (s: PatternSupplies['basics'][number]): Thing => ({ id: s.id, name: s.name, detail: s.detail, href: s.search ? supplyHref(garmentId, s) : undefined, Icon: supplyIcon(s) })
-  const forThisPattern: Thing[] = [{ id: 'fabric', name: fabric.name, detail: fabric.detail, href: `/fabric?garment=${garmentId}`, Icon: IconShirt }, ...supplies.special.map(toThing)]
+  const forThisPattern: Thing[] = [{ id: 'fabric', name: fabric.name, detail: fabric.detail, href: `/fabric?garment=${garmentId}`, Icon: FabricIcon }, ...supplies.special.map(toThing)]
   const basics = supplies.basics.map(toThing)
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="flex max-h-[85svh] flex-col gap-3 sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>What you’ll need</DialogTitle>
+          <DialogTitle>What you need</DialogTitle>
           <DialogDescription>{supplies.complete ? 'Choose one to find it in the shop.' : 'Choose one to find it in the shop. The full list comes with the guide.'}</DialogDescription>
         </DialogHeader>
         <div className="flex min-h-0 flex-col gap-3 overflow-y-auto">
