@@ -20,9 +20,6 @@ export const noFilters: FabricFilters = { conditions: [], shops: [], fibres: [],
 
 export const conditionLabels: Record<FabricCondition, string> = { new: 'New', deadstock: 'Deadstock', secondhand: 'Secondhand' }
 
-export const formatEuro = (n: number) => `€${Math.round(n)}`
-export const priceLabel = (p: PriceRange) => `${formatEuro(p.min)}–${formatEuro(p.max)} per metre`
-
 /** Fibre words → the family shown in the filter */
 const FAMILIES: [RegExp, string][] = [
   [/cotton/, 'Cotton'],
@@ -85,12 +82,6 @@ export function passes(l: FabricListing, f: FabricFilters, ignore?: keyof Fabric
   }
   if (ignore !== 'price' && !inRange(l, f.price)) return false
   return true
-}
-
-export interface FacetOption {
-  value: string
-  label: string
-  count: number
 }
 
 /** The options for each filter, with how many results each would give alongside the other filters */

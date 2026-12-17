@@ -10,13 +10,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { GarmentGallery } from '@/components/garment/GarmentGallery'
 import { ActionBar } from '@/components/patterns/action-bar'
 import { ChipGroup } from '@/components/patterns/chip-group'
-import { DetailList } from '@/components/patterns/detail-list'
 import { FabricBagButton, FabricBagSheet } from '@/components/patterns/fabric-bag'
 import { PageBreadcrumbs } from '@/components/patterns/page-breadcrumbs'
 import { Panel, PanelRow, StepDot } from '@/components/patterns/panel'
 import { PhotoLabel } from '@/components/patterns/photo-label'
 import { ProductGrid } from '@/components/patterns/product-grid'
-import { ProductAbout, ProductDetail } from '@/components/patterns/product-detail'
+import { ProductDetail } from '@/components/patterns/product-detail'
+import { ReadMore } from '@/components/patterns/read-more'
 import { StatusMessage } from '@/components/patterns/status-message'
 import { formatMoney, pricePerMeter, unitLabel } from '@/lib/fabric/pricing'
 import type { AboutBlock } from '@/lib/shop/product'
@@ -134,10 +134,10 @@ export function ShopProduct({
       )}
     </Field>
   )
-  // Up to three short facts in the row; the rest are in Details
-  const short = facts.filter((f) => f.value.length <= 18 && !['Shop', 'Ships from', 'Category'].includes(f.label)).slice(0, 3)
-  // Details lists what the row above and the shop panel don't already say
-  const rest = facts.filter((f) => !short.includes(f) && !['Shop', 'Ships from'].includes(f.label))
+  // Every detail is under Details; the shop and where it ships from are in the shop's own panel
+  const details = facts.filter((f) => !['Shop', 'Ships from'].includes(f.label))
+  // The shop's own words, as one run of text for the two-line preview
+  const preview = about.map((b) => (b.kind === 'p' ? b.text : b.items.join('. '))).join(' ')
 
   return (
     <>
@@ -167,33 +167,22 @@ export function ShopProduct({
           </GarmentGallery>
         }
         header={{ kicker: <p className="eyebrow text-muted-foreground">{item.sourceName}</p>, title: item.title, price }}
-        facts={short}
+        facts={details}
         about={
-          (about.length > 0 || rest.length > 0) && (
-            <>
-              {about.length > 0 && (
-                <ProductAbout title="About it">
-                  {about.map((block, i) =>
-                    block.kind === 'p' ? (
-                      <p key={i}>{block.text}</p>
-                    ) : (
-                      <ul key={i} className="flex list-disc flex-col gap-1 pl-5">
-                        {block.items.map((li, j) => (
-                          <li key={j}>{li}</li>
-                        ))}
-                      </ul>
-                    ),
-                  )}
-                </ProductAbout>
+          about.length > 0 && (
+            <ReadMore preview={preview}>
+              {about.map((block, i) =>
+                block.kind === 'p' ? (
+                  <p key={i}>{block.text}</p>
+                ) : (
+                  <ul key={i} className="flex list-disc flex-col gap-1 pl-5">
+                    {block.items.map((li, j) => (
+                      <li key={j}>{li}</li>
+                    ))}
+                  </ul>
+                ),
               )}
-              {/* The rest of the shop's facts, in the same container */}
-              {rest.length > 0 && (
-                <section className="flex flex-col gap-2">
-                  <h2 className="title-sm">Details</h2>
-                  <DetailList items={rest} />
-                </section>
-              )}
-            </>
+            </ReadMore>
           )
         }
         buy={

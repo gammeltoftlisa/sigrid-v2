@@ -3,7 +3,6 @@
 import {
   IconArrowDown,
   IconArrowUp,
-  IconBulb,
   IconCheck,
   IconChevronLeft,
   IconChevronRight,
@@ -12,7 +11,6 @@ import {
   IconGripVertical,
   IconNeedleThread,
   IconPlus,
-  IconRuler2,
   IconRulerMeasure,
   IconTool,
   IconTrash,
@@ -36,10 +34,9 @@ import {
 import { ChipGroup } from '@/components/patterns/chip-group'
 import { PanelSheet } from '@/components/patterns/panel-sheet'
 import { StepDot } from '@/components/patterns/panel'
-import { ProductFrame } from '@/components/patterns/product-grid'
-import { StatusBadge } from '@/components/patterns/status-badge'
 import PatternCanvas from '@/components/sewing/PatternCanvas'
 import { StageProgress } from '@/components/sewing/StageProgress'
+import { StepTip, StepTool, StepTools } from '@/components/sewing/step-parts'
 import { ACTION_LABELS } from '@/components/sewing/actions'
 import { TOOLS, type Tool } from '@/components/sewing/tools'
 import { standardSizes } from '@/lib/data'
@@ -149,7 +146,6 @@ export function StudioGuide({
   const current = Math.min(selected, steps.length - 1)
   const step = steps[current]
   const sections = sectionsOf(steps)
-  const section = sections.find((s) => s.indices.includes(current))
   const piece = step?.pieceId ? pieces.find((p) => p.id === step.pieceId && isDrawable(p)) : undefined
   // The pieces this step is about; joined ones are drawn together, as the sewer will see them
   const stepIds = step ? stepPieceIds(step) : []
@@ -270,8 +266,6 @@ export function StudioGuide({
 
 
   const journeys = useMemo(() => groupIntoJourneys(steps, { keepSections: true }), [steps])
-  const inSection = section ? section.indices.indexOf(current) + 1 : 1
-  const next = step ? steps[current + 1] : undefined
   const tool = step?.tool ? TOOLS[step.tool] : null
   // Picking anything in the sheet shows it and closes the sheet, as in the sewer's guide
   const pick = (i: number) => {
@@ -517,52 +511,41 @@ export function StudioGuide({
   } else if (step) {
     card = (
       <section aria-label="This step" className="glass-panel step-card flex min-h-0 flex-1 flex-col overflow-hidden rounded-(--radius) border">
-        {/* Where you are, as the sewer sees it */}
-        <header className="container-head flex flex-col gap-2">
-          <div className="flex items-baseline justify-between gap-3">
-            <p className="eyebrow min-w-0 truncate text-muted-foreground">
-              {step.group}
-              {section && section.indices.length > 1 ? ` · ${inSection} of ${section.indices.length}` : ''}
-            </p>
-            <p className="shrink-0 text-xs font-medium text-brand-ink tabular-nums">Step {current + 1} of {steps.length}</p>
-          </div>
-          <StageProgress journeys={journeys} completedUntil={0} total={steps.length} />
-        </header>
-
         {/* What to do, written where it will be read */}
-        <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-1 pb-4">
-          <div className="flex flex-col gap-3">
-            <div className="flex items-center gap-2">
-              <StatusBadge status="neutral">{ACTION_LABELS[step.action]}</StatusBadge>
-              {unwritten(step) && <TodoMark>To write</TodoMark>}
-              {stepMenu(current, current + 1, step, 'ml-auto')}
-            </div>
-            <h2 className="title-lg">
+        <div className="min-h-0 flex-1 overflow-y-auto p-4">
+          <div className="flex flex-col gap-4">
+            <div className="flex flex-col gap-2">
+              <div className="flex items-center gap-2">
+                <p className="eyebrow text-muted-foreground">{ACTION_LABELS[step.action]}</p>
+                {unwritten(step) && <TodoMark>To write</TodoMark>}
+                {stepMenu(current, current + 1, step, 'ml-auto')}
+              </div>
+              <h2 className="title-lg">
+                <InlineTextarea
+                  inheritFont
+                  required
+                  label="Step title"
+                  value={step.title === 'New step' ? '' : step.title}
+                  placeholder="Start with what to do, e.g. Pin the side seams"
+                  onChange={(title) => update({ title: title.replace(/\n/g, ' ') || 'New step', action: actionFromTitle(title, step.action) })}
+                />
+              </h2>
               <InlineTextarea
-                inheritFont
                 required
-                label="Step title"
-                value={step.title === 'New step' ? '' : step.title}
-                placeholder="Start with what to do, e.g. Pin the side seams"
-                onChange={(title) => update({ title: title.replace(/\n/g, ' ') || 'New step', action: actionFromTitle(title, step.action) })}
+                label="Step instruction"
+                value={step.instruction}
+                placeholder="Explain it in short sentences, with every measurement in the text: sew 1.5 cm from the edge."
+                onChange={(instruction) => update({ instruction })}
+                className="max-w-prose text-base leading-relaxed"
               />
-            </h2>
-            <InlineTextarea
-              required
-              label="Step instruction"
-              value={step.instruction}
-              placeholder="Explain it in short sentences. Give numbers with units: sew 1.5 cm from the edge."
-              onChange={(instruction) => update({ instruction })}
-              className="max-w-prose text-base leading-relaxed"
-            />
+            </div>
 
-            <ul className="flex flex-wrap gap-2">
-              <li className="step-fact">
-                <IconRuler2 aria-hidden />
-                <InlineText label="Key measurement" value={step.measurement ?? ''} placeholder="Add a measurement" onChange={(m) => update({ measurement: m || undefined })} className="field-sizing-content w-auto min-w-24" />
-              </li>
-              <li className="step-fact">
-                {tool ? <tool.Icon aria-hidden /> : <IconTool aria-hidden />}
+            <StepTip>
+              <InlineTextarea label="Tip" value={step.tip ?? ''} placeholder="Add a tip (optional)" onChange={(tip) => update({ tip: tip || undefined })} />
+            </StepTip>
+
+            <StepTools>
+              <StepTool icon={tool ? <tool.Icon aria-hidden /> : <IconTool aria-hidden />}>
                 <InlinePick label="Tool" text={tool?.label ?? ''} placeholder="Add a tool">
                   <ChipGroup<Tool>
                     label="Tool"
@@ -571,36 +554,32 @@ export function StudioGuide({
                     onValueChange={([t]) => update({ tool: t === step.tool ? undefined : t })}
                   />
                 </InlinePick>
-              </li>
-            </ul>
-
-            <aside className="step-tip">
-              <IconBulb aria-hidden />
-              <InlineTextarea label="Tip" value={step.tip ?? ''} placeholder="Add a tip (optional)" onChange={(tip) => update({ tip: tip || undefined })} />
-            </aside>
-
-            {next && (
-              <button type="button" data-control onClick={() => setSelected(current + 1)} className="step-next">
-                <span className="eyebrow text-muted-foreground">Next</span>
-                <span className="min-w-0 truncate">{next.title}</span>
-                <IconChevronRight aria-hidden className="ml-auto size-4 shrink-0 text-muted-foreground" />
-              </button>
-            )}
+              </StepTool>
+            </StepTools>
           </div>
         </div>
 
-        {/* The sewer's ‹ Mark done › bar; here the middle button adds the next step */}
-        <footer className="flex items-center gap-2 divider-top p-3">
-          <Button variant="outline" size="icon-lg" onClick={() => setSelected(Math.max(0, current - 1))} disabled={current <= 0} aria-label="Previous step">
-            <IconChevronLeft />
-          </Button>
-          <Button size="lg" className="flex-1" onClick={() => addStep(current + 1, step.group)}>
-            <IconPlus data-icon="inline-start" />
-            Add step
-          </Button>
-          <Button variant="outline" size="icon-lg" onClick={() => setSelected(Math.min(steps.length - 1, current + 1))} disabled={current >= steps.length - 1} aria-label="Next step">
-            <IconChevronRight />
-          </Button>
+        {/* Where you are, as the sewer sees it, then the sewer's ‹ Mark done › bar; here the middle button adds the next step */}
+        <footer className="flex flex-col gap-3 divider-top p-3">
+          <div className="flex flex-col gap-2 px-1 pb-1">
+            <div className="flex items-baseline justify-between gap-3">
+              <p className="eyebrow min-w-0 truncate text-muted-foreground">{step.group}</p>
+              <p className="shrink-0 text-xs font-medium text-brand-ink tabular-nums">Step {current + 1} of {steps.length}</p>
+            </div>
+            <StageProgress journeys={journeys} completedUntil={0} total={steps.length} />
+          </div>
+          <div className="flex items-center gap-2">
+            <Button variant="outline" size="icon-lg" onClick={() => setSelected(Math.max(0, current - 1))} disabled={current <= 0} aria-label="Previous step">
+              <IconChevronLeft />
+            </Button>
+            <Button size="lg" className="flex-1" onClick={() => addStep(current + 1, step.group)}>
+              <IconPlus data-icon="inline-start" />
+              Add step
+            </Button>
+            <Button variant="outline" size="icon-lg" onClick={() => setSelected(Math.min(steps.length - 1, current + 1))} disabled={current >= steps.length - 1} aria-label="Next step">
+              <IconChevronRight />
+            </Button>
+          </div>
         </footer>
       </section>
     )
@@ -706,11 +685,10 @@ export function StudioGuide({
 
       {/* One step at a time, the same frame as the sewer's guide. Phones: the picture on top. */}
       <div className="guide-body px-4 pb-3 md:pr-8 md:pb-6 md:pl-4">
-        <div className="order-2 flex min-h-0 flex-1 flex-col md:order-none md:col-span-5 lg:col-span-4 xl:col-span-3">{card}</div>
-        <div className="order-1 guide-canvas-pane flex shrink-0 flex-col md:order-none md:col-span-7 md:h-auto md:min-h-0 lg:col-span-8 xl:col-span-9">
-          <ProductFrame className="flex min-h-0 flex-1 flex-col p-2 md:p-3">
-            <div className="relative min-h-0 flex-1 overflow-hidden rounded-(--radius)">{picture}</div>
-          </ProductFrame>
+        <div className="order-2 flex min-h-0 flex-1 flex-col md:order-none md:col-span-6 lg:col-span-5 xl:col-span-4">{card}</div>
+        <div className="order-1 guide-canvas-pane flex shrink-0 flex-col md:order-none md:col-span-6 md:h-auto md:min-h-0 lg:col-span-7 xl:col-span-8">
+          {/* The cloth and tools lie straight on the page: no frame, no grid */}
+          <div className="relative min-h-0 flex-1 overflow-hidden">{picture}</div>
         </div>
       </div>
     </>

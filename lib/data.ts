@@ -224,9 +224,6 @@ export function getCatalogItem(id: string): { name: string; price: number } | nu
   return garments.find((g) => g.id === id) ?? creatorPatterns.find((p) => p.garmentId === id) ?? null
 }
 
-export const getCreatorById = (id: string) =>
-  creators.find((c) => c.id === id) ?? creators[0]
-
 /** A maker by id, or null when there's no such maker: a page must say so, not show someone else */
 export const findCreator = (id: string) => creators.find((c) => c.id === id) ?? null
 

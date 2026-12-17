@@ -2,7 +2,6 @@ import {
   BlouseIcon,
   CoatIcon,
   DressIcon,
-  HangerIcon,
   JacketIcon,
   JeansIcon,
   JumperIcon,
@@ -101,9 +100,6 @@ export const patternKinds: PatternKind[] = [
   { slug: 'jackets', name: 'Jackets', icon: JacketIcon, category: 'Outerwear', words: /\b(jacket|blazer|bomber|cape|cardigan)\b/i },
   { slug: 'coats', name: 'Coats', icon: CoatIcon, category: 'Outerwear', words: /\b(coat|trench|parka)\b/i },
 ]
-
-/** Explore's "All patterns" bubble */
-export const allPatternsIcon = HangerIcon
 
 /** Checked most specific first: Jeans before Trousers, a Blouse or a Shirt before a Top, a Coat before a Jacket */
 const matchOrder = ['jeans', 'shorts', 'skirts', 'trousers', 'dresses', 'coats', 'jackets', 'blouses', 'shirts', 'tops'].map(

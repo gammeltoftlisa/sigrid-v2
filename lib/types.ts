@@ -50,14 +50,6 @@ export interface Pattern {
   description: string
 }
 
-export interface Measurements {
-  bust?: number
-  waist?: number
-  hips?: number
-  height?: number
-  inseam?: number
-}
-
 // ── 2D Step-by-step guide ────────────────────────────────────────────────────
 
 export type StepAction =

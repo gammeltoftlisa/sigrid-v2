@@ -21,7 +21,6 @@ import StepCard from '@/components/sewing/StepCard'
 import StepsList from '@/components/sewing/StepsList'
 import { PanelSheet } from '@/components/patterns/panel-sheet'
 import { PageBreadcrumbs } from '@/components/patterns/page-breadcrumbs'
-import { ProductFrame } from '@/components/patterns/product-grid'
 import { GarmentImage } from '@/components/garment/GarmentImage'
 import CompletionDialog from '@/components/sewing/CompletionDialog'
 import BeforeYouStart from '@/components/sewing/BeforeYouStart'
@@ -291,7 +290,7 @@ export default function GuidePage({ params }: { params: Promise<{ id: string }> 
       {/* One step at a time: the card to read and act on, and the picture of it. Phones: the picture on top. */}
       <div className="guide-body px-4 pb-3 md:pr-8 md:pb-6 md:pl-4">
         {size && (
-          <div className="order-2 flex min-h-0 flex-1 flex-col md:order-none md:col-span-5 lg:col-span-4 xl:col-span-3">
+          <div className="order-2 flex min-h-0 flex-1 flex-col md:order-none md:col-span-6 lg:col-span-5 xl:col-span-4">
             <StepCard
               key={runId}
               steps={steps}
@@ -305,9 +304,9 @@ export default function GuidePage({ params }: { params: Promise<{ id: string }> 
           </div>
         )}
 
-        <div className="order-1 guide-canvas-pane flex shrink-0 flex-col md:order-none md:col-span-7 md:h-auto md:min-h-0 lg:col-span-8 xl:col-span-9">
-          <ProductFrame className="flex min-h-0 flex-1 flex-col p-2 md:p-3">
-            <div className="relative min-h-0 flex-1 overflow-hidden rounded-(--radius)">
+        <div className="order-1 guide-canvas-pane flex shrink-0 flex-col md:order-none md:col-span-6 md:h-auto md:min-h-0 lg:col-span-7 xl:col-span-8">
+          <div className="flex min-h-0 flex-1 flex-col">
+            <div className="relative min-h-0 flex-1 overflow-hidden">
               {allDone ? (
                 <motion.div
                   initial={{ opacity: 0, scale: 0.96 }}
@@ -354,7 +353,7 @@ export default function GuidePage({ params }: { params: Promise<{ id: string }> 
                 )}
               </AnimatePresence>
             </div>
-          </ProductFrame>
+          </div>
         </div>
       </div>
     </main>

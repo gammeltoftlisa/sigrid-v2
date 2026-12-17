@@ -7,7 +7,7 @@ import { RULES, type Scene } from '@/lib/guide-scene'
 import { FlatSceneView } from '@/lib/guide-animation/flat-view'
 
 /**
- * A step played out like an instruction video: the pieces flat on the net, in one plain fabric, with
+ * A step played out like an instruction video: the pieces flat, straight on the page, in one plain fabric, with
  * the tools doing the step. Loops on its own; reduced motion shows the finished frame. Drawn straight
  * into the DOM each frame, outside React.
  */

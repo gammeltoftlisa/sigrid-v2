@@ -126,7 +126,7 @@ const pattern = withDerived({
   fabric: { name: 'Cotton herringbone twill', why: 'Medium weight: it holds the cape shape and presses crisp pleats. Canvas, denim, corduroy or wool suiting also work.', metersBySize: Object.fromEntries(sizes.map((s) => [s, s === 'S' ? metersS : gradeFrom(base, 'S', s).meters(metersS)])) },
   notions: ['8 buttons, 20 mm', 'Thread to match', 'Fusible interfacing, about 0.5 m'],
   tools: ['scissors', 'pins', 'needle', 'iron', 'chalk', 'ruler'],
-  seamAllowance: 1.3, pieces: gradedPieces, steps, sectionIcons: {}, messages: [], status: 'ready',
+  seamAllowance: 1.3, pieces: gradedPieces, steps, sectionIcons: {}, status: 'ready',
   photo: 'https://blog.moodfabrics.com/wp-content/uploads/2026/10/Herringbone-Twill-Coutil-Fashion-Fabric-Saratoga-Cropped-Cape-Jacket-Model-Photo-H1-768x432.jpg',
   id: 'x', updatedAt: 0,
 } as unknown as StudioPattern)

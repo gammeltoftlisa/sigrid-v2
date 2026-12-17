@@ -1299,7 +1299,6 @@ export const SARATOGA: Omit<StudioPattern, 'id' | 'updatedAt'> = {
     }
   ],
   "sectionIcons": {},
-  "messages": [],
   "status": "ready",
   "photo": "https://blog.moodfabrics.com/wp-content/uploads/2026/10/Herringbone-Twill-Coutil-Fashion-Fabric-Saratoga-Cropped-Cape-Jacket-Model-Photo-H1-768x432.jpg"
 }

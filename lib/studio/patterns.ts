@@ -14,9 +14,7 @@ import {
   writeRaw,
   type WriteResult,
 } from '@/lib/local-store'
-import type { DeepPartial } from 'ai'
 import { z } from 'zod'
-import type { DraftPiece, DraftStep, GuideDraft, WriteRequest } from './schema'
 
 /**
  * A pattern a maker is writing in the studio. It is kept in this browser
@@ -88,15 +86,7 @@ export interface StudioPiece {
   outline?: PieceOutline
 }
 
-export interface StudioStep extends SewingStep2D {
-  /** Set by the assistant when it had to guess; cleared when the maker presses "Looks right" */
-  review?: string
-}
-
-export interface StudioMessage {
-  role: 'maker' | 'assistant'
-  text: string
-}
+export type StudioStep = SewingStep2D
 
 export interface StudioFabric {
   /** e.g. "Linen or cotton poplin" */
@@ -136,7 +126,6 @@ export interface StudioPattern {
   steps: StudioStep[]
   /** The icon chosen for each section, by section name (see components/studio/section-icons) */
   sectionIcons: Record<string, string>
-  messages: StudioMessage[]
   status: 'draft' | 'ready'
   updatedAt: number
 }
@@ -162,7 +151,6 @@ const defaults = (): Omit<StudioPattern, 'id' | 'updatedAt'> => ({
   pieces: [],
   steps: [],
   sectionIcons: {},
-  messages: [],
   status: 'draft',
 })
 
@@ -505,71 +493,6 @@ export function toGuide(pattern: Pick<StudioPattern, 'id' | 'pieces' | 'steps' |
 /** A piece needs a width and a height before it can be drawn */
 export const isDrawable = (p: StudioPiece) => p.dims.height > 0 && Math.max(p.dims.topWidth, p.dims.bottomWidth) > 0
 
-// ── What's still missing before the pattern can be sold ──────────────────────
-
-export type Part = 'about' | 'materials' | 'pieces' | 'steps'
-
-// ── Assistant output → studio data ───────────────────────────────────────────
-
-function pieceFromDraft(p: DeepPartial<DraftPiece> | undefined): StudioPiece | null {
-  if (!p?.id || !p.name || !p.height || !(p.topWidth || p.bottomWidth)) return null
-  const top = p.topWidth ?? p.bottomWidth ?? 0
-  const bottom = p.bottomWidth ?? top
-  return {
-    id: p.id,
-    label: p.label ?? '?',
-    name: p.name,
-    shape: p.shape ?? (top === bottom ? 'rectangle' : 'trapezoid'),
-    onFold: false,
-    lines: defaultLines(),
-    bySize: { M: { [TOP_LINE]: { down: 0, width: top }, [BOTTOM_LINE]: { down: p.height, width: bottom } } },
-    dims: { topWidth: top, bottomWidth: bottom, height: p.height },
-    quantity: p.quantity ?? 1,
-    grainLine: p.grainLine ?? 'vertical',
-    seamAllowance: p.seamAllowance ?? 1.5,
-  }
-}
-
-function stepFromDraft(s: DeepPartial<DraftStep> | undefined, id: number): StudioStep | null {
-  if (!s?.title || !s.action) return null
-  const a = s.annotation
-  return {
-    id,
-    group: s.group || 'Steps',
-    action: s.action,
-    title: s.title,
-    instruction: s.instruction ?? '',
-    pieceId: s.pieceId,
-    secondPieceId: s.secondPieceId,
-    fabricSide: s.fabricSide,
-    annotation: a?.type ? { type: a.type, edge: a.edge, amount: a.amount, label: a.label } : undefined,
-    tool: s.tool,
-    measurement: s.measurement,
-    tip: s.tip,
-    review: s.review,
-  }
-}
-
-/** Reads a (possibly still streaming) draft. Unfinished items at the end are left out. */
-export function fromDraft(draft: DeepPartial<GuideDraft> | undefined): { pieces: StudioPiece[]; steps: StudioStep[] } {
-  const pieces = (draft?.pieces ?? []).map(pieceFromDraft).filter((p): p is StudioPiece => !!p)
-  const steps = (draft?.steps ?? [])
-    .map((s, i) => stepFromDraft(s, i + 1))
-    .filter((s): s is StudioStep => !!s)
-  return { pieces, steps }
-}
-
-/** The pattern as the assistant reads it */
-export function toRequestPattern(p: StudioPattern): WriteRequest['pattern'] {
-  return {
-    name: p.name,
-    category: p.category,
-    difficulty: p.difficulty,
-    pieces: p.pieces.map(({ dims, bySize: _b, lines: _l, onFold: _f, ...rest }) => (void [_b, _l, _f], { ...rest, ...dims })),
-    steps: p.steps.map(({ id, ...rest }) => (void id, rest)),
-  }
-}
-
 // ── Manual editing ───────────────────────────────────────────────────────────
 
 export interface Section {
@@ -678,17 +601,3 @@ export function newPiece(pieces: StudioPiece[]): StudioPiece {
     seamAllowance: 1.5,
   }
 }
-
-export const EXAMPLE_NOTES = `Simple tote bag, beginner.
-
-Pieces (1 cm seam allowance included):
-A  Bag body, cut 2, 40 x 45 cm
-B  Strap, cut 2, 8 x 65 cm
-
-Prewash and press the cotton canvas. Fold in half, cut both bodies and both straps.
-
-Straps: fold in half lengthwise wrong sides together and press. Open, fold both long edges into the centre crease, press, fold again and topstitch 2 mm from both edges.
-
-Body: right sides together, sew the sides and the bottom at 1 cm. Zigzag the raw edges. Box the bottom corners 5 cm.
-
-Top: fold 1 cm then 3 cm to the wrong side and press. Tuck the strap ends under the hem 10 cm from each side seam and pin. Topstitch the hem at 2.5 cm, then sew a box with an X over each strap end. Press.`

@@ -49,7 +49,6 @@ export const departments: Department[] = [
   { id: 'machine', name: 'Machine bobbins and feet', group: 'Tools', query: 'bobbin', match: ['bobbin', 'bobbins', 'presser foot', 'zipper foot'], kind: 'notion' },
 ]
 
-export const getDepartment = (id: string | null | undefined) => departments.find((d) => d.id === id)
 
 /** A search for a supply, not a fabric: "needles" looks in the supplies, "washed linen" in the fabric */
 export const supplyFor = (q: string) => {

@@ -74,4 +74,4 @@ function StatusMessage({
   )
 }
 
-export { StatusMessage, type Status as StatusMessageStatus }
+export { StatusMessage }

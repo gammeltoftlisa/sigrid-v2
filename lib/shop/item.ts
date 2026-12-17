@@ -14,7 +14,7 @@ const sellable = (v: RawVariant) => v.available !== false && !NOT_A_CUT.test(v.t
 export const withWidth = (src: string, w: number) => `${src}${src.includes('?') ? '&' : '?'}width=${w}`
 
 /** What's true of one variant: its colour and size, from its own name */
-function variantFacets(p: RawProduct, v: RawVariant, sizeFacet: (typeof SIZE_FACET)[keyof typeof SIZE_FACET]): Facets {
+function variantFacets(v: RawVariant, sizeFacet: (typeof SIZE_FACET)[keyof typeof SIZE_FACET]): Facets {
   const facets: Facets = {}
   const colour = coloursIn(v.title)
   if (colour.length) facets.colour = colour
@@ -73,7 +73,7 @@ export function toShopItem(shop: ShopifyShop, p: RawProduct, rank: number, creat
           label: v.title,
           price: Number(v.price),
           image: v.featured_image?.src ? withWidth(v.featured_image.src, 600) : undefined,
-          facets: variantFacets(p, v, sizeFacet),
+          facets: variantFacets(v, sizeFacet),
         }))
       : undefined
 

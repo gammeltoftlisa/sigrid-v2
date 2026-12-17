@@ -38,19 +38,19 @@ Base UI note: triggers compose with `render={<Button … />}`, **not** `asChild`
 
 ## 2. Colour
 
-**One source of truth:** three RGB triplets in `:root`. There is no brand colour for now, only black, white and beige: `--tri-primary` ink `#211C16` (bone on dark), `--tri-primary-soft` beige `#B0A694`, `--tri-accent` beige `#C4BAA8`, on obsidian `#15110D` and ivory `#EFEADE`. Main buttons are black (light in dark mode). Status colours stay functional. Every tint is `rgb(var(--tri-primary) / 0.x)`. Re-skin by editing those three lines.
+**One source of truth:** three RGB triplets in `:root`. The app takes its colours from the login: `--tri-primary` the login's cool near-black ink `#1C2026` (its light ink `#F1F3F0` on dark), `--tri-primary-soft` `#A2A9A4`, `--tri-accent` the mat's grey `#8E949B`, on the mat's light grey `#F7F8F8` (`--app-grey`) and the login's dark paper `#0F1110`. Main buttons are that ink, not pure black (light ink in dark mode); the logo and the app icon use it too. Status colours stay functional. Every tint is `rgb(var(--tri-primary) / 0.x)`. Re-skin by editing those three lines.
 
 Themes: `next-themes` sets `<html data-theme="light|dark">` (system by default, switch in You → Settings → Appearance). The brand stays the same; only the `--app-*` surface tokens and `--aura` change. shadcn names point at them, so components never know the theme.
 
 | Token | Light / dark | Use |
 | --- | --- | --- |
-| `--app-bg` → `background` | `#EFEADE` / `#15110D` | The page, under the atmosphere |
+| `--app-bg` → `background` | `#F7F8F8` / `#0F1110` | The page, under the atmosphere |
 | `--app-panel` | `#FFFFFF` / `#1C1C1C` | Solid surfaces; neutral, only the page is warm |
 | `--glass-fill` / `-blur` / `-border` / `-edge` / `-inset` | white at 62% (dark gray at 62% on dark), a 20px blur, a plain hairline, a top sheen with a soft lift; `-inset` transparent | Every glass surface, one material |
 | `--app-elev` | `#FFFFFF` / `#2B2B2B` | Solid fills, such as a focused field |
 | `card` → `--glass-inset` | see above | Insets: what sits on glass |
-| `--app-text` → `foreground` | `#211C16` / `#F0ECE1` | Text |
-| `--app-text-soft` → `muted-foreground` | `#6B6052` / `#A79C8C` | Secondary text (AA on every surface) |
+| `--app-text` → `foreground` | `#1C2026` / `#F1F3F0` | Text |
+| `--app-text-soft` → `muted-foreground` | `#62686F` / `#A2A9A4` | Secondary text (AA on every surface) |
 | `--app-border` / `-strong` | ink or bone at 10% / 20% | Hairlines on glass, field and button edges |
 | `primary`, `brand`, `ring` | ink (bone or beige on dark) | Progress, chosen states, focus on fields |
 | `--accent-ink` | ink / beige | Italic headline accents, kickers |
@@ -63,7 +63,7 @@ Themes: `next-themes` sets `<html data-theme="light|dark">` (system by default, 
 
 ## 3. Surfaces: liquid glass
 
-**Everything sits in a container, never on the background.** Only titles, body text, buttons and button groups may sit directly on the page.
+**Everything sits in a container, never on the background.** Only titles, body text, buttons and button groups may sit directly on the page, and the sewing guide's picture: the cloth and tools lie straight on it.
 
 **Products and reading have their own container.** A product (photo plus text) always sits in `ProductGrid`: a solid fill a little lighter than the page (`--product-fill`) with the page's dots. A page shares one container for all its products, with a stroke between them instead of a box around each. The same goes for products in a labelled section (`ProductGrid label="…"`). Never put products directly on the background or in a glass `Panel`. A single large photo uses `ProductFrame`.
 
@@ -170,21 +170,21 @@ Both use `ShopLayout`: one glass bar, 8px from the top like the rail, that stays
 
 - **Filters** take 3 of 12 columns on a laptop and 2 from xl (`shop-side`), one narrower than a side panel; the products take the rest.
 - **Rows that scroll sideways** (products, category bubbles) never fade what fits. A side fades out only while a card or bubble is cut by it, as you scroll: the cut thing turns see-through towards the side of the page. At rest nothing is faded, and the arrows page by whole cards so the row settles with nothing cut.
-- **The product page**: photo and details 16px apart; the details take 7 of 12 columns on lg and 6 from xl. **Every detail sits in one details container** (`ProductDetail`): the maker or shop, the name, the price, the facts, any choice and the main button, then under a line the description (`about`) and any detail list. Nothing about the product is written on the page itself. Further containers (What's included, where it's from) follow under it. The photo has the same lift as every container: everything on the page has a shadow behind it.
+- **The product page**: photo and details 16px apart; the details take 7 of 12 columns on lg and 6 from xl. **Every detail sits in one details container** (`ProductDetail`): the maker or shop, the name, then right under it the description (`about`) in `ReadMore`: two lines and **Read more** for the whole text, which is always the maker's or shop's own words, never written by us; then the price, any choice and the main button, and last, under a line, **Details**: every fact (material, composition, width, level, sizes…) in a `DetailList`. No facts anywhere above Details. Nothing about the product is written on the page itself. Further containers (What's included, where it's from) follow under it. The photo has the same lift as every container: everything on the page has a shadow behind it.
 
 ### The sewing guide
 
 Like a recipe app's cook mode: **one step at a time, everything about it in one place, the overview on demand.**
 
-- **The step card** (`StepCard`, the narrow column; under the picture on phones) holds everything about the step on screen, top to bottom: where you are (stage, "Step 7 of 24", a progress line cut into stages), the action, the title, the instruction in reading size, the measurement and tool as stitched labels, the tip (always shown, never behind a tap), what comes next, then ‹ **Mark done** ›. The card fills its column so the buttons sit in the same place on every step.
-- **The picture** gets the rest of the screen.
+- **The step card** (`StepCard`, the narrow column; under the picture on phones) holds everything about the step, top to bottom in order of what matters while sewing, each part with one look (`components/sewing/step-parts.tsx`): the **title** (what to do); the **instruction** in reading size, with every measurement written into the text; the **tip** in the one shaded box (`StepTip`, always shown, never behind a tap); then, under a line, **only the tools** for this step (`StepTools`). At the foot, quietly, **where you are** (the stage, "Step 7 of 24", a progress line cut into stages) right above ‹ **Mark done** ›, the button that moves it. Nothing else: no action badge, no separate measurement, no "Next" row. The card fills its column so the buttons sit in the same place on every step.
+- **The picture** gets the rest of the screen, straight on the page: the cloth and the tools only, with no container, frame or grid round them.
 - **All steps** (top bar) opens the whole guide in a sheet (`StepsList`): stages fold open to their steps, "Now" marks where you are, picking one shows it and closes the sheet.
-- **The studio writes the same screen.** The guide editor (`/studio/[id]/guide`, `StudioGuide`) is this screen with the text typed in place: the same top line (All steps, the size, the pattern pieces), the same step card (its title, instruction, measurement, tool and tip are write-in-place fields) and the same framed picture. The middle button is **Add step** instead of Mark done. All steps opens the whole guide in a sheet, where steps and sections are added, renamed, dragged and deleted, and the pattern pieces are measured in the card. Likewise the studio's pattern page is the garment page with its content editable.
+- **The studio writes the same screen.** The guide editor (`/studio/[id]/guide`, `StudioGuide`) is this screen with the text typed in place: the same top line (All steps, the size, the pattern pieces), the same step card (its title, instruction, tip and tool are write-in-place fields) and the same picture, straight on the page. The middle button is **Add step** instead of Mark done. All steps opens the whole guide in a sheet, where steps and sections are added, renamed, dragged and deleted, and the pattern pieces are measured in the card. Likewise the studio's pattern page is the garment page with its content editable.
 - **Viewing is never doing.** Looking at another step labels it "Done" or "Still to come", and the main button becomes "Back to step N". Only Mark done moves progress, and the progress line never shows the step you're looking at.
 
 ### The garment page
 
-From md, two halves. The photos (`GarmentGallery`, no frame round them, the product lift) run from the top of the rail to its bottom: level with the logo bubble and your picture, and stay there while you scroll. Beside them, four calm blocks with room between: breadcrumbs; maker, name and price; the facts (Level, Time, Sizes) as three labelled values; the description; then the one main action and **What’s included**, whose rows open more (fabric, pattern pieces, steps, what you’ll need). On phones: breadcrumbs, photo, the same blocks, the action in the `ActionBar`.
+From md, two halves. The photos (`GarmentGallery`, no frame round them, the product lift) run from the top of the rail to its bottom: level with the logo bubble and your picture, and stay there while you scroll. Beside them: breadcrumbs; then the details container: maker, name, the description (two lines and Read more), price, the one main action, and Details (Level, Time, Sizes); then **What’s included**, whose rows open more (fabric, pattern pieces, steps, what you’ll need). On phones: breadcrumbs, photo, the same blocks, the action in the `ActionBar`.
 
 ### Checkout
 
@@ -274,7 +274,7 @@ Five kinds of control. Each has one look and one size, and all share the same th
   - `col-side` (4 columns on `lg`, 3 from `xl`, sticky 8px from the top like the rail) and `col-main` (8 / 9) make the two-column workspace: You, a maker, Home, the shop inside a category.
   - `col-wide`: one column of forms or settings, 12 on phones, 8 from `lg` (Settings).
   - `col-center`: a single message or step, 12 on phones, 8 centred from `md`, 6 centred from `lg` (errors, not found, onboarding).
-  - Product pages: photo 6 + details 6 from `md`, photo 7 + details 5 from `xl`, one gutter between. Checkout: payment 6, summary 4 from `lg`. The guide: step 5/4/3 + picture 7/8/9.
+  - Product pages: photo 6 + details 6 from `md`, photo 7 + details 5 from `xl`, one gutter between. Checkout: payment 6, summary 4 from `lg`. The guide: step 6/5/4 + picture 6/7/8.
   - `tiles` is every grid of cards with images, and there is one rule for how many fit a row. The count follows the width of the container, never the screen or the page: **under 720px 2, 720–959px 3, 960–1319px 4, 1320px and up 6** (6, 4, 3 and 2 columns each). Pages never set their own count. Cards that don't fit go to the next row, every row is the same height, and a short last row leaves its spots empty.
   - `tiles-wide` is for bigger cards without images, such as plans: 1, then 2, then 3 per row. Makers (`maker-rows`) likewise: 1, 2, 3.
 - **Top line**: `PageHeader` (or `TopBar`) shows back, breadcrumbs and quick actions as plain text on the page, no container.
@@ -306,7 +306,7 @@ Five kinds of control. Each has one look and one size, and all share the same th
 | Group things | `Panel` (solid; `glass` when it holds controls), rows in `PanelRow`, plain white blocks in `Inset` |
 | Label–value details | `DetailList` |
 | Any products, on a page or in a section | One `ProductGrid` around a `tiles` grid (or a `tiles-row`). Every product tile, in Explore (patterns and makers), Home, You, the studio and the shop alike, is the same: a square photo on its own with the blue lift, then 8px under it (closer than one product to the next) a white container with the name, one quiet detail line and the price or progress. Products sit apart with the gutter between them, nothing shared round them. `separate={false}` keeps one shared container for what isn't a grid of tiles (an empty state, the one project on Home, the makers) |
-| A product's own page (a pattern, a shop product, the studio's pattern page) | `ProductDetail`, the same on all three. Breadcrumbs above everything, photo included, with the bag at their end. The photo on the left, sticky. On the right, in this order: the maker or shop (`MakerByline`, or an eyebrow), the name (compact page title), then **the buy box**: one white container holding the price (`title-lg`), one line of what it is, the facts (level, time, sizes; `ProductFacts`), any choice (size, colour), then the one primary. That box is where the eye goes first. Under it: About (`ProductAbout`), then a `Panel` of rows that open more. Related products under everything |
+| A product's own page (a pattern, a shop product, the studio's pattern page) | `ProductDetail`, the same on all three. Breadcrumbs above everything, photo included, with the bag at their end. The photo on the left, sticky. On the right, in this order: the maker or shop (`MakerByline`, or an eyebrow), the name (compact page title), all in **the details container**: the description right under the name (`ReadMore`: two lines, then Read more; the maker's or shop's own text), the price (`title-lg`), one line of what it is, any choice (size, colour), the one primary, then under a line **Details** with every fact (`DetailList`). Under it, a `Panel` of rows that open more. Related products under everything |
 | A garment in a grid | `GarmentCard` in a `ProductGrid` (pass `photos`: several can be swiped through on the tile) |
 | A pattern's photos | `GarmentGallery`: one photo at a time, swipe or arrows on hover, dots for how many. One photo is just `GarmentImage`. Studio patterns keep up to 6 (`setPhotos()`), the first is the cover |
 | An icon in a round bubble | `.icon-bubble` (`size-7` to `size-10`): a soft fill, no outline. `StepDot` "upcoming" is the same |

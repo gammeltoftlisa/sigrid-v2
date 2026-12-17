@@ -64,7 +64,6 @@ today), send them after the response with `after()` from `next/server`, or a que
 | Neon (via Vercel) | Compute hours, storage | Vercel → Storage → the Neon database → Settings: plan limits; on the free plan it stops at the limit instead of billing |
 | Clerk | Monthly active users past the free tier | Clerk dashboard → Billing: usage alerts |
 | Sentry | Errors past the plan's quota | Sentry → Settings → Subscription: spike protection on, no on-demand budget |
-| AI (studio writer) | Every request is a paid model call | Switched off today (`STUDIO_AI_ENABLED`). Before turning it on: a monthly limit on the AI Gateway or Anthropic account |
 | Stripe | Fees per payment only; nothing to cap | Notifications → failed payments and disputes by email |
 
 ## 7. Rolling back a bad deploy

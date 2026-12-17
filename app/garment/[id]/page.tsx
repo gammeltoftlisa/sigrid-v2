@@ -12,7 +12,8 @@ import { MakerByline } from '@/components/patterns/creator-avatar'
 import { GarmentGallery } from '@/components/garment/GarmentGallery'
 import { ProductGrid } from '@/components/patterns/product-grid'
 import { GarmentCard } from '@/components/patterns/garment-card'
-import { ProductAbout, ProductDetail } from '@/components/patterns/product-detail'
+import { ProductDetail } from '@/components/patterns/product-detail'
+import { ReadMore } from '@/components/patterns/read-more'
 import { exploreHref, kindOf, subOf } from '@/lib/pattern-types'
 import { garmentPhoto } from '@/lib/garment-photos'
 import SizeSheet from '@/components/garment/SizeSheet'
@@ -195,9 +196,11 @@ export default function GarmentDetailPage({ params }: { params: Promise<{ id: st
         facts={facts}
         buy={<div className="hidden md:block">{cta}</div>}
         about={
-          <ProductAbout title="About this pattern">
-            <p>{garment.description}</p>
-          </ProductAbout>
+          garment.description && (
+            <ReadMore preview={garment.description} label="About this pattern">
+              <p>{garment.description}</p>
+            </ReadMore>
+          )
         }
         more={
           more.length > 0 && (

@@ -1,5 +1,5 @@
 /**
- * Draws a guide scene flat, from straight above, on the same net as the page. The state comes from
+ * Draws a guide scene flat, from straight above, straight on the page (no grid, no frame). The state comes from
  * lib/guide-scene.ts, the plan from ./rules.ts. Everything inside is in centimetres; hairlines keep
  * their screen width whatever the camera does.
  */
@@ -163,7 +163,6 @@ export class FlatSceneView {
   private s = 1
   private ox = 0
   private oy = 0
-  private svg!: SVGSVGElement
   private cam!: SVGGElement
   private under!: SVGGElement
   private toolSh!: SVGGElement
@@ -233,10 +232,8 @@ export class FlatSceneView {
     this.oy = this.H / 2 - (y0 + fh / 2) * this.s
     const svg = svgEl<SVGSVGElement>('svg', { class: 'fv', width: this.W, height: this.H, 'aria-hidden': 'true' })
     this.root.appendChild(svg)
-    this.svg = svg
     this.buildDefs(svgEl('defs', {}, svg))
     this.cam = svgEl('g', {}, svg)
-    this.buildNet(svgEl('g', { class: 'fv-net' }, this.cam))
     this.under = svgEl('g', { class: 'fv-under' }, this.cam)
     this.els = {}
     for (const p of this.sorted) this.buildPiece(p)
@@ -271,25 +268,6 @@ export class FlatSceneView {
       <filter id="${id}-tight" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="${px(1.4)}"/></filter>
       <filter id="${id}-toolblur" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="${px(7)}"/></filter>
       `
-  }
-
-  /** The net of the page's background, flat: squares of real centimetres, every fifth line heavier */
-  private buildNet(g: SVGGElement) {
-    const [x0, y0, x1, y1] = this.scene.frame
-    const fw = x1 - x0
-    const fh = y1 - y0
-    const cell = [1, 2, 5, 10, 20].find((c) => c * this.s >= 13) ?? 25
-    const pad = Math.max(fw, fh) * 2.4 + 60
-    const left = Math.floor((x0 - pad) / cell)
-    const right = Math.ceil((x1 + pad) / cell)
-    const topC = Math.floor((y0 - pad) / cell)
-    const bottom = Math.ceil((y1 + pad) / cell)
-    const minor: string[] = []
-    const major: string[] = []
-    for (let i = left; i <= right; i++) (i % 5 === 0 ? major : minor).push(`M${i * cell} ${topC * cell}V${bottom * cell}`)
-    for (let j = topC; j <= bottom; j++) (j % 5 === 0 ? major : minor).push(`M${left * cell} ${j * cell}H${right * cell}`)
-    svgEl('path', { class: 'fv-minor', d: minor.join('') }, g)
-    svgEl('path', { class: 'fv-major', d: major.join('') }, g)
   }
 
   private buildPiece(sp: ScenePiece) {

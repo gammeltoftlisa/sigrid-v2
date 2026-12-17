@@ -58,13 +58,6 @@ export async function deleteAccount(userId: string) {
   await (await clerkClient()).users.deleteUser(userId)
 }
 
-/** How long things are kept. Shown in the privacy policy, so change both together. */
-export const retention = {
-  inactiveSewing: '24 months',
-  stripeEvents: '90 days',
-  purchasesAfterAccountDeleted: '7 years',
-} as const
-
 /**
  * Storage limitation (GDPR art. 5.1 e), daily: deletes what's no longer needed.
  *   - sewing of accounts unused for 24 months (last sync, or the newest project or step when older)
