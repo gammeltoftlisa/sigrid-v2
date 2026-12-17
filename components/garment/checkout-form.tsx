@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation'
 import { useTheme } from 'next-themes'
 import { loadStripe, type Appearance } from '@stripe/stripe-js'
 import { CheckoutElementsProvider, PaymentElement, useCheckoutElements } from '@stripe/react-stripe-js/checkout'
-import { IconLock, IconShieldLock } from '@tabler/icons-react'
+import { IconLock } from '@tabler/icons-react'
 import { toast } from 'sonner'
 
 import { StatusMessage } from '@/components/patterns/status-message'
@@ -282,7 +282,7 @@ function LiveFields() {
 export function PayAction() {
   const { session, failed } = usePay()
   if (session && !failed) return <LivePay />
-  return <PayShell reason={failed ? 'Paying can’t start yet, so nothing can be charged.' : 'Loading the payment form…'} />
+  return <PayShell reason={failed ? null : 'Loading the payment form…'} />
 }
 
 function Waiver({ agreed, onChange, disabled }: { agreed: boolean; onChange?: (v: boolean) => void; disabled?: boolean }) {
@@ -290,7 +290,7 @@ function Waiver({ agreed, onChange, disabled }: { agreed: boolean; onChange?: (v
     <label className="flex items-start gap-3 text-xs text-muted-foreground">
       <Checkbox checked={agreed} onCheckedChange={onChange} disabled={disabled} className="mt-0.5" />
       <span>
-        Start straight away. I can’t cancel once I open the pattern or the guide; until then I can within 14 days.{' '}
+        Open the pattern straight away. I know I can’t cancel it once it’s open.{' '}
         <Link href="/legal/refunds" target="_blank" rel="noopener" className="underline underline-offset-4">
           Refunds
         </Link>
@@ -301,20 +301,17 @@ function Waiver({ agreed, onChange, disabled }: { agreed: boolean; onChange?: (v
 
 function Trust() {
   return (
-    <p className="flex items-start gap-2 text-xs text-muted-foreground">
-      <IconShieldLock aria-hidden className="size-4 shrink-0" />
-      <span>
-        Your card goes straight to Stripe, never to Sigrid. By paying you agree to the{' '}
-        <Link href="/legal/terms" target="_blank" rel="noopener" className="underline underline-offset-4">
-          terms
-        </Link>
-        .
-      </span>
+    <p className="text-center text-xs text-muted-foreground">
+      By paying you agree to the{' '}
+      <Link href="/legal/terms" target="_blank" rel="noopener" className="underline underline-offset-4">
+        terms
+      </Link>
+      .
     </p>
   )
 }
 
-function PayShell({ reason }: { reason: string }) {
+function PayShell({ reason }: { reason: string | null }) {
   const { session, request } = usePay()
   return (
     <div className="flex flex-col gap-4">
@@ -324,7 +321,7 @@ function PayShell({ reason }: { reason: string }) {
           <IconLock data-icon="inline-start" />
           {session ? `Pay ${formatMoney(session.total, 'EUR')}` : 'Pay'}
         </Button>
-        <p className="text-center text-xs text-muted-foreground">{reason}</p>
+        {reason && <p className="text-center text-xs text-muted-foreground">{reason}</p>}
       </div>
       <Trust />
     </div>
