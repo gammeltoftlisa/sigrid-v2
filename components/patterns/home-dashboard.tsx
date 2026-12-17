@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { IconArrowRight } from '@tabler/icons-react'
 
 import { Button } from '@/components/ui/button'
-import { Progress } from '@/components/ui/progress'
+import { ProgressSegments } from '@/components/patterns/progress-segments'
 import { GarmentImage } from '@/components/garment/GarmentImage'
 import { ProductGrid } from '@/components/patterns/product-grid'
 import { ProjectGrid } from '@/components/patterns/project-grid'
@@ -39,7 +39,7 @@ function CurrentProject({ project }: { project: ProjectSummary }) {
         <div className="mt-auto flex flex-col gap-4">
           {totalSteps > 0 && (
             <div className="flex items-center gap-2">
-              <Progress value={project.percent} aria-label={`${garment.name} progress`} className="flex-1" />
+              <ProgressSegments label={`${garment.name} progress`} valueText={`${project.percent}%`} segments={[{ key: 'all', size: 100, done: project.percent }]} className="flex-1" />
               <span className="text-xs text-muted-foreground tabular-nums">{done} / {totalSteps}</span>
             </div>
           )}

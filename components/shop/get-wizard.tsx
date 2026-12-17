@@ -1,37 +1,36 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { createElement, useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { IconChevronLeft, IconChevronRight, IconLock, IconZoomQuestion } from '@tabler/icons-react'
+import { IconCheck, IconChevronLeft, IconZoomQuestion } from '@tabler/icons-react'
+import { motion } from 'motion/react'
 import { cn } from 'cn'
 
 import { Button } from '@/components/ui/button'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { Skeleton } from '@/components/ui/skeleton'
-import { FabricIcon } from '@/components/icons/sewing-icons'
+import { FabricIcon, type SewingIcon } from '@/components/icons/sewing-icons'
 import { GarmentImage } from '@/components/garment/GarmentImage'
 import { ChipGroup } from '@/components/patterns/chip-group'
-import { DetailList } from '@/components/patterns/detail-list'
+import { ProgressSegments } from '@/components/patterns/progress-segments'
 import { FabricCard } from '@/components/patterns/fabric-card'
 import { PageContainer } from '@/components/patterns/page-header'
-import { Panel, PanelRow } from '@/components/patterns/panel'
+import { ease } from '@/components/patterns/reveal'
+import { WizardFly, launchFly, photoOf, useLanding } from './wizard-fly'
+import { StepDot } from '@/components/patterns/panel'
 import { ProductGrid } from '@/components/patterns/product-grid'
 import { StatusMessage } from '@/components/patterns/status-message'
 import { supplyIcon } from '@/components/patterns/supply-icon'
 import { useMounted } from '@/hooks/use-mounted'
-import { usePurchases } from '@/hooks/use-purchases'
-import { getCatalogItem } from '@/lib/data'
-import { addToBag, removeFromBag, useBag, type BagItem } from '@/lib/fabric/bag'
+import { addToBag, removeFromBag, useBag } from '@/lib/fabric/bag'
 import { getFabricNeed, metersFor } from '@/lib/fabric/needs'
-import { setInKit } from '@/lib/kit'
-import { approxEur, formatMeters, formatMoney, unitsFor } from '@/lib/fabric/pricing'
+import { formatMeters, unitsFor } from '@/lib/fabric/pricing'
 import { amountFor, findSupply } from '@/lib/fabric/supplies'
 import type { FabricListing, FabricSearchResponse } from '@/lib/fabric/types'
-import { paymentsEnabled } from '@/lib/payments'
 import { productHref } from '@/lib/shop/href'
-import { REVIEW, getStepHref, loadShoppingList, saveShoppingList, stepAfter, stepBefore, type ShoppingList } from '@/lib/shopping-list'
+import { REVIEW, getStepHref, loadShoppingList, saveShoppingList, stepAfter, type ShoppingList } from '@/lib/shopping-list'
 import { sizeLabel } from '@/lib/sizes'
 import type { Garment } from '@/lib/types'
 
@@ -78,7 +77,11 @@ const metersOf = (garmentId: string, step: string, list: ShoppingList) => (step 
 export function chooseFor(list: ShoppingList, step: string, listing: FabricListing): ShoppingList {
   const before = list.picks?.[step]
   if (before && before !== listing.id) removeFromBag(before)
-  addToBag({ listing, units: unitsFor(listing, metersOf(list.garmentId, step, list)), garmentId: list.garmentId })
+  addToBag({
+    listing,
+    units: unitsFor(listing, metersOf(list.garmentId, step, list)),
+    garmentId: list.garmentId,
+  })
   const next = { ...list, picks: { ...list.picks, [step]: listing.id } }
   saveShoppingList(next)
   return next
@@ -101,13 +104,167 @@ export function wizardProductHref(listing: FabricListing, garmentId: string, ste
   return href ? `${href}${href.includes('?') ? '&' : '?'}for=${encodeURIComponent(garmentId)}&item=${encodeURIComponent(step)}` : undefined
 }
 
-// ─── The bar ───────────────────────────────────────────────────────────────────────────────────────────
+// ─── Where you are: the panel ───────────────────────────────────────────────────
+
+type WizardRow = {
+  step: string
+  name: string
+  Icon: SewingIcon
+  detail?: string
+  chosen: boolean
+  image?: string
+}
+
+/** The first thing still without a product, after choosing one: you're sent on to what's left, else to your order */
+export const firstOpen = (list: ShoppingList, except?: string) => list.items.find((s) => s !== except && !list.picks?.[s]) ?? REVIEW
+
+/** Everything the panel and the bar show: each thing with its picture and how much, or what you chose for it */
+function useWizard(garment: Pick<Garment, 'id' | 'name'>, list: ShoppingList, step: string) {
+  const bag = useBag()
+  // Only the things: past the last one is the checkout, its own page
+  const steps = list.items
+  const at = steps.indexOf(step)
+  const rows: WizardRow[] = steps.map((s) => {
+    const picked = bag.find((b) => b.listing.id === list.picks?.[s])
+    return {
+      step: s,
+      name: stepName(garment.id, s),
+      Icon: s === 'fabric' ? FabricIcon : supplyIcon(findSupply(garment.id, s) ?? { id: s, name: s }),
+      detail: picked ? picked.listing.title : stepAmount(garment.id, s, list),
+      chosen: !!picked,
+      image: picked?.listing.image,
+    }
+  })
+  const chosen = rows.filter((r) => r.chosen).length
+  // Like the guide's foot: where you are, then the line. A piece is filled once something is chosen for it
+  const where = (
+    <div className="flex flex-col gap-2">
+      <div className="flex items-baseline justify-between gap-3">
+        <p className="eyebrow min-w-0 truncate text-muted-foreground">{rows[at]?.name}</p>
+        <p className="shrink-0 text-xs font-medium text-brand-ink tabular-nums">
+          {chosen} of {list.items.length} chosen
+        </p>
+      </div>
+      <ProgressSegments
+        animateId="wizard"
+        label="Getting what you need"
+        valueText={`${chosen} of ${list.items.length} chosen`}
+        segments={rows.map((r, i) => ({
+          key: r.step,
+          size: 1,
+          done: r.chosen ? 1 : 0,
+          current: i === at,
+        }))}
+      />
+    </div>
+  )
+  return { at, rows, where, current: rows[at] }
+}
+
+/** The pattern it's all for: its photo and its name */
+function WizardPattern({ garment }: { garment: Pick<Garment, 'id' | 'name' | 'photo'> }) {
+  return (
+    <div className="flex min-w-0 items-center gap-3">
+      <GarmentImage name={garment.name} photoSrc={garment.photo} sizes="48px" className="size-12 shrink-0 rounded-(--thumb-radius)" />
+      <div className="flex min-w-0 flex-col">
+        <p className="text-xs text-muted-foreground">Getting what you need for</p>
+        <p className="title-sm truncate">{garment.name}</p>
+      </div>
+    </div>
+  )
+}
 
 /**
- * Where you are in the wizard: back, the pattern and the step count, the thing and how much, a segment per thing.
- * `actions` are the view's own ways on (Skip and Next on a step); `back` overrides where ‹ goes.
+ * Every thing to get, then Your order, as the guide lists its steps: a dot with its picture (a check once something
+ * is chosen for it), its name, how much or what you chose. The one on screen has the chosen line. Any row opens its
+ * thing, in any order.
  */
-export function GetWizardBar({
+function WizardList({ garmentId, rows, at, onPick }: { garmentId: string; rows: WizardRow[]; at: number; onPick?: () => void }) {
+  const ref = useRef<HTMLOListElement>(null)
+  const landing = useLanding()
+  // The row you're on is brought into view inside the panel (only the panel's list moves, never the page)
+  useEffect(() => {
+    const row = ref.current?.querySelector<HTMLElement>('[aria-current="step"]')
+    const box = row?.closest<HTMLElement>('.wizard-scroll')
+    if (!row || !box) return
+    const top = row.offsetTop - box.offsetTop
+    if (top < box.scrollTop || top + row.offsetHeight > box.scrollTop + box.clientHeight) {
+      const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      box.scrollTo({
+        top: top - box.clientHeight / 3,
+        behavior: still ? 'auto' : 'smooth',
+      })
+    }
+  }, [at])
+  return (
+    <ol ref={ref} className="flex flex-col gap-1" aria-label="What you’re getting">
+      {rows.map((r, i) => (
+        <li key={r.step}>
+          <Link
+            href={getStepHref(garmentId, r.step)}
+            onClick={onPick}
+            aria-current={i === at ? 'step' : undefined}
+            className="guide-step wizard-step relative flex w-full items-center gap-3 rounded-(--control-radius) px-2.5 py-2 text-left outline-none"
+          >
+            {/* The chosen line, as one bubble that glides from the row you left to the row you're on */}
+            {i === at && (
+              <motion.span
+                layoutId="wizard-current"
+                aria-hidden
+                className="wizard-step-marker"
+                transition={{ type: 'spring', bounce: 0.22, duration: 0.5 }}
+              />
+            )}
+            {r.image ? (
+              // What you chose: its photo in place of the icon, a small square with rounded corners. The photo flies
+              // here from where you chose it (WizardFly)
+              <span data-fly-target={r.step} className={cn('relative size-8 shrink-0 overflow-hidden rounded-(--thumb-radius)', landing === r.step && 'invisible')}>
+                <Image src={r.image} alt="" fill sizes="32px" className="object-cover" />
+              </span>
+            ) : (
+              <StepDot state={r.chosen ? 'done' : i === at ? 'active' : 'upcoming'}>
+                {r.chosen ? (
+                  // A check that lands once something is chosen
+                  <motion.span
+                    key="chosen"
+                    initial={{ scale: 0.4, rotate: -20 }}
+                    animate={{ scale: 1, rotate: 0 }}
+                    transition={{ type: 'spring', bounce: 0.3, duration: 0.45 }}
+                    className="flex"
+                  >
+                    <IconCheck size={14} />
+                  </motion.span>
+                ) : (
+                  createElement(r.Icon, { className: 'size-3.5' })
+                )}
+              </StepDot>
+            )}
+            <span className="relative flex min-w-0 flex-1 flex-col">
+              <span className={cn('truncate text-sm', i === at && 'font-medium')}>{r.name}</span>
+              {r.detail && <span className="truncate text-xs text-muted-foreground tabular-nums">{r.detail}</span>}
+            </span>
+          </Link>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+/**
+ * The wizard's panel, built exactly as the guide's step card: one glass container that fills its column; inside it
+ * only the list scrolls, and the foot (where you are, the line, then the buttons) is always in view.
+ *
+ *   [photo] Getting what you need for / Toiletry Bag
+ *   (✓) Lining fabric · Velvet …
+ *   ((o) Fabric · 0.3 m)                 the one on screen
+ *   ( ) Zip · 30 cm
+ *   ( ) Your order
+ *   ───────────────────────────────
+ *   FABRIC                    1 of 3 chosen
+ *   ▬▬▬ ███ ▭▭▭ ▭▭▭
+ *   [‹]  [ Skip ]  [ Next ]
+ */
+export function GetWizardPanel({
   garment,
   list,
   step,
@@ -115,44 +272,109 @@ export function GetWizardBar({
   actions,
   className,
 }: {
-  garment: Pick<Garment, 'id' | 'name'>
+  garment: Pick<Garment, 'id' | 'name' | 'photo'>
   list: ShoppingList
   step: string
+  /** Where ‹ goes instead of the thing before: from a product's page, back to all of its kind */
   back?: { href: string; label: string }
+  /** The step's own buttons, after ‹ */
   actions?: React.ReactNode
   className?: string
 }) {
-  const at = step === REVIEW ? list.items.length : list.items.indexOf(step)
-  const before = stepBefore(list, step)
-  const backTo = back ?? (before ? { href: getStepHref(garment.id, before), label: `Back to ${stepName(garment.id, before).toLowerCase()}` } : { href: `/garment/${garment.id}`, label: `Back to ${garment.name}` })
-  const amount = step === REVIEW ? undefined : stepAmount(garment.id, step, list)
-  const total = list.items.length + 1
-
+  const { at, rows, where } = useWizard(garment, list, step)
   return (
-    <section aria-label="Getting what you need" className={cn('get-bar glass-panel', className)}>
-      <div className="get-bar-row">
-        <Button variant="outline" size="icon" nativeButton={false} render={<Link href={backTo.href} />} aria-label={backTo.label}>
-          <IconChevronLeft />
-        </Button>
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <p className="eyebrow truncate text-muted-foreground tabular-nums">
-            For {garment.name} · {at + 1} of {total}
-          </p>
-          <h1 className="title-md truncate">
-            {stepName(garment.id, step)}
-            {amount && <span className="text-muted-foreground tabular-nums"> · {amount}</span>}
-          </h1>
-        </div>
-        {actions && <div className="get-bar-actions">{actions}</div>}
+    <section
+      aria-label="Getting what you need"
+      className={cn('glass-panel step-card flex min-h-0 flex-1 flex-col overflow-hidden rounded-(--radius) border', className)}
+    >
+      <div className="wizard-scroll container-pad flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
+        <WizardPattern garment={garment} />
+        <WizardList garmentId={garment.id} rows={rows} at={at} />
       </div>
-      {/* One segment per thing, then the order: filled up to where you are */}
-      <ol className="flex gap-1" aria-hidden>
-        {[...list.items, REVIEW].map((s, i) => (
-          <li key={s} className={cn('h-0.5 flex-1 rounded-full', i <= at ? 'bg-brand' : 'stitch-track')} />
-        ))}
-      </ol>
+      <WizardFly />
+      <footer className="container-foot flex flex-col gap-3 divider-top">
+        {where}
+        <WizardButtons garmentId={garment.id} rows={rows} at={at} actions={actions} back={back} />
+      </footer>
     </section>
   )
+}
+
+/** As under the guide's card: ‹ to the thing before (or back to the pattern), then the step's own buttons */
+function WizardButtons({
+  garmentId,
+  rows,
+  at,
+  actions,
+  back,
+}: {
+  garmentId: string
+  rows: WizardRow[]
+  at: number
+  actions?: React.ReactNode
+  back?: { href: string; label: string }
+}) {
+  const before = rows[at - 1]
+  const to =
+    back ??
+    (before
+      ? {
+          href: getStepHref(garmentId, before.step),
+          label: `Back to ${before.name.toLowerCase()}`,
+        }
+      : { href: `/garment/${garmentId}`, label: 'Back to the pattern' })
+  return (
+    <div className="flex items-center gap-2">
+      <Button variant="outline" size="icon" nativeButton={false} render={<Link href={to.href} />} aria-label={to.label}>
+        <IconChevronLeft />
+      </Button>
+      <div className="flex flex-1 gap-2 [&>*]:flex-1">{actions}</div>
+    </div>
+  )
+}
+
+/**
+ * A wizard page, laid out as the guide: the panel in the narrow column, beside the products or a product's page.
+ * On a phone the same panel sits above them.
+ */
+export function GetWizardLayout({ wizard, children }: { wizard: React.ComponentProps<typeof GetWizardPanel>; children: React.ReactNode }) {
+  const dir = useStepDirection(wizard.list, wizard.step)
+  return (
+    <PageContainer className="get-page">
+      <div className="get-layout">
+        <aside className="get-side">
+          <GetWizardPanel {...wizard} />
+        </aside>
+        {/* What's on screen slides in from the side you went: from the right going on, from the left going back.
+            Transform only, so the glass buttons on the cards keep their blur */}
+        <motion.div
+          key={wizard.step}
+          initial={{ x: dir * 32 }}
+          animate={{ x: 0 }}
+          transition={{ duration: 0.4, ease }}
+          className="get-main flex min-w-0 flex-col gap-(--grid-gutter)"
+        >
+          {children}
+        </motion.div>
+      </div>
+    </PageContainer>
+  )
+}
+
+/** 1 going on, −1 going back, 0 on arrival: from where the last step of this list was */
+function useStepDirection(list: ShoppingList, step: string) {
+  const [dir] = useState(() => {
+    if (typeof window === 'undefined') return 0
+    const steps = list.items
+    const key = `sigrid_wizard_at_${list.garmentId}`
+    const last = Number(sessionStorage.getItem(key) ?? NaN)
+    const now = steps.indexOf(step)
+    return Number.isNaN(last) || last === now ? 0 : now > last ? 1 : -1
+  })
+  useEffect(() => {
+    sessionStorage.setItem(`sigrid_wizard_at_${list.garmentId}`, String(list.items.indexOf(step)))
+  }, [list, step])
+  return dir
 }
 
 // ─── A step ────────────────────────────────────────────────────────────────────────────────────────────
@@ -168,14 +390,20 @@ export function GetStep({ garment, step }: { garment: Garment; step: string }) {
   const [kind, setKind] = useState('all')
 
   // The same search the shop makes for this pattern
-  const query = supply?.search ? `q=${encodeURIComponent(supply.search)}` : garment.published ? `q=${encodeURIComponent(need.choices[0].query)}` : `garment=${garment.id}`
+  const query = supply?.search
+    ? `q=${encodeURIComponent(supply.search)}`
+    : garment.published
+      ? `q=${encodeURIComponent(need.choices[0].query)}`
+      : `garment=${garment.id}`
   const [attempt, setAttempt] = useState(0)
   const requestKey = `${query}/${attempt}`
   const [result, setResult] = useState<Load | null>(null)
   const load: Load = result?.key === requestKey ? result : { key: requestKey, state: 'loading' }
   useEffect(() => {
     const ctrl = new AbortController()
-    fetch(`/api/fabrics?${query}`, { signal: AbortSignal.any([ctrl.signal, AbortSignal.timeout(30_000)]) })
+    fetch(`/api/fabrics?${query}`, {
+      signal: AbortSignal.any([ctrl.signal, AbortSignal.timeout(30_000)]),
+    })
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
       .then((data: FabricSearchResponse) => {
         if (!Array.isArray(data?.listings)) throw new Error('Unexpected answer')
@@ -197,46 +425,39 @@ export function GetStep({ garment, step }: { garment: Garment; step: string }) {
   // The one you chose first, so it's there when you come back
   const listings = pick ? [...shown.filter((l) => l.id === pick), ...shown.filter((l) => l.id !== pick)] : shown
 
-  // Nothing to get for it: noted for Your order, and a tool goes into Your tools for the next pattern
-  const haveIt = () => {
-    const updated = { ...list, have: [...(list.have ?? []).filter((x) => x !== step), step] }
-    saveShoppingList(updated)
-    setList(updated)
-    if (supply?.tool) setInKit(step, true)
-    router.push(getStepHref(garment.id, next))
-  }
-
   const choose = (listing: FabricListing) => {
     if (listing.id === pick) {
       setList(unchoose(list, step))
       return
     }
-    setList(chooseFor(list, step, listing))
-    router.push(getStepHref(garment.id, next))
+    const updated = chooseFor(list, step, listing)
+    // Its photo flies into the thing's row in the panel
+    launchFly(step, listing.image, photoOf(document, listing.id))
+    setList(updated)
+    // On to the first thing still without a product, wherever you came from. With everything chosen you stay,
+    // and Next is the way to the checkout
+    const open = firstOpen(updated)
+    if (open !== REVIEW) router.push(getStepHref(garment.id, open))
   }
 
   return (
-    <PageContainer className="get-page">
-      <GetWizardBar
-        garment={garment}
-        list={list}
-        step={step}
-        actions={
+    <GetWizardLayout
+      wizard={{
+        garment,
+        list,
+        step,
+        actions: (
           <>
-            <Button variant="ghost" onClick={haveIt} disabled={!!pick}>
-              I have this
-            </Button>
-            <Button variant="ghost" nativeButton={false} render={<Link href={getStepHref(garment.id, next)} />} disabled={!!pick}>
+            <Button size="lg" variant="outline" nativeButton={false} render={<Link href={getStepHref(garment.id, next)} />} disabled={!!pick}>
               Skip
             </Button>
-            <Button nativeButton={false} render={<Link href={getStepHref(garment.id, next)} />} disabled={!pick}>
-              Next
-              <IconChevronRight data-icon="inline-end" />
+            <Button size="lg" nativeButton={false} render={<Link href={getStepHref(garment.id, firstOpen(list, step))} />} disabled={!pick}>
+              {firstOpen(list, step) === REVIEW ? 'Go to checkout' : 'Next'}
             </Button>
           </>
-        }
-      />
-
+        ),
+      }}
+    >
       {step === 'fabric' && need.choices.length > 1 && (
         <ChipGroup
           label="Kind of fabric"
@@ -260,7 +481,15 @@ export function GetStep({ garment, step }: { garment: Garment; step: string }) {
       )}
 
       {load.state === 'error' && (
-        <StatusMessage status="error" title="The shops didn’t answer" action={<Button variant="outline" size="sm" onClick={() => setAttempt((a) => a + 1)}>Try again</Button>}>
+        <StatusMessage
+          status="error"
+          title="The shops didn’t answer"
+          action={
+            <Button variant="outline" size="sm" onClick={() => setAttempt((a) => a + 1)}>
+              Try again
+            </Button>
+          }
+        >
           Nothing was chosen or bought. Check your connection and try again, or skip this for now.
         </StatusMessage>
       )}
@@ -277,7 +506,9 @@ export function GetStep({ garment, step }: { garment: Garment; step: string }) {
             </EmptyHeader>
             {kind !== 'all' && (
               <EmptyContent>
-                <Button variant="outline" onClick={() => setKind('all')}>Show all that suit it</Button>
+                <Button variant="outline" onClick={() => setKind('all')}>
+                  Show all that suit it
+                </Button>
               </EmptyContent>
             )}
           </Empty>
@@ -299,91 +530,10 @@ export function GetStep({ garment, step }: { garment: Garment; step: string }) {
             </div>
           </ProductGrid>
         ))}
-    </PageContainer>
+    </GetWizardLayout>
   )
 }
 
-// ─── Your order ────────────────────────────────────────────────────────────────────────────────────────
-
-/** The last step: the pattern and everything chosen, each opening its step to change it, then paying */
-export function GetReview({ garment }: { garment: Garment }) {
-  const router = useRouter()
-  const { list, mounted } = useGetList(garment.id)
-  const bag = useBag()
-  const purchases = usePurchases()
-  if (!mounted) return <PageContainer />
-  if (!list) return <NoList garment={garment} />
-
-  const needsPaying = paymentsEnabled && !!getCatalogItem(garment.id) && !purchases.garmentIds.includes(garment.id)
-  const chosen = (step: string): BagItem | undefined => bag.find((b) => b.listing.id === list.picks?.[step])
-  const lines = list.items.map((step) => ({ step, item: chosen(step) }))
-  const fromShops = lines.flatMap((l) => (l.item ? [l.item] : []))
-  const shopsTotal = fromShops.reduce((sum, b) => sum + approxEur(b.units * b.listing.unitPrice, b.listing.currency), 0)
-  const finish = () => router.push(needsPaying ? `/garment/${garment.id}/checkout` : `/garment/${garment.id}?start=${list.size}`)
-
-  return (
-    <PageContainer className="get-page">
-      <GetWizardBar garment={garment} list={list} step={REVIEW} />
-
-      <div className="grid-12">
-        <div className="col-wide flex flex-col gap-(--grid-gutter)">
-          <Panel label="Your order">
-            <PanelRow
-              leading={<GarmentImage name={garment.name} photoSrc={garment.photo} sizes="40px" className="size-10 shrink-0 rounded-(--thumb-radius)" />}
-              title={garment.name}
-              detail={`Pattern and guide, ${sizeLabel(list.size, garment)} and every other size`}
-              trailing={<span className="text-sm tabular-nums">€{garment.price}</span>}
-            />
-            {lines.map(({ step, item }) => {
-              const Icon = step === 'fabric' ? FabricIcon : supplyIcon(findSupply(garment.id, step) ?? { id: step, name: step })
-              return (
-                <PanelRow
-                  key={step}
-                  href={getStepHref(garment.id, step)}
-                  leading={
-                    item?.listing.image ? (
-                      <span className="relative size-10 shrink-0 overflow-hidden rounded-(--thumb-radius)">
-                        <Image src={item.listing.image} alt="" fill sizes="40px" className="object-cover" />
-                      </span>
-                    ) : (
-                      <span className="icon-bubble size-10">
-                        <Icon aria-hidden className="size-5" />
-                      </span>
-                    )
-                  }
-                  title={stepName(garment.id, step)}
-                  detail={item ? `${item.listing.title} · ${item.listing.sourceName}` : list.have?.includes(step) ? 'You have it' : 'Not chosen. You can get it later'}
-                  trailing={item && <span className="text-sm tabular-nums">{formatMoney(item.units * item.listing.unitPrice, item.listing.currency)}</span>}
-                />
-              )
-            })}
-          </Panel>
-
-          <Panel label="To pay" glass footer={
-            <div className="flex flex-wrap justify-end gap-2">
-              <Button size="lg" variant="outline" nativeButton={false} render={<Link href={getStepHref(garment.id, list.items[list.items.length - 1])} />}>
-                <IconChevronLeft data-icon="inline-start" />
-                Back
-              </Button>
-              <Button size="lg" onClick={finish}>
-                {needsPaying && <IconLock data-icon="inline-start" />}
-                {needsPaying ? `Pay for the pattern · €${garment.price}` : 'Start sewing'}
-              </Button>
-            </div>
-          }>
-            <DetailList
-              items={[
-                { label: 'The pattern, paid here', value: `€${garment.price}` },
-                ...(fromShops.length > 0 ? [{ label: 'From the shops, paid at each shop', value: `about ${formatMoney(shopsTotal, 'EUR')}` }] : []),
-              ]}
-            />
-            {fromShops.length > 0 && <p className="text-xs text-muted-foreground">What you chose is in your bag. You pay each shop from there, after the pattern.</p>}
-          </Panel>
-        </div>
-      </div>
-    </PageContainer>
-  )
-}
 
 /** The list isn't in this browser: start again from the pattern */
 function NoList({ garment }: { garment: Garment }) {

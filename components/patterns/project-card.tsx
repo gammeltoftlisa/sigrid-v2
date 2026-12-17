@@ -1,7 +1,7 @@
 import Link from 'next/link'
 
 import { Button } from '@/components/ui/button'
-import { Progress } from '@/components/ui/progress'
+import { ProgressSegments } from '@/components/patterns/progress-segments'
 import { GarmentImage } from '@/components/garment/GarmentImage'
 
 /**
@@ -44,7 +44,7 @@ export function ProjectCard({
         </div>
         {hasGuide && !finished && (
           <div className="flex items-center gap-2">
-            <Progress value={Math.round((done / total) * 100)} aria-label={`${name} progress`} className="flex-1" />
+            <ProgressSegments label={`${name} progress`} valueText={`${done} of ${total} steps done`} segments={[{ key: 'all', size: Math.max(total, 1), done }]} className="flex-1" />
             <span className="text-2xs text-muted-foreground tabular-nums">{done} / {total}</span>
           </div>
         )}

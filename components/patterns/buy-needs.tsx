@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { FabricIcon } from '@/components/icons/sewing-icons'
 import { ItemTiles } from '@/components/patterns/item-tiles'
+import { StatusMessage } from '@/components/patterns/status-message'
 import { supplyIcon } from '@/components/patterns/supply-icon'
 import { needItems, type NeedItem } from '@/lib/fabric/need-items'
 import { useKit } from '@/lib/kit'
@@ -23,7 +24,8 @@ import type { Garment, StandardSize } from '@/lib/types'
  *      [fabric] [zip] [thread]                       Not in Your tools: chosen to start. Chosen first, in the
  *      Tools                                         order chosen; tapping glides them. "You have it" under
  *      [needle] [chalk] [pins · You have it]         the name for what's in Your tools
- *      Get elsewhere: wadding, zip foot. Sewing machine is in Your tools.   one quiet line
+ *      (i) Get these elsewhere                       a StatusMessage (info), last, so it's read before going on:
+ *          Sigrid doesn't sell wadding or zip foot…  only what you'll have to find; none when Sigrid sells it all
  *                      I'll sort it myself   [ Get 7 at Sigrid ]
  *
  * Saying you already have something happens in the wizard too ("I have this"), one thing at a time.
@@ -72,7 +74,6 @@ export function BuyNeedsDialog({
   const materials = sorted(all.filter((i) => i.sold && !i.tool))
   const tools = sorted(all.filter((i) => i.sold && i.tool))
   const elsewhere = all.filter((i) => !i.sold && !has(i)).map((i) => i.name)
-  const ownedElsewhere = all.filter((i) => !i.sold && has(i)).map((i) => i.name)
 
   const show = () => {
     setStep('choose')
@@ -106,11 +107,10 @@ export function BuyNeedsDialog({
                   <ItemTiles label="Tools. Choose what to get" items={tiles(tools)} chosen={wanted} onToggle={toggle} />
                 </section>
               )}
-              {(elsewhere.length > 0 || ownedElsewhere.length > 0) && (
-                <p className="text-xs text-muted-foreground">
-                  {elsewhere.length > 0 && `Get elsewhere: ${list(elsewhere)}. `}
-                  {ownedElsewhere.length > 0 && `${sentence(list(ownedElsewhere))} ${ownedElsewhere.length === 1 ? 'is' : 'are'} in Your tools.`}
-                </p>
+              {elsewhere.length > 0 && (
+                <StatusMessage status="info" title="Get these elsewhere">
+                  Sigrid doesn’t sell {orList(elsewhere)}. A local fabric shop will have {elsewhere.length === 1 ? 'it' : 'them'}.
+                </StatusMessage>
               )}
             </>
           )}
@@ -142,10 +142,8 @@ export function BuyNeedsDialog({
   )
 }
 
-/** "wadding", "wadding and zip foot", "wadding, zip foot and printer": in lower case, inside a sentence */
-function list(names: string[]) {
+/** "wadding", "wadding or zip foot", "wadding, zip foot or printer": in lower case, inside a sentence */
+function orList(names: string[]) {
   const lower = names.map((n) => n.charAt(0).toLowerCase() + n.slice(1))
-  return lower.length < 2 ? lower.join('') : `${lower.slice(0, -1).join(', ')} and ${lower[lower.length - 1]}`
+  return lower.length < 2 ? lower.join('') : `${lower.slice(0, -1).join(', ')} or ${lower[lower.length - 1]}`
 }
-
-const sentence = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)

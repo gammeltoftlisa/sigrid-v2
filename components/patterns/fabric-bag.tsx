@@ -2,7 +2,7 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
-import { IconExternalLink, IconMinus, IconPhotoOff, IconPlus, IconShoppingBag, IconX } from '@tabler/icons-react'
+import { IconMinus, IconPhotoOff, IconPlus, IconShoppingBag, IconX } from '@tabler/icons-react'
 import { toast } from 'sonner'
 
 import { Button } from '@/components/ui/button'
@@ -13,6 +13,7 @@ import { catalogGarments } from '@/lib/data'
 import { groupBag, removeFromBag, restoreToBag, setUnits, type BagGroup, type BagItem } from '@/lib/fabric/bag'
 import { formatMeters, formatMoney, unitLabel } from '@/lib/fabric/pricing'
 import { productHref } from '@/lib/shop/href'
+import { checkoutHref } from '@/lib/checkout'
 
 /** Top-bar button that opens the bag; shows how many things are in it. */
 export function FabricBagButton({ count, onClick }: { count: number; onClick: () => void }) {
@@ -108,8 +109,8 @@ function BagLine({ item, index, onOpenProduct }: { item: BagItem; index: number;
   )
 }
 
-/** One shop's part of the bag, with the way to its own checkout */
-function ShopGroup({ group, only, positions, onOpenProduct }: { group: BagGroup; only: boolean; positions: Map<string, number>; onOpenProduct: () => void }) {
+/** One shop's part of the bag */
+function ShopGroup({ group, positions, onOpenProduct }: { group: BagGroup; positions: Map<string, number>; onOpenProduct: () => void }) {
   const count = group.items.length
   return (
     <section aria-label={group.sourceName} className="glass-panel flex flex-col rounded-(--radius) border">
@@ -131,18 +132,6 @@ function ShopGroup({ group, only, positions, onOpenProduct }: { group: BagGroup;
           <span>Subtotal</span>
           <span className="font-medium tabular-nums">{formatMoney(group.total, group.currency)}</span>
         </div>
-        {/* One shop: checking out is the sheet's one main action. Several: equal choices, so none outranks the others */}
-        {group.cartUrl ? (
-          <>
-            <Button size={only ? 'lg' : 'default'} variant={only ? 'default' : 'outline'} className="w-full" nativeButton={false} render={<a href={group.cartUrl} target="_blank" rel="noopener" />}>
-              Check out at {group.sourceName}
-              <IconExternalLink data-icon="inline-end" />
-            </Button>
-            <p className="text-center text-xs text-muted-foreground">Opens the shop’s own checkout with these in it, in a new tab.</p>
-          </>
-        ) : (
-          <p className="text-xs text-muted-foreground">Open each piece to buy it from the seller.</p>
-        )}
       </footer>
     </section>
   )
@@ -173,15 +162,15 @@ export function FabricBagSheet({ items, open, onOpenChange }: { items: BagItem[]
           </span>
           <span className="title-sm tabular-nums">{total}</span>
         </div>
-        <p className="text-xs text-muted-foreground">
-          {groups.length > 1 ? 'Each shop has its own checkout and delivery, so you pay them one at a time.' : 'Delivery is added at the shop’s checkout.'} Your bag
-          stays on this device until you empty it.
-        </p>
+        {/* Every purchase goes through the one checkout */}
+        <Button size="lg" className="mt-2 w-full" nativeButton={false} render={<Link href={checkoutHref()} onClick={close} />}>
+          Go to checkout
+        </Button>
       </div>
     ) : undefined
 
   return (
-    <PanelSheet open={open} onOpenChange={onOpenChange} title="Your bag" description="You pay each shop at its own checkout, so your card never passes through Sigrid." footer={summary}>
+    <PanelSheet open={open} onOpenChange={onOpenChange} title="Your bag" description="Everything you add waits here, sorted by shop, until you check out." footer={summary}>
       {groups.length === 0 ? (
         <Empty className="flex-1">
           <EmptyHeader>
@@ -201,7 +190,7 @@ export function FabricBagSheet({ items, open, onOpenChange }: { items: BagItem[]
         <ScrollArea className="min-h-0 flex-1">
           <div className="container-body flex flex-col gap-3">
             {groups.map((g) => (
-              <ShopGroup key={g.key} group={g} only={groups.length === 1} positions={positions} onOpenProduct={close} />
+              <ShopGroup key={g.key} group={g} positions={positions} onOpenProduct={close} />
             ))}
           </div>
         </ScrollArea>

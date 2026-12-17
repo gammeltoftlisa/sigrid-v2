@@ -67,8 +67,8 @@ export function FabricCard({
 
   return (
     <Card data-variant="product" className={cn('group/tile relative gap-3 pt-0', className)}>
-      {/* The photo on its own, then the details in a container under it */}
-      <div className="product-image relative aspect-square overflow-hidden bg-muted">
+      {/* One white container: the photo inside it, the details under it */}
+      <div data-fly-source={listing.id} className="product-image relative aspect-square overflow-hidden bg-muted">
         {listing.image ? (
           <Image
             src={listing.image}
@@ -98,14 +98,14 @@ export function FabricCard({
               </a>
             )}
           </CardTitle>
-          {details.length > 0 && <p className="line-clamp-2 text-xs text-muted-foreground">{details.join(' · ')}</p>}
+          {details.length > 0 && <p className="truncate text-xs text-muted-foreground">{details.join(' · ')}</p>}
         </div>
         {meters && covers === false && <StatusBadge status="warning" className="self-start">Too short for {size}</StatusBadge>}
         {children}
 
-        {/* The price, and + right beside it */}
-        <div className="mt-auto flex items-center justify-between gap-2">
-          <p className="min-w-0 text-sm tabular-nums">
+        {/* The price, and + at the far right */}
+        <div className="mt-auto flex w-full items-center gap-2">
+          <p className="min-w-0 flex-1 text-sm tabular-nums">
             {listing.kind === 'notion' ? (
               <>
                 {formatMoney(listing.unitPrice, listing.currency)}
@@ -134,7 +134,7 @@ export function FabricCard({
             aria-pressed={inBag}
             aria-label={inBag ? `Remove ${listing.title} from your bag` : `Add ${listing.title} to your bag`}
             onClick={onToggleBag}
-            className="relative z-10"
+            className="relative z-10 ml-auto shrink-0"
           >
             {inBag ? <IconCheck aria-hidden /> : <IconPlus aria-hidden />}
           </Button>

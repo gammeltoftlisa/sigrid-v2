@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { cn } from 'cn'
 
 import { Card, CardTitle } from '@/components/ui/card'
-import { Progress } from '@/components/ui/progress'
+import { ProgressSegments } from '@/components/patterns/progress-segments'
 import { GarmentGallery } from '@/components/garment/GarmentGallery'
 import type { Difficulty } from '@/lib/types'
 import { PhotoLabel } from '@/components/patterns/photo-label'
@@ -50,7 +50,7 @@ export function GarmentCard({
   const details = [byline, difficulty, time].filter(Boolean).join(' · ')
   return (
     <Card data-variant="product" className={cn('group/tile relative gap-3 pt-0', lead && 'tile-lead', className)}>
-      {/* The photo on its own, then the details in a container under it, as in the shop */}
+      {/* One white container: the photo inside it, the details under it, as in the shop */}
       <GarmentGallery
         name={name}
         photoSrc={photoSrc}
@@ -70,12 +70,12 @@ export function GarmentCard({
               {name}
             </Link>
           </CardTitle>
-          {details && <p className="line-clamp-2 text-xs text-muted-foreground">{details}</p>}
+          {details && <p className="truncate text-xs text-muted-foreground">{details}</p>}
           {lead && description && <p className="mt-1 line-clamp-2 max-w-md text-sm text-muted-foreground">{description}</p>}
         </div>
         {progress !== undefined ? (
           <div className="mt-auto flex items-center gap-2">
-            <Progress value={progress} aria-label={`${name} progress`} className="flex-1" />
+            <ProgressSegments label={`${name} progress`} valueText={`${progress}%`} segments={[{ key: 'all', size: 100, done: progress }]} className="flex-1" />
             <span className="text-xs text-muted-foreground tabular-nums">{progress}%</span>
           </div>
         ) : (

@@ -25,9 +25,10 @@ import type { ShopItem } from '@/lib/shop/types'
 import { asListing } from './shop-card'
 import { ShopCard } from './shop-card'
 import { useShopBag } from './shop-page'
-import { GetWizardBar, chooseFor, stepName, useGetList } from './get-wizard'
+import { launchFly } from './wizard-fly'
+import { GetWizardLayout, chooseFor, firstOpen, stepName, useGetList } from './get-wizard'
 import { getGarmentById } from '@/lib/data'
-import { getStepHref, stepAfter } from '@/lib/shopping-list'
+import { REVIEW, getStepHref } from '@/lib/shopping-list'
 
 const baseOf = (src: string) => src.split('?')[0]
 
@@ -103,8 +104,13 @@ export function ShopProduct({
         className="w-full"
         disabled={!available}
         onClick={() => {
-          setList(chooseFor(inWizard.list, inWizard.item, listing))
-          router.push(getStepHref(inWizard.garmentId, stepAfter(inWizard.list, inWizard.item)))
+          const updated = chooseFor(inWizard.list, inWizard.item, listing)
+          // The product's photo flies into the thing's row in the panel
+          launchFly(inWizard.item, listing.image, document.querySelector('.product-detail-layout img'))
+          setList(updated)
+          // On to the first thing still open; with everything chosen, back to this thing's step, where Next goes to the checkout
+          const open = firstOpen(updated)
+          router.push(getStepHref(inWizard.garmentId, open === REVIEW ? inWizard.item : open))
         }}
       >
         {available ? 'Choose this and go on' : 'Sold out at the shop'}
@@ -167,17 +173,18 @@ export function ShopProduct({
   // The shop's own words, as one run of text for the two-line preview
   const preview = about.map((b) => (b.kind === 'p' ? b.text : b.items.join('. '))).join(' ')
 
-  return (
+  const page = (
     <>
       <ProductDetail
         breadcrumbs={
           inWizard ? (
-            <GetWizardBar
-              className="w-full"
-              garment={inWizard.garment}
-              list={inWizard.list}
-              step={inWizard.item}
-              back={{ href: getStepHref(inWizard.garmentId, inWizard.item), label: `Back to all ${stepName(inWizard.garmentId, inWizard.item).toLowerCase()}` }}
+            // In the wizard: back up to the pattern and to all of this kind; the panel beside it says the rest
+            <PageBreadcrumbs
+              items={[
+                { label: inWizard.garment.name, href: `/garment/${inWizard.garmentId}` },
+                { label: stepName(inWizard.garmentId, inWizard.item), href: getStepHref(inWizard.garmentId, inWizard.item) },
+                { label: item.title },
+              ]}
             />
           ) : (
             <PageBreadcrumbs
@@ -269,5 +276,20 @@ export function ShopProduct({
 
       <FabricBagSheet items={bag} open={bagOpen} onOpenChange={setBagOpen} />
     </>
+  )
+  // In the wizard the panel stays beside the product, as on the step it came from
+  return inWizard ? (
+    <GetWizardLayout
+      wizard={{
+        garment: inWizard.garment,
+        list: inWizard.list,
+        step: inWizard.item,
+        back: { href: getStepHref(inWizard.garmentId, inWizard.item), label: `Back to all ${stepName(inWizard.garmentId, inWizard.item).toLowerCase()}` },
+      }}
+    >
+      {page}
+    </GetWizardLayout>
+  ) : (
+    page
   )
 }

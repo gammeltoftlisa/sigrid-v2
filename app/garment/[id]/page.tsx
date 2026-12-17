@@ -28,6 +28,7 @@ import { loadSavedSize, sizeLabel } from '@/lib/sizes'
 import type { StandardSize } from '@/lib/types'
 import { PhotoLabel } from '@/components/patterns/photo-label'
 import { toast } from 'sonner'
+import { checkoutHref } from '@/lib/checkout'
 
 export default function GarmentDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params)
@@ -71,7 +72,7 @@ export default function GarmentDetailPage({ params }: { params: Promise<{ id: st
   const needsPaying = paymentsEnabled && !!getCatalogItem(id) && !purchases.garmentIds.includes(id)
 
   // Paying happens on the pattern's own checkout page
-  const buy = () => router.push(`/garment/${id}/checkout`)
+  const buy = () => router.push(checkoutHref(id))
 
   // Back from Stripe: the server asks Stripe whether this payment is real and this person's.
   // Nothing here is believed from the link alone, and thanks are only said once the money is confirmed.
@@ -96,7 +97,7 @@ export default function GarmentDetailPage({ params }: { params: Promise<{ id: st
         } else {
           toast.error('This payment didn’t go through, so nothing was charged and the pattern isn’t unlocked.', {
             duration: 10_000,
-            action: { label: 'Try again', onClick: () => router.push(`/garment/${id}/checkout`) },
+            action: { label: 'Try again', onClick: () => router.push(checkoutHref(id)) },
           })
         }
       })
