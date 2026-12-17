@@ -37,7 +37,7 @@ export function freeHint(toFree: number | null, onStandard: boolean): string | n
 
 /**
  * Your order, on the left and staying in view: only what you're buying, the pattern first, then each shop's things
- * under its name, and three lines at the end. How each shop sends, and what's left for free delivery, is chosen on
+ * under its name, and the totals at the end. How each shop sends, and what's left for free delivery, is chosen on
  * the right. Everything is paid here, in one payment.
  *
  *   Your order
@@ -45,9 +45,10 @@ export function freeHint(toFree: number | null, onStandard: boolean): string | n
  *   Lamazi Fabrics
  *   [img] Washed linen, 0.5 m       €14.50
  *   ─────────────────────────────────────
- *   Items                           €31.50
- *   Delivery                         €8.00
+ *   Subtotal                        €31.50
+ *   Delivery, 2 parcels              €8.00
  *   Total                           €39.50
+ *   Including €7.90 VAT
  */
 export function CheckoutSummary({
   order,
@@ -91,29 +92,31 @@ export function CheckoutSummary({
             </ul>
           </section>
         ))}
+        {/* The totals, the usual way down: Subtotal, Delivery, then Total with the VAT it includes under it. Said
+            once, here; Pay carries the same total */}
         <dl className="divider-top flex flex-col gap-2 pt-4 text-sm">
           {order.shops.length > 0 && (
             <>
               <div className="flex justify-between gap-3 text-muted-foreground">
-                <dt>Items</dt>
+                <dt>Subtotal</dt>
                 <dd className="tabular-nums">{eur(order.total - delivery)}</dd>
               </div>
               <div className="flex justify-between gap-3 text-muted-foreground">
-                <dt>Delivery</dt>
+                <dt>{order.shops.length > 1 ? `Delivery, ${order.shops.length} parcels` : 'Delivery'}</dt>
                 <dd className="tabular-nums">{delivery ? eur(delivery) : 'Free'}</dd>
               </div>
             </>
           )}
-          <div className="flex items-baseline justify-between gap-3">
-            <dt>Total</dt>
-            <dd className="title-md tabular-nums">{eur(order.total)}</dd>
-          </div>
-          {pricesIncludeVat && order.total > 0 && (
-            <div className="flex justify-between gap-3 text-xs text-muted-foreground">
-              <dt>Including VAT</dt>
-              <dd className="tabular-nums">{eur(vatIn(order.total, country))}</dd>
+          <div className="flex flex-col gap-1">
+            <div className="flex items-baseline justify-between gap-3">
+              <dt>Total</dt>
+              <dd className="title-md tabular-nums">{eur(order.total)}</dd>
             </div>
-          )}
+            {/* Part of the total, not added to it */}
+            {pricesIncludeVat && order.total > 0 && (
+              <p className="text-xs text-muted-foreground tabular-nums">Including {eur(vatIn(order.total, country))} VAT</p>
+            )}
+          </div>
         </dl>
         {action}
       </div>
@@ -122,7 +125,8 @@ export function CheckoutSummary({
 }
 
 /**
- * How each shop sends its parcel, as one choice per shop (chosen already when the shop has one way). What's left for free delivery is said once, in the order.
+ * How each shop sends its parcel, as one choice per shop (chosen already when the shop has one way), with what's
+ * left for free delivery beside the shop's name.
  */
 export function CheckoutShipping({ order, onChoose }: { order: PricedOrder; onChoose: (sourceId: string, methodId: string) => void }) {
   return (
