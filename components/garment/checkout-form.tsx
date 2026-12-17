@@ -35,17 +35,30 @@ function tokenColor(name: string) {
 }
 
 /** Stripe's card fields drawn like Sigrid's own: fully rounded, one 1px stroke, a crisp ink edge while typing */
+/** The same colour, see-through: Stripe takes rgba() but not color-mix() */
+const withAlpha = (rgb: string, a: number) => {
+  const [r, g, b] = rgb.match(/\d+(\.\d+)?/g) ?? ['0', '0', '0']
+  return `rgba(${r}, ${g}, ${b}, ${a})`
+}
+
+/**
+ * Stripe's card fields drawn exactly like Sigrid's own `Input`: 40px, fully rounded, the control fill and the one
+ * 1px stroke, the stroke's grey on hover, an ink edge and a soft halo while typing, a red edge with a problem, the
+ * label 13px regular 8px above. Its card logos and icons stay Stripe's. No box round the method: just the fields.
+ */
 function appearance(): Appearance {
   const text = tokenColor('--app-text')
   const soft = tokenColor('--app-text-soft')
-  const stroke = tokenColor('--stroke')
+  const line = tokenColor('--input')
   const danger = tokenColor('--destructive')
-  const fill = tokenColor('--app-panel')
+  const fill = tokenColor('--control')
+  const hover = tokenColor('--control-hover')
   return {
     theme: 'flat',
     variables: {
       fontFamily: '"Be Vietnam Pro", ui-sans-serif, sans-serif',
       fontSizeBase: '15px',
+      fontLineHeight: '20px',
       fontWeightNormal: '400',
       fontWeightMedium: '500',
       fontWeightBold: '500',
@@ -56,25 +69,28 @@ function appearance(): Appearance {
       colorIcon: soft,
       colorDanger: danger,
       colorBackground: fill,
-      borderRadius: '12px',
+      borderRadius: '999px',
       spacingUnit: '4px',
       gridRowSpacing: '16px',
-      gridColumnSpacing: '12px',
+      gridColumnSpacing: '16px',
       focusBoxShadow: 'none',
       focusOutline: 'none',
     },
     rules: {
-      '.Label': { fontSize: '13px', fontWeight: '500', color: text, marginBottom: '8px' },
-      '.Input': { border: `1px solid ${stroke}`, borderRadius: '999px', boxShadow: 'none', padding: '10px 16px' },
-      '.Input:focus': { border: `1px solid ${text}`, boxShadow: 'none' },
+      '.Label': { fontSize: '13px', fontWeight: '400', color: soft, marginBottom: '8px' },
+      '.Input': { border: `1px solid ${line}`, borderRadius: '999px', boxShadow: 'none', padding: '9px 16px', backgroundColor: fill, transition: 'background-color 0.2s, border-color 0.2s, box-shadow 0.2s' },
+      '.Input:hover': { backgroundColor: hover },
+      '.Input:focus': { border: `1px solid ${text}`, backgroundColor: fill, boxShadow: `0 0 0 4px ${withAlpha(text, 0.08)}` },
       '.Input--invalid': { border: `1px solid ${danger}`, boxShadow: 'none' },
+      '.Input--invalid:focus': { boxShadow: `0 0 0 4px ${withAlpha(danger, 0.15)}` },
+      '.Input::placeholder': { color: soft },
       '.Error': { fontSize: '13px', marginTop: '8px' },
-      // Each method in the same quiet stroke, chosen or not: the radio says which one is chosen
-      '.AccordionItem': { border: `1px solid ${stroke}`, boxShadow: 'none', backgroundColor: fill, padding: '14px 16px' },
+      // No box round the method: the fields sit straight in the Payment panel
+      '.AccordionItem': { border: 'none', boxShadow: 'none', backgroundColor: 'transparent', padding: '0' },
+      '.AccordionItem--selected': { border: 'none', boxShadow: 'none', backgroundColor: 'transparent' },
       '.AccordionItem:hover': { color: text },
-      '.AccordionItem--selected': { border: `1px solid ${stroke}`, backgroundColor: fill, color: text },
       '.RadioIcon': { width: '18px' },
-      '.RadioIconOuter': { stroke },
+      '.RadioIconOuter': { stroke: line },
       '.RadioIconInner': { fill: text },
     },
   }

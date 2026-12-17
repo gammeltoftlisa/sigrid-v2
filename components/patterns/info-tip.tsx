@@ -23,11 +23,12 @@ export function InfoTip({ children, label = 'What this means', className }: { ch
           setOpen((o) => !o)
         }}
         className={cn(
-          'info-tip inline-flex size-5 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:text-foreground',
+          // Quieter than the label it explains (still 3:1 on every surface), full strength under the pointer or focus
+          'info-tip inline-flex size-5 shrink-0 items-center justify-center rounded-full text-muted-foreground/70 transition-colors outline-none hover:text-foreground focus-visible:text-foreground',
           className,
         )}
       >
-        <IconInfoCircle className="size-4" aria-hidden />
+        <IconInfoCircle className="size-4" stroke={1.5} aria-hidden />
       </TooltipTrigger>
       <TooltipContent side="top" className="max-w-64 text-pretty">
         {children}

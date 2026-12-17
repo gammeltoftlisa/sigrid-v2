@@ -435,7 +435,8 @@
 /* Saved logins and addresses: keep our look, not the browser's blue or yellow box */
 :root input:-webkit-autofill { -webkit-text-fill-color: var(--foreground); transition: background-color 99999s ease-out !important; }
 :root [data-slot="field"] { gap: 0.5rem; }
-:root [data-slot="field-label"] { font-size: 0.8125rem; line-height: 1.125rem; font-weight: 500; }
+/* Field labels are quiet: 13px regular, so the field and what is typed in it lead */
+:root :is([data-slot="field-label"], [data-slot="label"]) { font-size: 0.8125rem; line-height: 1.125rem; font-weight: 400; }
 :root [data-slot="field-group"] { gap: 1.25rem; }
 
 /* Slider: a fine ink track, small glass handles */
@@ -1134,7 +1135,7 @@ body:has(.auth-shell) .atmosphere { display: none; }
 .auth-card .cl-socialButtonsBlockButtonText { font-size: var(--text-base); font-weight: 500; color: var(--ink); }
 :root:root:root:root:root .auth-card .cl-dividerLine { visibility: visible; height: 1px; border: 0; background: var(--tile-hover) !important; }
 .auth-card .cl-dividerText { font-size: var(--text-xs); color: var(--ink-soft); padding-inline: 0.25rem; }
-.auth-card .cl-formFieldLabel { font-size: var(--text-sm); font-weight: 500; color: var(--ink-soft); }
+.auth-card .cl-formFieldLabel { font-size: var(--text-sm); font-weight: 400; color: var(--ink-soft); }
 .auth-card .cl-formFieldLabelRow { margin-bottom: 0.25rem; }
 
 /* Fields and Google: white, one fine line round them, the squares' small curve. Typing turns the line

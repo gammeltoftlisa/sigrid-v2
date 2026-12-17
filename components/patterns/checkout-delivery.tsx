@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { Autocomplete } from '@base-ui/react/autocomplete'
 
+import { CountryFlag } from '@/components/patterns/country-flag'
 import { LabelWithTip } from '@/components/patterns/info-tip'
 import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import type { AddressSuggestion } from '@/lib/checkout'
@@ -171,11 +172,19 @@ export function CheckoutDelivery({
         </FieldLabel>
         <Select items={countries} value={value.country} onValueChange={(v) => v && onChange({ ...value, country: v as string })}>
           <SelectTrigger aria-labelledby="ship-country" className="w-full">
-            <SelectValue placeholder="Choose a country" />
+            <SelectValue placeholder="Choose a country">
+              {(v: string) => (
+                <span className="flex items-center gap-2">
+                  <CountryFlag code={v} />
+                  {countries.find((c) => c.value === v)?.label}
+                </span>
+              )}
+            </SelectValue>
           </SelectTrigger>
           <SelectContent>
             {countries.map((c) => (
               <SelectItem key={c.value} value={c.value}>
+                <CountryFlag code={c.value} />
                 {c.label}
               </SelectItem>
             ))}
@@ -193,7 +202,11 @@ export function AddressLines({ value }: { value: DeliveryAddress }) {
       <span>{value.name}</span>
       <span className="text-muted-foreground">{value.line1}</span>
       <span className="text-muted-foreground">
-        {value.postcode} {value.city}, {countries.find((c) => c.value === value.country)?.label ?? value.country}
+        {value.postcode} {value.city}
+      </span>
+      <span className="flex items-center gap-2 text-muted-foreground">
+        <CountryFlag code={value.country} />
+        {countries.find((c) => c.value === value.country)?.label ?? value.country}
       </span>
     </address>
   )
