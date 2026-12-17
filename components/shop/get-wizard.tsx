@@ -19,7 +19,7 @@ import { FabricCard } from '@/components/patterns/fabric-card'
 import { PageContainer } from '@/components/patterns/page-header'
 import { ease } from '@/components/patterns/reveal'
 import { WizardFly, launchFly, photoOf, useLanding } from './wizard-fly'
-import { waveIn, waveOut } from './wizard-wave'
+import { waveIn } from './wizard-wave'
 import { cachedListings, loadListings, queryFor, warmPhotos } from './wizard-data'
 import { StepDot } from '@/components/patterns/panel'
 import { ProductGrid } from '@/components/patterns/product-grid'
@@ -458,6 +458,39 @@ function useListings(query: string) {
 }
 
 /**
+ * The products of one thing, laid side by side with the next like pages: moving on pushes the whole area along in one
+ * movement, the old thing out to one side while the next comes in from the other, both seen on the way (from the
+ * right going on, from the left going back). Transform only, so the cards' glass buttons keep their blur; the track
+ * clips just past its edge so nothing slides over the panel.
+ */
+export function StepTrack({ step, dir, children }: { step: string; dir: number; children: React.ReactNode }) {
+  return (
+    <div className="wizard-track">
+      <AnimatePresence mode="popLayout" initial={false} custom={dir}>
+        <motion.div
+          key={step}
+          custom={dir}
+          variants={push}
+          initial="enter"
+          animate="center"
+          exit="exit"
+          transition={{ type: 'spring', visualDuration: 0.55, bounce: 0 }}
+          className="flex flex-col gap-(--grid-gutter)"
+        >
+          {children}
+        </motion.div>
+      </AnimatePresence>
+    </div>
+  )
+}
+
+const push = {
+  enter: (dir: number) => ({ x: `${dir >= 0 ? 104 : -104}%` }),
+  center: { x: '0%' },
+  exit: (dir: number) => ({ x: `${dir >= 0 ? -104 : 104}%` }),
+}
+
+/**
  * The wizard (/garment/[id]/get?step=…): one page the whole way through. Moving between things only changes the
  * address (history.pushState), so the panel stays as it is (its line glides, its list keeps its place), and only
  * the products change: they give way, and the next thing's arrive as a wave from the side you went. The products
@@ -488,19 +521,21 @@ export function GetFlow({ garment }: { garment: Garment }) {
     }
   }, [ahead, garment])
 
-  // The products arrive as a wave: from the side you went when the thing changes, from just below when they've
-  // loaded after the placeholders or another kind of fabric is picked
+  // Which way the track moves: on from the thing before, or back (the browser's back and forward too)
   const index = (s: string) => (s === REVIEW ? (list?.items.length ?? 0) : (list?.items.indexOf(s) ?? 0))
+  const [track, setTrack] = useState({ step, dir: 1 })
+  const dir = track.step === step ? track.dir : Math.sign(index(step) - index(track.step)) || 1
+  if (track.step !== step) setTrack({ step, dir })
+
+  // Within one thing, the cards settle from just below when they've loaded after the placeholders, or another kind
+  // of fabric is picked
   const phase = load.state === 'done' ? `done:${kind}` : load.state
-  const seen = useRef<{ step: string; phase: string } | null>(null)
+  const seen = useRef({ step, phase })
   useLayoutEffect(() => {
-    if (!list) return
     const before = seen.current
     seen.current = { step, phase }
-    if (!before) return
-    if (before.step !== step) waveIn(Math.sign(index(step) - index(before.step)) || 1, 'side')
-    else if (before.phase !== phase) waveIn(0, 'below')
-  })
+    if (before.step === step && before.phase !== phase) waveIn(0, 'below')
+  }, [step, phase])
 
   // An old link to the last step: past the last thing is the checkout
   useEffect(() => {
@@ -520,12 +555,12 @@ export function GetFlow({ garment }: { garment: Garment }) {
   // The one you chose first, so it's there when you come back
   const listings = pick ? [...shown.filter((l) => l.id === pick), ...shown.filter((l) => l.id !== pick)] : shown
 
-  // To another thing: these products give way, then only the address changes. Past the last thing is the checkout
-  const go = async (target: string) => {
+  // To another thing: only the address changes, and the track moves. Past the last thing is the checkout
+  const go = (target: string) => {
     if (target === step) return
-    await waveOut(Math.sign(index(target) - index(step)))
     if (target === REVIEW) return router.push(getStepHref(garment.id, REVIEW))
     setKind('all')
+    if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'smooth' })
     window.history.pushState(null, '', getStepHref(garment.id, target))
   }
   const follow = (target: string) => (e: React.MouseEvent) => {
@@ -559,7 +594,13 @@ export function GetFlow({ garment }: { garment: Garment }) {
         onGo: go,
         actions: (
           <>
-            <Button size="lg" variant="outline" nativeButton={false} render={<Link href={getStepHref(garment.id, next)} onClick={follow(next)} />} disabled={!!pick}>
+            <Button
+              size="lg"
+              variant="outline"
+              nativeButton={false}
+              render={<Link href={getStepHref(garment.id, next)} onClick={follow(next)} />}
+              disabled={!!pick}
+            >
               Skip
             </Button>
             <Button size="lg" nativeButton={false} render={<Link href={getStepHref(garment.id, open)} onClick={follow(open)} />} disabled={!pick}>
@@ -576,78 +617,80 @@ export function GetFlow({ garment }: { garment: Garment }) {
         ),
       }}
     >
-      {step === 'fabric' && need.choices.length > 1 && (
-        <ChipGroup
-          label="Kind of fabric"
-          options={[{ value: 'all', label: 'All that suit it' }, ...need.choices.map((c) => ({ value: c.id, label: c.name }))]}
-          value={[kind]}
-          onValueChange={(v) => setKind(v[0] ?? 'all')}
-        />
-      )}
+      <StepTrack step={step} dir={dir}>
+        {step === 'fabric' && need.choices.length > 1 && (
+          <ChipGroup
+            label="Kind of fabric"
+            options={[{ value: 'all', label: 'All that suit it' }, ...need.choices.map((c) => ({ value: c.id, label: c.name }))]}
+            value={[kind]}
+            onValueChange={(v) => setKind(v[0] ?? 'all')}
+          />
+        )}
 
-      {load.state === 'loading' && (
-        <ProductGrid aria-busy="true" aria-label="Looking through the shops">
-          <div className="tiles">
-            {Array.from({ length: 8 }, (_, i) => (
-              <div key={i} className="flex flex-col gap-3">
-                <Skeleton className="aspect-square rounded-(--image-radius)" />
-                <Skeleton className="h-4 w-4/5" />
-              </div>
-            ))}
-          </div>
-        </ProductGrid>
-      )}
-
-      {load.state === 'error' && (
-        <StatusMessage
-          status="error"
-          title="The shops didn’t answer"
-          action={
-            <Button variant="outline" size="sm" onClick={retry}>
-              Try again
-            </Button>
-          }
-        >
-          Nothing was chosen or bought. Check your connection and try again, or skip this for now.
-        </StatusMessage>
-      )}
-
-      {load.state === 'done' &&
-        (listings.length === 0 ? (
-          <Empty className="border">
-            <EmptyHeader>
-              <EmptyMedia variant="icon">
-                <IconZoomQuestion />
-              </EmptyMedia>
-              <EmptyTitle>No shop has this right now</EmptyTitle>
-              <EmptyDescription>Skip it for now. A local haberdashery will have it.</EmptyDescription>
-            </EmptyHeader>
-            {kind !== 'all' && (
-              <EmptyContent>
-                <Button variant="outline" onClick={() => setKind('all')}>
-                  Show all that suit it
-                </Button>
-              </EmptyContent>
-            )}
-          </Empty>
-        ) : (
-          <ProductGrid separate>
+        {load.state === 'loading' && (
+          <ProductGrid aria-busy="true" aria-label="Looking through the shops">
             <div className="tiles">
-              {listings.map((l, i) => (
-                <FabricCard
-                  key={l.id}
-                  eager={i < 8}
-                  listing={l}
-                  meters={meters}
-                  size={sizeLabel(list.size, garment)}
-                  href={wizardProductHref(l, garment.id, step)}
-                  inBag={l.id === pick}
-                  onToggleBag={() => choose(l)}
-                />
+              {Array.from({ length: 8 }, (_, i) => (
+                <div key={i} className="flex flex-col gap-3">
+                  <Skeleton className="aspect-square rounded-(--image-radius)" />
+                  <Skeleton className="h-4 w-4/5" />
+                </div>
               ))}
             </div>
           </ProductGrid>
-        ))}
+        )}
+
+        {load.state === 'error' && (
+          <StatusMessage
+            status="error"
+            title="The shops didn’t answer"
+            action={
+              <Button variant="outline" size="sm" onClick={retry}>
+                Try again
+              </Button>
+            }
+          >
+            Nothing was chosen or bought. Check your connection and try again, or skip this for now.
+          </StatusMessage>
+        )}
+
+        {load.state === 'done' &&
+          (listings.length === 0 ? (
+            <Empty className="border">
+              <EmptyHeader>
+                <EmptyMedia variant="icon">
+                  <IconZoomQuestion />
+                </EmptyMedia>
+                <EmptyTitle>No shop has this right now</EmptyTitle>
+                <EmptyDescription>Skip it for now. A local haberdashery will have it.</EmptyDescription>
+              </EmptyHeader>
+              {kind !== 'all' && (
+                <EmptyContent>
+                  <Button variant="outline" onClick={() => setKind('all')}>
+                    Show all that suit it
+                  </Button>
+                </EmptyContent>
+              )}
+            </Empty>
+          ) : (
+            <ProductGrid separate>
+              <div className="tiles">
+                {listings.map((l, i) => (
+                  <FabricCard
+                    key={l.id}
+                    eager={i < 8}
+                    listing={l}
+                    meters={meters}
+                    size={sizeLabel(list.size, garment)}
+                    href={wizardProductHref(l, garment.id, step)}
+                    inBag={l.id === pick}
+                    onToggleBag={() => choose(l)}
+                  />
+                ))}
+              </div>
+            </ProductGrid>
+          ))}
+      </StepTrack>
     </GetWizardLayout>
   )
 }

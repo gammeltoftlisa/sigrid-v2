@@ -27,10 +27,10 @@ const notify = () => listeners.forEach((l) => l())
 const setLanding = (step: string | null) => {
   landing = step
   if (!step) {
-    // A breath after it lands, so the bounce is seen, then the page may move on
+    // The page moves on as it lands: the bounce plays in the panel while the products move along
     const go = landed
     landed = null
-    if (go) setTimeout(go, 160)
+    go?.()
   }
   notify()
 }
@@ -148,12 +148,12 @@ export function WizardFly() {
         borderRadius: [px(fly.fromRadius), px(fly.fromRadius), px(fly.toRadius) / end],
       }}
       transition={{
-        duration: 0.9,
-        x: { duration: 0.9, times: [0, 0.12, 1], ease: [0.45, 0, 0.3, 1] },
-        y: { duration: 0.9, times: [0, 0.12, 0.5, 1], ease: ['easeOut', [0.35, 0.1, 0.4, 1], [0.6, 0, 0.9, 0.5]] },
-        scale: { duration: 0.9, times: [0, 0.12, 0.48, 1], ease: ['easeOut', [0.15, 0.6, 0.3, 1], [0.5, 0, 0.8, 0.6]] },
-        rotate: { duration: 0.9, times: [0, 0.12, 0.5, 1], ease: 'easeInOut' },
-        borderRadius: { duration: 0.9, times: [0, 0.12, 1] },
+        duration: 0.75,
+        x: { duration: 0.75, times: [0, 0.12, 1], ease: [0.45, 0, 0.3, 1] },
+        y: { duration: 0.75, times: [0, 0.12, 0.5, 1], ease: ['easeOut', [0.35, 0.1, 0.4, 1], [0.6, 0, 0.9, 0.5]] },
+        scale: { duration: 0.75, times: [0, 0.12, 0.48, 1], ease: ['easeOut', [0.15, 0.6, 0.3, 1], [0.5, 0, 0.8, 0.6]] },
+        rotate: { duration: 0.75, times: [0, 0.12, 0.5, 1], ease: 'easeInOut' },
+        borderRadius: { duration: 0.75, times: [0, 0.12, 1] },
       }}
       onAnimationComplete={land}
     />,

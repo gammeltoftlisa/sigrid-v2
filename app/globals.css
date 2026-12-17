@@ -853,6 +853,8 @@ body { background: transparent !important; isolation: isolate; }
 /* Above every row's marker, so the one gliding past never covers a row */
 .wizard-step > :not(.wizard-step-marker) { position: relative; z-index: 1; }
 /* A chosen photo lands in its row with a small bounce (transform only) */
+/* The wizard's products move like pages side by side; clipped just past the edge, so they never slide over the panel */
+.wizard-track { position: relative; overflow: clip; overflow-clip-margin: var(--grid-gutter); }
 .fly-pop { animation: fly-pop 0.42s cubic-bezier(0.22, 1, 0.36, 1); }
 @keyframes fly-pop { 0% { transform: scale(1.25); } 45% { transform: scale(0.9); } 75% { transform: scale(1.04); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .fly-pop { animation: none; } }
