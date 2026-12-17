@@ -41,7 +41,6 @@ function appearance(): Appearance {
   const stroke = tokenColor('--stroke')
   const danger = tokenColor('--destructive')
   const fill = tokenColor('--app-panel')
-  const chosenLine = tokenColor('--chosen-line')
   return {
     theme: 'flat',
     variables: {
@@ -70,10 +69,10 @@ function appearance(): Appearance {
       '.Input:focus': { border: `1px solid ${text}`, boxShadow: 'none' },
       '.Input--invalid': { border: `1px solid ${danger}`, boxShadow: 'none' },
       '.Error': { fontSize: '13px', marginTop: '8px' },
-      // A chosen method is white with one ink line, as everything chosen
+      // Each method in the same quiet stroke, chosen or not: the radio says which one is chosen
       '.AccordionItem': { border: `1px solid ${stroke}`, boxShadow: 'none', backgroundColor: fill, padding: '14px 16px' },
       '.AccordionItem:hover': { color: text },
-      '.AccordionItem--selected': { border: `1px solid ${chosenLine}`, backgroundColor: fill, color: text },
+      '.AccordionItem--selected': { border: `1px solid ${stroke}`, backgroundColor: fill, color: text },
       '.RadioIcon': { width: '18px' },
       '.RadioIconOuter': { stroke },
       '.RadioIconInner': { fill: text },
