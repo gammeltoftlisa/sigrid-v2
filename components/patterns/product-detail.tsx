@@ -1,37 +1,45 @@
 import { ActionBar } from '@/components/patterns/action-bar'
 import { DetailList } from '@/components/patterns/detail-list'
+import { Panel } from '@/components/patterns/panel'
+
+type Fact = { label: string; value: React.ReactNode }
 
 /**
  * One layout for every product page: a pattern (/garment/[id]), a shop product (/fabric/[shop]/[handle]) and the
- * studio's pattern page, which is the pattern page written in place. It follows the usual product-page order:
- * what it is and what it costs first, the choice you make, then the details, and the one main action always in
- * reach.
+ * studio's pattern page, which is the pattern page written in place. Each block answers one question, in the order
+ * a person asks them, so nothing is there without a reason:
  *
- *   ┌ breadcrumbs ─────────────────────────────── aside ┐   the way back, above the photo, as on every deeper page
- *   │ photo (sticky,        │ ┌─────────────────────────┐ │   the first container: who made it, the name (h1,
- *   │  the screen's height) │ │ kicker · maker or shop  │ │   title-compact), the price (title-lg) and what it is,
- *   │                       │ │ Title                   │ │   then its description (`about`: ReadMore) and any
- *   │                       │ │ €12        meta         │ │   choice (`buy`: size, colour)
- *   │                       │ │ About it, two lines…    │ │
- *   │                       │ │ [ size / colour ]       │ │
- *   │                       │ └─────────────────────────┘ │
- *   │                       │   Level          Beginner   │   `facts`: on the page, lined up with the text above
- *   │                       │ children: What you need…    │   further containers
- *   │                       │ ┌ [   Start sewing · €8   ] ┐│   `action`: the one main button, in a glass bar that
- *   │                       │ └─────────────────────────┘ │   stays at the foot of the screen, level with the photo
- *   └ more: related products ────────────────────────────┘
+ *   ┌ breadcrumbs ─────────────────────────────── aside ┐   the way back, above the photo
+ *   │ photo (sticky, │ ┌ the buy box ──────────────────┐ │
+ *   │  the screen's  │ │ by Mia Johansson              │ │   who made it: trust first
+ *   │  height)       │ │ Cap-Sleeve Button Top         │ │   what it is (h1)
+ *   │                │ │ Level    Time      Sizes      │ │   `summary`: can I do this? three facts, no more
+ *   │                │ │ €12                           │ │   the price, and under it what you get for it
+ *   │                │ │ Every size and a 24-step guide│ │
+ *   │                │ │ [ size / colour ]             │ │   `buy`: any choice, right before acting on it
+ *   │                │ │ [ Start sewing ] [ Bag ]      │ │   `action`: next to the price, where the eye already is
+ *   │                │ └───────────────────────────────┘ │
+ *   │                │ `status`: your project, if started│   once yours, how far you are comes next
+ *   │                │ ┌ About this pattern ───────────┐ │   `about` (+ `details`): for whoever wants to know more
+ *   │                │ └───────────────────────────────┘ │
+ *   │                │ children: What you need…          │   the last question before buying
+ *   └ more: related products ───────────────────────────┘
  *
- * The column scrolls; only the photo stays. On phones the action floats above the tab bar (ActionBar) instead.
+ * The column scrolls; only the photo stays. On phones the action rides above the tab bar instead (ActionBar),
+ * because the buy box scrolls away.
  */
 export function ProductDetail({
   breadcrumbs,
   aside,
   photo,
   header,
+  summary,
   buy,
   action,
-  facts,
+  status,
   about,
+  aboutTitle = 'About it',
+  details,
   children,
   more,
 }: {
@@ -39,17 +47,23 @@ export function ProductDetail({
   aside?: React.ReactNode
   photo: React.ReactNode
   header: { kicker?: React.ReactNode; title: React.ReactNode; price: React.ReactNode; meta?: React.ReactNode }
-  /** In the first container, under the description: any choice (size, colour) */
+  /** The facts you decide by, at most three (level, time, sizes; fibre, width), in the buy box */
+  summary?: Fact[]
+  /** In the buy box, right above the action: any choice (size, colour) */
   buy?: React.ReactNode
-  /** The one main button. It stays in reach: at the foot of the screen beside the photo, above the tab bar on phones */
+  /** The main button (and a second one beside it). In the buy box from md; above the tab bar on phones */
   action?: React.ReactNode
-  /** Every detail (material, width, level, sizes…), listed under Details at the bottom of the container */
-  facts?: { label: string; value: string }[]
-  /** The description, right under the title: ReadMore, or the studio's field */
+  /** Straight under the buy box: what's yours of it already (a started project) */
+  status?: React.ReactNode
+  /** The description: ReadMore, or the studio's field. In its own container under the buy box */
   about?: React.ReactNode
+  aboutTitle?: string
+  /** Every other detail, as label and value, in the About container under the description */
+  details?: Fact[]
   children?: React.ReactNode
   more?: React.ReactNode
 }) {
+  const hasDetails = !!details && details.length > 0
   return (
     <div className="product-detail">
       <div className="product-detail-top">
@@ -70,25 +84,47 @@ export function ProductDetail({
                 <div id="product-name">{header.title}</div>
               )}
             </header>
-            {/* The price, and under it what you get for it */}
+            {summary && summary.length > 0 && <ProductFacts items={summary} />}
             <div className="flex flex-col gap-1">
               <p className="title-lg tabular-nums">{header.price}</p>
               {header.meta && <div className="text-sm text-muted-foreground">{header.meta}</div>}
             </div>
-            {about && <div className="product-about">{about}</div>}
             {buy}
+            {action && <div className="product-action">{action}</div>}
           </section>
-          {facts && facts.length > 0 && (
-            <section aria-label="Details" className="container-x">
-              <DetailList items={facts} />
-            </section>
+          {status}
+          {(about || hasDetails) && (
+            <Panel label={aboutTitle}>
+              <div className="flex flex-col gap-4">
+                {about && <div className="product-about">{about}</div>}
+                {hasDetails && <DetailList items={details!} />}
+              </div>
+            </Panel>
           )}
           {children}
-          {action && <div className="product-action glass rounded-pane p-3">{action}</div>}
         </div>
       </div>
       {action && <ActionBar>{action}</ActionBar>}
       {more && <div className="product-detail-more">{more}</div>}
     </div>
+  )
+}
+
+/**
+ * The few facts you decide by, side by side: a small label over each value, read in one glance.
+ *
+ *   Level          Time          Sizes
+ *   Intermediate   5–6 hours     XS–XL
+ */
+export function ProductFacts({ items }: { items: Fact[] }) {
+  return (
+    <dl className="product-facts grid grid-cols-3 gap-3 py-3 divider-top">
+      {items.slice(0, 3).map((f) => (
+        <div key={f.label} className="flex min-w-0 flex-col gap-1">
+          <dt className="text-xs text-muted-foreground">{f.label}</dt>
+          <dd className="text-sm font-medium tabular-nums">{f.value}</dd>
+        </div>
+      ))}
+    </dl>
   )
 }

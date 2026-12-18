@@ -150,6 +150,7 @@ export function StudioPatternPage({
         ),
       }}
       action={cta}
+      aboutTitle="About this pattern"
       about={
         <InlineTextarea
           required

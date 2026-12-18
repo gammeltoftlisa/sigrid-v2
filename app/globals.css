@@ -784,9 +784,9 @@ body { background: transparent !important; isolation: isolate; }
 /* The way back sits above everything, photo included, as on every deeper page; the quick action (the bag) at its end */
 .product-detail-top { display: flex; min-height: 2.5rem; align-items: center; justify-content: space-between; gap: 0.75rem; padding: var(--page-top) 1rem 0.75rem; }
 .product-detail-layout { display: flex; flex-direction: column; gap: 1.5rem; padding-inline: 1rem; }
-/* Info column rhythm: 24px between its blocks (the first container → details → more containers → the action) */
-.product-detail-info { display: flex; flex-direction: column; gap: 1.5rem; }
-/* Phones have the ActionBar above the tab bar instead */
+/* Info column: one container after another, the gutter between them like everywhere else */
+.product-detail-info { display: flex; flex-direction: column; gap: var(--grid-gutter); }
+/* The action sits in the buy box from md; phones have it in the ActionBar above the tab bar, since the box scrolls away */
 .product-action { display: none; }
 @media (min-width: 768px) { .product-action { display: block; } }
 /* The buy box: the one place to look, a white container like every other */
@@ -802,11 +802,8 @@ body { background: transparent !important; isolation: isolate; }
      Neither column has anything under it, so the photo and the details end on the same line and the next section
      follows both at once */
   .product-detail-photo { grid-column: span 5; position: sticky; top: var(--rail-inset); height: calc(100svh - 2 * var(--rail-inset) - 3.25rem); }
-  /* The details scroll; they're at least as tall as the photo, so the action bar's resting place is level with
-     the photo's foot */
-  .product-detail-info { grid-column: span 7; min-height: calc(100svh - 2 * var(--rail-inset) - 3.25rem); }
-  /* The one main action, always in reach: it rides the foot of the screen until the column ends */
-  .product-action { position: sticky; bottom: var(--rail-inset); z-index: 20; margin-top: auto; }
+  /* The details scroll beside the photo */
+  .product-detail-info { grid-column: span 7; }
   @supports (animation-timeline: scroll()) {
     .product-detail-photo { animation: product-photo-fill linear both; animation-timeline: scroll(nearest block); animation-range: 0 3.25rem; }
   }
@@ -1841,7 +1838,7 @@ body:has(.auth-shell) .atmosphere { display: none; }
 /* Everything that sits on the page has the lift behind it: the product page's photo too, like every card and container */
 :root:root:root:root:root:root .product-detail-photo > .product-image { box-shadow: var(--surface-lift) !important; }
 /* The details container holds every detail: the description under the title, the Details list under a line at the end */
-.product-buy .product-about > section { max-width: none; }
+.product-about > section { max-width: none; }
 /* ReadMore: two lines, with "Read more" as the last words of the second. A float as tall as the text less one line
    pushes the button (floated, cleared) down to the end of line 2; the text wraps round it and ends in an ellipsis */
 .read-more-clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }

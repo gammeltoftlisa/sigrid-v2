@@ -186,42 +186,46 @@ export default function GarmentDetailPage({ params }: { params: Promise<{ id: st
     </div>
   ) : (
     <div className="flex flex-col gap-2">
-      <Button size="lg" className="w-full" disabled={comingSoon || (paymentsEnabled && !project && purchases.loading)} onClick={onCta}>
-        {comingSoon ? 'Guide coming soon' : ctaLabel}
-        {inProgress && <IconArrowRight data-icon="inline-end" />}
-      </Button>
-      {/* To buy later, with other patterns and what the shop has: the same bag everywhere */}
-      {needsPaying && !project && (
-        <Button
-          size="lg"
-          variant="outline"
-          className="w-full"
-          aria-pressed={inBag}
-          disabled={comingSoon || purchases.loading}
-          onClick={() => {
-            if (inBag) return removePatternFromBag(id)
-            addPatternToBag(id)
-            flyToBag(document.querySelector('.product-detail-layout img'))
-            toast('Added to your bag.', { action: { label: 'View your bag', onClick: () => openBag(true) } })
-          }}
-        >
-          {inBag ? <IconCheck data-icon="inline-start" /> : <IconShoppingBag data-icon="inline-start" />}
-          {inBag ? 'In your bag' : 'Add to bag'}
+      {/* Start sewing and the bag side by side where there's room: the same decision, two ways */}
+      <div className="flex flex-col gap-2 md:flex-row md:[&>*]:flex-1">
+        <Button size="lg" className="w-full" disabled={comingSoon || (paymentsEnabled && !project && purchases.loading)} onClick={onCta}>
+          {comingSoon ? 'Guide coming soon' : ctaLabel}
+          {inProgress && <IconArrowRight data-icon="inline-end" />}
         </Button>
-      )}
+        {/* To buy later, with other patterns and what the shop has: the same bag everywhere */}
+        {needsPaying && !project && (
+          <Button
+            size="lg"
+            variant="outline"
+            className="w-full"
+            aria-pressed={inBag}
+            disabled={comingSoon || purchases.loading}
+            onClick={() => {
+              if (inBag) return removePatternFromBag(id)
+              addPatternToBag(id)
+              flyToBag(document.querySelector('.product-detail-layout img'))
+              toast('Added to your bag.', { action: { label: 'View your bag', onClick: () => openBag(true) } })
+            }}
+          >
+            {inBag ? <IconCheck data-icon="inline-start" /> : <IconShoppingBag data-icon="inline-start" />}
+            {inBag ? 'In your bag' : 'Add to bag'}
+          </Button>
+        )}
+      </div>
       {comingSoon && <p className="text-center text-xs text-muted-foreground">The steps for this pattern are still being written. It can’t be bought or started until they’re ready.</p>}
     </div>
   )
 
   // The way back up, like a shop product's: Explore, its type, then the pattern
   const breadcrumbs = <PageBreadcrumbs items={[{ label: 'Patterns', href: '/explore' }, { label: kindOf(garment).name, href: exploreHref(kindOf(garment)) }, ...(subOf(garment) ? [{ label: subOf(garment)!.name, href: exploreHref(kindOf(garment), subOf(garment)!) }] : []), { label: garment.name }]} />
-  const facts = [
+  // Can I do this? The three facts you decide by; what you get goes under the price
+  const summary = [
     { label: 'Level', value: garment.difficulty },
     { label: 'Time', value: garment.estimatedTime },
     { label: 'Sizes', value: sizeRange },
-    ...(totalSteps > 0 ? [{ label: 'Steps', value: `${totalSteps}` }] : []),
-    ...(guide && guide.pieces > 0 ? [{ label: 'Pattern pieces', value: `${guide.pieces}` }] : []),
   ]
+  const pieces = guide?.pieces ?? 0
+  const included = `Printable pattern in every size${pieces > 0 ? ` (${pieces} ${pieces === 1 ? 'piece' : 'pieces'})` : ''}${totalSteps > 0 ? ` and a ${totalSteps}-step guide` : ' and a step-by-step guide'}`
 
   return (
     <main>
@@ -244,10 +248,31 @@ export default function GarmentDetailPage({ params }: { params: Promise<{ id: st
           kicker: creator ? <MakerByline creator={creator} /> : garment.credit && <PatternCredit credit={garment.credit} />,
           title: garment.name,
           price: `€${garment.price}`,
-          meta: 'Printable pattern and step-by-step guide, every size included',
+          meta: included,
         }}
-        facts={facts}
+        summary={summary}
         action={cta}
+        status={
+          // A started project: where you are, and the pattern to print
+          project && (
+            <Panel glass label={finished ? 'Finished' : 'Your project'} meta={`${done} / ${totalSteps}`} progress={totalSteps ? (done / totalSteps) * 100 : undefined}>
+              {stepsRow}
+              {guide && guide.pieces > 0 && (
+                <PanelRow
+                  leading={<StepDot state="upcoming"><IconPrinter className="size-3.5" /></StepDot>}
+                  title="Print the pattern"
+                  detail={`Ready in ${sizeLabel(project.size, garment)}`}
+                  trailing={
+                    <Button size="sm" variant="outline" nativeButton={false} render={<a href={printHref} target="_blank" rel="noopener" />}>
+                      Print
+                    </Button>
+                  }
+                />
+              )}
+            </Panel>
+          )
+        }
+        aboutTitle="About this pattern"
         about={
           garment.description && (
             <ReadMore preview={garment.description} label="About this pattern">
@@ -267,25 +292,6 @@ export default function GarmentDetailPage({ params }: { params: Promise<{ id: st
           )
         }
       >
-        {/* A started project: where you are, and the pattern to print */}
-        {project && (
-          <Panel glass label={finished ? 'Finished' : 'Your project'} meta={`${done} / ${totalSteps}`} progress={totalSteps ? (done / totalSteps) * 100 : undefined}>
-            {stepsRow}
-            {guide && guide.pieces > 0 && (
-              <PanelRow
-                leading={<StepDot state="upcoming"><IconPrinter className="size-3.5" /></StepDot>}
-                title="Print the pattern"
-                detail={`Ready in ${sizeLabel(project.size, garment)}`}
-                trailing={
-                  <Button size="sm" variant="outline" nativeButton={false} render={<a href={printHref} target="_blank" rel="noopener" />}>
-                    Print
-                  </Button>
-                }
-              />
-            )}
-          </Panel>
-        )}
-
         {/* What it takes, as plain lists: nothing here is included, so it never says so */}
         {/* Opens in your size: keyed, since your size is only known after mount */}
         <PatternNeeds key={project?.size ?? profileSize ?? 'none'} garment={garment} initialSize={project?.size ?? profileSize} />

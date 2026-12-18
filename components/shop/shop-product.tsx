@@ -172,8 +172,11 @@ export function ShopProduct({
       )}
     </Field>
   )
-  // Every detail is under Details; the shop and where it ships from are in the shop's own panel
-  const details = facts.filter((f) => !['Shop', 'Ships from'].includes(f.label))
+  // The shop and where it ships from are in the shop's own panel. Up to three short facts you decide by sit in the
+  // buy box (fibre, width…); the rest are listed under About
+  const own = facts.filter((f) => !['Shop', 'Ships from'].includes(f.label))
+  const summary = own.filter((f) => f.label !== 'Category' && f.value.length <= 18).slice(0, 3)
+  const details = own.filter((f) => !summary.includes(f))
   // The shop's own words, as one run of text for the two-line preview
   const preview = about.map((b) => (b.kind === 'p' ? b.text : b.items.join('. '))).join(' ')
 
@@ -215,7 +218,8 @@ export function ShopProduct({
           </GarmentGallery>
         }
         header={{ kicker: <p className="eyebrow text-muted-foreground">{item.sourceName}</p>, title: item.title, price }}
-        facts={details}
+        summary={summary}
+        details={details}
         about={
           about.length > 0 && (
             <ReadMore preview={preview}>
