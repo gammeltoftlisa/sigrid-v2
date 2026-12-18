@@ -329,11 +329,11 @@ export function PatternFabric({ params }: { params: Params }) {
         chosenCount={filterCount}
         sheetFooter={
           <>
-            <Button variant="outline" className="flex-1" disabled={filterCount === 0} onClick={() => setFilters(noFilters)}>
-              Clear
-            </Button>
             <Button className="flex-1" onClick={() => setFiltersOpen(false)}>
               Show {listings.length}
+            </Button>
+            <Button variant="outline" className="flex-1" disabled={filterCount === 0} onClick={() => setFilters(noFilters)}>
+              Clear
             </Button>
           </>
         }

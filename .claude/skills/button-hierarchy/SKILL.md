@@ -33,8 +33,11 @@ button per view) and Nielsen Norman Group's guidance on primary and secondary ac
 5. **Destructive is never primary on a page.** It's red words on white with a red line. The final confirm
    inside a "Delete …?" dialog is the same `destructive` button (`AlertDialogAction variant="destructive"`), next to
    a safe Cancel: nothing in Sigrid is red-filled.
-6. **Order:** in a row, the primary goes last (rightmost), secondary before it, tertiary first. Stacked on phones,
-   the primary goes on top and spans the width. Cancel never sits where the primary usually is.
+6. **Order and place:** buttons sit on the **left**, in pop-ups, sheets, containers and on pages alike, with the
+   primary **first** (leftmost), then secondary, then tertiary, written in that order in the code so keyboard order
+   matches. Stacked on phones, the primary goes on top and spans the width. A delete dialog's red confirm comes
+   first and Cancel ("Keep it") after it. The global CSS keeps dialog, alert and sheet footers left-aligned; never
+   push a button right with `ml-auto` or `justify-end`.
 7. **Size follows weight:** the primary is `size="lg"` in pages, dialogs and bars; secondary and tertiary match its
    height when they sit beside it, and are smaller (`sm`, 32) when they sit inside rows and cards. The sizes are
    `lg` 44, `default` 40, `sm` 32, `icon` 40, `icon-sm` 32: nothing else.

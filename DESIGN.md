@@ -215,7 +215,7 @@ From md, two halves. The photos (`GarmentGallery`, no frame round them, the prod
 
 ### Button hierarchy
 
-**One primary per view** (the filled black button): the one thing the person most likely came to do. Secondary is `outline`, tertiary `ghost`, destructive a quiet red outline (red-filled only as the final confirm in a delete dialog). A dialog or sheet is its own view. Browsing, reading and settings pages have no primary. The full rules, with examples, are in `.claude/skills/button-hierarchy`.
+**One primary per view** (the filled black button): the one thing the person most likely came to do. Secondary is `outline`, tertiary `ghost`, destructive a quiet red outline (red-filled only as the final confirm in a delete dialog). A dialog or sheet is its own view. **Buttons always sit on the left, the primary first**, then secondary, then tertiary: in pop-ups, sheets, containers and on pages, never pushed right. Browsing, reading and settings pages have no primary. The full rules, with examples, are in `.claude/skills/button-hierarchy`.
 
 ### Search
 
@@ -223,7 +223,7 @@ Both browsing searches are `SearchSuggest`, a combobox like a store's: from the 
 
 ### Pop-ups
 
-Dialogs, confirmations, sheets and phone drawers all read the same way: 16px padding, the title and description left-aligned at the top, actions at the bottom. Choices that fit on one row stay on one row (up to five sizes).
+Dialogs, confirmations, sheets and phone drawers all read the same way: 16px padding, the title and description left-aligned at the top, actions at the bottom, **on the left, the primary first** (stacked on phones, the primary on top). Choices that fit on one row stay on one row (up to five sizes).
 
 ### Motion in the navigation
 

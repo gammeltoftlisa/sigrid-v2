@@ -105,10 +105,10 @@ export default function SettingsPage() {
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
-                  <AlertDialogCancel>Keep it</AlertDialogCancel>
                   <AlertDialogAction variant="destructive" onClick={deleteData}>
                     Delete your sewing
                   </AlertDialogAction>
+                  <AlertDialogCancel>Keep it</AlertDialogCancel>
                 </AlertDialogFooter>
               </AlertDialogContent>
             </AlertDialog>

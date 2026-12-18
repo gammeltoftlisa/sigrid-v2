@@ -17,7 +17,7 @@ import type { Garment, StandardSize } from '@/lib/types'
  *
  *   1  Get everything in one go?                     one question, nothing else to read
  *      Buy the materials and tools for the …         why it asks, and that you choose next
- *                  Just the pattern   [ Show what I need ]
+ *      [ Show what I need ]  Just the pattern
  *
  *   2  What you need                                 everything it takes, as ItemTiles in two groups
  *      Materials                                     only what Sigrid sells, as tiles; the ink line = get it here.
@@ -26,7 +26,7 @@ import type { Garment, StandardSize } from '@/lib/types'
  *      [needle] [chalk] [pins · You have it]         the name for what's in Your tools
  *      Not sold at Sigrid                            a group like the others, so it's plainly only these: its name
  *      (Wadding) (Zip foot)                          says it all, and tags can't be chosen; none when Sigrid sells it all
- *                         Just the pattern   [ Get 7 at Sigrid ]
+ *      [ Get 7 at Sigrid ]  Just the pattern
  *
  * Saying you already have something happens in the wizard too ("I have this"), one thing at a time.
  */
@@ -129,20 +129,20 @@ export function BuyNeedsDialog({
         <DialogFooter>
           {step === 'ask' ? (
             <>
-              <Button size="lg" variant="outline" onClick={() => onContinue(initialSize, [])}>
-                {skipLabel}
-              </Button>
               <Button size="lg" onClick={show}>
                 Show what I need
+              </Button>
+              <Button size="lg" variant="outline" onClick={() => onContinue(initialSize, [])}>
+                {skipLabel}
               </Button>
             </>
           ) : (
             <>
-              <Button size="lg" variant="outline" onClick={() => onContinue(initialSize, [])}>
-                {skipLabel}
-              </Button>
               <Button size="lg" disabled={toGet.length === 0} onClick={() => onContinue(initialSize, toGet)}>
                 {toGet.length === 0 ? 'Get at Sigrid' : `Get ${toGet.length} at Sigrid`}
+              </Button>
+              <Button size="lg" variant="outline" onClick={() => onContinue(initialSize, [])}>
+                {skipLabel}
               </Button>
             </>
           )}

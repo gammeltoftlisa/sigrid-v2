@@ -483,6 +483,13 @@
 }
 :root [data-variant="product"] .product-image { border-radius: var(--image-radius); }
 :root [data-slot="card-footer"] { background: transparent; border-top: 1px solid var(--app-border); }
+/* Buttons in a pop-up, a sheet or a container sit on the left, the primary first (then secondary, then tertiary),
+   in the order they're written. Stacked on phones, the primary on top. Pages write them in that order too */
+:root:root:root:root:root:root :is([data-slot="dialog-footer"], [data-slot="alert-dialog-footer"], [data-slot="drawer-footer"]) { flex-direction: column !important; justify-content: flex-start !important; }
+@media (min-width: 640px) {
+  :root:root:root:root:root:root :is([data-slot="dialog-footer"], [data-slot="alert-dialog-footer"]) { flex-direction: row !important; }
+}
+:root:root:root:root:root:root [data-slot="sheet-footer"] { justify-content: flex-start !important; }
 
 /* Progress: a thin rounded ink line with a soft glow */
 :root [data-slot="progress-track"] { height: 3px; border-radius: 9999px; background: var(--stitch-track, var(--app-border-strong)); }

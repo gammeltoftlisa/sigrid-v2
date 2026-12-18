@@ -429,10 +429,10 @@ function ShopBrowse({ state }: { state: State }) {
         chosenCount={chosenCount}
         sheetFooter={
           <>
-            <Button variant="outline" className="flex-1" disabled={chosenCount === 0} onClick={clearAll}>Clear</Button>
             <Button className="flex-1" onClick={() => setFiltersOpen(false)}>
               Show {response?.total.toLocaleString('en-GB') ?? ''}
             </Button>
+            <Button variant="outline" className="flex-1" disabled={chosenCount === 0} onClick={clearAll}>Clear</Button>
           </>
         }
       >

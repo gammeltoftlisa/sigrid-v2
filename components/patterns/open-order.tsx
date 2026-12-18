@@ -33,7 +33,7 @@ import { getStepHref, isSettled, loadShoppingList, REVIEW } from '@/lib/shopping
  *   Your order in progress
  *   [photo] Toiletry Bag, Medium
  *           2 of 4 chosen. Next: Zip
- *                                   Cancel order   [ Continue ]
+ *           [ Continue ]  Cancel order
  */
 export function OpenOrderPanel() {
   const mounted = useMounted()
@@ -94,10 +94,7 @@ export function OpenOrderBody({
             <span className="text-xs text-muted-foreground">{where}</span>
           </span>
         </div>
-        <div className={cn('flex items-center gap-2 self-end', !stacked && 'sm:self-auto')}>
-          <Button variant="ghost" onClick={() => setAsking(true)}>
-            Cancel order
-          </Button>
+        <div className="flex items-center gap-2">
           <Button
             variant="outline"
             nativeButton={false}
@@ -108,6 +105,9 @@ export function OpenOrderBody({
             render={<Link href={getStepHref(order.garmentId, order.step === REVIEW ? REVIEW : (next ?? order.step))} />}
           >
             Continue
+          </Button>
+          <Button variant="ghost" onClick={() => setAsking(true)}>
+            Cancel order
           </Button>
         </div>
       </div>
@@ -120,10 +120,10 @@ export function OpenOrderBody({
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Keep it</AlertDialogCancel>
             <AlertDialogAction variant="destructive" onClick={cancel}>
               Cancel order
             </AlertDialogAction>
+            <AlertDialogCancel>Keep it</AlertDialogCancel>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

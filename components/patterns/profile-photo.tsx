@@ -253,9 +253,9 @@ export function ProfilePhoto({ children, className }: { children?: React.ReactNo
           )}
 
           {photo ? (
-            <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-between">
-              <Button variant="ghost" onClick={() => input.current?.click()}>Use another photo</Button>
+            <div className="flex flex-col gap-2 sm:flex-row">
               <Button onClick={save}>Save photo</Button>
+              <Button variant="ghost" onClick={() => input.current?.click()}>Use another photo</Button>
             </div>
           ) : avatar && !busy && (
             <Button variant="ghost" className="w-fit" onClick={() => { removeAvatar(); toast('Your photo is removed.'); close() }}>

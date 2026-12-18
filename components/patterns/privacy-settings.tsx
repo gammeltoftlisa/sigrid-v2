@@ -143,10 +143,10 @@ export function DeleteAccountRow() {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Keep your account</AlertDialogCancel>
             <AlertDialogAction variant="destructive" onClick={remove}>
               Delete your account
             </AlertDialogAction>
+            <AlertDialogCancel>Keep your account</AlertDialogCancel>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

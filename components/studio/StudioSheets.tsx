@@ -50,15 +50,15 @@ export function CheckSheet({
       footer={
         pattern.publishedAt ? (
           <>
+            <Button size="lg" nativeButton={false} render={<Link href={`/garment/${PUBLISHED_PREFIX}${pattern.id}`} />}>
+              View product page
+            </Button>
             <Button size="lg" variant="outline" onClick={() => onChange({ publishedAt: null })}>
               Unpublish
             </Button>
-            <Button size="lg" className="ml-auto" nativeButton={false} render={<Link href={`/garment/${PUBLISHED_PREFIX}${pattern.id}`} />}>
-              View product page
-            </Button>
           </>
         ) : (
-          <Button size="lg" className="ml-auto" disabled={left.length > 0} onClick={() => {
+          <Button size="lg" disabled={left.length > 0} onClick={() => {
             onChange({ status: 'ready', publishedAt: Date.now() })
             toast.success('Published. It’s in Patterns now.')
           }}>
@@ -118,7 +118,7 @@ export function SizesSheet({ open, onOpenChange, pattern, onChange }: { open: bo
       title="Sizes"
       description="Every size needs its own measurements. Fill in one size, then let Sigrid estimate the rest for you to check."
       footer={
-        <Button size="lg" className="ml-auto" onClick={() => onOpenChange(false)}>
+        <Button size="lg" onClick={() => onOpenChange(false)}>
           Done
         </Button>
       }

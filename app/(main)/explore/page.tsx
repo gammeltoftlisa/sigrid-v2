@@ -256,8 +256,8 @@ export default function ExplorePage({ searchParams }: { searchParams: Promise<{ 
                 <EmptyDescription>Try a different word, or clear what you’ve chosen.</EmptyDescription>
               </EmptyHeader>
               <EmptyContent className="flex-row justify-center">
-                <Button variant="outline" onClick={clearFilters}>Clear</Button>
                 {otherCount > 0 && <Button onClick={() => setView(otherView)}>See {otherCount} {otherView.toLowerCase()}</Button>}
+                <Button variant="outline" onClick={clearFilters}>Clear</Button>
               </EmptyContent>
             </Empty>
           ) : front ? (
@@ -292,8 +292,8 @@ export default function ExplorePage({ searchParams }: { searchParams: Promise<{ 
         title="Filters"
         footer={
           <>
-            <Button variant="outline" className="flex-1" disabled={chosen === 0} onClick={() => setLevel('All')}>Clear</Button>
             <Button className="flex-1" onClick={() => setFiltersOpen(false)}>Show {patterns.length} {patterns.length === 1 ? 'pattern' : 'patterns'}</Button>
+            <Button variant="outline" className="flex-1" disabled={chosen === 0} onClick={() => setLevel('All')}>Clear</Button>
           </>
         }
       >

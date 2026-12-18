@@ -31,10 +31,10 @@ export function DeletePattern({ pattern, onDelete }: { pattern: StudioPattern; o
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Keep it</AlertDialogCancel>
           <AlertDialogAction variant="destructive" onClick={onDelete}>
             Delete
           </AlertDialogAction>
+          <AlertDialogCancel>Keep it</AlertDialogCancel>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
