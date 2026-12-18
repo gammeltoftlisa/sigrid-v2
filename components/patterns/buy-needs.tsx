@@ -3,10 +3,11 @@
 import { useRef, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { FabricIcon } from '@/components/icons/sewing-icons'
 import { cn } from 'cn'
-import { IconCheck, IconChevronDown, IconChevronUp, IconPlus, IconSelector } from '@tabler/icons-react'
+import { IconCheck, IconChevronDown, IconChevronUp, IconSelector } from '@tabler/icons-react'
 
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
@@ -22,12 +23,12 @@ import type { Garment, StandardSize } from '@/lib/types'
  * pattern alone. One line per thing; what you can get first, then what Sigrid doesn't sell, then what you have:
  *
  *   Before you start your Toiletry Bag                             ×
- *   Here's everything it needs. Tap + on anything you'd like from the Sigrid shop. Already have it all, or rather
+ *   Here's everything it needs. Tick anything you'd like from the Sigrid shop. Already have it all, or rather
  *   shop elsewhere? Just press Continue.
  *   ( Item ⇅          Amount ⇅   You have ⇅   Get ⇅ )            one round grey header that stays while rows scroll
- *   (o) Fabric          0.3 m                    (+)              the shop cards' round +: a check once chosen
+ *   (o) Fabric          0.3 m                    [ ]              a checkbox: choosing, not buying yet
  *   (o) Wadding         0.5 m                    Elsewhere
- *   (o) Pins                        ✓            (+)              Your tools: a check, and still a + for a new one
+ *   (o) Pins                        ✓            [ ]              Your tools: a check, and still a box for a new one
  *   [ Continue ]                                                   the one action, always the same meaning
  *
  * Saying you already have something happens in the wizard too ("I have this"), one thing at a time.
@@ -74,7 +75,7 @@ export function BuyNeedsDialog({
         <DialogHeader>
           <DialogTitle>Before you start your {garment.name}</DialogTitle>
           <DialogDescription>
-            Here’s everything it needs. Tap + on anything you’d like from the Sigrid shop. Already have it all, or rather shop elsewhere? Just press Continue.
+            Here’s everything it needs. Tick anything you’d like from the Sigrid shop. Already have it all, or rather shop elsewhere? Just press Continue.
           </DialogDescription>
         </DialogHeader>
 
@@ -143,7 +144,7 @@ const TIP: Record<SortKey, string> = {
   name: 'Everything the pattern takes, materials and tools.',
   amount: 'How much to get in your size.',
   have: 'Tools you’ve saved in Your tools, on You.',
-  get: 'Tap + to get it at Sigrid. Elsewhere means Sigrid doesn’t sell it.',
+  get: 'Tick what you’d like from the Sigrid shop. Elsewhere means Sigrid doesn’t sell it.',
 }
 
 /** A column's header: its name and which way it sorts, pressed to sort up, then down */
@@ -178,6 +179,7 @@ function NeedLine({
   Icon: React.ComponentType<{ className?: string }>
 }) {
   const name = amp(i.name)
+  const box = `get-${i.id}`
   return (
     <TableRow>
       <TableCell>
@@ -185,22 +187,21 @@ function NeedLine({
           <span aria-hidden className="icon-bubble size-8">
             <Icon />
           </span>
-          <span className="min-w-0 text-pretty">{name}</span>
+          {/* The name ticks the box too, so the whole thing is easy to hit */}
+          {i.sold ? (
+            <label htmlFor={box} className="min-w-0 cursor-pointer text-pretty">
+              {name}
+            </label>
+          ) : (
+            <span className="min-w-0 text-pretty">{name}</span>
+          )}
         </span>
       </TableCell>
       <TableCell className="text-center text-muted-foreground tabular-nums">{i.amount}</TableCell>
       <TableCell className="text-center">{has && <IconCheck className="inline size-4" aria-label="You have it" />}</TableCell>
       <TableCell className="text-right">
         {i.sold ? (
-          <Button
-            variant="outline"
-            size="icon-sm"
-            aria-pressed={chosen}
-            aria-label={chosen ? `Don’t get ${name.toLowerCase()}` : `Get ${name.toLowerCase()} at Sigrid`}
-            onClick={() => toggle(i.id)}
-          >
-            {chosen ? <IconCheck aria-hidden /> : <IconPlus aria-hidden />}
-          </Button>
+          <Checkbox id={box} checked={chosen} onCheckedChange={() => toggle(i.id)} aria-label={`Get ${name.toLowerCase()} from the Sigrid shop`} />
         ) : (
           <span className="text-xs text-muted-foreground">
             Elsewhere<span className="sr-only">: not sold at Sigrid</span>
