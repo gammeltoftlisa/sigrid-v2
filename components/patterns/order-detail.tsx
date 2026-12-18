@@ -13,17 +13,16 @@ import { orderDate, orderName, type OrderView } from '@/lib/orders'
 
 /**
  * One order, laid out like the checkout it came from, but led by what comes next. On the right (first on phones):
- * the patterns, ready to start, then how the parcels come. On the left: the summary, as a receipt.
+ * the patterns, ready to start, then the delivery address. On the left: the summary, as a receipt.
  *
  *   Your pattern                         | Summary
- *   Yours to keep, in every size.        | Order #1001, paid on 18 December 2026. Your receipt is in your email.
- *   [img] Toiletry Bag  [Start sewing]   | Digital · in the app now
+ *   Yours to keep, in every size.        | Order #1002, paid on 18 December 2026.
+ *   [img] Toiletry Bag  [Start sewing]   | Digital
  *                                        | [img] Toiletry Bag         €8.00
- *   Delivery                             | Delivered · a parcel from each shop, on its way
- *   Lamazi Fabrics   Standard, 4–6 days  | Lamazi Fabrics
- *   ──────────────                       | [img] Washed linen         €14.50
- *   Anna Berg, Sömmargatan 4 …           | ─────────
- *   Each shop emails you its tracking.   | Total paid                €39.50
+ *   Delivery address                     | Ordered
+ *   Anna Berg, Sömmargatan 4 …           | Lamazi Fabrics
+ *                                        | [img] Washed linen         €14.50
+ *                                        | Total paid                €39.50
  */
 export function OrderDetail({ order }: { order: OrderView }) {
   const paid = order.status === 'paid'
@@ -74,26 +73,8 @@ export function OrderDetail({ order }: { order: OrderView }) {
           </Panel>
         )}
         {parcels.length > 0 && order.address && (
-          <Panel label="Delivery">
-            <div className="flex flex-col gap-4">
-              {/* How each shop sends its parcel, as chosen at checkout */}
-              <dl className="flex flex-col gap-2 text-sm">
-                {parcels.map((s) => (
-                  <div key={s.sourceId} className="flex justify-between gap-3">
-                    <dt>{s.shop}</dt>
-                    <dd className="text-right text-muted-foreground">
-                      {s.method.label}, {s.method.days}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-              <div className="divider-top flex flex-col gap-4 pt-4">
-                <AddressLines value={order.address} />
-                <p className="text-xs text-muted-foreground">
-                  {parcels.length === 1 ? 'The shop emails you its tracking once the parcel is on its way.' : 'Each shop emails you its tracking once its parcel is on its way.'}
-                </p>
-              </div>
-            </div>
+          <Panel label="Delivery address">
+            <AddressLines value={order.address} />
           </Panel>
         )}
       </div>
@@ -102,7 +83,7 @@ export function OrderDetail({ order }: { order: OrderView }) {
           order={order.order}
           country={order.address?.country}
           paid={paid}
-          description={paid ? `${orderName(order)}, paid on ${orderDate(order)}. Your receipt is in your email.` : `Ordered on ${orderDate(order)}.`}
+          description={paid ? `${orderName(order)}, paid on ${orderDate(order)}.` : `Ordered on ${orderDate(order)}.`}
         />
       </div>
     </div>

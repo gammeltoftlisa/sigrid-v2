@@ -60,7 +60,7 @@ export function CheckoutSummary({
   paid = false,
 }: {
   order: PricedOrder
-  /** Already paid (an order's own page): the notes say what is, not what will be */
+  /** Already paid (an order's own page): no notes under the groups, and the shops' things are "Ordered" */
   paid?: boolean
   label?: string
   description?: string
@@ -78,14 +78,7 @@ export function CheckoutSummary({
       <div className="flex flex-col gap-4">
         {patterns.length > 0 && (
           <section aria-label="Digital" className="flex flex-col gap-3">
-            <Kind
-              name="Digital"
-              note={
-                paid
-                  ? `${patterns.length === 1 ? 'The pattern and its guide are' : 'The patterns and their guides are'} in the app now.`
-                  : `${patterns.length === 1 ? 'The pattern and its guide are' : 'The patterns and their guides are'} in the app as soon as you’ve paid.`
-              }
-            />
+            <Kind name="Digital" note={paid ? undefined : `${patterns.length === 1 ? 'The pattern and its guide are' : 'The patterns and their guides are'} in the app as soon as you’ve paid.`} />
             <ul className="flex flex-col gap-3">
               {patterns.map((p) => {
                 const garment = getGarmentById(p.garmentId)
@@ -104,7 +97,8 @@ export function CheckoutSummary({
         )}
         {order.shops.length > 0 && (
           <div className={cn(patterns.length > 0 && 'divider-top pt-4')}>
-            <Kind name="Delivered" note={paid ? 'A parcel from each shop, on its way to you.' : 'Sent to your address, a parcel from each shop.'} />
+            {/* Once paid, the shops' things are ordered: they aren't delivered yet */}
+            <Kind name={paid ? 'Ordered' : 'Delivered'} note={paid ? undefined : 'Sent to your address, a parcel from each shop.'} />
           </div>
         )}
         {order.shops.map((s, i) => (
@@ -198,11 +192,11 @@ export function CheckoutShipping({ order, onChoose }: { order: PricedOrder; onCh
 }
 
 /** What kind of thing a group is, and how it reaches you: digital or delivered */
-function Kind({ name, note }: { name: string; note: string }) {
+function Kind({ name, note }: { name: string; note?: string }) {
   return (
     <div className="flex flex-col gap-1">
       <h3 className="text-sm font-medium">{name}</h3>
-      <p className="text-xs text-muted-foreground">{note}</p>
+      {note && <p className="text-xs text-muted-foreground">{note}</p>}
     </div>
   )
 }
