@@ -227,7 +227,7 @@ Both browsing searches are `SearchSuggest`, a combobox like a store's: from the 
 
 Dialogs, confirmations, sheets and phone drawers all read the same way: 16px padding, the title and description left-aligned at the top, actions at the bottom, **on the left, the primary first** (stacked on phones, the primary on top). Choices that fit on one row stay on one row (up to five sizes).
 
-**Scrolling in a pop-up fades its edges.** Where there's more above or below, that edge of the scroll area fades out softly, so it's clear there's more; an end with nothing more, or a list that fits, is never faded. It's automatic on every `overflow-y-auto` inside a dialog, sheet or drawer ("Scrolling in a pop-up" in `globals.css`); never add a fade of your own.
+**Scrolling in a pop-up fades its edges.** Where there's more above or below, that edge of the scroll area fades out softly, so it's clear there's more; an end with nothing more, or a list that fits, is never faded. It's automatic on every `overflow-y-auto` inside a dialog, sheet or drawer ("Scrolling in a pop-up" in `globals.css`); never add a fade of your own. What scrolls runs right down to the line over the foot, with no space above that line, so the fade ends at it (automatic when the foot has `divider-top`).
 
 ### Motion in the navigation
 

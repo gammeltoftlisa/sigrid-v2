@@ -1966,3 +1966,9 @@ body:has(.auth-shell) .atmosphere { display: none; }
     animation-range: 0 2.5rem, calc(100% - 2.5rem) 100%;
   }
 }
+
+/* In a pop-up, what scrolls runs right down to the line over the foot: no space above the line, so the fade
+   (above) ends exactly at it and the content uses all the room. The pop-up's own gap is taken back. */
+:is([data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="sheet-content"], [data-slot="drawer-content"]) :is(.overflow-y-auto, .overflow-auto):has(+ .divider-top) {
+  margin-bottom: -1rem;
+}
