@@ -137,7 +137,7 @@ function sortNeeds(rows: NeedItem[], { key, dir }: Sort, has: (i: NeedItem) => b
 
 /** What each column means, on hover or focus of its title */
 const TIP: Record<SortKey, string> = {
-  name: 'Everything the pattern takes: materials first, then tools.',
+  name: 'Everything the pattern takes, materials and tools.',
   amount: 'How much to get in your size.',
   have: 'Tools you’ve saved in Your tools, on You.',
   get: 'Tap + to get it at Sigrid. Elsewhere means Sigrid doesn’t sell it.',
