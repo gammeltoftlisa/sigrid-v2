@@ -41,7 +41,8 @@ export function freeHint(toFree: number | null, onStandard: boolean): string | n
  * the right. Everything is paid here, in one payment.
  *
  *   Summary
- *   [img] Toiletry Bag pattern       €8.00
+ *   [img] Toiletry Bag               €8.00
+ *         Pattern and guide
  *   Lamazi Fabrics
  *   [img] Washed linen, 0.5 m       €14.50
  *   ─────────────────────────────────────
@@ -56,8 +57,11 @@ export function CheckoutSummary({
   label = 'Summary',
   description,
   action,
+  paid = false,
 }: {
   order: PricedOrder
+  /** Already paid (an order's own page): the notes say what is, not what will be */
+  paid?: boolean
   label?: string
   description?: string
   /** Where it's delivered, for the VAT rate */
@@ -76,7 +80,11 @@ export function CheckoutSummary({
           <section aria-label="Digital" className="flex flex-col gap-3">
             <Kind
               name="Digital"
-              note={`${patterns.length === 1 ? 'The pattern and its guide are' : 'The patterns and their guides are'} in the app as soon as it’s paid.`}
+              note={
+                paid
+                  ? `${patterns.length === 1 ? 'The pattern and its guide are' : 'The patterns and their guides are'} in the app now.`
+                  : `${patterns.length === 1 ? 'The pattern and its guide are' : 'The patterns and their guides are'} in the app as soon as you’ve paid.`
+              }
             />
             <ul className="flex flex-col gap-3">
               {patterns.map((p) => {
@@ -85,7 +93,7 @@ export function CheckoutSummary({
                   <OrderLine
                     key={p.garmentId}
                     picture={<GarmentImage name={p.name} photoSrc={garment?.photo} sizes="48px" className={thumb} />}
-                    name={`${p.name} pattern`}
+                    name={p.name}
                     detail="Pattern and guide"
                     price={p.price > 0 ? eur(p.price) : 'Free'}
                   />
@@ -96,7 +104,7 @@ export function CheckoutSummary({
         )}
         {order.shops.length > 0 && (
           <div className={cn(patterns.length > 0 && 'divider-top pt-4')}>
-            <Kind name="Delivered" note="Sent to your address, a parcel from each shop." />
+            <Kind name="Delivered" note={paid ? 'A parcel from each shop, on its way to you.' : 'Sent to your address, a parcel from each shop.'} />
           </div>
         )}
         {order.shops.map((s, i) => (
@@ -138,7 +146,7 @@ export function CheckoutSummary({
             </div>
           )}
           <div className="flex items-baseline justify-between gap-3">
-            <dt>Total</dt>
+            <dt>{paid ? 'Total paid' : 'Total'}</dt>
             <dd className="title-md tabular-nums">{eur(order.total)}</dd>
           </div>
         </dl>
