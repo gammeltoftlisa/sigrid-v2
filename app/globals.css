@@ -1718,6 +1718,9 @@ body:has(.auth-shell) .atmosphere { display: none; }
 .detail-list > div + div::before { content: ""; position: absolute; inset-inline: 0; top: 0; height: 1px; border-radius: 9999px; background: var(--stroke); }
 .detail-list > div:first-child { padding-top: 0.25rem; }
 /* What a pattern needs: the same quiet rows, a line between */
+/* Tiles to choose from (ItemTiles) hug their content: no set height or width, 12px above and below, 16px beside, so
+   the picture, the name and its note always fit inside the padding */
+:root:root:root .item-tile { height: auto; min-width: 0; padding: 0.75rem 1rem; gap: 0.5rem; }
 /* A dialog that holds a lot (tiles to choose from): as wide as the screen allows (16px either side) on phones and tablets, 768px from a laptop */
 :root [data-slot="dialog-content"].dialog-wide { max-width: calc(100% - 2rem); }
 @media (min-width: 64rem) { :root [data-slot="dialog-content"].dialog-wide { max-width: 48rem; } }
