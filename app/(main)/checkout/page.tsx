@@ -22,7 +22,7 @@ import { useOpenOrder } from '@/lib/open-order'
 import { removePatternFromBag, usePatternBag } from '@/lib/pattern-bag'
 import { useSavedAddress } from '@/lib/saved-address'
 import { handleOf } from '@/lib/shop/href'
-import { clearShoppingList, loadShoppingList } from '@/lib/shopping-list'
+import { clearShoppingList, getStepHref, loadShoppingList, REVIEW } from '@/lib/shopping-list'
 import { paymentsEnabled } from '@/lib/payments'
 
 const ADDRESS_KEY = 'sigrid_delivery_address'
@@ -92,7 +92,7 @@ export default function CheckoutPage({ searchParams }: { searchParams: Promise<{
   }, [])
   const size = garment ? loadShoppingList(garment.id)?.size : undefined
   const [shipping, setShipping] = useState<Record<string, string>>(() => stored(SHIPPING_KEY, {}))
-  const { forget } = useOpenOrder()
+  const { order: openOrder, forget } = useOpenOrder()
 
   // Everything is paid here; a thing from a shop Sigrid can't read again (no product page) can't be ordered
   const orderable = bag.filter((b) => handleOf(b.listing.url))
@@ -142,9 +142,17 @@ export default function CheckoutPage({ searchParams }: { searchParams: Promise<{
 
   if (!mounted) return <PageContainer />
 
-  const crumbs = garment
-    ? [{ label: garment.name, href: `/garment/${garment.id}` }, { label: 'Checkout' }]
-    : [{ label: 'Shop', href: '/fabric' }, { label: 'Checkout' }]
+  // Always a way back: to the order being put together in the wizard when there is one, else the pattern or the shop
+  const building = openOrder ? getGarmentById(openOrder.garmentId) : null
+  const crumbs = building
+    ? [
+        { label: building.name, href: `/garment/${building.id}` },
+        { label: 'Your order', href: getStepHref(building.id, REVIEW) },
+        { label: 'Checkout' },
+      ]
+    : garment
+      ? [{ label: garment.name, href: `/garment/${garment.id}` }, { label: 'Checkout' }]
+      : [{ label: 'Shop', href: '/fabric' }, { label: 'Checkout' }]
 
   if (!patterns.length && !parcels) {
     return (
