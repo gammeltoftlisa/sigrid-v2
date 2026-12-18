@@ -50,7 +50,14 @@ export function ItemTiles({
                 {/* The name and how much (or that you have it) on one line, the amount quieter */}
                 <span className="flex items-baseline gap-1.5 whitespace-nowrap">
                   <span>{name}</span>
-                  {note && <span className="text-muted-foreground tabular-nums">{note}</span>}
+                  {note && (
+                    <>
+                      <span aria-hidden className="text-muted-foreground">
+                        ·
+                      </span>
+                      <span className="text-muted-foreground tabular-nums">{note}</span>
+                    </>
+                  )}
                 </span>
               </Toggle>
             ) : (
