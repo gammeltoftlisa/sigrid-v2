@@ -28,7 +28,7 @@ import { Panel, PanelRow } from "@/components/patterns/panel";
 import { PanelSheet } from "@/components/patterns/panel-sheet";
 import { SizePicker } from "@/components/patterns/size-picker";
 import { standardSizes } from "@/lib/data";
-import { isWorn, loadSavedSize, sizeLabel } from "@/lib/sizes";
+import { euSizes, isWorn, loadSavedSize, sizeLabel } from "@/lib/sizes";
 import type { Garment, StandardSize, UserMeasurements } from "@/lib/types";
 
 const fieldLabels: Record<keyof UserMeasurements, string> = {
@@ -178,6 +178,15 @@ export default function GuideSetup({
     garment.category === "Bottoms"
       ? ["waist", "hips", "inseam"]
       : ["bust", "waist", "hips"];
+  // What each size comes out as: a bag's finished size; for clothes the EU size and the body it fits
+  const sizeLines: Partial<Record<StandardSize, string>> = worn
+    ? Object.fromEntries(
+        garment.sizes.map((s) => [
+          s,
+          `EU ${euSizes[s]} · ${chart.map((f) => `${fieldLabels[f].toLowerCase()} ${standardSizes[s][f]}`).join(", ")} cm`,
+        ]),
+      )
+    : (garment.sizeDetails ?? {});
 
   return (
     <>
@@ -242,50 +251,23 @@ export default function GuideSetup({
               </DialogHeader>
 
               <div className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1">
-                {/* The size in the middle of the room: the letters, then what that size comes out as (a bag's
-                    measurements, or the body measurements for clothes), always in the same place so nothing jumps */}
+                {/* Every size one under the other, the full width, with what it comes out as on the chip itself:
+                    a bag's finished size, or for clothes the EU size and body measurements. In the middle of the room */}
                 {step === "size" && (
-                  <div className="flex min-h-full flex-col justify-center gap-6 py-4">
+                  <div className="flex min-h-full flex-col justify-center gap-3 py-2">
                     <SizePicker
+                      stacked
                       sizes={garment.sizes}
                       value={size}
                       onValueChange={setSize}
+                      details={sizeLines}
                     />
-                    <div className="flex min-h-24 flex-col items-center justify-center gap-3 text-center">
-                      {size && worn && (
-                        <dl className="grid w-full grid-cols-3 gap-2">
-                          {chart.map((f) => (
-                            <div
-                              key={f}
-                              className="flex flex-col gap-1 rounded-(--control-radius) bg-card px-3 py-3"
-                            >
-                              <dt className="text-xs text-muted-foreground">
-                                {fieldLabels[f]}
-                              </dt>
-                              <dd className="title-sm whitespace-nowrap tabular-nums">
-                                {standardSizes[size][f]} cm
-                              </dd>
-                            </div>
-                          ))}
-                        </dl>
-                      )}
-                      {size && !worn && garment.sizeDetails?.[size] && (
-                        <div className="flex flex-col gap-1">
-                          <p className="eyebrow text-muted-foreground">
-                            Finished size
-                          </p>
-                          <p className="title-lg tabular-nums">
-                            {garment.sizeDetails[size]}
-                          </p>
-                        </div>
-                      )}
-                      {/* Chosen from your profile: said, never chosen silently */}
-                      {worn && size && size === profile && (
-                        <p className="text-sm text-muted-foreground">
-                          {size} is the size on your profile.
-                        </p>
-                      )}
-                    </div>
+                    {/* Chosen from your profile: said, never chosen silently */}
+                    {worn && size && size === profile && (
+                      <p className="text-center text-sm text-muted-foreground">
+                        {size} is the size on your profile.
+                      </p>
+                    )}
                   </div>
                 )}
                 {step === "needs" && (
