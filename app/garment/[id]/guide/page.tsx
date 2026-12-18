@@ -19,6 +19,7 @@ import StepsList from '@/components/sewing/StepsList'
 import { PanelSheet } from '@/components/patterns/panel-sheet'
 import { PageBreadcrumbs } from '@/components/patterns/page-breadcrumbs'
 import CompletionDialog from '@/components/sewing/CompletionDialog'
+import { clearNeedsOrder } from '@/lib/needs-order'
 import GuideSetup, { GuideDetails } from '@/components/sewing/GuideSetup'
 import { groupIntoJourneys } from '@/lib/journeys'
 import { fillSteps } from '@/lib/guide-values'
@@ -175,6 +176,8 @@ export default function GuidePage({ params }: { params: Promise<{ id: string }> 
       // Last step: everything is done — celebrate over the guide
       setCompletedUntil(steps.length)
       setDoneOpen(true)
+      // Made with what was ordered: next time it's asked for fresh
+      clearNeedsOrder(id)
     } else {
       const next = completedUntil + 1
       setCompletedUntil(next)

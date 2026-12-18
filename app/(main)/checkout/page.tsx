@@ -22,6 +22,7 @@ import { useOpenOrder } from '@/lib/open-order'
 import { removePatternFromBag, usePatternBag } from '@/lib/pattern-bag'
 import { useSavedAddress } from '@/lib/saved-address'
 import { handleOf } from '@/lib/shop/href'
+import { saveNeedsOrder } from '@/lib/needs-order'
 import { clearShoppingList, getStepHref, loadShoppingList, REVIEW } from '@/lib/shopping-list'
 import { paymentsEnabled } from '@/lib/payments'
 
@@ -138,7 +139,11 @@ export default function CheckoutPage({ searchParams }: { searchParams: Promise<{
       clearShoppingList(p.garmentId)
     }
     // The wizard's list goes too, also when its pattern was yours already and only its things were bought
-    if (openOrder) clearShoppingList(openOrder.garmentId)
+    if (openOrder) {
+      clearShoppingList(openOrder.garmentId)
+      // Remembered so asking for its things again says they were ordered, until its guide is finished
+      saveNeedsOrder(openOrder.garmentId, { orderId, at: new Date().toISOString() })
+    }
     forget()
     // The order's own page asks Stripe once more, unlocks the patterns and says what happens next
     router.replace(`/orders/${orderId}?checkout_session=${sessionId}`)

@@ -1,13 +1,15 @@
 'use client'
 
 import { useState } from 'react'
-import { IconArrowRight, IconShoppingBag } from '@tabler/icons-react'
+import { IconArrowRight, IconReceipt, IconShoppingBag } from '@tabler/icons-react'
 
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { NeedsPicker, useNeeds } from '@/components/patterns/needs-picker'
 import { PanelRow } from '@/components/patterns/panel'
 import { amp } from '@/lib/amp'
+import type { NeedsOrder } from '@/lib/needs-order'
+import { formatDay } from '@/lib/orders'
 import type { Garment, StandardSize } from '@/lib/types'
 
 /**
@@ -32,6 +34,7 @@ export function BuyNeedsDialog({
   initialSize,
   onContinue,
   owned = false,
+  ordered = null,
 }: {
   garment: Garment
   open: boolean
@@ -42,8 +45,10 @@ export function BuyNeedsDialog({
   onContinue: (size: StandardSize, items: string[]) => void
   /** The pattern is already yours (Before you start, the guide's Details): straight to choosing, and only things are bought */
   owned?: boolean
+  /** Things already ordered for this pattern and not sewn yet: said first, with the way to that order */
+  ordered?: NeedsOrder | null
 }) {
-  const [step, setStep] = useState<'ask' | 'choose'>(owned ? 'choose' : 'ask')
+  const [step, setStep] = useState<'ordered' | 'ask' | 'choose'>(owned ? (ordered ? 'ordered' : 'choose') : 'ask')
   // Nothing starts chosen: what you get is only ever what you tap
   const [wanted, setWanted] = useState<string[]>([])
   const { sold } = useNeeds(garment, initialSize, initialSize)
@@ -59,7 +64,20 @@ export function BuyNeedsDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className={step === 'ask' ? 'sm:max-w-md' : 'dialog-wide flex max-h-[90svh] flex-col gap-4'}>
-        {step === 'ask' ? (
+        {step === 'ordered' && ordered ? (
+          <>
+            <DialogHeader>
+              <DialogTitle>Order again?</DialogTitle>
+              <DialogDescription>
+                {`You ordered things for the ${garment.name} on ${formatDay(ordered.at)}. Order more if you’re making another, or missed something.`}
+              </DialogDescription>
+            </DialogHeader>
+            <div className="flex flex-col gap-2">
+              <PanelRow leading={<Bubble Icon={IconReceipt} />} title="See the order" detail="What’s on its way, and where to." href={`/orders/${ordered.orderId}`} />
+              <PanelRow leading={<Bubble Icon={IconShoppingBag} />} title="Order more" detail="Choose what you need again." onClick={() => setStep('choose')} />
+            </div>
+          </>
+        ) : step === 'ask' ? (
           <>
             <DialogHeader>
               <DialogTitle>Buy fabric and supplies too?</DialogTitle>
@@ -93,10 +111,10 @@ export function BuyNeedsDialog({
             <div className="flex min-h-0 flex-col gap-4 overflow-y-auto">
               <NeedsPicker garment={garment} size={initialSize} wanted={wanted} onToggle={toggle} />
             </div>
-            <DialogFooter className={owned ? undefined : 'sm:justify-between'}>
-              {/* With the pattern already yours there's no question before this, so nothing to go back to */}
-              {!owned && (
-                <Button variant="ghost" onClick={() => setStep('ask')}>
+            <DialogFooter className={owned && !ordered ? undefined : 'sm:justify-between'}>
+              {/* Back to the question before, when there was one */}
+              {(!owned || ordered) && (
+                <Button variant="ghost" onClick={() => setStep(owned ? 'ordered' : 'ask')}>
                   Back
                 </Button>
               )}

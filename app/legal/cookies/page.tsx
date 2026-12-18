@@ -9,6 +9,7 @@ const storage = [
   { key: 'sigrid_user_size', what: 'The size new patterns start in, and when you chose it', kept: 'Until you clear it' },
   { key: 'sigrid_sync_owner', what: 'Which account the sewing saved in this browser belongs to', kept: 'Until you log out' },
   { key: 'sigrid_activity', what: 'The days you marked steps done, for your streak', kept: 'Until you clear it' },
+  { key: 'sigrid_needs_order_…', what: 'That you ordered things for a pattern, so ordering again asks first', kept: 'Until you finish that pattern' },
   { key: 'sigrid_fabric_bag', what: 'Fabrics you added to your bag', kept: 'Until you clear it' },
   { key: 'sigrid_welcomed', what: 'That you’ve seen the welcome screens, so they don’t show again', kept: 'Until you clear it' },
   { key: 'sigrid_consent', what: 'Your answer about usage statistics, so nothing loads before you’ve answered', kept: 'Until you clear it or change your answer' },

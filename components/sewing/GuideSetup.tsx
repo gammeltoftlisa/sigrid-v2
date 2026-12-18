@@ -6,6 +6,7 @@ import { IconArrowRight, IconPrinter } from '@tabler/icons-react'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { BuyNeedsDialog } from '@/components/patterns/buy-needs'
+import { loadNeedsOrder } from '@/lib/needs-order'
 import { useGetNeeds } from '@/components/patterns/needs-picker'
 import { PatternNeeds } from '@/components/patterns/pattern-needs'
 import { Panel } from '@/components/patterns/panel'
@@ -38,7 +39,7 @@ function NeedsPanel({ garment, size }: { garment: Garment; size: StandardSize | 
           </Button>
         }
       />
-      {size && <BuyNeedsDialog key={open ? 'open' : 'closed'} owned garment={garment} open={open} onOpenChange={setOpen} initialSize={size} onContinue={getNeeds} />}
+      {size && <BuyNeedsDialog key={open ? 'open' : 'closed'} owned ordered={open ? loadNeedsOrder(garment.id) : null} garment={garment} open={open} onOpenChange={setOpen} initialSize={size} onContinue={getNeeds} />}
     </>
   )
 }
