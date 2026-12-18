@@ -1721,7 +1721,7 @@ body:has(.auth-shell) .atmosphere { display: none; }
 :root [data-slot="dialog-content"].dialog-wide { max-width: calc(100% - 2rem); }
 @media (min-width: 64rem) { :root [data-slot="dialog-content"].dialog-wide { max-width: 48rem; } }
 /* Before you start: one size through all its steps, so nothing jumps between them */
-:root [data-slot="dialog-content"].setup-dialog { width: 100%; max-width: calc(100% - 2rem); height: min(40rem, calc(100svh - 2rem)); }
+:root [data-slot="dialog-content"].setup-dialog { width: 100%; max-width: calc(100% - 2rem); height: min(34rem, calc(100svh - 2rem)); }
 @media (min-width: 40rem) { :root [data-slot="dialog-content"].setup-dialog { max-width: 32rem; } }
 .need-list > li + li { position: relative; }
 .need-list > li + li::before { content: ""; position: absolute; inset-inline: 0; top: 0; height: 1px; border-radius: 9999px; background: var(--stroke); }
