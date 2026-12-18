@@ -47,4 +47,18 @@ function useFetched<T>(url: string | null, pick: (body: unknown) => T) {
 }
 
 export const useOrders = () => useFetched('/api/orders', (b) => (b as { orders: OrderView[] }).orders)
-export const useOrder = (id: string, again = 0) => useFetched(`/api/orders/${id}?n=${again}`, (b) => (b as { order: OrderView }).order)
+export function useOrder(id: string, again = 0) {
+  const fetched = useFetched(id === TEST_ORDER ? null : `/api/orders/${id}?n=${again}`, (b) => (b as { order: OrderView }).order)
+  // TEMP test checkout: the pretend order lives in this tab only
+  const [test, setTest] = useState<{ order: OrderView | null } | null>(null)
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (id === TEST_ORDER) setTest({ order: JSON.parse(sessionStorage.getItem(TEST_ORDER_KEY) ?? 'null') })
+  }, [id])
+  return id === TEST_ORDER ? { data: test?.order ?? null, failed: !!test && !test.order, retry: () => {} } : fetched
+}
+
+// TEMP test checkout (dev only): Pay goes through without Stripe and without saving or emailing an order. Remove with TEST_CHECKOUT.
+export const TEST_CHECKOUT = process.env.NODE_ENV === 'development'
+export const TEST_ORDER = 'test'
+export const TEST_ORDER_KEY = 'sigrid_test_order'

@@ -1,5 +1,6 @@
 'use client'
 
+import { TEST_CHECKOUT, TEST_ORDER } from '@/lib/orders'
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -396,12 +397,14 @@ function LivePay() {
   const { checkout } = state
   const { sessionId, orderId, total } = session
 
-  const missing = check(false) ?? (!checkout.canConfirm ? 'Fill in your card details above.' : !agreed ? 'Tick the box to agree to the terms.' : null)
+  const missing = check(false) ?? (!checkout.canConfirm && !TEST_CHECKOUT ? 'Fill in your card details above.' : !agreed ? 'Tick the box to agree to the terms.' : null)
 
   const pay = async () => {
     setTried(true)
     // The address shows what's wrong under each field
-    if (check(true) || !checkout.canConfirm || !agreed) return
+    if (check(true) || (!checkout.canConfirm && !TEST_CHECKOUT) || !agreed) return
+    // TEMP test checkout: nothing is charged, saved or sent
+    if (TEST_CHECKOUT) return onPaid(TEST_ORDER, TEST_ORDER)
     setPaying(true)
     setError(null)
     try {

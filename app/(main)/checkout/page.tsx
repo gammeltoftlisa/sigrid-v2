@@ -20,6 +20,7 @@ import { removeFromBag, useBag, type BagItem } from '@/lib/fabric/bag'
 import { approxEur, formatMeters } from '@/lib/fabric/pricing'
 import { useOpenOrder } from '@/lib/open-order'
 import { removePatternFromBag, usePatternBag } from '@/lib/pattern-bag'
+import { TEST_ORDER, TEST_ORDER_KEY, type OrderView } from '@/lib/orders'
 import { useSavedAddress } from '@/lib/saved-address'
 import { handleOf } from '@/lib/shop/href'
 import { clearShoppingList, getStepHref, loadShoppingList, REVIEW } from '@/lib/shopping-list'
@@ -130,6 +131,13 @@ export default function CheckoutPage({ searchParams }: { searchParams: Promise<{
   }
 
   const paid = (sessionId: string, orderId: string) => {
+    // TEMP test checkout: the order page shows what would have been ordered; the bag and the wizard are left as they were
+    if (orderId === TEST_ORDER) {
+      const now = new Date().toISOString()
+      const view: OrderView = { id: TEST_ORDER, status: 'paid', createdAt: now, paidAt: now, total: order.total, order, address: parcels ? address : null }
+      sessionStorage.setItem(TEST_ORDER_KEY, JSON.stringify(view))
+      return router.push(`/orders/${TEST_ORDER}?checkout_session=${TEST_ORDER}`)
+    }
     // What was paid for leaves the bag, and the open order is closed
     for (const b of orderable) removeFromBag(b.listing.id)
     for (const p of patterns) {
