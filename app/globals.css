@@ -1718,10 +1718,8 @@ body:has(.auth-shell) .atmosphere { display: none; }
 .detail-list > div + div::before { content: ""; position: absolute; inset-inline: 0; top: 0; height: 1px; border-radius: 9999px; background: var(--stroke); }
 .detail-list > div:first-child { padding-top: 0.25rem; }
 /* What a pattern needs: the same quiet rows, a line between */
-/* The buy dialog's table (BuyNeedsDialog): one line per thing, the columns lined up. A round-ended hairline between
-   things, none under the head */
 /* What a pattern takes, as a table (the buy dialog). The header row is a fully round grey bar (a square of the mat) that stays at the top of the scrolling list; rows are quiet, with a rounded hairline between. Every cell has
-   the same 12px inset at the ends, so names line up under the header's words. */
+   the same 16px inset at the ends, so names line up under the header's words. */
 [data-slot="table-container"]:has(> .need-table) { overflow: visible; }
 .need-table { table-layout: fixed; border-collapse: separate; border-spacing: 0; }
 .need-table [data-slot="table-header"] { position: sticky; top: 0; z-index: 1; }
