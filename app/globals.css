@@ -828,12 +828,6 @@ body { background: transparent !important; isolation: isolate; }
 @media (prefers-reduced-motion: reduce) { .gallery-track { scroll-behavior: auto; } .gallery-dot { transition: none; } }
 @media (max-width: 767.98px) { .guide-canvas-pane { height: 32vh; } }
 
-/* ─── Item tiles (ItemTiles): things to choose, the picture over the name. Never a line round them ───
-   One see-through ink tone, deeper with each state, so a tile reads the same on the page, on white and on grey,
-   light or dark (the ink is bone in dark mode):
-     the ink tones of every control (--ink-*, at the end of this file), and chosen adds an ink check
-     can't be chosen: the rest tone, the name and picture in grey, nothing on hover · focus: the 2px ring */
-
 /* ─── Getting what a pattern takes (/garment/[id]/get): a bar that stays, then the products, as in the shop ─── */
 .get-page { display: flex; flex-direction: column; gap: var(--grid-gutter); }
 /* The wizard, laid out as the guide: the panel in the narrow column (5 / 4 / 3 of 12), the products beside it.
@@ -1724,6 +1718,27 @@ body:has(.auth-shell) .atmosphere { display: none; }
 .detail-list > div + div::before { content: ""; position: absolute; inset-inline: 0; top: 0; height: 1px; border-radius: 9999px; background: var(--stroke); }
 .detail-list > div:first-child { padding-top: 0.25rem; }
 /* What a pattern needs: the same quiet rows, a line between */
+/* The buy dialog's table (BuyNeedsDialog): one line per thing, columns lined up across its sections. A round-ended
+   hairline under each thing, none under the column and section heads; a row you can tick takes the hover fill */
+.need-table [data-slot="table-row"] { border: 0; position: relative; }
+.need-table [data-slot="table-row"]:hover { background: transparent; }
+.need-table [data-slot="table-body"] [data-slot="table-row"]:has(td)::after { content: ""; position: absolute; inset-inline: 0; bottom: 0; height: 1px; border-radius: 9999px; background: var(--stroke); }
+.need-table [data-slot="table-body"] [data-slot="table-row"]:has(td):last-child::after { display: none; }
+.need-table [data-slot="table-head"] { height: auto; padding: 0.75rem 0 0.25rem; }
+.need-table thead [data-slot="table-head"] { padding-top: 0; font-size: var(--text-xs); font-weight: 400; color: var(--muted-foreground); }
+.need-table [data-slot="table-cell"] { padding: 0.375rem 0; }
+.need-table [data-slot="table-cell"]:first-child { white-space: normal; }
+.need-table [data-slot="table-cell"] [data-slot="checkbox"] { vertical-align: middle; }
+.need-table [data-slot="table-cell"] + [data-slot="table-cell"], .need-table [data-slot="table-head"] + [data-slot="table-head"] { padding-left: 1rem; }
+/* The hover pill reaches 8px past the text, so the table steps out by as much and the text stays in line */
+.need-table { margin-inline: -0.5rem; width: calc(100% + 1rem); }
+.need-table :is(th, td):first-child { padding-left: 0.5rem; }
+.need-table :is(th, td):last-child { padding-right: 0.5rem; }
+.need-table [data-slot="table-body"] [data-slot="table-row"]:has(td)::after { inset-inline: 0.5rem; }
+.need-table [data-choose] label { cursor: pointer; display: block; }
+.need-table [data-choose]:hover td { background: var(--hover-in); }
+.need-table [data-choose]:hover td:first-child { border-radius: 9999px 0 0 9999px; }
+.need-table [data-choose]:hover td:last-child { border-radius: 0 9999px 9999px 0; }
 .need-list > li + li { position: relative; }
 .need-list > li + li::before { content: ""; position: absolute; inset-inline: 0; top: 0; height: 1px; border-radius: 9999px; background: var(--stroke); }
 /* Rows in a panel: nothing filled, a hairline between, the hover grey when you can press them. The current one (a guide's
