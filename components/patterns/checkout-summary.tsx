@@ -99,27 +99,29 @@ export function CheckoutSummary({
             </ul>
           </section>
         )}
+        {/* Physical, like Digital: its name, then 12px to what's under it; each shop's name 8px over its things, and a
+            line between shops */}
         {order.shops.length > 0 && (
-          <div className={cn((patterns.length > 0 || details) && 'divider-top pt-4')}>
+          <div className={cn('flex flex-col gap-3', (patterns.length > 0 || details) && 'divider-top pt-4')}>
             <Kind name="Physical" note={paid ? undefined : 'Sent to your address, a parcel from each shop.'} />
+            {order.shops.map((s, i) => (
+              <section key={s.sourceId} aria-label={s.shop} className={cn('flex flex-col gap-2', i > 0 && 'divider-top pt-3')}>
+                <h4 className="text-xs text-muted-foreground">{s.shop}</h4>
+                <ul className="flex flex-col gap-3">
+                  {s.items.map((it) => (
+                    <OrderLine
+                      key={it.listingId}
+                      picture={<span className={thumb}>{it.image && <Image src={it.image} alt="" fill sizes="48px" className="object-cover" />}</span>}
+                      name={it.title}
+                      detail={it.detail}
+                      price={eur(it.units * it.unitEur)}
+                    />
+                  ))}
+                </ul>
+              </section>
+            ))}
           </div>
         )}
-        {order.shops.map((s, i) => (
-          <section key={s.sourceId} aria-label={s.shop} className={cn('flex flex-col gap-3', i > 0 && 'divider-top pt-4')}>
-            <h3 className="text-xs text-muted-foreground">{s.shop}</h3>
-            <ul className="flex flex-col gap-3">
-              {s.items.map((it) => (
-                <OrderLine
-                  key={it.listingId}
-                  picture={<span className={thumb}>{it.image && <Image src={it.image} alt="" fill sizes="48px" className="object-cover" />}</span>}
-                  name={it.title}
-                  detail={it.detail}
-                  price={eur(it.units * it.unitEur)}
-                />
-              ))}
-            </ul>
-          </section>
-        ))}
         {/* The totals, the usual way down: Subtotal, Delivery, the VAT included, then Total. Said once, here; Pay
             carries the same total */}
         <dl className="divider-top flex flex-col gap-2 pt-4 text-sm">

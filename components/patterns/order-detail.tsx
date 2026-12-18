@@ -56,7 +56,7 @@ export function OrderDetail({ order }: { order: OrderView }) {
                 const garment = getGarmentById(p.garmentId)
                 return (
                   <div key={p.garmentId} className={cn('flex flex-col gap-4', n > 0 && 'divider-top pt-4')}>
-                    <div className="flex items-center gap-4">
+                    <div className="flex items-center gap-3">
                       <GarmentImage
                         name={p.name}
                         photoSrc={garment?.photo}
