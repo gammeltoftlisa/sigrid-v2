@@ -242,37 +242,50 @@ export default function GuideSetup({
               </DialogHeader>
 
               <div className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1">
+                {/* The size in the middle of the room: the letters, then what that size comes out as (a bag's
+                    measurements, or the body measurements for clothes), always in the same place so nothing jumps */}
                 {step === "size" && (
-                  <div className="flex flex-col gap-4">
+                  <div className="flex min-h-full flex-col justify-center gap-6 py-4">
                     <SizePicker
                       sizes={garment.sizes}
                       value={size}
                       onValueChange={setSize}
-                      details={worn ? undefined : garment.sizeDetails}
                     />
-                    {worn && size && (
-                      <dl className="grid grid-cols-3 gap-2">
-                        {chart.map((f) => (
-                          <div
-                            key={f}
-                            className="flex flex-col gap-1 rounded-(--control-radius) bg-card px-3 py-2 text-center"
-                          >
-                            <dt className="text-xs text-muted-foreground">
-                              {fieldLabels[f]}
-                            </dt>
-                            <dd className="text-sm font-medium whitespace-nowrap tabular-nums">
-                              {standardSizes[size][f]} cm
-                            </dd>
-                          </div>
-                        ))}
-                      </dl>
-                    )}
-                    {/* Chosen from your profile: said, never chosen silently */}
-                    {worn && size && size === profile && (
-                      <p className="text-sm text-muted-foreground">
-                        {size} is the size on your profile.
-                      </p>
-                    )}
+                    <div className="flex min-h-24 flex-col items-center justify-center gap-3 text-center">
+                      {size && worn && (
+                        <dl className="grid w-full grid-cols-3 gap-2">
+                          {chart.map((f) => (
+                            <div
+                              key={f}
+                              className="flex flex-col gap-1 rounded-(--control-radius) bg-card px-3 py-3"
+                            >
+                              <dt className="text-xs text-muted-foreground">
+                                {fieldLabels[f]}
+                              </dt>
+                              <dd className="title-sm whitespace-nowrap tabular-nums">
+                                {standardSizes[size][f]} cm
+                              </dd>
+                            </div>
+                          ))}
+                        </dl>
+                      )}
+                      {size && !worn && garment.sizeDetails?.[size] && (
+                        <div className="flex flex-col gap-1">
+                          <p className="eyebrow text-muted-foreground">
+                            Finished size
+                          </p>
+                          <p className="title-lg tabular-nums">
+                            {garment.sizeDetails[size]}
+                          </p>
+                        </div>
+                      )}
+                      {/* Chosen from your profile: said, never chosen silently */}
+                      {worn && size && size === profile && (
+                        <p className="text-sm text-muted-foreground">
+                          {size} is the size on your profile.
+                        </p>
+                      )}
+                    </div>
                   </div>
                 )}
                 {step === "needs" && (
