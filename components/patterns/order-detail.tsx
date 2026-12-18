@@ -1,11 +1,13 @@
 'use client'
 
 import Link from 'next/link'
+import { cn } from 'cn'
+import { IconArrowRight } from '@tabler/icons-react'
 
 import { GarmentImage } from '@/components/garment/GarmentImage'
 import { AddressLines } from '@/components/patterns/checkout-delivery'
 import { CheckoutSummary } from '@/components/patterns/checkout-summary'
-import { Panel, PanelRow } from '@/components/patterns/panel'
+import { Panel } from '@/components/patterns/panel'
 import { StatusMessage } from '@/components/patterns/status-message'
 import { Button } from '@/components/ui/button'
 import { getGarmentById } from '@/lib/data'
@@ -16,8 +18,9 @@ import { formatDay, type OrderView } from '@/lib/orders'
  * One order, laid out like the checkout it came from, but led by what comes next. On the right (first on phones):
  * the patterns, ready to start, then the delivery address. On the left: the summary, as a receipt.
  *
- *   Your pattern                         | Summary
- *   [img] Toiletry Bag  [Start sewing]   | Order number                #1002
+ *   Your new pattern                     | Summary
+ *   [photo] Toiletry Bag                 | Sigrid order number         #1002
+ *   [      Start sewing  →       ]       |
  *                                        | Order date       18 December 2026
  *   Delivery address                     | Payment date     18 December 2026
  *   Anna Berg, Sömmargatan 4 …           | Digital
@@ -46,29 +49,35 @@ export function OrderDetail({ order }: { order: OrderView }) {
           </StatusMessage>
         )}
         {patterns.length > 0 && (
-          <Panel glass label={patterns.length === 1 ? 'Your pattern' : 'Your patterns'}>
-            <div className="flex flex-col">
+          // The way on from here: each new pattern large, with its photo and its own Start sewing
+          <Panel glass label={patterns.length === 1 ? 'Your new pattern' : 'Your new patterns'}>
+            <div className="flex flex-col gap-4">
               {patterns.map((p, n) => {
                 const garment = getGarmentById(p.garmentId)
                 return (
-                  <PanelRow
-                    key={p.garmentId}
-                    leading={
+                  <div key={p.garmentId} className={cn('flex flex-col gap-4', n > 0 && 'divider-top pt-4')}>
+                    <div className="flex items-center gap-4">
                       <GarmentImage
                         name={p.name}
                         photoSrc={garment?.photo}
-                        sizes="40px"
-                        className="relative size-10 shrink-0 overflow-hidden rounded-(--thumb-radius)"
+                        sizes="80px"
+                        className="relative size-20 shrink-0 overflow-hidden rounded-(--card-radius)"
                       />
-                    }
-                    title={p.name}
-                    trailing={
-                      // The one main action on the page: start the first pattern; any others are a step quieter
-                      <Button size="sm" variant={n === 0 ? 'default' : 'outline'} disabled={!paid} nativeButton={false} render={<Link href={`/garment/${p.garmentId}`} />}>
-                        Start sewing
-                      </Button>
-                    }
-                  />
+                      <p className="title-sm min-w-0">{p.name}</p>
+                    </div>
+                    {/* The one main action on the page: the first pattern; any others are a step quieter */}
+                    <Button
+                      size="lg"
+                      variant={n === 0 ? 'default' : 'outline'}
+                      className="w-full"
+                      disabled={!paid}
+                      nativeButton={false}
+                      render={<Link href={`/garment/${p.garmentId}?sew=1`} />}
+                    >
+                      Start sewing
+                      <IconArrowRight data-icon="inline-end" />
+                    </Button>
+                  </div>
                 )
               })}
             </div>
@@ -88,9 +97,10 @@ export function OrderDetail({ order }: { order: OrderView }) {
           details={
             <DetailList
               items={[
-                { label: 'Order number', value: order.number ? `#${order.number}` : 'Given once paid' },
+                ...(order.number ? [{ label: 'Sigrid order number', value: `#${order.number}` }] : []),
                 { label: 'Order date', value: formatDay(order.createdAt) },
-                { label: 'Payment date', value: order.paidAt ? formatDay(order.paidAt) : order.status === 'failed' ? 'Not paid' : 'Being confirmed' },
+                // Only once it's paid: until then the message above says where the payment stands
+                ...(order.paidAt ? [{ label: 'Payment date', value: formatDay(order.paidAt) }] : []),
               ]}
             />
           }

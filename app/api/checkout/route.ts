@@ -8,7 +8,7 @@ import { paymentsEnabled } from '@/lib/payments'
 import { limitShared } from '@/lib/server/rate-limit'
 import { entitlementStatus } from '@/lib/server/entitlements'
 import { errorMessage, logEvent } from '@/lib/server/log'
-import { priceOnServer, setAddress } from '@/lib/server/orders'
+import { priceOnServer, placeOrder, setAddress } from '@/lib/server/orders'
 import { applyCheckoutSession } from '@/lib/server/stripe-events'
 import { acceptWaiver, createCheckout, findPaidCheckout } from '@/lib/stripe'
 
@@ -105,6 +105,8 @@ export async function PATCH(request: Request) {
   const { sessionId, orderId, acceptWithdrawalWaiver, address } = parsed.data
 
   try {
+    // Pay sends the order, so this is when it gets its number
+    await placeOrder({ userId, orderId })
     if (address && !(await setAddress({ userId, orderId, address }))) return Response.json({ error: 'Unknown order' }, { status: 404 })
     if (acceptWithdrawalWaiver && !(await acceptWaiver({ userId, sessionId }))) return Response.json({ error: 'Unknown payment' }, { status: 404 })
     return Response.json({ ok: true })

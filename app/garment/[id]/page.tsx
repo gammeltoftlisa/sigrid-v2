@@ -141,6 +141,16 @@ export default function GarmentDetailPage({ params }: { params: Promise<{ id: st
     router.prefetch(checkoutHref(id))
   }, [buyOpen, id, router])
 
+  // From an order's Start sewing (?sew=1): once the pattern is known to be yours, straight on with the sewing, never
+  // asked again about fabric and supplies: the guide if it's started, otherwise the size choice
+  const sewing = useRef(false)
+  useEffect(() => {
+    if (sewing.current || purchasesLoading || needsPaying || new URLSearchParams(window.location.search).get('sew') !== '1') return
+    sewing.current = true
+    if (inProgress) enterGuide()
+    // Opened once the page is drawn, so the sheet slides in over it
+    else requestAnimationFrame(() => setSizeSheetOpen(true))
+  }, [purchasesLoading, needsPaying, inProgress]) // eslint-disable-line react-hooks/exhaustive-deps
   // Back from the shop's list, nothing left to pay: start in the size chosen before
   useEffect(() => {
     const start = new URLSearchParams(window.location.search).get('start') as StandardSize | null

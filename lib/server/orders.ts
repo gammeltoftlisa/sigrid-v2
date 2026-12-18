@@ -79,6 +79,18 @@ export async function linkSession(orderId: string, sessionId: string) {
   await getDb()('UPDATE orders SET session_id = $2 WHERE id = $1', [orderId, sessionId])
 }
 
+/**
+ * Pressing Pay sends the order: it gets Sigrid's order number then, the next one, once, whether or not the payment
+ * goes through after
+ */
+export async function placeOrder({ userId, orderId }: { userId: string; orderId: string }) {
+  const rows = await getDb()(
+    "UPDATE orders SET number = nextval('order_number') WHERE id = $1 AND user_id = $2 AND number IS NULL RETURNING id",
+    [orderId, userId],
+  )
+  return rows.length > 0
+}
+
 /** Where the parcels go, given as the buyer presses Pay; only on their own order that isn't paid yet */
 export async function setAddress({ userId, orderId, address }: { userId: string; orderId: string; address: Address }) {
   const rows = await getDb()("UPDATE orders SET address = $3 WHERE id = $1 AND user_id = $2 AND status = 'open' RETURNING id", [
@@ -95,9 +107,9 @@ export async function setAddress({ userId, orderId, address }: { userId: string;
  */
 export async function orderPaid(orderId: string) {
   const db = getDb()
-  // Paid is when it gets its number: the next one, once
+  // It has its number from Pay; one paid some other way gets the next one now
   const rows = await db(
-    "UPDATE orders SET status = 'paid', paid_at = now(), number = nextval('order_number') WHERE id = $1 AND status = 'open' RETURNING number, lines, address, email",
+    "UPDATE orders SET status = 'paid', paid_at = now(), number = CASE WHEN number IS NULL THEN nextval('order_number') ELSE number END WHERE id = $1 AND status = 'open' RETURNING number, lines, address, email",
     [orderId],
   )
   if (!rows.length) return
@@ -180,7 +192,7 @@ async function sendOrderEmail(orderId: string, number: number, order: PricedOrde
 /** One order as its buyer sees it: what, when, where to, and whether it's paid */
 export type OrderView = {
   id: string
-  /** Sigrid's order number, given once it's paid */
+  /** Sigrid's order number, given when Pay is pressed */
   number: number | null
   status: 'open' | 'paid' | 'failed'
   createdAt: string
