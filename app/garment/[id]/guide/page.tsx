@@ -3,7 +3,7 @@
 import { useState, use, useEffect, useMemo, useRef } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { IconPrinter, IconChevronDown, IconListNumbers, IconNeedleThread, IconListCheck } from '@tabler/icons-react'
+import { IconInfoCircle, IconListNumbers, IconNeedleThread } from '@tabler/icons-react'
 import { Button } from '@/components/ui/button'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { getGarmentById } from '@/lib/data'
@@ -13,20 +13,15 @@ import type { Garment, StandardSize } from '@/lib/types'
 import { loadProject, saveProject } from '@/lib/projects'
 import { useSewingVersion } from '@/hooks/use-mounted'
 import { logStepDone } from '@/lib/activity'
-import { sizeLabel } from '@/lib/sizes'
 import SizeSheet from '@/components/garment/SizeSheet'
 import StepCard from '@/components/sewing/StepCard'
 import StepsList from '@/components/sewing/StepsList'
 import { PanelSheet } from '@/components/patterns/panel-sheet'
 import { PageBreadcrumbs } from '@/components/patterns/page-breadcrumbs'
 import CompletionDialog from '@/components/sewing/CompletionDialog'
-import GuideSetup from '@/components/sewing/GuideSetup'
-import { getFabricNeed, metersFor } from '@/lib/fabric/needs'
-import { formatMeters } from '@/lib/fabric/pricing'
+import GuideSetup, { GuideDetails } from '@/components/sewing/GuideSetup'
 import { groupIntoJourneys } from '@/lib/journeys'
 import { fillSteps } from '@/lib/guide-values'
-import { WhatYouNeedDialog } from '@/components/patterns/what-you-need'
-import { suppliesFor } from '@/lib/fabric/supplies'
 
 export default function GuidePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params)
@@ -48,8 +43,8 @@ export default function GuidePage({ params }: { params: Promise<{ id: string }> 
   const [doneOpen, setDoneOpen] = useState(false)
   // The whole guide, on demand: the step card shows one step at a time
   const [stepsOpen, setStepsOpen] = useState(false)
-  // Everything the pattern takes, to read: it's expected you have it by now, so nothing to tick
-  const [needsOpen, setNeedsOpen] = useState(false)
+  // Before you start, again, from inside the guide: the size, what you need, the pattern
+  const [detailsOpen, setDetailsOpen] = useState(false)
   // Bumped when the project restarts so the step list rebuilds from scratch
   const [runId, setRunId] = useState(0)
   // Re-read when progress made on another device arrives
@@ -108,7 +103,7 @@ export default function GuidePage({ params }: { params: Promise<{ id: string }> 
   useEffect(() => {
     const total = guide?.steps.length ?? 0
     const onKey = (e: KeyboardEvent) => {
-      if (sizeSheetOpen || doneOpen || stepsOpen || e.metaKey || e.ctrlKey || e.altKey) return
+      if (sizeSheetOpen || doneOpen || stepsOpen || detailsOpen || e.metaKey || e.ctrlKey || e.altKey) return
       const t = e.target as HTMLElement | null
       if (t && (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName))) return
       if (e.key === 'ArrowRight') setViewStep((v) => Math.min(v + 1, total - 1))
@@ -116,9 +111,7 @@ export default function GuidePage({ params }: { params: Promise<{ id: string }> 
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [guide, sizeSheetOpen, doneOpen, stepsOpen])
-
-  const printPattern = () => window.open(garment.patternPdf ?? `/garment/${id}/pattern?print=true${size ? `&size=${size}` : ''}`, '_blank', 'noopener')
+  }, [guide, sizeSheetOpen, doneOpen, stepsOpen, detailsOpen])
 
   // Not bought: the garment page offers it
   if (guideState === 'locked') {
@@ -207,16 +200,9 @@ export default function GuidePage({ params }: { params: Promise<{ id: string }> 
               <IconListNumbers data-icon="inline-start" />
               <span className="max-sm:sr-only">All steps</span>
             </Button>
-            <Button variant="outline" size="sm" onClick={() => setNeedsOpen(true)} aria-label="What you need">
-              <IconListCheck data-icon="inline-start" />
-              <span className="max-sm:sr-only">What you need</span>
-            </Button>
-            <Button variant="outline" size="sm" className="tabular-nums" onClick={() => setSizeSheetOpen(true)} aria-label={`Size ${sizeLabel(size, garment)}. Change size`}>
-              {sizeLabel(size, garment)}
-              <IconChevronDown data-icon="inline-end" />
-            </Button>
-            <Button variant="outline" size="icon" onClick={printPattern} aria-label="Print the pattern" title="Print the pattern">
-              <IconPrinter />
+            <Button variant="outline" size="sm" onClick={() => setDetailsOpen(true)} aria-label="Details">
+              <IconInfoCircle data-icon="inline-start" />
+              <span className="max-sm:sr-only">Details</span>
             </Button>
           </>
         )}
@@ -235,12 +221,15 @@ export default function GuidePage({ params }: { params: Promise<{ id: string }> 
       <CompletionDialog garment={garment} open={doneOpen} onClose={() => setDoneOpen(false)} />
 
       {size && (
-        <WhatYouNeedDialog
-          open={needsOpen}
-          onOpenChange={setNeedsOpen}
-          garmentId={id}
-          fabric={{ name: 'Fabric', detail: `${formatMeters(metersFor(getFabricNeed(id), size))} for ${sizeLabel(size, garment)}: ${getFabricNeed(id).choices.map((c) => c.name).join(' · ')}` }}
-          supplies={suppliesFor(id)}
+        <GuideDetails
+          garment={garment}
+          size={size}
+          open={detailsOpen}
+          onOpenChange={setDetailsOpen}
+          onChangeSize={() => {
+            setDetailsOpen(false)
+            setSizeSheetOpen(true)
+          }}
         />
       )}
 

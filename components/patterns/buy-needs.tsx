@@ -5,13 +5,9 @@ import { IconArrowRight, IconShoppingBag } from '@tabler/icons-react'
 
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { FabricIcon } from '@/components/icons/sewing-icons'
-import { ItemTiles } from '@/components/patterns/item-tiles'
+import { NeedsPicker, useNeeds } from '@/components/patterns/needs-picker'
 import { PanelRow } from '@/components/patterns/panel'
-import { supplyIcon } from '@/components/patterns/supply-icon'
 import { amp } from '@/lib/amp'
-import { needItems, type NeedItem } from '@/lib/fabric/need-items'
-import { useKit } from '@/lib/kit'
 import type { Garment, StandardSize } from '@/lib/types'
 
 /**
@@ -45,15 +41,9 @@ export function BuyNeedsDialog({
   onContinue: (size: StandardSize, items: string[]) => void
 }) {
   const [step, setStep] = useState<'ask' | 'choose'>('ask')
-  const kit = useKit()
-  const all = needItems(garment, initialSize)
-  const has = (i: NeedItem) => !!i.tool && kit.includes(i.id)
   // Nothing starts chosen: what you get is only ever what you tap
   const [wanted, setWanted] = useState<string[]>([])
-
-  // What the shop sells, what you don't have first; then, in words, what it doesn't
-  const sold = [...all.filter((i) => i.sold && !has(i)), ...all.filter((i) => i.sold && has(i))]
-  const elsewhere = all.filter((i) => !i.sold).map((i, n) => (n === 0 ? amp(i.name) : amp(i.name).toLowerCase()))
+  const { sold } = useNeeds(garment, initialSize, initialSize)
 
   // In the order they're listed
   const toGet = sold.filter((i) => wanted.includes(i.id)).map((i) => i.id)
@@ -96,13 +86,7 @@ export function BuyNeedsDialog({
               <DialogDescription>Tap what you’re missing. Amounts are for size {size}.</DialogDescription>
             </DialogHeader>
             <div className="flex min-h-0 flex-col gap-4 overflow-y-auto">
-              <ItemTiles
-                label="From the Sigrid shop"
-                items={sold.map((i) => ({ id: i.id, name: amp(i.name), Icon: i.id === 'fabric' ? FabricIcon : supplyIcon(i), note: has(i) ? 'You have it' : i.amount }))}
-                chosen={wanted}
-                onToggle={toggle}
-              />
-              {elsewhere.length > 0 && <p className="text-sm text-muted-foreground">Our shop doesn’t have: {elsewhere.join(', ')}</p>}
+              <NeedsPicker garment={garment} size={initialSize} wanted={wanted} onToggle={toggle} />
             </div>
             <DialogFooter className="sm:justify-between">
               <Button variant="ghost" onClick={() => setStep('ask')}>

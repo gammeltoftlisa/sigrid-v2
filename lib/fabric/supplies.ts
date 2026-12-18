@@ -114,8 +114,6 @@ export const findSupply = (garmentId: string, id: string | null | undefined) => 
   return [...special, ...common].find((s) => s.id === id) ?? null
 }
 
-/** The shop's page for a supply, for this pattern */
-export const supplyHref = (garmentId: string, supply: Supply) => `/fabric?garment=${garmentId}&supply=${supply.id}`
 
 /** Every tool any pattern can ask for, once each: what can go in Your tools */
 export function allTools(): Supply[] {

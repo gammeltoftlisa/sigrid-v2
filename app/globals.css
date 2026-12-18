@@ -1335,7 +1335,6 @@ body:has(.auth-shell) .atmosphere { display: none; }
 .garment-thumb { width: 1.875rem; height: 2.25rem; }
 @media (pointer: coarse) { .garment-thumb { width: 2.25rem; height: 2.75rem; } }
 /* Counts on chips: quiet, but readable on the chosen (filled) chip too */
-@media (min-width: 1024px) { .fabric-choices { flex-wrap: wrap; overflow: visible; mask-image: none; } }
 
 /* ─── Stitches are kept for what you act on ─────────────────────────────────────────
    Buttons and fields have a stitched edge, the chosen control is stitched, and progress is a running
