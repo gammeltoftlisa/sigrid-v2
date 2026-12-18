@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { IconBooks, IconChevronRight, IconNeedleThread, IconShoppingBag } from '@tabler/icons-react'
+import { IconBooks, IconChevronRight, IconNeedleThread } from '@tabler/icons-react'
 
 import { Button } from '@/components/ui/button'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
@@ -9,7 +9,6 @@ import { GarmentCard } from '@/components/patterns/garment-card'
 import { HomeDashboard } from '@/components/patterns/home-dashboard'
 import { HomeHero } from '@/components/patterns/home-hero'
 import { PageContainer, PageHeader } from '@/components/patterns/page-header'
-import { Panel, PanelRow } from '@/components/patterns/panel'
 import { PageSection } from '@/components/patterns/page-section'
 import { ProductGrid } from '@/components/patterns/product-grid'
 import { SewingDashboard } from '@/components/patterns/sewing-dashboard'
@@ -17,7 +16,6 @@ import { useExperience } from '@/hooks/use-experience'
 import { useMounted } from '@/hooks/use-mounted'
 import { loadActivity } from '@/lib/activity'
 import { catalogGarments, easiestPatterns } from '@/lib/data'
-import { useBag } from '@/lib/fabric/bag'
 import { listProjects } from '@/lib/project-summary'
 
 const allPatterns = (
@@ -29,13 +27,12 @@ const allPatterns = (
 
 /**
  * Home is what you're sewing and how it's going, the same shape for everyone: what's on the table, what you've
- * finished, this week, your bag, and patterns to start next. Nothing is hidden for being empty: a new sewer sees the
+ * finished, this week, and patterns to start next. Nothing is hidden for being empty: a new sewer sees the
  * same containers at zero, kept short, under a welcome with one way in (Explore all patterns).
  */
 export default function HomePage() {
   // Projects are saved in this browser, so they're only known after mount
   const mounted = useMounted()
-  const bag = useBag()
   const { level } = useExperience()
 
   if (!mounted) {
@@ -107,13 +104,6 @@ export default function HomePage() {
 
         <div className="col-side flex flex-col gap-(--grid-gutter)">
           <SewingDashboard activity={activity} projects={projects} />
-          <Panel label="Your bag">
-            <PanelRow
-              href="/fabric"
-              leading={<span className="icon-bubble size-8"><IconShoppingBag className="size-4" aria-hidden /></span>}
-              title={bag.length > 0 ? `${bag.length} ${bag.length === 1 ? 'thing' : 'things'} to buy` : 'Your bag is empty'}
-            />
-          </Panel>
         </div>
       </div>
 

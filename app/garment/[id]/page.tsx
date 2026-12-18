@@ -125,6 +125,8 @@ export default function GarmentDetailPage({ params }: { params: Promise<{ id: st
     const before = loadShoppingList(id)
     const picks = Object.fromEntries(Object.entries(before?.picks ?? {}).filter(([item]) => items.includes(item)))
     saveShoppingList({ garmentId: id, size, items, picks })
+    // Getting things with it: the pattern goes in the bag too, so one checkout pays for all of it, from anywhere
+    if (items.length > 0 && needsPaying) addPatternToBag(id)
     if (items.length > 0) router.push(getStepHref(id, items[0]))
     else if (needsPaying) buy()
     else startProject(size)

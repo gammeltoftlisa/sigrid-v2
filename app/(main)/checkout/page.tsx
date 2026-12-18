@@ -81,7 +81,9 @@ export default function CheckoutPage({ searchParams }: { searchParams: Promise<{
   // A pattern is in the order unless it's yours already or can't be sewn yet; Sigrid's own, and free while payments
   // are off in the beta
   const [leftOut, setLeftOut] = useState<string[]>([])
-  const patterns: OrderPattern[] = [...new Set([...(garment ? [garment.id] : []), ...bagPatterns])]
+  const { order: openOrder, forget } = useOpenOrder()
+  // One checkout for everything: the pattern bought from its page, the wizard's pattern, and the whole bag
+  const patterns: OrderPattern[] = [...new Set([...(garment ? [garment.id] : []), ...(openOrder ? [openOrder.garmentId] : []), ...bagPatterns])]
     .map((id) => getGarmentById(id))
     .filter((g) => !!g && !!getCatalogItem(g.id) && !!getGuideOutline(g.id)?.steps.length && !purchases.garmentIds.includes(g.id) && !leftOut.includes(g.id))
     .map((g) => ({ garmentId: g!.id, name: g!.name, price: paymentsEnabled ? g!.price : 0 }))
@@ -92,7 +94,6 @@ export default function CheckoutPage({ searchParams }: { searchParams: Promise<{
   }, [])
   const size = garment ? loadShoppingList(garment.id)?.size : undefined
   const [shipping, setShipping] = useState<Record<string, string>>(() => stored(SHIPPING_KEY, {}))
-  const { order: openOrder, forget } = useOpenOrder()
 
   // Everything is paid here; a thing from a shop Sigrid can't read again (no product page) can't be ordered
   const orderable = bag.filter((b) => handleOf(b.listing.url))
@@ -147,7 +148,7 @@ export default function CheckoutPage({ searchParams }: { searchParams: Promise<{
   const crumbs = building
     ? [
         { label: building.name, href: `/garment/${building.id}` },
-        { label: 'Your order', href: getStepHref(building.id, REVIEW) },
+        { label: 'Your order', href: getStepHref(building.id, openOrder!.step !== REVIEW ? openOrder!.step : (openOrder!.items.at(-1) ?? REVIEW)) },
         { label: 'Checkout' },
       ]
     : garment

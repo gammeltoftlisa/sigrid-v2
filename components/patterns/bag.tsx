@@ -1,5 +1,6 @@
 'use client'
 
+import { usePathname } from 'next/navigation'
 import { createContext, useContext, useMemo, useState } from 'react'
 import { IconShoppingBag } from '@tabler/icons-react'
 
@@ -77,7 +78,9 @@ function BagCorner() {
   const bag = useBagCount()
   const { open, setOpen } = useBagSheet()
   const pop = useBagPop()
-  if (!bag.shown) return null
+  const pathname = usePathname()
+  // Checkout already lists everything in the bag
+  if (!bag.shown || pathname.startsWith('/checkout')) return null
   return (
     <button
       type="button"
@@ -88,7 +91,11 @@ function BagCorner() {
       aria-expanded={open}
       className="glass fixed top-(--rail-inset) right-3 z-40 flex size-12 items-center justify-center rounded-full text-foreground outline-none md:right-(--rail-inset)"
     >
-      <IconShoppingBag className={cn('size-5 transition-transform duration-300 ease-(--ease-out-soft)', pop && 'scale-125')} stroke={1.5} aria-hidden />
+      <IconShoppingBag
+        className={cn('size-5 transition-transform duration-300 ease-(--ease-out-soft)', pop && 'scale-125')}
+        stroke={1.5}
+        aria-hidden
+      />
       <BagCount count={bag.count} className="top-0.5 right-0.5" />
     </button>
   )
