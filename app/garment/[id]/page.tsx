@@ -132,7 +132,7 @@ export default function GarmentDetailPage({ params }: { params: Promise<{ id: st
     else startProject(size)
   }
 
-  // Just the pattern: it goes in the bag and you stay here, to pay for it with anything else at the one checkout
+  // I have everything: the pattern goes in the bag and you stay here, to pay for it with anything else at the one checkout
   const justThePattern = () => {
     setBuyOpen(false)
     addPatternToBag(id)
@@ -291,7 +291,6 @@ export default function GarmentDetailPage({ params }: { params: Promise<{ id: st
         onOpenChange={setBuyOpen}
         initialSize={project?.size ?? (profileSize && garment.sizes.includes(profileSize) ? profileSize : garment.sizes.includes('M') ? 'M' : garment.sizes[0])}
         onContinue={continueFromNeeds}
-        skipLabel={needsPaying ? 'Just the pattern' : 'Just start sewing'}
       />
       <SizeSheet
         garment={garment}

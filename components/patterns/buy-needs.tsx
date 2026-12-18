@@ -13,20 +13,21 @@ import { useKit } from '@/lib/kit'
 import type { Garment, StandardSize } from '@/lib/types'
 
 /**
- * Before buying a pattern, two steps in one dialog.
+ * Before buying a pattern, two steps in one dialog. Honest all the way: it asks, it never assumes you need anything,
+ * nothing is chosen for you, and saying you have it all is as easy as getting things.
  *
- *   1  Get everything in one go?                     one question, nothing else to read
- *      Buy the materials and tools for the …         why it asks, and that you choose next
- *      [ Show what I need ]  Just the pattern
+ *   1  Do you have everything you need?              one question, nothing else to read
+ *      See what the … takes, and get anything you're missing at Sigrid. If you have it all, go straight on.
+ *      [ See what it takes ]  I have everything
  *
- *   2  What you need                                 everything it takes, as ItemTiles in two groups
- *      Materials                                     only what Sigrid sells, as tiles; the ink line = get it here.
- *      [fabric] [zip] [thread]                       Not in Your tools: chosen to start. Chosen first, in the
- *      Tools                                         order chosen; tapping glides them. "You have it" under
- *      [needle] [chalk] [pins · You have it]         the name for what's in Your tools
- *      Not sold at Sigrid                            a group like the others, so it's plainly only these: its name
- *      (Wadding) (Zip foot)                          says it all, and tags can't be chosen; none when Sigrid sells it all
- *      [ Get 7 at Sigrid ]  Just the pattern
+ *   2  What it takes                                 everything it takes, in three plain groups:
+ *      At Sigrid                                     what Sigrid sells and you don't seem to have: tiles, none
+ *      [fabric] [zip] [thread] [needle]              chosen to start; tap to get one (the ink line)
+ *      You seem to have these                        what's in Your tools: tiles too, in case you want a new one
+ *      [pins] [scissors]
+ *      Not sold at Sigrid                            tags, which can't be chosen; none when Sigrid sells it all
+ *      (Wadding) (Zip foot)
+ *      [ Get 3 at Sigrid ]  I have everything        disabled, and saying so, until something is chosen
  *
  * Saying you already have something happens in the wizard too ("I have this"), one thing at a time.
  */
@@ -36,7 +37,7 @@ export function BuyNeedsDialog({
   onOpenChange,
   initialSize,
   onContinue,
-  skipLabel = 'Just the pattern',
+  skipLabel = 'I have everything',
 }: {
   garment: Garment
   open: boolean
@@ -52,8 +53,8 @@ export function BuyNeedsDialog({
   const all = needItems(garment, initialSize)
   const has = (i: NeedItem) => !!i.tool && kit.includes(i.id)
   const [step, setStep] = useState<'ask' | 'choose'>('ask')
-  // Everything Sigrid sells that you don't seem to have starts chosen
-  const [wanted, setWanted] = useState<string[]>(() => all.filter((i) => i.sold && !has(i)).map((i) => i.id))
+  // Nothing starts chosen: what you get is only ever what you tap
+  const [wanted, setWanted] = useState<string[]>([])
   // Each step lands on the dialog's body, not on a tile that would look chosen
   const body = useRef<HTMLDivElement>(null)
 
@@ -65,17 +66,11 @@ export function BuyNeedsDialog({
       id: i.id,
       name: i.name,
       Icon: i.id === 'fabric' ? FabricIcon : supplyIcon(i),
-      note: has(i) ? 'You have it' : i.amount,
+      note: i.amount,
     }))
-  // In each group: what's chosen, always first, then the rest Sigrid sells, then what you seem to have, then what
-  // can't be chosen (not sold here), so the faded tiles sit together at the end. Tapping one moves it, gliding
-  // Chosen ones in the order they were chosen, so one you add again goes to the end of the chosen
-  const rank = (i: NeedItem) => (wanted.includes(i.id) ? 0 : has(i) ? 2 : 1)
-  const sorted = (items: NeedItem[]) =>
-    [...items].sort((a, b) => rank(a) - rank(b) || (rank(a) === 0 ? wanted.indexOf(a.id) - wanted.indexOf(b.id) : 0))
-  // Only what can be chosen is a tile; what Sigrid doesn't sell is one quiet line under them
-  const materials = sorted(all.filter((i) => i.sold && !i.tool))
-  const tools = sorted(all.filter((i) => i.sold && i.tool))
+  // Three plain groups, each in the order the pattern lists them (materials, then tools), so nothing moves as you tap
+  const atSigrid = all.filter((i) => i.sold && !has(i))
+  const owned = all.filter((i) => i.sold && has(i))
   const elsewhere = all.filter((i) => !i.sold && !has(i)).map((i) => i.name)
 
   const show = () => {
@@ -87,27 +82,27 @@ export function BuyNeedsDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent initialFocus={body} className="flex max-h-[90svh] flex-col gap-4 sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>{step === 'ask' ? 'Get everything in one go?' : 'What you need'}</DialogTitle>
+          <DialogTitle>{step === 'ask' ? 'Do you have everything you need?' : 'What it takes'}</DialogTitle>
           <DialogDescription>
             {step === 'ask'
-              ? `Buy the materials and tools for the ${garment.name} together with the pattern, so you have it all when you start. You choose what to get next.`
-              : `Everything the ${garment.name} takes. Tap what you’d like to get at Sigrid.`}
+              ? `See what the ${garment.name} takes, and get anything you’re missing at Sigrid. If you have it all, go straight on.`
+              : 'Tap anything you’d like to get at Sigrid. Nothing is added unless you choose it.'}
           </DialogDescription>
         </DialogHeader>
 
         <div ref={body} tabIndex={-1} className="-m-1 flex min-h-0 flex-col gap-6 overflow-y-auto p-1 outline-none">
           {step === 'choose' && (
             <>
-              {materials.length > 0 && (
-                <section aria-labelledby="needs-materials" className="flex flex-col gap-3">
-                  <h3 id="needs-materials" className="eyebrow text-muted-foreground">Materials</h3>
-                  <ItemTiles label="Materials. Choose what to get" items={tiles(materials)} chosen={wanted} onToggle={toggle} />
+              {atSigrid.length > 0 && (
+                <section aria-labelledby="needs-sigrid" className="flex flex-col gap-3">
+                  <h3 id="needs-sigrid" className="eyebrow text-muted-foreground">At Sigrid</h3>
+                  <ItemTiles label="At Sigrid. Choose what to get" items={tiles(atSigrid)} chosen={wanted} onToggle={toggle} />
                 </section>
               )}
-              {tools.length > 0 && (
-                <section aria-labelledby="needs-tools" className="flex flex-col gap-3">
-                  <h3 id="needs-tools" className="eyebrow text-muted-foreground">Tools</h3>
-                  <ItemTiles label="Tools. Choose what to get" items={tiles(tools)} chosen={wanted} onToggle={toggle} />
+              {owned.length > 0 && (
+                <section aria-labelledby="needs-owned" className="flex flex-col gap-3">
+                  <h3 id="needs-owned" className="eyebrow text-muted-foreground">You seem to have these</h3>
+                  <ItemTiles label="You seem to have these. Choose one to get a new one" items={tiles(owned)} chosen={wanted} onToggle={toggle} />
                 </section>
               )}
               {elsewhere.length > 0 && (
@@ -130,7 +125,7 @@ export function BuyNeedsDialog({
           {step === 'ask' ? (
             <>
               <Button size="lg" onClick={show}>
-                Show what I need
+                See what it takes
               </Button>
               <Button size="lg" variant="outline" onClick={() => onContinue(initialSize, [])}>
                 {skipLabel}
@@ -139,7 +134,7 @@ export function BuyNeedsDialog({
           ) : (
             <>
               <Button size="lg" disabled={toGet.length === 0} onClick={() => onContinue(initialSize, toGet)}>
-                {toGet.length === 0 ? 'Get at Sigrid' : `Get ${toGet.length} at Sigrid`}
+                {toGet.length === 0 ? 'Choose what to get' : `Get ${toGet.length} at Sigrid`}
               </Button>
               <Button size="lg" variant="outline" onClick={() => onContinue(initialSize, [])}>
                 {skipLabel}
