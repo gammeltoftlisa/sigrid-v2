@@ -23,7 +23,7 @@ import type { Garment, StandardSize } from '@/lib/types'
  *   Tap + on what you'd like to get at Sigrid. Nothing is added unless you choose it.
  *   [ Materials               Amount       ]                      a grey bar that stays while the rows scroll
  *   (o) Fabric                0.3 m   (+)                          the shop cards' round +: a check once chosen
- *   (o) Wadding               0.5 m   Not sold here
+ *   (o) Wadding               0.5 m   Elsewhere
  *   [ Tools                   You have     ]                      takes over from Materials' bar
  *   (o) Pins                      ✓   (+)                          Your tools: a check, and still a + for a new one
  *   Just the pattern
@@ -167,7 +167,9 @@ function NeedTable({
                     {chosen ? <IconCheck aria-hidden /> : <IconPlus aria-hidden />}
                   </Button>
                 ) : (
-                  <span className="text-xs text-muted-foreground">Not sold here</span>
+                  <span className="text-xs text-muted-foreground">
+                    Elsewhere<span className="sr-only">: not sold at Sigrid</span>
+                  </span>
                 )}
               </TableCell>
             </TableRow>
