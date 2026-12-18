@@ -23,10 +23,10 @@ import type { Garment, StandardSize } from '@/lib/types'
  *      ( Yes, choose what I need      Fabric, lining fabric, zip and more.    › )   its own things, so it fits every pattern
  *      ( No, just the pattern         I have it, or I'll buy it elsewhere.    › )   → checkout
  *
- *   2  What would you like?                                         ×
+ *   2  Choose what you need                                         ×
  *      Tap what you're missing. Amounts are for size M.
  *      [Fabric 0.3 m] [Lining 0.5 m] [Zip 30 cm] [Pins · You have it] …   only what the shop sells; none chosen
- *      Not in the shop: wadding, zip foot, printer
+ *      Get these elsewhere: wadding, zip foot, printer
  *      Back                                    [ Continue with 3 things ]   → the wizard, then checkout
  */
 export function BuyNeedsDialog({
@@ -95,7 +95,7 @@ export function BuyNeedsDialog({
         ) : (
           <>
             <DialogHeader>
-              <DialogTitle>What would you like?</DialogTitle>
+              <DialogTitle>Choose what you need</DialogTitle>
               <DialogDescription>Tap what you’re missing. Amounts are for size {size}.</DialogDescription>
             </DialogHeader>
             <div className="flex min-h-0 flex-col gap-4 overflow-y-auto">
@@ -105,7 +105,7 @@ export function BuyNeedsDialog({
                 chosen={wanted}
                 onToggle={toggle}
               />
-              {elsewhere.length > 0 && <p className="text-sm text-muted-foreground">Not in the shop: {elsewhere.join(', ')}</p>}
+              {elsewhere.length > 0 && <p className="text-sm text-muted-foreground">Get these elsewhere: {elsewhere.join(', ')}</p>}
             </div>
             <DialogFooter className="sm:justify-between">
               <Button variant="ghost" onClick={() => setStep('ask')}>
