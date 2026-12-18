@@ -38,6 +38,9 @@ const garmentName = (id: string) => catalogGarments.find((g) => g.id === id)?.na
 /** Older bags saved the colour in the name: "Washed linen – Rust" */
 const nameOf = ({ title, variant }: BagItem['listing']) => (variant && title.endsWith(` – ${variant}`) ? title.slice(0, -variant.length - 3) : title)
 
+/** A link to the page you're on doesn't navigate, so only then does the bag close itself; otherwise it stays until the next page is there */
+const samePage = (href: string) => href.split('?')[0] === window.location.pathname
+
 const thumb = 'relative aspect-product w-16 shrink-0 overflow-hidden rounded-(--card-radius) bg-muted'
 
 /**
@@ -76,7 +79,7 @@ function Line({
         {!decorative && <span className="sr-only"> (opens {external} in a new tab)</span>}
       </a>
     ) : (
-      <Link href={href} onClick={onOpen} className={className} {...hide}>
+      <Link href={href} onClick={() => samePage(href) && onOpen()} className={className} {...hide}>
         {children}
       </Link>
     )
@@ -221,7 +224,7 @@ export function FabricBagSheet({ items, open, onOpenChange }: { items: BagItem[]
             Go to checkout
           </Button>
         ) : (
-          <Button size="lg" className="w-full" nativeButton={false} render={<Link href={checkoutHref()} onClick={close} />}>
+          <Button size="lg" className="w-full" nativeButton={false} render={<Link href={checkoutHref()} />}>
             Go to checkout
           </Button>
         )}
@@ -251,7 +254,7 @@ export function FabricBagSheet({ items, open, onOpenChange }: { items: BagItem[]
             <EmptyDescription>Patterns and supplies you add wait here, to pay for together.</EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
-            <Button variant="outline" nativeButton={false} render={<Link href="/explore" onClick={close} />}>
+            <Button variant="outline" nativeButton={false} render={<Link href="/explore" />}>
               Browse patterns
             </Button>
           </EmptyContent>
@@ -263,7 +266,7 @@ export function FabricBagSheet({ items, open, onOpenChange }: { items: BagItem[]
             {order && (
               <section aria-label="Your order in progress" className="flex flex-col gap-3 rounded-(--card-radius) bg-(--soft-fill) p-3">
                 <h3 className="text-sm font-medium">Your order in progress</h3>
-                <OpenOrderBody onGo={close} stacked />
+                <OpenOrderBody onGo={() => samePage(`/garment/${order.garmentId}/get`) && close()} stacked />
               </section>
             )}
             {patternIds.length > 0 && (

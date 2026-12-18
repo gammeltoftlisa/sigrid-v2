@@ -26,6 +26,13 @@ export const useBagSheet = () => useContext(BagContext)
 export function BagProvider({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false)
   const items = useBag()
+  // A link in the bag leaves it open until the next page is there, so the page under it never shows in between
+  const pathname = usePathname()
+  const [shownOn, setShownOn] = useState(pathname)
+  if (shownOn !== pathname) {
+    setShownOn(pathname)
+    if (open) setOpen(false)
+  }
   const value = useMemo(() => ({ open, setOpen }), [open])
   return (
     <BagContext.Provider value={value}>

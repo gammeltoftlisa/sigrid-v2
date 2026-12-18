@@ -837,12 +837,19 @@ body { background: transparent !important; isolation: isolate; }
 /* ─── Getting what a pattern takes (/garment/[id]/get): a bar that stays, then the products, as in the shop ─── */
 .get-page { display: flex; flex-direction: column; gap: var(--grid-gutter); }
 /* The wizard, laid out as the guide: the panel in the narrow column (5 / 4 / 3 of 12), the products beside it.
-   The panel is as tall as the screen and stays; only its list scrolls, so its buttons are always in view */
+   From md the wizard fits the screen: the panel stands still, as tall as the screen, on every step, long or short,
+   and only the products beside it scroll (their own scroller, with room round it for the cards' lift) */
 .get-layout { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--grid-gutter); }
 .get-layout > * { grid-column: span 12; }
 @media (min-width: 768px) {
-  .get-layout > .get-side { grid-column: span 5; position: sticky; top: var(--rail-inset); align-self: start; display: flex; flex-direction: column; height: calc(100svh - var(--rail-inset) * 2); }
-  .get-layout > .get-main { grid-column: span 7; }
+  :root .page.get-page { height: 100svh; padding-top: var(--rail-inset); padding-bottom: var(--rail-inset); }
+  .get-layout { flex: 1; min-height: 0; }
+  .get-layout > .get-side { grid-column: span 5; display: flex; flex-direction: column; min-height: 0; }
+  .get-layout > .get-main {
+    grid-column: span 7; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+    margin: calc(-1 * var(--rail-inset)) -0.75rem calc(-1 * var(--rail-inset)) calc(-1 * var(--grid-gutter) + 1px);
+    padding: var(--rail-inset) 0.75rem var(--page-bottom) calc(var(--grid-gutter) - 1px);
+  }
 }
 @media (min-width: 1024px) { .get-layout > .get-side { grid-column: span 4; } .get-layout > .get-main { grid-column: span 8; } }
 @media (min-width: 1280px) { .get-layout > .get-side { grid-column: span 3; } .get-layout > .get-main { grid-column: span 9; } }
@@ -1314,6 +1321,8 @@ body:has(.auth-shell) .atmosphere { display: none; }
 /* Phone tab bar: how far it floats above the bottom edge, and the space content leaves for it */
 /* A divider with round ends above an element: a 1px pill in --stroke, instead of a square border-top */
 @utility divider-top { position: relative; &::before { content: ""; position: absolute; inset-inline: 0; top: 0; height: 1px; border-radius: 9999px; background: var(--stroke); pointer-events: none; } }
+/* A container's foot: its line keeps to the container's padding, like the rows above it, never edge to edge */
+.container-foot.divider-top::before { inset-inline: var(--container-pad); }
 /* The same between children, instead of divide-y */
 @utility divide-rounded { & > * + * { position: relative; } & > * + *::before { content: ""; position: absolute; inset-inline: 0; top: 0; height: 1px; border-radius: 9999px; background: var(--stroke); pointer-events: none; } }
 @utility bottom-tabbar { bottom: max(0.75rem, env(safe-area-inset-bottom)); }

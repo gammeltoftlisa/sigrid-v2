@@ -65,7 +65,7 @@ export default function GarmentDetailPage({ params }: { params: Promise<{ id: st
     const next = { size, completedUntil: 0 }
     saveProject(id, next)
     setStarted(next)
-    setSizeSheetOpen(false)
+    // The sheet stays until the guide is there
     enterGuide()
   }
 
@@ -120,8 +120,9 @@ export default function GarmentDetailPage({ params }: { params: Promise<{ id: st
 
   // From the buy dialog: one step per thing ticked, then your order (or straight to paying or sewing). Products
   // already chosen for a thing that's still ticked are kept, so coming back doesn't lose them
+  // Going on to another page leaves the dialog open until that page is there, so this one never shows in between;
+  // it only closes here when nothing comes next
   const continueFromNeeds = (size: StandardSize, items: string[]) => {
-    setBuyOpen(false)
     const before = loadShoppingList(id)
     const picks = Object.fromEntries(Object.entries(before?.picks ?? {}).filter(([item]) => items.includes(item)))
     saveShoppingList({ garmentId: id, size, items, picks })
@@ -131,6 +132,13 @@ export default function GarmentDetailPage({ params }: { params: Promise<{ id: st
     else if (needsPaying) buy()
     else startProject(size)
   }
+
+  // The wizard's first step and the checkout load while the dialog is open, so going on is instant
+  useEffect(() => {
+    if (!buyOpen) return
+    router.prefetch(`/garment/${id}/get`)
+    router.prefetch(checkoutHref(id))
+  }, [buyOpen, id, router])
 
   // Back from the shop's list, nothing left to pay: start in the size chosen before
   useEffect(() => {

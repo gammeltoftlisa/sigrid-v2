@@ -303,6 +303,8 @@ Every control is a shadcn component in `components/ui`, built the shadcn way: it
   - `tiles` is every grid of cards with images, and there is one rule for how many fit a row. The count follows the width of the container, never the screen or the page: **under 600px 2, 600–879px 3, 880–1119px 4, 1120–1599px 5 (a laptop), 1600px and up 6**. Cards are the one exception to the 12 columns: five fit a laptop best. Pages never set their own count. The space between cards is the same across and down (`--grid-gutter`, 16px). Cards that don't fit go to the next row, every row is the same height, and a short last row leaves its spots empty.
   - `tiles-wide` is for bigger cards without images, such as plans: 1, then 2, then 3 per row. Makers (`maker-rows`) likewise: 1, 2, 3.
 - **Top line**: `PageHeader` (or `TopBar`) shows back, breadcrumbs and quick actions as plain text on the page, no container.
+- **The wizard fits the screen** from `md`: its panel stands still on every step, and only the products beside it scroll.
+- **Going on from a dialog or sheet**: it stays open until the next page is there (that page is prefetched), so the page under it never shows in between.
 - **Side sheets**: `PanelSheet` (full width on phones, 448px from `sm`).
 - **Show only what's needed.** Fewer panels, fewer words, one main action.
 

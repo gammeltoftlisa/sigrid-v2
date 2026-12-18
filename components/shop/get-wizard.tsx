@@ -574,7 +574,10 @@ export function GetFlow({ garment }: { garment: Garment }) {
     if (target === step) return
     if (target === REVIEW) return router.push(getStepHref(garment.id, REVIEW))
     setKind('all')
-    if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'smooth' })
+    // From md the products scroll in their own column; on a phone the page does
+    const main = document.querySelector<HTMLElement>('.get-main')
+    const box = main && main.scrollHeight > main.clientHeight ? main : null
+    if ((box?.scrollTop ?? window.scrollY) > 0) (box ?? window).scrollTo({ top: 0, behavior: 'smooth' })
     window.history.pushState(null, '', getStepHref(garment.id, target))
   }
   const follow = (target: string) => (e: React.MouseEvent) => {
