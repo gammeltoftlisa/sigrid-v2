@@ -6,28 +6,24 @@ import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { FabricIcon } from '@/components/icons/sewing-icons'
 import { ItemTiles } from '@/components/patterns/item-tiles'
-import { Badge } from '@/components/ui/badge'
 import { supplyIcon } from '@/components/patterns/supply-icon'
 import { needItems, type NeedItem } from '@/lib/fabric/need-items'
 import { useKit } from '@/lib/kit'
 import type { Garment, StandardSize } from '@/lib/types'
 
 /**
- * Before buying a pattern, two steps in one dialog. Honest all the way: it asks, it never assumes you need anything,
- * nothing is chosen for you, and saying you have it all is as easy as getting things.
+ * Before buying a pattern: everything it takes, at once, so you can see in a second whether you have it all.
+ * Honest all the way: nothing is chosen for you, and going on with nothing chosen simply means the pattern alone.
  *
- *   1  Do you have everything you need?              one question, nothing else to read
- *      See what the … takes, and get anything you're missing at Sigrid. If you have it all, go straight on.
- *      [ See what it takes ]  I have everything
- *
- *   2  What it takes                                 everything it takes, in three plain groups:
- *      At Sigrid                                     what Sigrid sells and you don't seem to have: tiles, none
- *      [fabric] [zip] [thread] [needle]              chosen to start; tap to get one (the ink line)
- *      You seem to have these                        what's in Your tools: tiles too, in case you want a new one
- *      [pins] [scissors]
- *      Not sold at Sigrid                            tags, which can't be chosen; none when Sigrid sells it all
- *      (Wadding) (Zip foot)
- *      [ Get 3 at Sigrid ]  I have everything        disabled, and saying so, until something is chosen
+ *   What the Toiletry Bag takes                                    ×
+ *   Tap what you'd like to get at Sigrid. Nothing is added unless you choose it.
+ *   [Fabric 0.3 m] [Lining 0.5 m] [Zip 30 cm] [Thread] [Needle] …    the only thing to tap: what Sigrid sells and
+ *                                                                    you don't seem to have (ItemTiles, none chosen)
+ *   You have: Pins, fabric scissors, tape measure                    from Your tools: plain words, information only
+ *   Not at Sigrid: Wadding, zip foot, printer                        the same; none when Sigrid sells it all
+ *   ──────────────
+ *   Just the pattern                                                 what Continue goes on with, said plainly
+ *   [ Continue ]                                                     the one action, always the same meaning
  *
  * Saying you already have something happens in the wizard too ("I have this"), one thing at a time.
  */
@@ -37,112 +33,83 @@ export function BuyNeedsDialog({
   onOpenChange,
   initialSize,
   onContinue,
-  skipLabel = 'I have everything',
+  owned = false,
 }: {
   garment: Garment
   open: boolean
   onOpenChange: (open: boolean) => void
   /** The size the amounts are for */
   initialSize: StandardSize
-  /** With the size and what to get, in the order the wizard goes through them */
+  /** With the size and what to get, in the order the wizard goes through them; none = the pattern alone */
   onContinue: (size: StandardSize, items: string[]) => void
-  /** Going on with none of it: the pattern alone (to the bag), or straight to sewing when it's already yours */
-  skipLabel?: string
+  /** The pattern is already yours, so going on with nothing chosen starts sewing */
+  owned?: boolean
 }) {
   const kit = useKit()
   const all = needItems(garment, initialSize)
   const has = (i: NeedItem) => !!i.tool && kit.includes(i.id)
-  const [step, setStep] = useState<'ask' | 'choose'>('ask')
   // Nothing starts chosen: what you get is only ever what you tap
   const [wanted, setWanted] = useState<string[]>([])
-  // Each step lands on the dialog's body, not on a tile that would look chosen
+  // Opening lands on the dialog's body, not on a tile that would look chosen
   const body = useRef<HTMLDivElement>(null)
 
-  // In the order they're listed: materials first, then tools
-  const toGet = all.filter((i) => i.sold && wanted.includes(i.id)).map((i) => i.id)
-  const toggle = (id: string) => setWanted(wanted.includes(id) ? wanted.filter((x) => x !== id) : [...wanted, id])
-  const tiles = (items: NeedItem[]) =>
-    items.map((i) => ({
-      id: i.id,
-      name: i.name,
-      Icon: i.id === 'fabric' ? FabricIcon : supplyIcon(i),
-      note: i.amount,
-    }))
-  // Three plain groups, each in the order the pattern lists them (materials, then tools), so nothing moves as you tap
   const atSigrid = all.filter((i) => i.sold && !has(i))
-  const owned = all.filter((i) => i.sold && has(i))
+  const yours = all.filter((i) => has(i)).map((i) => i.name)
   const elsewhere = all.filter((i) => !i.sold && !has(i)).map((i) => i.name)
 
-  const show = () => {
-    setStep('choose')
-    requestAnimationFrame(() => body.current?.focus())
-  }
+  // In the order they're listed: materials first, then tools
+  const toGet = atSigrid.filter((i) => wanted.includes(i.id)).map((i) => i.id)
+  const toggle = (id: string) => setWanted(wanted.includes(id) ? wanted.filter((x) => x !== id) : [...wanted, id])
+  const things = `${toGet.length} ${toGet.length === 1 ? 'thing' : 'things'}`
+  const goingOn = owned ? (toGet.length ? things : 'Straight to sewing') : toGet.length ? `The pattern and ${things}` : 'Just the pattern'
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent initialFocus={body} className="flex max-h-[90svh] flex-col gap-4 sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>{step === 'ask' ? 'Do you have everything you need?' : 'What it takes'}</DialogTitle>
-          <DialogDescription>
-            {step === 'ask'
-              ? `See what the ${garment.name} takes, and get anything you’re missing at Sigrid. If you have it all, go straight on.`
-              : 'Tap anything you’d like to get at Sigrid. Nothing is added unless you choose it.'}
-          </DialogDescription>
+          <DialogTitle>What the {garment.name} takes</DialogTitle>
+          <DialogDescription>Tap what you’d like to get at Sigrid. Nothing is added unless you choose it.</DialogDescription>
         </DialogHeader>
 
-        <div ref={body} tabIndex={-1} className="-m-1 flex min-h-0 flex-col gap-6 overflow-y-auto p-1 outline-none">
-          {step === 'choose' && (
-            <>
-              {atSigrid.length > 0 && (
-                <section aria-labelledby="needs-sigrid" className="flex flex-col gap-3">
-                  <h3 id="needs-sigrid" className="eyebrow text-muted-foreground">At Sigrid</h3>
-                  <ItemTiles label="At Sigrid. Choose what to get" items={tiles(atSigrid)} chosen={wanted} onToggle={toggle} />
-                </section>
-              )}
-              {owned.length > 0 && (
-                <section aria-labelledby="needs-owned" className="flex flex-col gap-3">
-                  <h3 id="needs-owned" className="eyebrow text-muted-foreground">You seem to have these</h3>
-                  <ItemTiles label="You seem to have these. Choose one to get a new one" items={tiles(owned)} chosen={wanted} onToggle={toggle} />
-                </section>
-              )}
-              {elsewhere.length > 0 && (
-                <section aria-labelledby="needs-elsewhere" className="flex flex-col gap-3">
-                  <h3 id="needs-elsewhere" className="eyebrow text-muted-foreground">Not sold at Sigrid</h3>
-                  <ul className="flex flex-wrap gap-2">
-                    {elsewhere.map((name) => (
-                      <li key={name}>
-                        <Badge variant="secondary">{name}</Badge>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              )}
-            </>
+        <div ref={body} tabIndex={-1} className="-m-1 flex min-h-0 flex-col gap-4 overflow-y-auto p-1 outline-none">
+          {atSigrid.length > 0 && (
+            <ItemTiles
+              label="At Sigrid. Choose what to get"
+              items={atSigrid.map((i) => ({ id: i.id, name: i.name, Icon: i.id === 'fabric' ? FabricIcon : supplyIcon(i), note: i.amount }))}
+              chosen={wanted}
+              onToggle={toggle}
+            />
+          )}
+          {(yours.length > 0 || elsewhere.length > 0) && (
+            <dl className="flex flex-col gap-2">
+              {yours.length > 0 && <TagLine label="You have" names={yours} />}
+              {elsewhere.length > 0 && <TagLine label="Not at Sigrid" names={elsewhere} />}
+            </dl>
           )}
         </div>
 
         <DialogFooter>
-          {step === 'ask' ? (
-            <>
-              <Button size="lg" onClick={show}>
-                See what it takes
-              </Button>
-              <Button size="lg" variant="outline" onClick={() => onContinue(initialSize, [])}>
-                {skipLabel}
-              </Button>
-            </>
-          ) : (
-            <>
-              <Button size="lg" disabled={toGet.length === 0} onClick={() => onContinue(initialSize, toGet)}>
-                {toGet.length === 0 ? 'Choose what to get' : `Get ${toGet.length} at Sigrid`}
-              </Button>
-              <Button size="lg" variant="outline" onClick={() => onContinue(initialSize, [])}>
-                {skipLabel}
-              </Button>
-            </>
-          )}
+          <div className="flex w-full flex-col gap-2 sm:w-auto">
+            <p className="text-sm text-muted-foreground" aria-live="polite">
+              {goingOn}
+            </p>
+            <Button size="lg" onClick={() => onContinue(initialSize, toGet)}>
+              Continue
+            </Button>
+          </div>
         </DialogFooter>
       </DialogContent>
     </Dialog>
+  )
+}
+
+/** A quiet line of what isn't chosen here: its label, then the names in plain words, so it reads as information */
+function TagLine({ label, names }: { label: string; names: string[] }) {
+  const lower = names.map((n, i) => (i === 0 ? n : n.charAt(0).toLowerCase() + n.slice(1)))
+  return (
+    <div className="text-sm text-muted-foreground">
+      <dt className="inline font-medium text-foreground">{label}: </dt>
+      <dd className="inline">{lower.join(', ')}</dd>
+    </div>
   )
 }

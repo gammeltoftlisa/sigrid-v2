@@ -291,6 +291,7 @@ export default function GarmentDetailPage({ params }: { params: Promise<{ id: st
         onOpenChange={setBuyOpen}
         initialSize={project?.size ?? (profileSize && garment.sizes.includes(profileSize) ? profileSize : garment.sizes.includes('M') ? 'M' : garment.sizes[0])}
         onContinue={continueFromNeeds}
+        owned={!needsPaying}
       />
       <SizeSheet
         garment={garment}
