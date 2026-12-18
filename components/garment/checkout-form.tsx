@@ -1,6 +1,6 @@
 'use client'
 
-import { TEST_CHECKOUT, TEST_ORDER } from '@/lib/orders'
+import { TEST_CHECKOUT } from '@/lib/orders'
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -403,8 +403,6 @@ function LivePay() {
     setTried(true)
     // The address shows what's wrong under each field
     if (check(true) || (!checkout.canConfirm && !TEST_CHECKOUT) || !agreed) return
-    // TEMP test checkout: nothing is charged, saved or sent
-    if (TEST_CHECKOUT) return onPaid(TEST_ORDER, TEST_ORDER)
     setPaying(true)
     setError(null)
     try {
@@ -425,6 +423,16 @@ function LivePay() {
     const billingAddress = address
       ? { name: address.name, address: { line1: address.line1, postal_code: address.postcode, city: address.city, country: address.country } }
       : { address: { country } }
+    // TEST CHECKOUT (dev): Sigrid marks it paid itself; Stripe charges nothing
+    if (TEST_CHECKOUT) {
+      const res = await fetch('/api/dev/test-pay', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ orderId }) }).catch(() => null)
+      if (!res?.ok) {
+        setPaying(false)
+        setError('The test payment didn’t go through. Nothing was charged.')
+        return
+      }
+      return onPaid(sessionId, orderId)
+    }
     const result = await checkout.confirm({ redirect: 'if_required', billingAddress })
     if (result.type === 'error') {
       setPaying(false)
