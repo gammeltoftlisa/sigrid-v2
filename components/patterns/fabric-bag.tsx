@@ -19,6 +19,8 @@ import { OpenOrderBody } from '@/components/patterns/open-order'
 import { getGarmentById } from '@/lib/data'
 import { removePatternFromBag, restorePatternToBag, usePatternBag } from '@/lib/pattern-bag'
 import { useOpenOrder } from '@/lib/open-order'
+import { loadShoppingList, unsettled } from '@/lib/shopping-list'
+import { useState } from 'react'
 
 /** Top-bar button that opens the bag; shows how many things are in it. */
 export function FabricBagButton({ count, onClick }: { count: number; onClick: () => void }) {
@@ -202,6 +204,11 @@ export function FabricBagSheet({ items, open, onOpenChange }: { items: BagItem[]
   const patternIds = usePatternBag().filter((id) => getGarmentById(id))
   const { order } = useOpenOrder()
   const count = items.length + patternIds.length
+  // An order being put together: checkout waits until each of its things is chosen or skipped
+  // From another device the list isn't here yet: then nothing in it counts as done
+  const list = order ? loadShoppingList(order.garmentId) : null
+  const waiting = order ? (list ? unsettled(list).length : order.items.length) : 0
+  const [tried, setTried] = useState(false)
 
   // Totals can only be added up within one currency
   const totals = new Map<string, number>()
@@ -219,9 +226,23 @@ export function FabricBagSheet({ items, open, onOpenChange }: { items: BagItem[]
           <span className="title-sm tabular-nums">{total}</span>
         </div>
         {/* Every purchase goes through the one checkout */}
-        <Button size="lg" className="mt-2 w-full" nativeButton={false} render={<Link href={checkoutHref()} onClick={close} />}>
-          Go to checkout
-        </Button>
+        {waiting ? (
+          // Locked until every thing in the order is chosen or skipped; pressing it says why, and Continue is above
+          <>
+            <Button size="lg" className="mt-2 w-full opacity-50" aria-disabled onClick={() => setTried(true)}>
+              Go to checkout
+            </Button>
+            {tried && (
+              <p role="alert" className="text-center text-xs text-destructive">
+                Choose or skip {waiting === 1 ? 'the last thing' : `the ${waiting} things left`} in your order first.
+              </p>
+            )}
+          </>
+        ) : (
+          <Button size="lg" className="mt-2 w-full" nativeButton={false} render={<Link href={checkoutHref()} onClick={close} />}>
+            Go to checkout
+          </Button>
+        )}
       </div>
     ) : undefined
 

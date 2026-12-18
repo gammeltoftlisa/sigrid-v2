@@ -23,7 +23,7 @@ import { getGarmentById } from '@/lib/data'
 import { removeFromBag } from '@/lib/fabric/bag'
 import { cancelList, restoreList, useOpenOrder } from '@/lib/open-order'
 import { sizeLabel } from '@/lib/sizes'
-import { getStepHref, loadShoppingList, REVIEW } from '@/lib/shopping-list'
+import { getStepHref, isSettled, loadShoppingList, REVIEW } from '@/lib/shopping-list'
 
 /**
  * The order you're in the middle of, so it's easy to find again after leaving the app: the pattern, how far you got,
@@ -54,12 +54,13 @@ export function OpenOrderBody({ onGo, stacked = false }: { onGo?: () => void; /*
   if (!mounted || !order || !garment) return null
 
   const list = loadShoppingList(order.garmentId)
-  const chosen = order.items.filter((s) => list?.picks?.[s]).length
-  const next = order.items.find((s) => !list?.picks?.[s])
+  // Chosen or skipped both count as done; checkout waits for the rest
+  const chosen = order.items.filter((s) => list && isSettled(list, s)).length
+  const next = order.items.find((s) => !list || !isSettled(list, s))
   const where =
     order.step === REVIEW || !next
       ? 'Everything chosen. Next: paying'
-      : `${chosen} of ${order.items.length} chosen. Next: ${stepName(order.garmentId, next)}`
+      : `${chosen} of ${order.items.length} done. Next: ${stepName(order.garmentId, next)}`
 
   const cancel = () => {
     // What was chosen for it comes out of the bag; anything else in the bag stays

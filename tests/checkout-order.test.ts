@@ -36,3 +36,12 @@ describe('an order with several patterns', () => {
     expect(priceOrder([item('fabworks', 40)], {}, two).total).toBe(60)
   })
 })
+
+describe('an order put together in the wizard', () => {
+  it('is settled only once every thing is chosen or skipped', async () => {
+    const { unsettled } = await import('@/lib/shopping-list')
+    const list = { garmentId: 'g', size: 'M' as const, items: ['fabric', 'zip', 'thread'], picks: { fabric: 'l1' }, skipped: ['zip'] }
+    expect(unsettled(list)).toEqual(['thread'])
+    expect(unsettled({ ...list, skipped: ['zip', 'thread'] })).toEqual([])
+  })
+})

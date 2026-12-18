@@ -15,6 +15,8 @@ export interface ShoppingList {
   items: string[]
   /** The product chosen for a thing: its listing id, which is in the bag */
   picks?: Record<string, string>
+  /** Things passed over in the wizard: settled too, nothing bought for them */
+  skipped?: string[]
 }
 
 const key = (garmentId: string) => `sigrid_list_${garmentId}`
@@ -23,6 +25,7 @@ const schema = z.strictObject({
   size: z.enum(['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL']),
   items: z.array(z.string().max(80)).max(50),
   picks: z.record(z.string().max(80), z.string().max(300)).optional(),
+  skipped: z.array(z.string().max(80)).max(50).optional(),
 })
 
 export function loadShoppingList(garmentId: string): ShoppingList | null {
@@ -48,3 +51,9 @@ export const stepBefore = (list: ShoppingList, step: string) => {
   const at = step === REVIEW ? list.items.length : list.items.indexOf(step)
   return at > 0 ? list.items[at - 1] : null
 }
+
+/** A thing is settled once a product is chosen for it or it's skipped */
+export const isSettled = (list: ShoppingList, item: string) => !!list.picks?.[item] || !!list.skipped?.includes(item)
+
+/** What's still neither chosen nor skipped: checkout waits for none */
+export const unsettled = (list: ShoppingList | null) => (list ? list.items.filter((s) => !isSettled(list, s)) : [])

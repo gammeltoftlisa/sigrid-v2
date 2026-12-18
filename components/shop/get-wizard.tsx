@@ -32,7 +32,7 @@ import { formatMeters, unitsFor } from '@/lib/fabric/pricing'
 import { amountFor, findSupply } from '@/lib/fabric/supplies'
 import type { FabricListing, FabricSearchResponse } from '@/lib/fabric/types'
 import { productHref } from '@/lib/shop/href'
-import { REVIEW, getStepHref, loadShoppingList, saveShoppingList, stepAfter, type ShoppingList } from '@/lib/shopping-list'
+import { REVIEW, getStepHref, loadShoppingList, saveShoppingList, isSettled, type ShoppingList } from '@/lib/shopping-list'
 import { useOpenOrder } from '@/lib/open-order'
 import { sizeLabel } from '@/lib/sizes'
 import type { Garment } from '@/lib/types'
@@ -85,7 +85,14 @@ export function chooseFor(list: ShoppingList, step: string, listing: FabricListi
     units: unitsFor(listing, metersOf(list.garmentId, step, list)),
     garmentId: list.garmentId,
   })
-  const next = { ...list, picks: { ...list.picks, [step]: listing.id } }
+  const next = { ...list, picks: { ...list.picks, [step]: listing.id }, skipped: list.skipped?.filter((s) => s !== step) }
+  saveShoppingList(next)
+  return next
+}
+
+/** Passes over a thing: settled, nothing bought, so the checkout no longer waits for it */
+export function skipFor(list: ShoppingList, step: string): ShoppingList {
+  const next = { ...list, skipped: [...new Set([...(list.skipped ?? []), step])] }
   saveShoppingList(next)
   return next
 }
@@ -127,7 +134,7 @@ type WizardRow = {
 }
 
 /** The first thing still without a product, after choosing one: you're sent on to what's left, else to your order */
-export const firstOpen = (list: ShoppingList, except?: string) => list.items.find((s) => s !== except && !list.picks?.[s]) ?? REVIEW
+export const firstOpen = (list: ShoppingList, except?: string) => list.items.find((s) => s !== except && !isSettled(list, s)) ?? REVIEW
 
 /** Everything the panel and the bar show: each thing with its picture and how much, or what you chose for it */
 function useWizard(garment: Pick<Garment, 'id' | 'name'>, list: ShoppingList, step: string) {
@@ -551,8 +558,9 @@ export function GetFlow({ garment }: { garment: Garment }) {
   if (!mounted || step === REVIEW) return <PageContainer />
   if (!list || !list.items.includes(step)) return <NoList garment={garment} />
 
-  const next = stepAfter(list, step)
   const open = firstOpen(list, step)
+  // Skip settles this thing and goes on to what's still open: past the last, the checkout
+  const afterSkip = firstOpen(list, step)
   const pick = list.picks?.[step]
   const meters = step === 'fabric' ? metersFor(need, list.size) : undefined
   const all = load.state === 'done' ? load.data.listings : []
@@ -604,7 +612,15 @@ export function GetFlow({ garment }: { garment: Garment }) {
               size="lg"
               variant="outline"
               nativeButton={false}
-              render={<Link href={getStepHref(garment.id, next)} onClick={follow(next)} />}
+              render={
+                <Link
+                  href={getStepHref(garment.id, afterSkip)}
+                  onClick={(e) => {
+                    setList(skipFor(list, step))
+                    follow(afterSkip)(e)
+                  }}
+                />
+              }
               disabled={!!pick}
             >
               Skip
