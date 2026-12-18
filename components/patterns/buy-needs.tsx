@@ -8,7 +8,7 @@ import { FabricIcon } from '@/components/icons/sewing-icons'
 import { cn } from 'cn'
 import { IconCheck, IconChevronDown, IconChevronUp, IconPlus, IconSelector } from '@tabler/icons-react'
 
-import { Table, TableBody, TableCell, TableHead, TableRow } from '@/components/ui/table'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { supplyIcon } from '@/components/patterns/supply-icon'
 import { needItems, type NeedItem } from '@/lib/fabric/need-items'
 import { amp } from '@/lib/amp'
@@ -22,11 +22,10 @@ import type { Garment, StandardSize } from '@/lib/types'
  *
  *   What the Toiletry Bag takes                                    ×
  *   Tap + on what you'd like to get at Sigrid. Nothing is added unless you choose it.
- *   [ Materials               Amount       ]                      a grey bar that stays while the rows scroll
- *   (o) Fabric                0.3 m   (+)                          the shop cards' round +: a check once chosen
- *   (o) Wadding               0.5 m   Elsewhere
- *   [ Tools                   You have     ]                      takes over from Materials' bar
- *   (o) Pins                      ✓   (+)                          Your tools: a check, and still a + for a new one
+ *   ( Item ⇅          Amount ⇅   You have ⇅   Get ⇅ )            one round grey header that stays while rows scroll
+ *   (o) Fabric          0.3 m                    (+)              the shop cards' round +: a check once chosen
+ *   (o) Wadding         0.5 m                    Elsewhere
+ *   (o) Pins                        ✓            (+)              Your tools: a check, and still a + for a new one
  *   Just the pattern
  *   [ Continue ]                                                   the one action, always the same meaning
  *
@@ -65,8 +64,6 @@ export function BuyNeedsDialog({
   const [sort, setSort] = useState<Sort | null>(null)
   const onSort = (key: SortKey) => setSort(sort?.key === key ? { key, dir: sort.dir === 'asc' ? 'desc' : 'asc' } : { key, dir: 'asc' })
   const sorted = sort ? sortNeeds(rows, sort, has) : rows
-  const materials = sorted.filter((i) => !i.tool)
-  const tools = sorted.filter((i) => i.tool)
 
   // In the order they're listed: materials first, then tools
   const toGet = all.filter((i) => i.sold && wanted.includes(i.id)).map((i) => i.id)
@@ -85,15 +82,26 @@ export function BuyNeedsDialog({
 
         <div ref={body} tabIndex={-1} className="flex min-h-0 flex-col overflow-y-auto outline-none">
           <Table className="need-table" aria-label={`What the ${garment.name} takes`}>
-            {/* One set of columns for both parts: the name takes half and wraps onto a second line when it's long, the
-                rest share the other half evenly */}
+            {/* The name takes the most room and wraps onto a second line when it's long; the rest share the remainder */}
             <colgroup>
-              <col className="w-1/2" />
-              <col className="w-1/4" />
-              <col className="w-1/4" />
+              <col className="w-2/5" />
+              <col className="w-1/5" />
+              <col className="w-1/5" />
+              <col className="w-1/5" />
             </colgroup>
-            <NeedGroup sort={sort} onSort={onSort} title="Materials" column="amount" rows={materials} wanted={wanted} toggle={toggle} icon={icon} end={(i) => i.amount} />
-            <NeedGroup sort={sort} onSort={onSort} title="Tools" column="have" rows={tools} wanted={wanted} toggle={toggle} icon={icon} end={(i) => (has(i) ? <IconCheck className="inline size-4" aria-label="You have it" /> : null)} />
+            <TableHeader>
+              <TableRow>
+                <SortHead label="Item" sortKey="name" sort={sort} onSort={onSort} />
+                <SortHead label="Amount" sortKey="amount" sort={sort} onSort={onSort} align="center" />
+                <SortHead label="You have" sortKey="have" sort={sort} onSort={onSort} align="center" />
+                <SortHead label="Get" sortKey="get" sort={sort} onSort={onSort} align="end" />
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {sorted.map((i) => (
+                <NeedLine key={i.id} item={i} has={has(i)} chosen={wanted.includes(i.id)} toggle={toggle} Icon={icon(i)} />
+              ))}
+            </TableBody>
           </Table>
         </div>
 
@@ -112,14 +120,8 @@ export function BuyNeedsDialog({
   )
 }
 
-/**
- * One part of the table (Materials or Tools): its own header row, a round grey bar that stays at the top while its rows
- * scroll under it, until the next part's header slides up and covers it.
- */
 type SortKey = 'name' | 'amount' | 'have' | 'get'
 type Sort = { key: SortKey; dir: 'asc' | 'desc' }
-
-const COLUMN: Record<Exclude<SortKey, 'name'>, string> = { amount: 'Amount', have: 'You have', get: 'Get' }
 
 /** An amount as one number to sort by: lengths in cm, anything else by its count; none last */
 function amountValue(amount?: string) {
@@ -157,71 +159,50 @@ function SortHead({ label, sortKey, sort, onSort, align }: { label: string; sort
   )
 }
 
-function NeedGroup({
-  sort,
-  onSort,
-  title,
-  column,
-  rows,
-  wanted,
+/** One thing: its picture and name, how much, whether you have it, and the + to get it at Sigrid */
+function NeedLine({
+  item: i,
+  has,
+  chosen,
   toggle,
-  icon,
-  end,
+  Icon,
 }: {
-  sort: Sort | null
-  onSort: (key: SortKey) => void
-  title: string
-  /** The middle column: how much (materials) or whether you have it (tools) */
-  column: 'amount' | 'have'
-  rows: NeedItem[]
-  wanted: string[]
+  item: NeedItem
+  has: boolean
+  chosen: boolean
   toggle: (id: string) => void
-  icon: (i: NeedItem) => React.ComponentType<{ className?: string }>
-  end: (i: NeedItem) => React.ReactNode
+  Icon: React.ComponentType<{ className?: string }>
 }) {
-  if (!rows.length) return null
+  const name = amp(i.name)
   return (
-    <TableBody>
-      <TableRow data-group-head>
-        <SortHead label={title} sortKey="name" sort={sort} onSort={onSort} />
-        <SortHead label={COLUMN[column]} sortKey={column} sort={sort} onSort={onSort} align="center" />
-        <SortHead label={COLUMN.get} sortKey="get" sort={sort} onSort={onSort} align="end" />
-      </TableRow>
-        {rows.map((i) => {
-          const Icon = icon(i)
-          const chosen = wanted.includes(i.id)
-          const name = amp(i.name)
-          return (
-            <TableRow key={i.id}>
-              <TableCell>
-                <span className="flex items-center gap-3">
-                  <span aria-hidden className="icon-bubble size-8">
-                    <Icon />
-                  </span>
-                  <span className="min-w-0 text-pretty">{name}</span>
-                </span>
-              </TableCell>
-              <TableCell className="text-center text-muted-foreground tabular-nums">{end(i)}</TableCell>
-              <TableCell className="text-right">
-                {i.sold ? (
-                  <Button
-                    variant="outline"
-                    size="icon-sm"
-                    aria-pressed={chosen}
-                    aria-label={chosen ? `Don’t get ${name.toLowerCase()}` : `Get ${name.toLowerCase()} at Sigrid`}
-                    onClick={() => toggle(i.id)}
-                  >
-                    {chosen ? <IconCheck aria-hidden /> : <IconPlus aria-hidden />}
-                  </Button>
-                ) : (
-                  <span className="text-xs text-muted-foreground">
-                    Elsewhere<span className="sr-only">: not sold at Sigrid</span>
-                  </span>
-                )}
-              </TableCell>
-            </TableRow>
-          )
-        })}
-    </TableBody>
+    <TableRow>
+      <TableCell>
+        <span className="flex items-center gap-3">
+          <span aria-hidden className="icon-bubble size-8">
+            <Icon />
+          </span>
+          <span className="min-w-0 text-pretty">{name}</span>
+        </span>
+      </TableCell>
+      <TableCell className="text-center text-muted-foreground tabular-nums">{i.amount}</TableCell>
+      <TableCell className="text-center">{has && <IconCheck className="inline size-4" aria-label="You have it" />}</TableCell>
+      <TableCell className="text-right">
+        {i.sold ? (
+          <Button
+            variant="outline"
+            size="icon-sm"
+            aria-pressed={chosen}
+            aria-label={chosen ? `Don’t get ${name.toLowerCase()}` : `Get ${name.toLowerCase()} at Sigrid`}
+            onClick={() => toggle(i.id)}
+          >
+            {chosen ? <IconCheck aria-hidden /> : <IconPlus aria-hidden />}
+          </Button>
+        ) : (
+          <span className="text-xs text-muted-foreground">
+            Elsewhere<span className="sr-only">: not sold at Sigrid</span>
+          </span>
+        )}
+      </TableCell>
+    </TableRow>
   )
 }
