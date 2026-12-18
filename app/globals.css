@@ -1720,6 +1720,9 @@ body:has(.auth-shell) .atmosphere { display: none; }
 /* A dialog that holds a lot (tiles to choose from): as wide as the screen allows (16px either side) on phones and tablets, 768px from a laptop */
 :root [data-slot="dialog-content"].dialog-wide { max-width: calc(100% - 2rem); }
 @media (min-width: 64rem) { :root [data-slot="dialog-content"].dialog-wide { max-width: 48rem; } }
+/* Before you start: one size through all its steps, so nothing jumps between them */
+:root [data-slot="dialog-content"].setup-dialog { width: 100%; max-width: calc(100% - 2rem); height: min(40rem, calc(100svh - 2rem)); }
+@media (min-width: 40rem) { :root [data-slot="dialog-content"].setup-dialog { max-width: 32rem; } }
 .need-list > li + li { position: relative; }
 .need-list > li + li::before { content: ""; position: absolute; inset-inline: 0; top: 0; height: 1px; border-radius: 9999px; background: var(--stroke); }
 /* Rows in a panel: nothing filled, a hairline between, the hover grey when you can press them. The current one (a guide's

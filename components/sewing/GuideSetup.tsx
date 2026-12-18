@@ -1,11 +1,11 @@
 'use client'
 
 import { useState } from 'react'
-import { IconArrowRight, IconPrinter } from '@tabler/icons-react'
+import { IconArrowRight, IconChevronLeft, IconChevronRight, IconPrinter } from '@tabler/icons-react'
 
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { ProgressSegments } from '@/components/patterns/progress-segments'
 import { BuyNeedsDialog } from '@/components/patterns/buy-needs'
 import { loadNeedsOrder } from '@/lib/needs-order'
@@ -103,25 +103,17 @@ export default function GuideSetup({
   return (
     <>
       <Dialog open onOpenChange={(o) => !o && onClose()}>
-        <DialogContent className="flex max-h-[90svh] flex-col gap-4 sm:max-w-lg">
-          {/* Where you are, as in the wizard: the step's name and how far, then the line */}
-          <div className="flex flex-col gap-2 pr-10">
-            <div className="flex items-baseline justify-between gap-3">
-              <p className="eyebrow text-muted-foreground">Before you start</p>
-              <p className="text-xs font-medium text-brand-ink tabular-nums">
-                {at + 1} of {STEPS.length}
-              </p>
+        <DialogContent className="setup-dialog flex flex-col gap-4">
+          {/* The title, and beside it what the step can open: as the guide's card, the same place every step */}
+          <DialogHeader className="pr-10">
+            <div className="flex items-center justify-between gap-3">
+              <DialogTitle>{titles[step]}</DialogTitle>
+              {step === 'needs' && (
+                <Button variant="ghost" size="sm" className="shrink-0" onClick={() => setBuyOpen(true)}>
+                  Get what’s missing
+                </Button>
+              )}
             </div>
-            <ProgressSegments
-              animateId="setup"
-              label="Before you start"
-              valueText={`Step ${at + 1} of ${STEPS.length}`}
-              segments={STEPS.map((s, i) => ({ key: s, size: 1, done: i < at ? 1 : 0, current: i === at }))}
-            />
-          </div>
-
-          <DialogHeader>
-            <DialogTitle>{titles[step]}</DialogTitle>
             {/* Only what the step needs said: the size needs nothing */}
             {step === 'needs' && size && <DialogDescription>Amounts are for size {sizeLabel(size, garment)}.</DialogDescription>}
             {step === 'print' && <DialogDescription>Print it at 100%, then cut out the pieces.</DialogDescription>}
@@ -162,32 +154,33 @@ export default function GuideSetup({
             )}
           </div>
 
-          <DialogFooter className="sm:justify-between">
-            {at > 0 ? (
-              <Button variant="ghost" onClick={() => setStep(STEPS[at - 1])}>
-                Back
+          {/* As the foot of the guide's step card: the line, then ‹ the one action › */}
+          <footer className="flex flex-col gap-3 divider-top pt-4">
+            <ProgressSegments
+              animateId="setup"
+              label="Before you start"
+              valueText={`Step ${at + 1} of ${STEPS.length}`}
+              segments={STEPS.map((s, i) => ({ key: s, size: 1, done: i < at ? 1 : 0, current: i === at }))}
+            />
+            <div className="flex items-center gap-2">
+              <Button variant="outline" size="icon" onClick={() => setStep(STEPS[at - 1])} disabled={at === 0} aria-label="Back">
+                <IconChevronLeft />
               </Button>
-            ) : (
-              <span aria-hidden className="max-sm:hidden" />
-            )}
-            <div className="flex flex-col-reverse gap-2 sm:flex-row">
-              {step === 'needs' && (
-                <Button variant="outline" size="lg" onClick={() => setBuyOpen(true)}>
-                  Get what’s missing
-                </Button>
-              )}
               {step === 'print' ? (
-                <Button size="lg" disabled={!size || !printed} onClick={() => size && printed && onStart(size)}>
+                <Button size="lg" className="flex-1" disabled={!size || !printed} onClick={() => size && printed && onStart(size)}>
                   Start sewing
                   <IconArrowRight data-icon="inline-end" />
                 </Button>
               ) : (
-                <Button size="lg" disabled={!size} onClick={() => setStep(STEPS[at + 1])}>
+                <Button size="lg" className="flex-1" disabled={!size} onClick={() => setStep(STEPS[at + 1])}>
                   Continue
                 </Button>
               )}
+              <Button variant="outline" size="icon" onClick={() => setStep(STEPS[at + 1])} disabled={step === 'print' || !size} aria-label="Next">
+                <IconChevronRight />
+              </Button>
             </div>
-          </DialogFooter>
+          </footer>
         </DialogContent>
       </Dialog>
       {size && (
