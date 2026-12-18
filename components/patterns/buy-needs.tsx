@@ -78,7 +78,7 @@ export function BuyNeedsDialog({
           <DialogDescription>Tap + on what you’d like to get at Sigrid. Nothing is added unless you choose it.</DialogDescription>
         </DialogHeader>
 
-        <div ref={body} tabIndex={-1} className="flex min-h-0 flex-col gap-6 overflow-y-auto outline-none">
+        <div ref={body} tabIndex={-1} className="flex min-h-0 flex-col gap-4 overflow-y-auto outline-none">
           <NeedTable title="Materials" column="Amount" rows={materials} wanted={wanted} toggle={toggle} icon={icon} end={(i) => i.amount} />
           <NeedTable title="Tools" column="You have" rows={tools} wanted={wanted} toggle={toggle} icon={icon} end={(i) => (has(i) ? <IconCheck className="inline size-4" aria-label="You have it" /> : null)} />
         </div>
@@ -99,8 +99,8 @@ export function BuyNeedsDialog({
 }
 
 /**
- * One part of the list (Materials or Tools) as a table. Its header row sits in a grey bar that stays at the top while
- * the rows scroll under it, until the next part's header takes its place.
+ * One part of the list (Materials or Tools). Every part has the same columns, so together they read as one table. Its
+ * header row is a round grey bar that stays at the top while the rows scroll under it, until the next part's takes over.
  */
 function NeedTable({
   title,
@@ -123,11 +123,18 @@ function NeedTable({
   if (!rows.length) return null
   return (
     <Table className="need-table" aria-label={title}>
+      {/* The same columns in every part, so Materials and Tools read as one table: the name takes half and wraps
+          onto a second line when it's long, the rest share the other half evenly */}
+      <colgroup>
+        <col className="w-1/2" />
+        <col className="w-1/4" />
+        <col className="w-1/4" />
+      </colgroup>
       <TableHeader>
         <TableRow>
           <TableHead>{title}</TableHead>
-          <TableHead className="w-px text-right">{column}</TableHead>
-          <TableHead className="w-px">
+          <TableHead className="text-center">{column}</TableHead>
+          <TableHead>
             <span className="sr-only">Get at Sigrid</span>
           </TableHead>
         </TableRow>
@@ -144,10 +151,10 @@ function NeedTable({
                   <span aria-hidden className="icon-bubble size-8">
                     <Icon />
                   </span>
-                  {name}
+                  <span className="min-w-0 text-pretty">{name}</span>
                 </span>
               </TableCell>
-              <TableCell className="text-right text-muted-foreground tabular-nums">{end(i)}</TableCell>
+              <TableCell className="text-center text-muted-foreground tabular-nums">{end(i)}</TableCell>
               <TableCell className="text-right">
                 {i.sold ? (
                   <Button
@@ -160,7 +167,7 @@ function NeedTable({
                     {chosen ? <IconCheck aria-hidden /> : <IconPlus aria-hidden />}
                   </Button>
                 ) : (
-                  <span className="text-xs whitespace-nowrap text-muted-foreground">Not sold here</span>
+                  <span className="text-xs text-muted-foreground">Not sold here</span>
                 )}
               </TableCell>
             </TableRow>
