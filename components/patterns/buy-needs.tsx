@@ -26,7 +26,6 @@ import type { Garment, StandardSize } from '@/lib/types'
  *   (o) Fabric          0.3 m                    (+)              the shop cards' round +: a check once chosen
  *   (o) Wadding         0.5 m                    Elsewhere
  *   (o) Pins                        ✓            (+)              Your tools: a check, and still a + for a new one
- *   Just the pattern
  *   [ Continue ]                                                   the one action, always the same meaning
  *
  * Saying you already have something happens in the wizard too ("I have this"), one thing at a time.
@@ -37,7 +36,6 @@ export function BuyNeedsDialog({
   onOpenChange,
   initialSize,
   onContinue,
-  owned = false,
 }: {
   garment: Garment
   open: boolean
@@ -46,8 +44,6 @@ export function BuyNeedsDialog({
   initialSize: StandardSize
   /** With the size and what to get, in the order the wizard goes through them; none = the pattern alone */
   onContinue: (size: StandardSize, items: string[]) => void
-  /** The pattern is already yours, so going on with nothing ticked starts sewing */
-  owned?: boolean
 }) {
   const kit = useKit()
   const all = needItems(garment, initialSize)
@@ -68,8 +64,6 @@ export function BuyNeedsDialog({
   // In the order they're listed: materials first, then tools
   const toGet = all.filter((i) => i.sold && wanted.includes(i.id)).map((i) => i.id)
   const toggle = (id: string) => setWanted(wanted.includes(id) ? wanted.filter((x) => x !== id) : [...wanted, id])
-  const things = `${toGet.length} ${toGet.length === 1 ? 'thing' : 'things'}`
-  const goingOn = owned ? (toGet.length ? things : 'Straight to sewing') : toGet.length ? `The pattern and ${things}` : 'Just the pattern'
   const icon = (i: NeedItem) => (i.id === 'fabric' ? FabricIcon : supplyIcon(i))
 
   return (
@@ -106,14 +100,9 @@ export function BuyNeedsDialog({
         </div>
 
         <DialogFooter>
-          <div className="flex w-full flex-col gap-2 sm:w-auto">
-            <p className="text-sm text-muted-foreground" aria-live="polite">
-              {goingOn}
-            </p>
-            <Button size="lg" onClick={() => onContinue(initialSize, toGet)}>
-              Continue
-            </Button>
-          </div>
+          <Button size="lg" onClick={() => onContinue(initialSize, toGet)}>
+            Continue
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
