@@ -21,8 +21,10 @@ export type OrderView = {
 export const orderName = (o: OrderView) => (o.number ? `Order #${o.number}` : 'Order')
 
 /** "18 December 2026" */
-export const orderDate = (o: OrderView) =>
-  new Date(o.paidAt ?? o.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
+export const formatDay = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
+
+/** When it was paid, or else when it was ordered: "18 December 2026" */
+export const orderDate = (o: OrderView) => formatDay(o.paidAt ?? o.createdAt)
 
 /** What it was, in a few words: "Toiletry Bag pattern, Washed linen and 2 more" */
 export function orderWhat(o: OrderView): string {

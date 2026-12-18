@@ -58,9 +58,12 @@ export function CheckoutSummary({
   description,
   action,
   paid = false,
+  details,
 }: {
   order: PricedOrder
-  /** Already paid (an order's own page): no notes under the groups, and the shops' things are "Ordered" */
+  /** Facts about the order (its number, dates), first, above what was bought */
+  details?: React.ReactNode
+  /** Already paid (an order's own page): no notes under the groups */
   paid?: boolean
   label?: string
   description?: string
@@ -76,8 +79,9 @@ export function CheckoutSummary({
   return (
     <Panel label={label} description={description}>
       <div className="flex flex-col gap-4">
+        {details && <div className="-my-3">{details}</div>}
         {patterns.length > 0 && (
-          <section aria-label="Digital" className="flex flex-col gap-3">
+          <section aria-label="Digital" className={cn('flex flex-col gap-3', details && 'divider-top pt-4')}>
             <Kind name="Digital" note={paid ? undefined : `${patterns.length === 1 ? 'The pattern and its guide are' : 'The patterns and their guides are'} in the app as soon as you’ve paid.`} />
             <ul className="flex flex-col gap-3">
               {patterns.map((p) => {
@@ -96,9 +100,8 @@ export function CheckoutSummary({
           </section>
         )}
         {order.shops.length > 0 && (
-          <div className={cn(patterns.length > 0 && 'divider-top pt-4')}>
-            {/* Once paid, the shops' things are ordered: they aren't delivered yet */}
-            <Kind name={paid ? 'Ordered' : 'Delivered'} note={paid ? undefined : 'Sent to your address, a parcel from each shop.'} />
+          <div className={cn((patterns.length > 0 || details) && 'divider-top pt-4')}>
+            <Kind name="Physical" note={paid ? undefined : 'Sent to your address, a parcel from each shop.'} />
           </div>
         )}
         {order.shops.map((s, i) => (

@@ -10,7 +10,7 @@ import { OrderDetail } from '@/components/patterns/order-detail'
 import { orderName, useOrder } from '@/lib/orders'
 
 /**
- * One order: right after paying it's the thank-you page, later it's the order as kept on You. What was bought (the
+ * One order, the same right after paying and later from You: its summary. What was bought (the
  * same summary as at checkout), where it was sent, and the patterns, ready to start. What happens with the parcels
  * after that is each shop's: they email their own confirmation and tracking.
  */
@@ -36,12 +36,11 @@ export default function OrderPage({
 
   // The last crumb is the order itself, by its number
   const crumbs = [{ label: 'You', href: '/profile' }, { label: 'Orders', href: '/profile?tab=orders' }, { label: order ? orderName(order) : 'Order' }]
-  const paid = order?.status === 'paid'
 
   if (failed && !order)
     return (
       <PageContainer>
-        <PageHeader breadcrumbs={crumbs} title="Your order" compact />
+        <PageHeader breadcrumbs={crumbs} title="Order summary" compact />
         <div className="grid-12">
           <div className="col-center">
             <StatusMessage
@@ -64,20 +63,7 @@ export default function OrderPage({
     <PageContainer>
       <PageHeader
         breadcrumbs={crumbs}
-        title={
-          justPaid && paid ? (
-            <>
-              Thank you for your <em className="display-italic">order</em>
-            </>
-          ) : order?.number ? (
-            // Later, the page is named after the order itself
-            orderName(order)
-          ) : (
-            <>
-              Your <em className="display-italic">order</em>
-            </>
-          )
-        }
+        title="Order summary"
         compact
       />
       {!order ? (

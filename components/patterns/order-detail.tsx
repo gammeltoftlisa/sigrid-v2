@@ -9,18 +9,21 @@ import { Panel, PanelRow } from '@/components/patterns/panel'
 import { StatusMessage } from '@/components/patterns/status-message'
 import { Button } from '@/components/ui/button'
 import { getGarmentById } from '@/lib/data'
-import { orderDate, orderName, type OrderView } from '@/lib/orders'
+import { DetailList } from '@/components/patterns/detail-list'
+import { formatDay, type OrderView } from '@/lib/orders'
 
 /**
  * One order, laid out like the checkout it came from, but led by what comes next. On the right (first on phones):
  * the patterns, ready to start, then the delivery address. On the left: the summary, as a receipt.
  *
  *   Your pattern                         | Summary
- *   Yours to keep, in every size.        | Order #1002, paid on 18 December 2026.
- *   [img] Toiletry Bag  [Start sewing]   | Digital
+ *   [img] Toiletry Bag  [Start sewing]   | Order number                #1002
+ *                                        | Order date       18 December 2026
+ *   Delivery address                     | Payment date     18 December 2026
+ *   Anna Berg, Sömmargatan 4 …           | Digital
  *                                        | [img] Toiletry Bag         €8.00
- *   Delivery address                     | Ordered
- *   Anna Berg, Sömmargatan 4 …           | Lamazi Fabrics
+ *                                        | Physical
+ *                                        | Lamazi Fabrics
  *                                        | [img] Washed linen         €14.50
  *                                        | Total paid                €39.50
  */
@@ -43,7 +46,7 @@ export function OrderDetail({ order }: { order: OrderView }) {
           </StatusMessage>
         )}
         {patterns.length > 0 && (
-          <Panel glass label={patterns.length === 1 ? 'Your pattern' : 'Your patterns'} description="Yours to keep, in every size.">
+          <Panel glass label={patterns.length === 1 ? 'Your pattern' : 'Your patterns'}>
             <div className="flex flex-col">
               {patterns.map((p, n) => {
                 const garment = getGarmentById(p.garmentId)
@@ -59,7 +62,6 @@ export function OrderDetail({ order }: { order: OrderView }) {
                       />
                     }
                     title={p.name}
-                    detail="Pattern and guide"
                     trailing={
                       // The one main action on the page: start the first pattern; any others are a step quieter
                       <Button size="sm" variant={n === 0 ? 'default' : 'outline'} disabled={!paid} nativeButton={false} render={<Link href={`/garment/${p.garmentId}`} />}>
@@ -83,7 +85,15 @@ export function OrderDetail({ order }: { order: OrderView }) {
           order={order.order}
           country={order.address?.country}
           paid={paid}
-          description={paid ? `${orderName(order)}, paid on ${orderDate(order)}.` : `Ordered on ${orderDate(order)}.`}
+          details={
+            <DetailList
+              items={[
+                { label: 'Order number', value: order.number ? `#${order.number}` : 'Given once paid' },
+                { label: 'Order date', value: formatDay(order.createdAt) },
+                { label: 'Payment date', value: order.paidAt ? formatDay(order.paidAt) : order.status === 'failed' ? 'Not paid' : 'Being confirmed' },
+              ]}
+            />
+          }
         />
       </div>
     </div>
