@@ -26,7 +26,7 @@ import type { Garment, StandardSize } from '@/lib/types'
  *   2  Choose what you need                                         ×
  *      Tap what you're missing. Amounts are for size M.
  *      [Fabric 0.3 m] [Lining 0.5 m] [Zip 30 cm] [Pins · You have it] …   only what the shop sells; none chosen
- *      Get these elsewhere: wadding, zip foot, printer
+ *      Our shop doesn’t have: wadding, zip foot, printer
  *      Back                                    [ Continue with 3 things ]   → the wizard, then checkout
  */
 export function BuyNeedsDialog({
@@ -105,7 +105,7 @@ export function BuyNeedsDialog({
                 chosen={wanted}
                 onToggle={toggle}
               />
-              {elsewhere.length > 0 && <p className="text-sm text-muted-foreground">Get these elsewhere: {elsewhere.join(', ')}</p>}
+              {elsewhere.length > 0 && <p className="text-sm text-muted-foreground">Our shop doesn’t have: {elsewhere.join(', ')}</p>}
             </div>
             <DialogFooter className="sm:justify-between">
               <Button variant="ghost" onClick={() => setStep('ask')}>
