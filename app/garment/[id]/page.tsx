@@ -29,9 +29,7 @@ import type { StandardSize } from '@/lib/types'
 import { PhotoLabel } from '@/components/patterns/photo-label'
 import { toast } from 'sonner'
 import { checkoutHref } from '@/lib/checkout'
-import { addPatternToBag, usePatternBag } from '@/lib/pattern-bag'
-import { useBagSheet } from '@/components/patterns/bag'
-import { flyToBag } from '@/components/shop/wizard-fly'
+import { addPatternToBag } from '@/lib/pattern-bag'
 
 export default function GarmentDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params)
@@ -74,8 +72,6 @@ export default function GarmentDetailPage({ params }: { params: Promise<{ id: st
   const purchases = usePurchases()
   const needsPaying = paymentsEnabled && !!getCatalogItem(id) && !purchases.garmentIds.includes(id)
 
-  const inBag = usePatternBag().includes(id)
-  const { setOpen: openBag } = useBagSheet()
   // Paying happens on the pattern's own checkout page
 
   // Back from Stripe: the server asks Stripe whether this payment is real and this person's.
@@ -132,12 +128,10 @@ export default function GarmentDetailPage({ params }: { params: Promise<{ id: st
     else startProject(size)
   }
 
-  // I have everything: the pattern goes in the bag and you stay here, to pay for it with anything else at the one checkout
+  // Just the pattern: it goes in the bag and you go straight to paying, with anything else already in the bag
   const justThePattern = () => {
-    setBuyOpen(false)
     addPatternToBag(id)
-    flyToBag(document.querySelector('.product-detail-layout img'))
-    toast(inBag ? 'It’s in your bag.' : 'Added to your bag.', { action: { label: 'View your bag', onClick: () => openBag(true) } })
+    router.push(checkoutHref())
   }
 
   // The wizard's first step and the checkout load while the dialog is open, so going on is instant
@@ -291,6 +285,7 @@ export default function GarmentDetailPage({ params }: { params: Promise<{ id: st
         onOpenChange={setBuyOpen}
         initialSize={project?.size ?? (profileSize && garment.sizes.includes(profileSize) ? profileSize : garment.sizes.includes('M') ? 'M' : garment.sizes[0])}
         onContinue={continueFromNeeds}
+        owned={!needsPaying}
       />
       <SizeSheet
         garment={garment}
