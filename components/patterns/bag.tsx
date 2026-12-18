@@ -79,8 +79,8 @@ function BagCorner() {
   const { open, setOpen } = useBagSheet()
   const pop = useBagPop()
   const pathname = usePathname()
-  // Checkout already lists everything in the bag
-  if (!bag.shown || pathname.startsWith('/checkout')) return null
+  // Only where you browse and add: Explore and the Shop
+  if (!bag.shown || !(pathname.startsWith('/explore') || pathname.startsWith('/fabric'))) return null
   return (
     <button
       type="button"

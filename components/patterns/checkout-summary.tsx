@@ -66,28 +66,41 @@ export function CheckoutSummary({
 }) {
   const delivery = order.shops.reduce((n, s) => n + s.shipping, 0)
   // Orders kept before patterns came in lists had one
-  const patterns = order.patterns ?? ((order as { pattern?: PricedOrder['patterns'][number] }).pattern ? [(order as { pattern?: PricedOrder['patterns'][number] }).pattern!] : [])
+  const patterns =
+    order.patterns ??
+    ((order as { pattern?: PricedOrder['patterns'][number] }).pattern ? [(order as { pattern?: PricedOrder['patterns'][number] }).pattern!] : [])
   return (
     <Panel label={label} description={description}>
       <div className="flex flex-col gap-4">
         {patterns.length > 0 && (
-          <ul className="flex flex-col gap-3">
-            {patterns.map((p) => {
-              const garment = getGarmentById(p.garmentId)
-              return (
-                <OrderLine
-                  key={p.garmentId}
-                  picture={<GarmentImage name={p.name} photoSrc={garment?.photo} sizes="48px" className={thumb} />}
-                  name={`${p.name} pattern`}
-                  detail="Pattern and guide"
-                  price={p.price > 0 ? eur(p.price) : 'Free'}
-                />
-              )
-            })}
-          </ul>
+          <section aria-label="Digital" className="flex flex-col gap-3">
+            <Kind
+              name="Digital"
+              note={`${patterns.length === 1 ? 'The pattern and its guide are' : 'The patterns and their guides are'} in the app as soon as it’s paid.`}
+            />
+            <ul className="flex flex-col gap-3">
+              {patterns.map((p) => {
+                const garment = getGarmentById(p.garmentId)
+                return (
+                  <OrderLine
+                    key={p.garmentId}
+                    picture={<GarmentImage name={p.name} photoSrc={garment?.photo} sizes="48px" className={thumb} />}
+                    name={`${p.name} pattern`}
+                    detail="Pattern and guide"
+                    price={p.price > 0 ? eur(p.price) : 'Free'}
+                  />
+                )
+              })}
+            </ul>
+          </section>
+        )}
+        {order.shops.length > 0 && (
+          <div className={cn(patterns.length > 0 && 'divider-top pt-4')}>
+            <Kind name="Delivered" note="Sent to your address, a parcel from each shop." />
+          </div>
         )}
         {order.shops.map((s, i) => (
-          <section key={s.sourceId} aria-label={s.shop} className={cn('flex flex-col gap-3', (patterns.length > 0 || i > 0) && 'divider-top pt-4')}>
+          <section key={s.sourceId} aria-label={s.shop} className={cn('flex flex-col gap-3', i > 0 && 'divider-top pt-4')}>
             <h3 className="text-xs text-muted-foreground">{s.shop}</h3>
             <ul className="flex flex-col gap-3">
               {s.items.map((it) => (
@@ -172,6 +185,16 @@ export function CheckoutShipping({ order, onChoose }: { order: PricedOrder; onCh
           </div>
         )
       })}
+    </div>
+  )
+}
+
+/** What kind of thing a group is, and how it reaches you: digital or delivered */
+function Kind({ name, note }: { name: string; note: string }) {
+  return (
+    <div className="flex flex-col gap-1">
+      <h3 className="text-sm font-medium">{name}</h3>
+      <p className="text-xs text-muted-foreground">{note}</p>
     </div>
   )
 }

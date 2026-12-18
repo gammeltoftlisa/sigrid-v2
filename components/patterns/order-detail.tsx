@@ -48,7 +48,7 @@ export function OrderDetail({ order }: { order: OrderView }) {
           </StatusMessage>
         )}
         {parcels.length > 0 && order.address && (
-          <Panel label="Sent to" description="Each shop sends its own parcel here, and emails you its confirmation and tracking.">
+          <Panel label="Sent to" description="Everything physical is sent here, a parcel from each shop. Each shop emails you its confirmation and tracking.">
             <AddressLines value={order.address} />
           </Panel>
         )}
