@@ -4,7 +4,7 @@ import { paymentsEnabled } from '@/lib/payments'
 import { entitlementStatus } from '@/lib/server/entitlements'
 import { errorMessage, logEvent } from '@/lib/server/log'
 import { applyCheckoutSession } from '@/lib/server/stripe-events'
-import { getStripe } from '@/lib/stripe'
+import { garmentIdsOf, getStripe } from '@/lib/stripe'
 
 const NO_STORE = { 'Cache-Control': 'no-store' }
 
@@ -22,7 +22,7 @@ export async function GET(request: Request) {
 
   try {
     const session = await getStripe().checkout.sessions.retrieve(sessionId)
-    const garmentId = session.metadata?.garmentId
+    const garmentId = garmentIdsOf(session.metadata)[0]
     if (!garmentId || session.metadata?.userId !== userId) return Response.json({ error: 'Unknown payment' }, { status: 404, headers: NO_STORE })
     if (session.status === 'complete') await applyCheckoutSession(session, session.created)
     return Response.json({ garmentId, status: (await entitlementStatus(userId, garmentId)) ?? 'none' }, { headers: NO_STORE })

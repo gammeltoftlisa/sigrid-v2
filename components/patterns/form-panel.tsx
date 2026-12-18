@@ -9,6 +9,7 @@ import { Spinner } from '@/components/ui/spinner'
  */
 export function FormPanel({
   title,
+  description,
   dirty,
   saving = false,
   onSave,
@@ -16,6 +17,8 @@ export function FormPanel({
   children,
 }: {
   title: string
+  /** One short line under the title: what it's for */
+  description?: React.ReactNode
   /** Something differs from what's saved */
   dirty: boolean
   saving?: boolean
@@ -34,6 +37,7 @@ export function FormPanel({
     >
       <header className="flex flex-col gap-1">
         <h2 id={`${title}-title`.replace(/\s+/g, '-')} className="title-md">{title}</h2>
+        {description && <p className="max-w-prose text-sm text-muted-foreground">{description}</p>}
       </header>
       <div className="flex flex-col gap-4">{children}</div>
       <footer className="mt-auto flex items-center gap-3">

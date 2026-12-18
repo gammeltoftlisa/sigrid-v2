@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
-import { FabricBagButton, FabricBagSheet } from '@/components/patterns/fabric-bag'
+import { useBagSheet } from '@/components/patterns/bag'
 import { ProductGrid } from '@/components/patterns/product-grid'
 import { ProductRow, ProductRows } from '@/components/patterns/product-row'
 import { SearchSuggest, type Suggestion, type SuggestionGroup } from '@/components/patterns/search-suggest'
@@ -140,7 +140,7 @@ function colourSwatch(value: string) {
 /** The bag, for both views of the store */
 export function useShopBag() {
   const bag = useBag()
-  const [bagOpen, setBagOpen] = useState(false)
+  const { open: bagOpen, setOpen: setBagOpen } = useBagSheet()
   const inBag = new Set(bag.map((i) => i.listing.id))
   const toggleBag = (listing: FabricListing) => {
     if (inBag.has(listing.id)) {
@@ -266,7 +266,7 @@ function RowSkeletons() {
 /** The way into the store: a row of products per category, and no filters until you've gone into one */
 function ShopHome({ state }: { state: State }) {
   const router = useRouter()
-  const { bag, bagOpen, setBagOpen, inBag, toggleBag } = useShopBag()
+  const { inBag, toggleBag } = useShopBag()
   const [data, setData] = useState<ShopRowsResponse | null>(null)
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
@@ -293,7 +293,6 @@ function ShopHome({ state }: { state: State }) {
         title="Shop"
         search={<ShopSearch q="" onSearch={(q) => q && router.push(hrefFor({ ...state, q }))} />}
         nav={data && <CategoryBubbles response={{ categories: data.categories, subs: [] }} state={state} />}
-        actions={<FabricBagButton count={bag.length} onClick={() => setBagOpen(true)} />}
       >
         {failed && !data && (
           <StatusMessage
@@ -320,7 +319,6 @@ function ShopHome({ state }: { state: State }) {
         </ProductRows>
       </ShopLayout>
 
-      <FabricBagSheet items={bag} open={bagOpen} onOpenChange={setBagOpen} />
     </>
   )
 }
@@ -336,7 +334,7 @@ export function ShopPage({ params }: { params: Params }) {
 function ShopBrowse({ state }: { state: State }) {
   const router = useRouter()
   const { category, sub, q, filters, price, sort } = state
-  const { bag, bagOpen, setBagOpen, inBag, toggleBag } = useShopBag()
+  const { inBag, toggleBag } = useShopBag()
   const [filtersOpen, setFiltersOpen] = useState(false)
 
   const key = queryString(state)
@@ -420,7 +418,6 @@ function ShopBrowse({ state }: { state: State }) {
               : undefined
         }
         nav={response && <CategoryBubbles response={response} state={state} />}
-        actions={<FabricBagButton count={bag.length} onClick={() => setBagOpen(true)} />}
         panelLabel="Sort and filter"
         panel={sortAndFilters}
         search={<ShopSearch category={category} q={q} onSearch={(text) => go({ q: text })} />}
@@ -514,7 +511,6 @@ function ShopBrowse({ state }: { state: State }) {
           ))}
       </ShopLayout>
 
-      <FabricBagSheet items={bag} open={bagOpen} onOpenChange={setBagOpen} />
     </>
   )
 }

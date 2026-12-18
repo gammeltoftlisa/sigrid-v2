@@ -2,7 +2,7 @@ import 'server-only'
 
 import { createHash } from 'node:crypto'
 
-import { priceOrder, unitInEur, type OrderItem, type PricedOrder } from '@/lib/checkout'
+import { priceOrder, unitInEur, type OrderItem, type OrderPattern, type PricedOrder } from '@/lib/checkout'
 import { approxEur } from '@/lib/fabric/pricing'
 import { getProduct } from '@/lib/shop/product'
 
@@ -21,7 +21,7 @@ export type Address = { name: string; line1: string; postcode: string; city: str
 export async function priceOnServer(
   items: OrderRequestItem[],
   shipping: Record<string, string>,
-  pattern?: { garmentId: string; name: string; price: number },
+  patterns: OrderPattern[] = [],
 ): Promise<{ order: PricedOrder } | { missing: string }> {
   const priced: OrderItem[] = []
   for (const want of items) {
@@ -43,7 +43,7 @@ export async function priceOnServer(
       detail: item.unitMeters ? `${Math.round(want.units * item.unitMeters * 100) / 100} m` : want.units > 1 ? `${want.units} of these` : undefined,
     })
   }
-  return { order: priceOrder(priced, shipping, pattern) }
+  return { order: priceOrder(priced, shipping, patterns) }
 }
 
 /**
@@ -116,6 +116,9 @@ export async function orderFailed(orderId: string) {
 
 const eur = (n: number) => `€${n.toFixed(2)}`
 
+/** An order kept before patterns came in lists had one `pattern` */
+export const patternsOf = (order: PricedOrder & { pattern?: OrderPattern }): OrderPattern[] => order.patterns ?? (order.pattern ? [order.pattern] : [])
+
 /** The order as Sigrid reads it to order from each shop: one block per shop, what to order, delivery, where it goes */
 export function orderText(orderId: string, order: PricedOrder, address: Address | null, email: string | null): string {
   const to = address ? [address.name, address.line1, `${address.postcode} ${address.city}`, address.country].join('\n') : '(no address given)'
@@ -130,7 +133,7 @@ export function orderText(orderId: string, order: PricedOrder, address: Address 
   return [
     `Order ${orderId}`,
     `Buyer: ${email ?? 'unknown'}`,
-    order.pattern ? `Pattern (Sigrid): ${order.pattern.name}  ${eur(order.pattern.price)}` : null,
+    ...patternsOf(order).map((p) => `Pattern (Sigrid): ${p.name}  ${eur(p.price)}`),
     '',
     'Order from each shop:',
     '',
@@ -169,4 +172,45 @@ async function sendOrderEmail(orderId: string, order: PricedOrder, address: Addr
     signal: AbortSignal.timeout(8000),
   })
   if (!res.ok) throw new Error(`Resend ${res.status}`)
+}
+
+/** One order as its buyer sees it: what, when, where to, and whether it's paid */
+export type OrderView = {
+  id: string
+  status: 'open' | 'paid' | 'failed'
+  createdAt: string
+  paidAt: string | null
+  total: number
+  order: PricedOrder
+  address: Address | null
+}
+
+type OrderRow = { id: string; status: OrderView['status']; created_at: Date | string; paid_at: Date | string | null; total_cents: number; lines: PricedOrder; address: Address | null }
+const iso = (d: Date | string | null) => (d === null ? null : new Date(d).toISOString())
+const view = (r: OrderRow): OrderView => ({
+  id: r.id,
+  status: r.status,
+  createdAt: iso(r.created_at)!,
+  paidAt: iso(r.paid_at),
+  total: r.total_cents / 100,
+  order: { ...r.lines, patterns: patternsOf(r.lines) },
+  address: r.address,
+})
+
+/** Everything you've paid for, newest first. Orders that were never paid aren't orders, so they don't show. */
+export async function listOrders(userId: string): Promise<OrderView[]> {
+  const rows = (await getDb()(
+    "SELECT id, status, created_at, paid_at, total_cents, lines, address FROM orders WHERE user_id = $1 AND status = 'paid' ORDER BY paid_at DESC LIMIT 100",
+    [userId],
+  )) as OrderRow[]
+  return rows.map(view)
+}
+
+/** One of your own orders, paid or not (the page right after paying may get here before Stripe has said so) */
+export async function getOrder(userId: string, orderId: string): Promise<(OrderView & { sessionId: string | null }) | null> {
+  const rows = (await getDb()(
+    'SELECT id, status, created_at, paid_at, total_cents, lines, address, session_id FROM orders WHERE id = $1 AND user_id = $2',
+    [orderId, userId],
+  )) as (OrderRow & { session_id: string | null })[]
+  return rows[0] ? { ...view(rows[0]), sessionId: rows[0].session_id } : null
 }

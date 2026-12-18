@@ -2,7 +2,7 @@
 
 import { use, useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { IconArrowRight, IconListCheck, IconPrinter } from '@tabler/icons-react'
+import { IconArrowRight, IconCheck, IconListCheck, IconPrinter, IconShoppingBag } from '@tabler/icons-react'
 
 import { PageBreadcrumbs } from '@/components/patterns/page-breadcrumbs'
 import { Panel, PanelRow, StepDot } from '@/components/patterns/panel'
@@ -29,6 +29,8 @@ import type { StandardSize } from '@/lib/types'
 import { PhotoLabel } from '@/components/patterns/photo-label'
 import { toast } from 'sonner'
 import { checkoutHref } from '@/lib/checkout'
+import { addPatternToBag, removePatternFromBag, usePatternBag } from '@/lib/pattern-bag'
+import { useBagSheet } from '@/components/patterns/bag'
 
 export default function GarmentDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params)
@@ -71,6 +73,8 @@ export default function GarmentDetailPage({ params }: { params: Promise<{ id: st
   const purchases = usePurchases()
   const needsPaying = paymentsEnabled && !!getCatalogItem(id) && !purchases.garmentIds.includes(id)
 
+  const inBag = usePatternBag().includes(id)
+  const { setOpen: openBag } = useBagSheet()
   // Paying happens on the pattern's own checkout page
   const buy = () => router.push(checkoutHref(id))
 
@@ -175,6 +179,24 @@ export default function GarmentDetailPage({ params }: { params: Promise<{ id: st
         {comingSoon ? 'Guide coming soon' : ctaLabel}
         {inProgress && <IconArrowRight data-icon="inline-end" />}
       </Button>
+      {/* To buy later, with other patterns and what the shop has: the same bag everywhere */}
+      {needsPaying && !project && (
+        <Button
+          size="lg"
+          variant="outline"
+          className="w-full"
+          aria-pressed={inBag}
+          disabled={comingSoon || purchases.loading}
+          onClick={() => {
+            if (inBag) return removePatternFromBag(id)
+            addPatternToBag(id)
+            toast('Added to your bag.', { action: { label: 'View your bag', onClick: () => openBag(true) } })
+          }}
+        >
+          {inBag ? <IconCheck data-icon="inline-start" /> : <IconShoppingBag data-icon="inline-start" />}
+          {inBag ? 'In your bag' : 'Add to bag'}
+        </Button>
+      )}
       {comingSoon && <p className="text-center text-xs text-muted-foreground">The steps for this pattern are still being written. It can’t be bought or started until they’re ready.</p>}
     </div>
   )

@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
-import { FabricBagButton, FabricBagSheet } from '@/components/patterns/fabric-bag'
+import { useBagSheet } from '@/components/patterns/bag'
 import { FabricCard } from '@/components/patterns/fabric-card'
 import { GarmentThumb } from '@/components/patterns/fabric-choices'
 import { PageContainer, PageHeader } from '@/components/patterns/page-header'
@@ -57,7 +57,7 @@ export function PatternFabric({ params }: { params: Params }) {
   const router = useRouter()
   const mounted = useMounted()
   const bag = useBag()
-  const [bagOpen, setBagOpen] = useState(false)
+  const { setOpen: setBagOpen } = useBagSheet()
 
   // A pattern published from the studio lives in this browser: wait until mounted to look it up
   const garment = params.garment && (!isPublishedId(params.garment) || mounted) ? getGarmentById(params.garment) : null
@@ -319,7 +319,6 @@ export function PatternFabric({ params }: { params: Params }) {
       <ShopLayout
         title={supply ? supply.name : 'Find fabric'}
         breadcrumbs={[{ label: garment.name, href: `/garment/${garment.id}` }, { label: supply ? supply.name : 'Fabric' }]}
-        actions={<FabricBagButton count={bag.length} onClick={() => setBagOpen(true)} />}
         panelLabel="Filters"
         panel={panel}
         sheetTitle="This pattern"
@@ -419,7 +418,6 @@ export function PatternFabric({ params }: { params: Params }) {
           ))}
       </ShopLayout>
 
-      <FabricBagSheet items={bag} open={bagOpen} onOpenChange={setBagOpen} />
     </>
   )
 }

@@ -10,7 +10,6 @@ import { Field, FieldLabel } from '@/components/ui/field'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { GarmentGallery } from '@/components/garment/GarmentGallery'
 import { ChipGroup } from '@/components/patterns/chip-group'
-import { FabricBagButton, FabricBagSheet } from '@/components/patterns/fabric-bag'
 import { PageBreadcrumbs } from '@/components/patterns/page-breadcrumbs'
 import { Panel, PanelRow, StepDot } from '@/components/patterns/panel'
 import { PhotoLabel } from '@/components/patterns/photo-label'
@@ -68,7 +67,7 @@ export function ShopProduct({
   const router = useRouter()
   const { list, setList } = useGetList(wizard?.garmentId)
   const inWizard = wizard && list?.items.includes(wizard.item) ? { ...wizard, list, garment: getGarmentById(wizard.garmentId) } : null
-  const { bag, bagOpen, setBagOpen, inBag, toggleBag } = useShopBag()
+  const { setBagOpen, inBag, toggleBag } = useShopBag()
   const [picked, setPicked] = useState<number | undefined>(() => item.variants?.find((v) => v.id === initialVariant)?.id)
   const variant = item.variants?.find((v) => v.id === picked) ?? item.variants?.[0]
   const listing = asListing(item, variant)
@@ -202,7 +201,6 @@ export function ShopProduct({
             />
           )
         }
-        aside={!inWizard && <FabricBagButton count={bag.length} onClick={() => setBagOpen(true)} />}
         photo={
           <GarmentGallery
             name={item.title}
@@ -279,7 +277,6 @@ export function ShopProduct({
 
       </ProductDetail>
 
-      <FabricBagSheet items={bag} open={bagOpen} onOpenChange={setBagOpen} />
     </>
   )
   // In the wizard the panel stays beside the product, as on the step it came from

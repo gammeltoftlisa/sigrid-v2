@@ -14,6 +14,11 @@ import { groupBag, removeFromBag, restoreToBag, setUnits, type BagGroup, type Ba
 import { formatMeters, formatMoney, unitLabel } from '@/lib/fabric/pricing'
 import { productHref } from '@/lib/shop/href'
 import { checkoutHref } from '@/lib/checkout'
+import { GarmentImage } from '@/components/garment/GarmentImage'
+import { OpenOrderBody } from '@/components/patterns/open-order'
+import { getGarmentById } from '@/lib/data'
+import { removePatternFromBag, restorePatternToBag, usePatternBag } from '@/lib/pattern-bag'
+import { useOpenOrder } from '@/lib/open-order'
 
 /** Top-bar button that opens the bag; shows how many things are in it. */
 export function FabricBagButton({ count, onClick }: { count: number; onClick: () => void }) {
@@ -89,13 +94,24 @@ function BagLine({ item, index, onOpenProduct }: { item: BagItem; index: number;
         <div className="flex items-center justify-between gap-3">
           {adjustable ? (
             <div className="flex items-center gap-1" role="group" aria-label={listing.unitMeters ? `Length of ${name}` : `How many ${name}`}>
-              <Button variant="outline" size="icon-sm" aria-label={listing.unitMeters ? `Shorter, by ${unitLabel(listing.unitMeters)}` : 'One fewer'} disabled={units <= 1} onClick={() => setUnits(listing.id, units - 1)}>
+              <Button
+                variant="outline"
+                size="icon-sm"
+                aria-label={listing.unitMeters ? `Shorter, by ${unitLabel(listing.unitMeters)}` : 'One fewer'}
+                disabled={units <= 1}
+                onClick={() => setUnits(listing.id, units - 1)}
+              >
                 <IconMinus />
               </Button>
               <span className="min-w-14 text-center text-sm tabular-nums" aria-live="polite">
                 {listing.unitMeters ? formatMeters(units * listing.unitMeters) : units}
               </span>
-              <Button variant="outline" size="icon-sm" aria-label={listing.unitMeters ? `Longer, by ${unitLabel(listing.unitMeters)}` : 'One more'} onClick={() => setUnits(listing.id, units + 1)}>
+              <Button
+                variant="outline"
+                size="icon-sm"
+                aria-label={listing.unitMeters ? `Longer, by ${unitLabel(listing.unitMeters)}` : 'One more'}
+                onClick={() => setUnits(listing.id, units + 1)}
+              >
                 <IconPlus />
               </Button>
             </div>
@@ -104,6 +120,43 @@ function BagLine({ item, index, onOpenProduct }: { item: BagItem; index: number;
           )}
           <span className="text-sm tabular-nums">{formatMoney(units * listing.unitPrice, listing.currency)}</span>
         </div>
+      </div>
+    </li>
+  )
+}
+
+/** A pattern in the bag: its photo and name lead to its page, then the price; removed with Undo like the rest */
+function PatternLine({ garmentId, index, onOpen }: { garmentId: string; index: number; onOpen: () => void }) {
+  const garment = getGarmentById(garmentId)
+  if (!garment) return null
+  const remove = () => {
+    removePatternFromBag(garmentId)
+    toast(`Removed ${garment.name} from your bag.`, { action: { label: 'Undo', onClick: () => restorePatternToBag(garmentId, index) } })
+  }
+  return (
+    <li className="flex gap-3 py-3">
+      <Link
+        href={`/garment/${garmentId}`}
+        onClick={onOpen}
+        tabIndex={-1}
+        aria-hidden
+        className="relative aspect-product w-16 shrink-0 self-start overflow-hidden rounded-(--control-radius)"
+      >
+        <GarmentImage name={garment.name} photoSrc={garment.photo} sizes="64px" className="absolute inset-0" />
+      </Link>
+      <div className="flex min-w-0 flex-1 flex-col gap-2">
+        <div className="flex items-start gap-2">
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <Link href={`/garment/${garmentId}`} onClick={onOpen} className="line-clamp-2 text-sm font-medium underline-offset-4 hover:underline">
+              {garment.name}
+            </Link>
+            <p className="text-xs text-muted-foreground">Pattern and guide, every size</p>
+          </div>
+          <Button variant="ghost" size="icon-sm" aria-label={`Remove ${garment.name}`} onClick={remove}>
+            <IconX />
+          </Button>
+        </div>
+        <span className="self-end text-sm tabular-nums">{formatMoney(garment.price, 'EUR')}</span>
       </div>
     </li>
   )
@@ -146,19 +199,22 @@ export function FabricBagSheet({ items, open, onOpenChange }: { items: BagItem[]
   const groups = groupBag(items)
   const positions = new Map(items.map((i, n) => [i.listing.id, n]))
   const close = () => onOpenChange(false)
+  const patternIds = usePatternBag().filter((id) => getGarmentById(id))
+  const { order } = useOpenOrder()
+  const count = items.length + patternIds.length
 
   // Totals can only be added up within one currency
   const totals = new Map<string, number>()
+  for (const id of patternIds) totals.set('EUR', (totals.get('EUR') ?? 0) + (getGarmentById(id)?.price ?? 0))
   for (const g of groups) totals.set(g.currency, (totals.get(g.currency) ?? 0) + g.total)
   const total = [...totals].map(([currency, sum]) => formatMoney(sum, currency)).join(' + ')
 
   const summary =
-    groups.length > 0 ? (
+    count > 0 ? (
       <div className="flex w-full flex-col gap-1">
         <div className="flex items-baseline justify-between gap-3">
           <span className="text-sm">
-            {items.length} {items.length === 1 ? 'thing' : 'things'}
-            {groups.length > 1 && ` from ${groups.length} shops`}
+            {count} {count === 1 ? 'thing' : 'things'}
           </span>
           <span className="title-sm tabular-nums">{total}</span>
         </div>
@@ -170,15 +226,30 @@ export function FabricBagSheet({ items, open, onOpenChange }: { items: BagItem[]
     ) : undefined
 
   return (
-    <PanelSheet open={open} onOpenChange={onOpenChange} title="Your bag" description="Everything you add waits here, sorted by shop, until you check out." footer={summary}>
-      {groups.length === 0 ? (
+    <PanelSheet
+      open={open}
+      onOpenChange={onOpenChange}
+      title="Your bag"
+      description="Patterns and everything from the shop wait here until you pay for them together."
+      footer={summary}
+    >
+      {/* The order being put together for a pattern: always found again here, wherever you left it */}
+      {order && (
+        <div className="container-x pb-3">
+          <section aria-label="Your order in progress" className="flex flex-col gap-3 rounded-(--card-radius) bg-(--soft-fill) p-3">
+            <h3 className="text-sm font-medium">Your order in progress</h3>
+            <OpenOrderBody onGo={close} stacked />
+          </section>
+        </div>
+      )}
+      {count === 0 ? (
         <Empty className="flex-1">
           <EmptyHeader>
             <EmptyMedia variant="icon">
               <IconShoppingBag />
             </EmptyMedia>
             <EmptyTitle>Nothing here yet</EmptyTitle>
-            <EmptyDescription>Add fabric, thread or anything else from the shop and it waits here, sorted by shop.</EmptyDescription>
+            <EmptyDescription>Add a pattern from Explore, or fabric and thread from the shop, and it waits here.</EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
             <Button variant="outline" nativeButton={false} render={<Link href="/fabric" onClick={close} />}>
@@ -189,6 +260,21 @@ export function FabricBagSheet({ items, open, onOpenChange }: { items: BagItem[]
       ) : (
         <ScrollArea className="min-h-0 flex-1">
           <div className="container-body flex flex-col gap-3">
+            {patternIds.length > 0 && (
+              <section aria-label="Patterns" className="glass-panel flex flex-col rounded-(--radius) border">
+                <header className="container-head flex items-baseline justify-between gap-3">
+                  <h3 className="eyebrow text-muted-foreground">Patterns</h3>
+                  <span className="text-xs text-muted-foreground tabular-nums">
+                    {patternIds.length} {patternIds.length === 1 ? 'pattern' : 'patterns'}
+                  </span>
+                </header>
+                <ul className="container-x flex flex-col divide-rounded">
+                  {patternIds.map((id, n) => (
+                    <PatternLine key={id} garmentId={id} index={n} onOpen={close} />
+                  ))}
+                </ul>
+              </section>
+            )}
             {groups.map((g) => (
               <ShopGroup key={g.key} group={g} positions={positions} onOpenProduct={close} />
             ))}

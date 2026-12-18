@@ -5,7 +5,7 @@
  */
 
 /** The checkout, for a pattern (and what's in the bag), or for the bag alone */
-export const checkoutHref = (patternId?: string) => (patternId ? `/checkout?pattern=${encodeURIComponent(patternId)}` : '/checkout')
+export const checkoutHref = (patternId?: string): string => (patternId ? `/checkout?pattern=${encodeURIComponent(patternId)}` : '/checkout')
 
 /** One address to fill in the delivery fields with, from the address search (/api/address) */
 export type AddressSuggestion = { id: string; line1: string; postcode: string; city: string; country: string }
@@ -94,8 +94,11 @@ export type PricedShop = {
   toFree: number | null
 }
 
+/** A pattern in the order: Sigrid's own, priced from the catalogue */
+export type OrderPattern = { garmentId: string; name: string; price: number }
+
 export type PricedOrder = {
-  pattern?: { garmentId: string; name: string; price: number }
+  patterns: OrderPattern[]
   shops: PricedShop[]
   total: number
 }
@@ -103,13 +106,13 @@ export type PricedOrder = {
 const cents = (n: number) => Math.round(n * 100) / 100
 
 /**
- * The whole order in euros, the same on the page and on the server: the pattern, each shop's things, and each
+ * The whole order in euros, the same on the page and on the server: the patterns, each shop's things, and each
  * shop's delivery, free on standard delivery from its limit
  */
 export function priceOrder(
   items: OrderItem[],
   choices: Record<string, string>,
-  pattern?: { garmentId: string; name: string; price: number },
+  patterns: OrderPattern[] = [],
 ): PricedOrder {
   const byShop = new Map<string, OrderItem[]>()
   for (const item of items) byShop.set(item.sourceId, [...(byShop.get(item.sourceId) ?? []), item])
@@ -129,8 +132,8 @@ export function priceOrder(
       toFree: rules.freeOver === undefined ? null : Math.max(0, cents(rules.freeOver - subtotal)),
     }
   })
-  const total = cents((pattern?.price ?? 0) + shops.reduce((n, s) => n + s.subtotal + s.shipping, 0))
-  return { pattern, shops, total }
+  const total = cents(patterns.reduce((n, p) => n + p.price, 0) + shops.reduce((n, s) => n + s.subtotal + s.shipping, 0))
+  return { patterns, shops, total }
 }
 
 /** A shop's price in euros, rounded to the cent: what the checkout shows and charges */

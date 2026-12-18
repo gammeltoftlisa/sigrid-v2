@@ -1,9 +1,9 @@
 'use client'
 
-import { use, useState } from 'react'
+import { use, useCallback, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { IconCircleCheck, IconShoppingBag } from '@tabler/icons-react'
+import { IconShoppingBag } from '@tabler/icons-react'
 
 import { CheckoutPayment, PayAction, PaymentFields, SecureMark, type CheckoutRequest } from '@/components/garment/checkout-form'
 import { AddressLines, checkAddress, CheckoutDelivery, CountryField, type DeliveryAddress } from '@/components/patterns/checkout-delivery'
@@ -14,11 +14,13 @@ import { Button } from '@/components/ui/button'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { useMounted } from '@/hooks/use-mounted'
 import { usePurchases } from '@/hooks/use-purchases'
-import { priceOrder, unitInEur, type OrderItem } from '@/lib/checkout'
+import { priceOrder, unitInEur, type OrderItem, type OrderPattern } from '@/lib/checkout'
 import { getCatalogItem, getGarmentById, getGuideOutline } from '@/lib/data'
 import { removeFromBag, useBag, type BagItem } from '@/lib/fabric/bag'
 import { approxEur, formatMeters } from '@/lib/fabric/pricing'
 import { useOpenOrder } from '@/lib/open-order'
+import { removePatternFromBag, usePatternBag } from '@/lib/pattern-bag'
+import { useSavedAddress } from '@/lib/saved-address'
 import { handleOf } from '@/lib/shop/href'
 import { clearShoppingList, loadShoppingList } from '@/lib/shopping-list'
 import { paymentsEnabled } from '@/lib/payments'
@@ -55,41 +57,50 @@ const toLine = (b: BagItem): OrderItem => ({
   detail: b.listing.unitMeters ? formatMeters(b.units * b.listing.unitMeters) : b.units > 1 ? `${b.units} of these` : undefined,
 })
 
-export default function CheckoutPage({ searchParams }: { searchParams: Promise<{ pattern?: string; placed?: string }> }) {
-  const { pattern: patternId, placed } = use(searchParams)
+export default function CheckoutPage({ searchParams }: { searchParams: Promise<{ pattern?: string }> }) {
+  const { pattern: patternId } = use(searchParams)
   const router = useRouter()
   const bag = useBag()
   const purchases = usePurchases()
   const mounted = useMounted()
-  // The address from last time, so it's filled in; kept on this device only
-  const [address, setAddress] = useState<DeliveryAddress>(() => stored(ADDRESS_KEY, blankAddress))
+  // The address from last time on this device, else the one saved on You, so it's filled in
+  const saved = useSavedAddress()
+  const [typed, setAddress] = useState<DeliveryAddress | null>(() => (complete(stored(ADDRESS_KEY, blankAddress)) ? stored(ADDRESS_KEY, blankAddress) : null))
+  const address = typed ?? (saved.address && complete(saved.address) ? saved.address : stored(ADDRESS_KEY, blankAddress))
   // A saved address shows as lines to check; Change opens the fields
-  const [editAddress, setEditAddress] = useState(() => !complete(stored(ADDRESS_KEY, blankAddress)))
+  const [editing, setEditAddress] = useState(false)
+  const editAddress = editing || !complete(address)
   const changeAddress = (next: DeliveryAddress) => {
     setAddress(next)
     keep(ADDRESS_KEY, next)
   }
 
+  // The pattern bought straight from its page, if any, then every pattern in the bag
   const garment = patternId ? getGarmentById(patternId) : null
-  // The pattern is in the order unless it's yours already or can't be sewn yet; it's Sigrid's own, and free while
-  // payments are off in the beta
-  const inOrder =
-    !!garment && !!getCatalogItem(garment.id) && !!getGuideOutline(garment.id)?.steps.length && !purchases.garmentIds.includes(garment.id)
+  const bagPatterns = usePatternBag()
+  // A pattern is in the order unless it's yours already or can't be sewn yet; Sigrid's own, and free while payments
+  // are off in the beta
+  const [leftOut, setLeftOut] = useState<string[]>([])
+  const patterns: OrderPattern[] = [...new Set([...(garment ? [garment.id] : []), ...bagPatterns])]
+    .map((id) => getGarmentById(id))
+    .filter((g) => !!g && !!getCatalogItem(g.id) && !!getGuideOutline(g.id)?.steps.length && !purchases.garmentIds.includes(g.id) && !leftOut.includes(g.id))
+    .map((g) => ({ garmentId: g!.id, name: g!.name, price: paymentsEnabled ? g!.price : 0 }))
+  const inOrder = !!garment && patterns.some((p) => p.garmentId === garment.id)
+  const owned = useCallback((id: string) => {
+    removePatternFromBag(id)
+    setLeftOut((l) => [...l, id])
+  }, [])
   const size = garment ? loadShoppingList(garment.id)?.size : undefined
   const [shipping, setShipping] = useState<Record<string, string>>(() => stored(SHIPPING_KEY, {}))
   const { forget } = useOpenOrder()
 
   // Everything is paid here; a thing from a shop Sigrid can't read again (no product page) can't be ordered
   const orderable = bag.filter((b) => handleOf(b.listing.url))
-  const order = priceOrder(
-    orderable.map(toLine),
-    shipping,
-    inOrder && garment ? { garmentId: garment.id, name: garment.name, price: paymentsEnabled ? garment.price : 0 } : undefined,
-  )
+  const order = priceOrder(orderable.map(toLine), shipping, patterns)
   const parcels = order.shops.length > 0
   const payable = paymentsEnabled && order.total > 0
   const request: CheckoutRequest = {
-    garmentId: order.pattern ? garment?.id : undefined,
+    garmentIds: patterns.map((p) => p.garmentId),
     items: orderable.map((b) => ({
       sourceId: b.listing.sourceId,
       handle: handleOf(b.listing.url)!,
@@ -117,14 +128,16 @@ export default function CheckoutPage({ searchParams }: { searchParams: Promise<{
     return wrong ? 'Check the delivery address above.' : null
   }
 
-  const paid = (sessionId: string) => {
+  const paid = (sessionId: string, orderId: string) => {
     // What was paid for leaves the bag, and the open order is closed
     for (const b of orderable) removeFromBag(b.listing.id)
-    if (garment) clearShoppingList(garment.id)
+    for (const p of patterns) {
+      removePatternFromBag(p.garmentId)
+      clearShoppingList(p.garmentId)
+    }
     forget()
-    // With a pattern, its page asks Stripe once more, unlocks it and opens the size choice
-    if (order.pattern && garment) router.replace(`/garment/${garment.id}?checkout_session=${sessionId}`)
-    else router.replace(`/checkout?placed=${sessionId}`)
+    // The order's own page asks Stripe once more, unlocks the patterns and says what happens next
+    router.replace(`/orders/${orderId}?checkout_session=${sessionId}`)
   }
 
   if (!mounted) return <PageContainer />
@@ -133,42 +146,7 @@ export default function CheckoutPage({ searchParams }: { searchParams: Promise<{
     ? [{ label: garment.name, href: `/garment/${garment.id}` }, { label: 'Checkout' }]
     : [{ label: 'Shop', href: '/fabric' }, { label: 'Checkout' }]
 
-  if (placed) {
-    return (
-      <PageContainer>
-        <PageHeader
-          title={
-            <>
-              Thank you, it’s <em className="display-italic">ordered</em>
-            </>
-          }
-          compact
-        />
-        <div className="grid-12">
-          <div className="col-center">
-            <Panel label="Your order">
-              <Empty>
-                <EmptyHeader>
-                  <EmptyMedia variant="icon">
-                    <IconCircleCheck />
-                  </EmptyMedia>
-                  <EmptyTitle>Paid and on its way to the shops</EmptyTitle>
-                  <EmptyDescription>Each shop sends its own parcel to the address you gave. Your receipt is in your email.</EmptyDescription>
-                </EmptyHeader>
-                <EmptyContent>
-                  <Button variant="outline" nativeButton={false} render={<Link href="/home" />}>
-                    Go home
-                  </Button>
-                </EmptyContent>
-              </Empty>
-            </Panel>
-          </div>
-        </div>
-      </PageContainer>
-    )
-  }
-
-  if (!order.pattern && !parcels) {
+  if (!patterns.length && !parcels) {
     return (
       <PageContainer>
         <PageHeader
@@ -206,16 +184,14 @@ export default function CheckoutPage({ searchParams }: { searchParams: Promise<{
 
   // Your order on the left, staying in view: every thing, each shop's delivery, the total. On the right, one panel
   // to go through top to bottom: where it goes, how it's sent, how you pay, then Pay. Phones: the order first.
-  const editing = editAddress
   const page = (
     <div className="grid-12 md:items-start">
       <div className="md:sticky md:top-(--rail-inset) md:col-span-6 lg:col-span-7">
         <CheckoutSummary
           order={order}
-          garment={garment ?? undefined}
           country={address.country}
           action={
-            !payable && order.pattern && garment ? (
+            !payable && inOrder && garment ? (
               // Free: the pattern is yours as you start
               <Button
                 size="lg"
@@ -236,14 +212,14 @@ export default function CheckoutPage({ searchParams }: { searchParams: Promise<{
               glass
               label="Delivery address"
               meta={
-                !editing && (
+                !editAddress && (
                   <Button variant="ghost" size="sm" onClick={() => setEditAddress(true)}>
                     Change
                   </Button>
                 )
               }
             >
-              {editing ? (
+              {editAddress ? (
                 <CheckoutDelivery value={address} onChange={changeAddress} errors={showErrors ? addressErrors : undefined} />
               ) : (
                 <AddressLines value={address} />
@@ -287,7 +263,7 @@ export default function CheckoutPage({ searchParams }: { searchParams: Promise<{
       />
 
       {payable ? (
-        <CheckoutPayment request={request} check={checkPage} country={address.country} address={parcels ? address : undefined} onPaid={paid}>
+        <CheckoutPayment request={request} check={checkPage} country={address.country} address={parcels ? address : undefined} onPaid={paid} onOwned={owned}>
           {page}
         </CheckoutPayment>
       ) : (

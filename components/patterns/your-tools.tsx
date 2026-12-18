@@ -34,6 +34,7 @@ export function YourTools() {
       <Panel
         glass
         label="Your tools"
+        description="What you already have at home. Patterns then only ask you to get what’s missing."
         action={
           owned.length > 0 && (
             <Button variant="outline" onClick={() => setAdding(true)}>

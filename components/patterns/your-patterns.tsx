@@ -49,7 +49,7 @@ export function OwnedPatterns({ primary = true }: { primary?: boolean }) {
 
   if (loading || !mounted) {
     return (
-      <ProductGrid label="Your patterns" aria-busy="true">
+      <ProductGrid label="Your patterns" description="Every pattern you’ve bought, yours to keep in every size, started or not." aria-busy="true">
         <div className="tiles">
           {Array.from({ length: 3 }, (_, i) => (
             <div key={i} className="flex flex-col gap-3">
@@ -64,7 +64,7 @@ export function OwnedPatterns({ primary = true }: { primary?: boolean }) {
 
   if (owned.length === 0) {
     return (
-      <ProductGrid separate={false} label="Your patterns">
+      <ProductGrid separate={false} label="Your patterns" description="Every pattern you’ve bought, yours to keep in every size, started or not.">
         <Empty>
           <EmptyHeader>
             <EmptyMedia variant="icon">
@@ -85,7 +85,7 @@ export function OwnedPatterns({ primary = true }: { primary?: boolean }) {
   }
 
   return (
-    <ProductGrid label="Your patterns">
+    <ProductGrid label="Your patterns" description="Every pattern you’ve bought, yours to keep in every size, started or not.">
       <div className="tiles">
         {owned.map((g) => {
           const project = projects.find((p) => p.garment.id === g.id)
@@ -121,7 +121,7 @@ export function MadePatterns() {
 
   if (mounted && patterns.length === 0) {
     return (
-      <ProductGrid separate={false} label="Made by you">
+      <ProductGrid separate={false} label="Made by you" description="Patterns you’ve made in the pattern studio, drafts and published.">
         <Empty>
           <EmptyHeader>
             <EmptyMedia variant="icon">
@@ -142,7 +142,7 @@ export function MadePatterns() {
   }
 
   return (
-    <ProductGrid label="Made by you">
+    <ProductGrid label="Made by you" description="Patterns you’ve made in the pattern studio, drafts and published.">
       <div className="tiles">
         {patterns.map((p) => (
           <GarmentCard

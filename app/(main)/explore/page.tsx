@@ -22,6 +22,9 @@ import { ShopLayout } from '@/components/shop/shop-layout'
 import { CategoryRow } from '@/components/shop/category-row'
 import { CategoryBubble } from '@/components/patterns/category-bubble'
 import { useMounted } from '@/hooks/use-mounted'
+import { usePurchases } from '@/hooks/use-purchases'
+import { PatternBagToggle } from '@/components/patterns/pattern-bag-toggle'
+import { paymentsEnabled } from '@/lib/payments'
 import { catalogGarments, creators, getGuideOutline, getPatternsByCreator } from '@/lib/data'
 import { listPublishedGarments } from '@/lib/published'
 import { exploreHref, kindBySlug, kindOf, patternKinds, subOf } from '@/lib/pattern-types'
@@ -58,6 +61,10 @@ export default function ExplorePage({ searchParams }: { searchParams: Promise<{ 
   const [search, setSearch] = useState('')
   const [applied, setApplied] = useState('')
   const [level, setLevel] = useState<Difficulty | 'All'>('All')
+  // Patterns you have aren't offered again; while that's unknown, nothing is offered
+  const purchases = usePurchases()
+  const owned = purchases.garmentIds
+  const canOffer = paymentsEnabled && !purchases.loading && !purchases.failed
   const matcher = (q: string) => {
     const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean)
     return (...texts: (string | undefined)[]) => {
@@ -176,6 +183,8 @@ export default function ExplorePage({ searchParams }: { searchParams: Promise<{ 
       photoSrc={g.photo}
       photos={g.photos}
       tag={hasGuide(g) ? undefined : 'Coming soon'}
+      // Only what can be bought: not your own, not one you have, not one without its guide yet
+      action={canOffer && hasGuide(g) && !g.published && !owned.includes(g.id) ? <PatternBagToggle garmentId={g.id} name={g.name} /> : undefined}
     />
   )
   const levelSelect = (className?: string) => (

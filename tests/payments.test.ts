@@ -117,6 +117,12 @@ describe('the webhook', () => {
     expect(await listPurchases('user_a')).toEqual([garmentId])
   })
 
+  it('one payment for several patterns unlocks every one of them', async () => {
+    const other = garmentGuides.find((g) => g.garmentId !== garmentId && garments.some((c) => c.id === g.garmentId))!.garmentId
+    await paid(1001, { metadata: { garmentIds: `${garmentId},${other}`, userId: 'user_a', withdrawalWaiver: 'accepted' } })
+    expect((await listPurchases('user_a')).sort()).toEqual([garmentId, other].sort())
+  })
+
   it('remembers the waiver', async () => {
     await paid()
     const { rows } = await pg.query<{ withdrawal_waiver: boolean }>('SELECT withdrawal_waiver FROM entitlements')
@@ -213,6 +219,14 @@ describe('coming back from Stripe', () => {
 })
 
 describe('starting a checkout', () => {
+  it('charges for each pattern in the bag, as one payment', async () => {
+    const other = garmentGuides.find((g) => g.garmentId !== garmentId && garments.some((c) => c.id === g.garmentId))!.garmentId
+    await startCheckout({ garmentIds: [garmentId, other] })
+    const [params] = fake.checkout.sessions.create.mock.calls[0]
+    expect(params.line_items).toHaveLength(2)
+    expect(params.metadata.garmentIds).toBe(`${garmentId},${other}`)
+  })
+
   it('takes the price from the server, and uses an idempotency key', async () => {
     const res = await startCheckout({ garmentId, price: 1 })
     expect(await res.json()).toMatchObject({ sessionId: 'cs_new', clientSecret: 'cs_new_secret', email: 'a@test.dev', total: garments.find((g) => g.id === garmentId)!.price })

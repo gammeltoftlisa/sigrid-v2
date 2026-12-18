@@ -82,6 +82,10 @@ async function customerFor(userId: string) {
  * A finished, paid checkout for this person and pattern, if Stripe has one. Normally the webhook has
  * already recorded it; this catches the gap before it arrives, so nobody is offered the same pattern twice.
  */
+/** Every pattern a payment was for: a list since orders can hold several, one id before that */
+export const garmentIdsOf = (metadata: Stripe.Metadata | null | undefined): string[] =>
+  metadata?.garmentIds ? metadata.garmentIds.split(',').filter(Boolean) : metadata?.garmentId ? [metadata.garmentId] : []
+
 export async function findPaidCheckout(userId: string, garmentId: string): Promise<Stripe.Checkout.Session | null> {
   const user = await (await clerkClient()).users.getUser(userId)
   const customer = user.privateMetadata.stripeCustomerId
@@ -90,7 +94,7 @@ export async function findPaidCheckout(userId: string, garmentId: string): Promi
   return (
     done.data.find(
       (s) =>
-        s.metadata?.garmentId === garmentId &&
+        garmentIdsOf(s.metadata).includes(garmentId) &&
         s.metadata?.userId === userId &&
         (s.payment_status === 'paid' || s.payment_status === 'no_payment_required'),
     ) ?? null
@@ -112,14 +116,14 @@ export async function createCheckout({ userId, order, origin }: { userId: string
   // Fixed within the hour, because Stripe refuses a repeated key with different values
   const bucket = Math.floor(Date.now() / 1000 / HOUR) * HOUR
   const orderId = await saveOrder({ userId, order, email, bucket })
-  const garmentId = order.pattern?.garmentId
+  const garmentIds = order.patterns.map((p) => p.garmentId)
 
   const line = (name: string, euros: number, quantity = 1) => ({
     quantity,
     price_data: { currency: 'eur', unit_amount: Math.round(euros * 100), product_data: { name } },
   })
   const line_items = [
-    ...(order.pattern ? [line(`${order.pattern.name} pattern`, order.pattern.price)] : []),
+    ...order.patterns.map((p) => line(`${p.name} pattern`, p.price)),
     ...order.shops.flatMap((s) => [
       ...s.items.map((i) => line(`${i.title} (${s.shop})`, i.unitEur, i.units)),
       ...(s.shipping > 0 ? [line(`Delivery from ${s.shop}, ${s.method.label.toLowerCase()}`, s.shipping)] : []),
@@ -127,8 +131,14 @@ export async function createCheckout({ userId, order, origin }: { userId: string
   ]
 
   // The waiver (for the pattern) is asked for on the checkout page and added when the person presses Pay
-  const metadata: Record<string, string> = { userId, orderId, ...(garmentId ? { garmentId, withdrawalWaiver: 'pending' } : {}) }
-  const description = [order.pattern && `Sigrid pattern: ${order.pattern.name}`, order.shops.length && `${order.shops.map((s) => s.shop).join(', ')}`]
+  // garmentIds lists every pattern; garmentId stays for one, as payments kept before lists read it
+  const metadata: Record<string, string> = {
+    userId,
+    orderId,
+    ...(garmentIds.length ? { garmentIds: garmentIds.join(','), withdrawalWaiver: 'pending' } : {}),
+    ...(garmentIds.length === 1 ? { garmentId: garmentIds[0] } : {}),
+  }
+  const description = [order.patterns.length && `Sigrid ${order.patterns.length === 1 ? 'pattern' : 'patterns'}: ${order.patterns.map((p) => p.name).join(', ')}`, order.shops.length && `${order.shops.map((s) => s.shop).join(', ')}`]
     .filter(Boolean)
     .join(' + ')
   const session = await stripe.checkout.sessions.create(
@@ -143,9 +153,8 @@ export async function createCheckout({ userId, order, origin }: { userId: string
       payment_intent_data: { metadata, receipt_email: email, description: `Sigrid order ${orderId}: ${description}` },
       expires_at: bucket + 2 * HOUR,
       // Only used when the bank asks for a check on its own page; otherwise the checkout page carries on
-      return_url: garmentId
-        ? `${origin}/garment/${garmentId}?checkout_session={CHECKOUT_SESSION_ID}`
-        : `${origin}/checkout?placed={CHECKOUT_SESSION_ID}`,
+      // The order's own page, which asks Stripe whether it's paid
+      return_url: `${origin}/orders/${orderId}?checkout_session={CHECKOUT_SESSION_ID}`,
     },
     { idempotencyKey: `checkout-${orderId}` },
   )

@@ -6,7 +6,7 @@ const item = (sourceId: string, unitEur: number, units = 1): OrderItem => ({ lis
 
 describe('pricing an order', () => {
   it('gives each shop its own delivery, and one total', () => {
-    const order = priceOrder([item('lamazi', 10), item('fabworks', 5, 2)], {}, { garmentId: 'g', name: 'G', price: 8 })
+    const order = priceOrder([item('lamazi', 10), item('fabworks', 5, 2)], {}, [{ garmentId: 'g', name: 'G', price: 8 }])
     expect(order.shops.map((s) => s.shipping)).toEqual([shippingFor('lamazi').methods[0].price, shippingFor('fabworks').methods[0].price])
     expect(order.total).toBeCloseTo(8 + 10 + 4.5 + 10 + 3.5)
   })
@@ -23,5 +23,16 @@ describe('pricing an order', () => {
   it('charges for express even over the limit, and ignores a method the shop doesn’t have', () => {
     expect(priceOrder([item('fabworks', 50)], { fabworks: 'express' }).shops[0].shipping).toBe(7.9)
     expect(priceOrder([item('lamazi', 10)], { lamazi: 'express' }).shops[0].method.id).toBe('standard')
+  })
+})
+
+describe('an order with several patterns', () => {
+  it('adds every pattern to the total, with or without things from the shops', () => {
+    const two = [
+      { garmentId: 'a', name: 'A', price: 8 },
+      { garmentId: 'b', name: 'B', price: 12 },
+    ]
+    expect(priceOrder([], {}, two).total).toBe(20)
+    expect(priceOrder([item('fabworks', 40)], {}, two).total).toBe(60)
   })
 })

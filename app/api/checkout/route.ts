@@ -1,6 +1,8 @@
 import { auth } from '@clerk/nextjs/server'
 import { z } from 'zod'
 
+import type { OrderPattern } from '@/lib/checkout'
+
 import { getCatalogItem, getGuideOutline } from '@/lib/data'
 import { paymentsEnabled } from '@/lib/payments'
 import { limitShared } from '@/lib/server/rate-limit'
@@ -12,7 +14,9 @@ import { acceptWaiver, createCheckout, findPaidCheckout } from '@/lib/stripe'
 
 const id = z.string().min(1).max(100)
 const bodySchema = z.object({
+  /** One pattern, as before lists */
   garmentId: id.optional(),
+  garmentIds: z.array(id).max(20).default([]),
   items: z
     .array(
       z.object({
@@ -57,12 +61,13 @@ export async function POST(request: Request) {
 
   const parsed = bodySchema.safeParse(await request.json().catch(() => null))
   if (!parsed.success) return Response.json({ error: 'That request could not be read' }, { status: 400 })
-  const { garmentId, items, shipping } = parsed.data
-  if (!garmentId && items.length === 0) return Response.json({ error: 'Nothing to pay for' }, { status: 400 })
+  const { items, shipping } = parsed.data
+  const garmentIds = [...new Set([...(parsed.data.garmentId ? [parsed.data.garmentId] : []), ...parsed.data.garmentIds])]
+  if (!garmentIds.length && items.length === 0) return Response.json({ error: 'Nothing to pay for' }, { status: 400 })
 
   try {
-    let pattern: { garmentId: string; name: string; price: number } | undefined
-    if (garmentId) {
+    const patterns: OrderPattern[] = []
+    for (const garmentId of garmentIds) {
       const item = getCatalogItem(garmentId)
       if (!item) return Response.json({ error: 'Unknown pattern' }, { status: 404 })
       // Never charge for a pattern that can't be sewn yet
@@ -70,21 +75,21 @@ export async function POST(request: Request) {
       // Never a second payment for the same pattern: not when it's owned, not while the first is still clearing,
       // and not when Stripe has a payment the webhook hasn't told us about yet
       const status = await entitlementStatus(userId, garmentId)
-      if (status === 'active') return Response.json({ error: 'Already yours' }, { status: 409 })
-      if (status === 'processing') return Response.json({ error: 'Your payment for this pattern is still being processed' }, { status: 409 })
+      if (status === 'active') return Response.json({ error: 'Already yours', garmentId }, { status: 409 })
+      if (status === 'processing') return Response.json({ error: 'Your payment for this pattern is still being processed', garmentId }, { status: 409 })
       const paid = await findPaidCheckout(userId, garmentId)
       if (paid) {
         await applyCheckoutSession(paid, paid.created)
-        return Response.json({ error: 'Already yours' }, { status: 409 })
+        return Response.json({ error: 'Already yours', garmentId }, { status: 409 })
       }
-      pattern = { garmentId, name: item.name, price: item.price }
+      patterns.push({ garmentId, name: item.name, price: item.price })
     }
-    const priced = await priceOnServer(items, shipping, pattern)
+    const priced = await priceOnServer(items, shipping, patterns)
     if ('missing' in priced) return Response.json({ error: 'Not available', missing: priced.missing }, { status: 410 })
     const checkout = await createCheckout({ userId, order: priced.order, origin: new URL(request.url).origin })
     return Response.json(checkout, { headers: { 'Cache-Control': 'no-store' } })
   } catch (error) {
-    logEvent('error', 'checkout.start', { garmentId, error: errorMessage(error) })
+    logEvent('error', 'checkout.start', { garmentIds, error: errorMessage(error) })
     return Response.json({ error: 'Could not start checkout' }, { status: 502 })
   }
 }

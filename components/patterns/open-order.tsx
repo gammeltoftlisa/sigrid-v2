@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useState } from 'react'
+import { cn } from 'cn'
 
 import { GarmentImage } from '@/components/garment/GarmentImage'
 import { Panel } from '@/components/patterns/panel'
@@ -35,6 +36,18 @@ import { getStepHref, loadShoppingList, REVIEW } from '@/lib/shopping-list'
  */
 export function OpenOrderPanel() {
   const mounted = useMounted()
+  const { order } = useOpenOrder()
+  if (!mounted || !order || !getGarmentById(order.garmentId)) return null
+  return (
+    <Panel glass label="Your order in progress">
+      <OpenOrderBody />
+    </Panel>
+  )
+}
+
+/** The order's pattern, how far it got, Cancel and Continue: in its panel on Home, and at the top of the bag */
+export function OpenOrderBody({ onGo, stacked = false }: { onGo?: () => void; /** One under the other, for a narrow place like the bag */ stacked?: boolean }) {
+  const mounted = useMounted()
   const { order, forget } = useOpenOrder()
   const [asking, setAsking] = useState(false)
   const garment = order ? getGarmentById(order.garmentId) : null
@@ -57,8 +70,8 @@ export function OpenOrderPanel() {
   }
 
   return (
-    <Panel glass label="Your order in progress">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+    <>
+      <div className={cn('flex flex-col gap-3', !stacked && 'sm:flex-row sm:items-center sm:gap-4')}>
         <div className="flex min-w-0 flex-1 items-center gap-3">
           <GarmentImage
             name={garment.name}
@@ -73,14 +86,17 @@ export function OpenOrderPanel() {
             <span className="text-xs text-muted-foreground">{where}</span>
           </span>
         </div>
-        <div className="flex items-center gap-2 self-end sm:self-auto">
+        <div className={cn('flex items-center gap-2 self-end', !stacked && 'sm:self-auto')}>
           <Button variant="ghost" onClick={() => setAsking(true)}>
             Cancel order
           </Button>
           <Button
             variant="outline"
             nativeButton={false}
-            onClick={() => restoreList(order)}
+            onClick={() => {
+              restoreList(order)
+              onGo?.()
+            }}
             render={<Link href={getStepHref(order.garmentId, order.step === REVIEW ? REVIEW : (next ?? order.step))} />}
           >
             Continue
@@ -103,6 +119,6 @@ export function OpenOrderPanel() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </Panel>
+    </>
   )
 }

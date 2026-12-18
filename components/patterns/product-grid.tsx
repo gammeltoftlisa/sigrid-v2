@@ -17,6 +17,7 @@ export function Stipple() {
  */
 export function ProductGrid({
   label,
+  description,
   meta,
   action,
   separate = true,
@@ -29,6 +30,8 @@ export function ProductGrid({
   separate?: boolean
   /** Small-caps label, e.g. "In progress" */
   label?: string
+  /** One short line under the title: what the container is for */
+  description?: React.ReactNode
   /** Right side of the label row, e.g. a count */
   meta?: React.ReactNode
   /** A small action at the end of the label row, e.g. a link to see or manage all */
@@ -40,12 +43,15 @@ export function ProductGrid({
     <section className={cn('product-grid', separate && 'product-grid-separate', className)} {...props}>
       {!separate && <Stipple />}
       {label && (
-        <header className="product-grid-header container-head flex items-center justify-between gap-3">
-          <h2 className="title-md">{label}</h2>
-          <div className="flex items-center gap-3">
-            {meta !== undefined && <span className="text-xs font-medium text-brand-ink tabular-nums">{meta}</span>}
-            {action}
+        <header className="product-grid-header container-head flex flex-col gap-2">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="title-md">{label}</h2>
+            <div className="flex items-center gap-3">
+              {meta !== undefined && <span className="text-xs font-medium text-brand-ink tabular-nums">{meta}</span>}
+              {action}
+            </div>
           </div>
+          {description && <p className="max-w-prose text-sm text-muted-foreground">{description}</p>}
         </header>
       )}
       {children}

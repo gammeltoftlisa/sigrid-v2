@@ -14,8 +14,12 @@ const waiting = new Map()
 ws.addEventListener('message', (e) => {
   const m = JSON.parse(e.data)
   if (m.id && waiting.has(m.id)) waiting.get(m.id)(m.result)
+  // Errors in the page, so a blank shot says why
+  if (m.method === 'Runtime.exceptionThrown') console.log('page error:', m.params.exceptionDetails.exception?.description?.split('\n').slice(0, 3).join(' | '))
+  if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') console.log('console error:', m.params.args.map((a) => a.value ?? a.description).join(' ').slice(0, 300))
 })
 const send = (method, params = {}) => new Promise((r) => { const id = ++n; waiting.set(id, r); ws.send(JSON.stringify({ id, method, params })) })
+await send('Runtime.enable')
 await send('Emulation.setDeviceMetricsOverride', { width: +w, height: +h, deviceScaleFactor: 1, mobile: +w < 600 })
 await send('Page.navigate', { url })
 await new Promise((r) => setTimeout(r, 7000))

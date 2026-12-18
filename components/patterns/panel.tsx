@@ -15,6 +15,7 @@ import { Stipple } from './product-grid'
 export function Panel({
   glass = false,
   label,
+  description,
   meta,
   progress,
   action,
@@ -27,6 +28,8 @@ export function Panel({
   glass?: boolean
   /** Small-caps panel label, e.g. "Your project" */
   label: string
+  /** One short line under the title: what the container is for */
+  description?: React.ReactNode
   /** Right side of the header, e.g. "5 / 17" */
   meta?: React.ReactNode
   /** 0–100: draws the hairline progress line under the header */
@@ -50,6 +53,7 @@ export function Panel({
             {action}
           </div>
         </div>
+        {description && <p className="max-w-prose text-sm text-muted-foreground">{description}</p>}
         {progress !== undefined && (
           <ProgressSegments label={`${label} progress`} valueText={`${Math.round(progress)}%`} segments={[{ key: 'all', size: 100, done: Math.max(0, progress) }]} />
         )}

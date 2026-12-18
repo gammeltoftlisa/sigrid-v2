@@ -3,7 +3,7 @@ import 'server-only'
 
 import type Stripe from 'stripe'
 
-import { getStripe } from '@/lib/stripe'
+import { garmentIdsOf, getStripe } from '@/lib/stripe'
 
 import { recordEntitlement, type EntitlementStatus } from './entitlements'
 import { logEvent } from './log'
@@ -12,29 +12,31 @@ const paymentIntentId = (pi: string | { id: string } | null | undefined) => (typ
 
 /** Records what a finished checkout means. Used by the webhook and by the page the buyer returns to. */
 export async function applyCheckoutSession(session: Stripe.Checkout.Session, at: number, failed = false) {
-  const { garmentId, userId, withdrawalWaiver, orderId } = session.metadata ?? {}
+  const { userId, withdrawalWaiver, orderId } = session.metadata ?? {}
+  const garmentIds = garmentIdsOf(session.metadata)
   const paidNow = session.payment_status === 'paid' || session.payment_status === 'no_payment_required'
   // The shops' part: kept as paid, and the order email goes out to place it with each shop
   if (orderId) {
     if (failed) await orderFailed(orderId)
     else if (paidNow) await orderPaid(orderId)
   }
-  if (!garmentId) return
+  if (!garmentIds.length) return
   if (!userId) {
     logEvent('warn', 'stripe.session.unknown', { sessionId: session.id })
     return
   }
   const paid = session.payment_status === 'paid' || session.payment_status === 'no_payment_required'
   const status: EntitlementStatus = failed ? 'revoked' : paid ? 'active' : 'processing'
-  await recordEntitlement({
-    userId,
-    garmentId,
-    status,
-    paymentIntentId: paymentIntentId(session.payment_intent),
-    checkoutSessionId: session.id,
-    withdrawalWaiver: withdrawalWaiver === 'accepted',
-    at,
-  })
+  for (const garmentId of garmentIds)
+    await recordEntitlement({
+      userId,
+      garmentId,
+      status,
+      paymentIntentId: paymentIntentId(session.payment_intent),
+      checkoutSessionId: session.id,
+      withdrawalWaiver: withdrawalWaiver === 'accepted',
+      at,
+    })
 }
 
 /** Refunds and disputes only name the payment; it was given the buyer and pattern at checkout */
@@ -42,8 +44,9 @@ async function changeByPayment(pi: string | { id: string } | null, status: Entit
   const id = paymentIntentId(pi)
   if (!id) return
   const { metadata } = await getStripe().paymentIntents.retrieve(id)
-  if (!metadata.garmentId || !metadata.userId) return
-  await recordEntitlement({ userId: metadata.userId, garmentId: metadata.garmentId, status, paymentIntentId: id, at })
+  const userId = metadata.userId
+  if (!userId) return
+  for (const garmentId of garmentIdsOf(metadata)) await recordEntitlement({ userId, garmentId, status, paymentIntentId: id, at })
 }
 
 export async function handleStripeEvent(event: Stripe.Event) {

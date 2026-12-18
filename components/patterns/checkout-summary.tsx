@@ -9,7 +9,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { shippingFor, vatIn, type PricedOrder } from '@/lib/checkout'
 import { formatMoney } from '@/lib/fabric/pricing'
 import { pricesIncludeVat } from '@/lib/legal'
-import type { Garment } from '@/lib/types'
+import { getGarmentById } from '@/lib/data'
 
 const eur = (n: number) => formatMoney(n, 'EUR')
 const thumb = 'relative size-12 shrink-0 overflow-hidden rounded-(--thumb-radius) bg-muted'
@@ -46,38 +46,48 @@ export function freeHint(toFree: number | null, onStandard: boolean): string | n
  *   [img] Washed linen, 0.5 m       €14.50
  *   ─────────────────────────────────────
  *   Subtotal                        €31.50
- *   Delivery, 2 parcels              €8.00
+ *   Delivery                         €8.00
+ *   VAT                              €7.90
  *   Total                           €39.50
- *   Including €7.90 VAT
  */
 export function CheckoutSummary({
   order,
-  garment,
   country = 'SE',
+  label = 'Your order',
+  description,
   action,
 }: {
   order: PricedOrder
-  garment?: Garment
+  label?: string
+  description?: string
   /** Where it's delivered, for the VAT rate */
   country?: string
   action?: React.ReactNode
 }) {
   const delivery = order.shops.reduce((n, s) => n + s.shipping, 0)
+  // Orders kept before patterns came in lists had one
+  const patterns = order.patterns ?? ((order as { pattern?: PricedOrder['patterns'][number] }).pattern ? [(order as { pattern?: PricedOrder['patterns'][number] }).pattern!] : [])
   return (
-    <Panel label="Your order">
+    <Panel label={label} description={description}>
       <div className="flex flex-col gap-4">
-        {order.pattern && garment && (
+        {patterns.length > 0 && (
           <ul className="flex flex-col gap-3">
-            <OrderLine
-              picture={<GarmentImage name={garment.name} photoSrc={garment.photo} sizes="48px" className={thumb} />}
-              name={`${garment.name} pattern`}
-              detail="Pattern and guide"
-              price={order.pattern.price > 0 ? eur(order.pattern.price) : 'Free'}
-            />
+            {patterns.map((p) => {
+              const garment = getGarmentById(p.garmentId)
+              return (
+                <OrderLine
+                  key={p.garmentId}
+                  picture={<GarmentImage name={p.name} photoSrc={garment?.photo} sizes="48px" className={thumb} />}
+                  name={`${p.name} pattern`}
+                  detail="Pattern and guide"
+                  price={p.price > 0 ? eur(p.price) : 'Free'}
+                />
+              )
+            })}
           </ul>
         )}
         {order.shops.map((s, i) => (
-          <section key={s.sourceId} aria-label={s.shop} className={cn('flex flex-col gap-3', (order.pattern || i > 0) && 'divider-top pt-4')}>
+          <section key={s.sourceId} aria-label={s.shop} className={cn('flex flex-col gap-3', (patterns.length > 0 || i > 0) && 'divider-top pt-4')}>
             <h3 className="text-xs text-muted-foreground">{s.shop}</h3>
             <ul className="flex flex-col gap-3">
               {s.items.map((it) => (
@@ -92,8 +102,8 @@ export function CheckoutSummary({
             </ul>
           </section>
         ))}
-        {/* The totals, the usual way down: Subtotal, Delivery, then Total with the VAT it includes under it. Said
-            once, here; Pay carries the same total */}
+        {/* The totals, the usual way down: Subtotal, Delivery, the VAT included, then Total. Said once, here; Pay
+            carries the same total */}
         <dl className="divider-top flex flex-col gap-2 pt-4 text-sm">
           {order.shops.length > 0 && (
             <>
@@ -102,20 +112,21 @@ export function CheckoutSummary({
                 <dd className="tabular-nums">{eur(order.total - delivery)}</dd>
               </div>
               <div className="flex justify-between gap-3 text-muted-foreground">
-                <dt>{order.shops.length > 1 ? `Delivery, ${order.shops.length} parcels` : 'Delivery'}</dt>
+                <dt>Delivery</dt>
                 <dd className="tabular-nums">{delivery ? eur(delivery) : 'Free'}</dd>
               </div>
             </>
           )}
-          <div className="flex flex-col gap-1">
-            <div className="flex items-baseline justify-between gap-3">
-              <dt>Total</dt>
-              <dd className="title-md tabular-nums">{eur(order.total)}</dd>
+          {/* Already in the prices above: Total doesn't add it again */}
+          {pricesIncludeVat && order.total > 0 && (
+            <div className="flex justify-between gap-3 text-muted-foreground">
+              <dt>VAT</dt>
+              <dd className="tabular-nums">{eur(vatIn(order.total, country))}</dd>
             </div>
-            {/* Part of the total, not added to it */}
-            {pricesIncludeVat && order.total > 0 && (
-              <p className="text-xs text-muted-foreground tabular-nums">Including {eur(vatIn(order.total, country))} VAT</p>
-            )}
+          )}
+          <div className="flex items-baseline justify-between gap-3">
+            <dt>Total</dt>
+            <dd className="title-md tabular-nums">{eur(order.total)}</dd>
           </div>
         </dl>
         {action}

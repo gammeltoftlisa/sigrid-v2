@@ -9,7 +9,8 @@ import { Button } from '@/components/ui/button'
 import { AccountIdentity } from '@/components/patterns/account-panel'
 import { PageContainer } from '@/components/patterns/page-header'
 import { ProfileHeader } from '@/components/patterns/profile-header'
-import { YourDetails, SewingProfile } from '@/components/patterns/profile-details'
+import { DeliveryAddressForm, YourDetails, SewingProfile } from '@/components/patterns/profile-details'
+import { YourOrders } from '@/components/patterns/your-orders'
 import { ProfilePhoto } from '@/components/patterns/profile-photo'
 import { MadePatterns, OwnedPatterns } from '@/components/patterns/your-patterns'
 import { YourTools } from '@/components/patterns/your-tools'
@@ -24,7 +25,7 @@ import { loadPatterns } from '@/lib/studio/patterns'
  * There's no account type: anyone can make patterns, and once you've made one, Made by you shows under your patterns.
  */
 /** What's beside your card, one part at a time; the address keeps the part, so a link can open it (?tab=tools) */
-const TABS = { Details: 'details', Tools: 'tools', Patterns: 'patterns' } as const
+const TABS = { Details: 'details', Tools: 'tools', Patterns: 'patterns', Orders: 'orders' } as const
 type Tab = keyof typeof TABS
 
 // Reading the address needs a Suspense boundary, or the build can't prerender the page
@@ -73,9 +74,11 @@ function YouPage() {
             onValueChange={show}
             tabs={[
               // Who you are: your details and your sewing, each saved with its own Save
-              { value: 'Details', label: 'Details', content: <><YourDetails /><SewingProfile /></> },
+              { value: 'Details', label: 'Details', content: <><YourDetails /><SewingProfile /><DeliveryAddressForm /></> },
               { value: 'Tools', label: 'Tools', content: <YourTools /> },
               { value: 'Patterns', label: 'Patterns', content: <><OwnedPatterns />{hasMade && <MadePatterns />}</> },
+              // What you've ordered: when, what and where it went
+              { value: 'Orders', label: 'Orders', content: <YourOrders /> },
             ]}
           />
         </div>

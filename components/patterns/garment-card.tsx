@@ -26,6 +26,7 @@ export function GarmentCard({
   photoSrc,
   photos,
   className,
+  action,
 }: {
   href: string
   name: string
@@ -46,6 +47,8 @@ export function GarmentCard({
   /** Every photo, the cover first: more than one can be swiped through on the tile */
   photos?: string[]
   className?: string
+  /** At the end of the price line: the round + that adds the pattern to the bag */
+  action?: React.ReactNode
 }) {
   const details = [byline, difficulty, time].filter(Boolean).join(' · ')
   return (
@@ -79,7 +82,12 @@ export function GarmentCard({
             <span className="text-xs text-muted-foreground tabular-nums">{progress}%</span>
           </div>
         ) : (
-          price !== undefined && <p className="mt-auto text-sm tabular-nums">€{price}</p>
+          price !== undefined && (
+            <div className="mt-auto flex items-center gap-2">
+              <p className="text-sm tabular-nums">€{price}</p>
+              {action}
+            </div>
+          )
         )}
       </div>
     </Card>

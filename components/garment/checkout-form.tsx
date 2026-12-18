@@ -7,7 +7,7 @@ import { cn } from 'cn'
 import { useTheme } from 'next-themes'
 import { type StripeCheckoutPaymentElementOptions, loadStripe, type Appearance } from '@stripe/stripe-js'
 import { CheckoutElementsProvider, PaymentElement, useCheckoutElements } from '@stripe/react-stripe-js/checkout'
-import { IconLock } from '@tabler/icons-react'
+import { IconBrandStripe, IconLock } from '@tabler/icons-react'
 import { toast } from 'sonner'
 
 import { StatusMessage } from '@/components/patterns/status-message'
@@ -103,7 +103,7 @@ type Session = { sessionId: string; orderId: string; clientSecret: string; email
 
 /** What the page asks Stripe to be paid for: which pattern, which products and how many, each shop's delivery */
 export type CheckoutRequest = {
-  garmentId?: string
+  garmentIds: string[]
   items: { sourceId: string; handle: string; variantId?: number; units: number }[]
   shipping: Record<string, string>
 }
@@ -120,7 +120,7 @@ type Pay = {
   session: Session | null
   failed: string | null
   retry: () => void
-  onPaid: (sessionId: string) => void
+  onPaid: (sessionId: string, orderId: string) => void
 }
 const PayContext = createContext<Pay | null>(null)
 const usePay = () => {
@@ -141,13 +141,16 @@ export function CheckoutPayment({
   address,
   country,
   onPaid,
+  onOwned,
   children,
 }: {
   request: CheckoutRequest
   check: (show: boolean) => string | null
   country: string
   address?: Address
-  onPaid: (sessionId: string) => void
+  onPaid: (sessionId: string, orderId: string) => void
+  /** A pattern in the order is yours already (bought elsewhere): the page takes it out */
+  onOwned?: (garmentId: string) => void
   children: React.ReactNode
 }) {
   const router = useRouter()
@@ -165,12 +168,16 @@ export function CheckoutPayment({
         .then(async (res) => {
           const answer = (await res.json().catch(() => ({}))) as Partial<Session> & { error?: string; missing?: string }
           // Bought in another tab or on another device, or a payment for it is still clearing
-          if (res.status === 409 && request.garmentId) {
-            if (answer.error?.includes('processed'))
-              toast.info('Your payment for this pattern is still being processed, so you can’t be charged twice. It opens as soon as it clears.', {
-                duration: 10_000,
-              })
-            return router.replace(`/garment/${request.garmentId}`)
+          const owned = (answer as { garmentId?: string }).garmentId
+          if (res.status === 409 && owned) {
+            toast.info(
+              answer.error?.includes('processed')
+                ? 'Your payment for a pattern here is still being processed, so it’s left out and you can’t be charged twice.'
+                : 'One of these patterns is yours already, so it’s been taken out.',
+              { duration: 10_000 },
+            )
+            if (onOwned) return onOwned(owned)
+            return router.replace(`/garment/${owned}`)
           }
           if (res.status === 410)
             throw new Error(`${answer.missing ?? 'Something in your order'} isn’t available any more. Take it out of your bag to pay for the rest.`)
@@ -183,7 +190,7 @@ export function CheckoutPayment({
       live = false
       clearTimeout(wait)
     }
-  }, [body, request.garmentId, router, attempt])
+  }, [body, onOwned, router, attempt])
 
   // Read once the theme is known, so the fields match light or dark
   const options = useMemo(
@@ -222,9 +229,14 @@ export function CheckoutPayment({
 
 export function SecureMark() {
   return (
+    // Who takes the payment, said once: the card goes to Stripe, never to Sigrid
     <span className="flex items-center gap-1 text-muted-foreground">
       <IconLock aria-hidden className="size-3.5" />
-      Encrypted
+      Secured by
+      <span className="flex items-center gap-0.5 font-medium text-foreground">
+        <IconBrandStripe aria-hidden className="size-4" />
+        Stripe
+      </span>
     </span>
   )
 }
@@ -329,41 +341,17 @@ export function PayAction() {
 
 const link = 'underline underline-offset-4'
 
-/**
- * The one agreement, always a checkbox so it reads the same on every order: the terms, and with a pattern, that it
- * opens straight away and can't be cancelled once it's open (the law asks for that consent to be given actively)
- */
-function Agreement({
-  agreed,
-  onChange,
-  withPattern,
-  invalid,
-}: {
-  agreed: boolean
-  onChange?: (v: boolean) => void
-  withPattern: boolean
-  invalid?: boolean
-}) {
+/** The one agreement, always a checkbox so it reads the same on every order: the terms */
+function Agreement({ agreed, onChange, invalid }: { agreed: boolean; onChange?: (v: boolean) => void; invalid?: boolean }) {
   return (
-    <label className="flex items-start gap-3 text-xs text-muted-foreground">
-      <Checkbox checked={agreed} onCheckedChange={onChange} disabled={!onChange} aria-invalid={invalid || undefined} className="mt-0.5" />
+    <label className="flex items-center gap-3 text-xs text-muted-foreground">
+      <Checkbox checked={agreed} onCheckedChange={onChange} disabled={!onChange} aria-invalid={invalid || undefined} />
       <span>
         I agree to the{' '}
         <Link href="/legal/terms" target="_blank" rel="noopener" className={link}>
           terms
         </Link>
-        {withPattern ? (
-          <>
-            {' '}
-            and want the pattern straight away. I can’t cancel it once it’s open (
-            <Link href="/legal/refunds" target="_blank" rel="noopener" className={link}>
-              refunds
-            </Link>
-            ).
-          </>
-        ) : (
-          '.'
-        )}
+        .
       </span>
     </label>
   )
@@ -386,10 +374,10 @@ function PayButton({ label, blocked, paying, onClick }: { label: string; blocked
 }
 
 function PayShell() {
-  const { session, request } = usePay()
+  const { session } = usePay()
   return (
     <div className="flex flex-col gap-4">
-      <Agreement agreed={false} withPattern={!!request.garmentId} />
+      <Agreement agreed={false} />
       <PayButton label={session ? `Pay ${formatMoney(session.total, 'EUR')}` : 'Pay'} blocked />
     </div>
   )
@@ -398,7 +386,7 @@ function PayShell() {
 function LivePay() {
   const { request, check, address, country, session, onPaid } = usePay()
   const state = useCheckoutElements()
-  const withPattern = !!request.garmentId
+  const withPattern = request.garmentIds.length > 0
   const [agreed, setAgreed] = useState(false)
   const [paying, setPaying] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -417,10 +405,11 @@ function LivePay() {
     setPaying(true)
     setError(null)
     try {
-      // The address and the waiver go on the order before Stripe takes the payment, so they're kept with it
+      // The address goes on the order before Stripe takes the payment, so it's kept with it
       const res = await fetch('/api/checkout', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
+        // The terms say a pattern can't be returned once it's open, so agreeing to them is the waiver for it
         body: JSON.stringify({ sessionId, orderId, address, ...(withPattern ? { acceptWithdrawalWaiver: true } : {}) }),
       })
       if (!res.ok) throw new Error('order')
@@ -439,12 +428,12 @@ function LivePay() {
       setError(result.error.message)
       return
     }
-    onPaid(sessionId)
+    onPaid(sessionId, orderId)
   }
 
   return (
     <div className="flex flex-col gap-4">
-      <Agreement agreed={agreed} onChange={setAgreed} withPattern={withPattern} invalid={tried && !agreed} />
+      <Agreement agreed={agreed} onChange={setAgreed} invalid={tried && !agreed} />
       {error && (
         <StatusMessage status="error" title="The payment didn’t go through">
           {error}

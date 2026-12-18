@@ -1,5 +1,8 @@
 'use client'
 
+import { CheckoutDelivery, checkAddress } from '@/components/patterns/checkout-delivery'
+import { useSavedAddress, type SavedAddress } from '@/lib/saved-address'
+
 import { useState } from 'react'
 import { useClerk, useUser } from '@clerk/nextjs'
 import { toast } from 'sonner'
@@ -29,7 +32,7 @@ export function YourDetails() {
 
   if (!isLoaded || !user) {
     return (
-      <FormPanel title="Your details" dirty={false} onSave={() => {}}>
+      <FormPanel title="Your details" description="Your name, as it shows on your profile and on patterns you make." dirty={false} onSave={() => {}}>
         <Skeleton className="h-10" />
         <Skeleton className="h-10" />
       </FormPanel>
@@ -55,7 +58,7 @@ export function YourDetails() {
   }
 
   return (
-    <FormPanel title="Your details" dirty={dirty} saving={saving} onSave={save}>
+    <FormPanel title="Your details" description="Your name, as it shows on your profile and on patterns you make." dirty={dirty} saving={saving} onSave={save}>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field>
           <FieldLabel htmlFor="first-name">
@@ -122,7 +125,7 @@ export function SewingProfile() {
   }
 
   return (
-    <FormPanel title="Sewing" dirty={dirty} saving={saving} onSave={save}>
+    <FormPanel title="Sewing" description="Your size and level, so patterns open in your size and Home shows what suits you first." dirty={dirty} saving={saving} onSave={save}>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field>
           <FieldLabel>
@@ -155,6 +158,51 @@ export function SewingProfile() {
           </Select>
         </Field>
       </div>
+    </FormPanel>
+  )
+}
+
+const emptyAddress: SavedAddress = { name: '', line1: '', postcode: '', city: '', country: 'SE' }
+const isBlank = (a: SavedAddress) => !a.name.trim() && !a.line1.trim() && !a.postcode.trim() && !a.city.trim()
+
+/**
+ * Where your parcels go, saved on your account so checkout starts filled in. Optional: left empty, checkout asks
+ * for it. Emptied and saved, it's taken off your account.
+ */
+export function DeliveryAddressForm() {
+  const { address, loaded, save } = useSavedAddress()
+  const [draft, setDraft] = useState<SavedAddress | null>(null)
+  const [saving, setSaving] = useState(false)
+  const [tried, setTried] = useState(false)
+  const shown = draft ?? address ?? emptyAddress
+  const dirty = draft !== null && JSON.stringify(draft) !== JSON.stringify(address ?? emptyAddress)
+  const errors = isBlank(shown) ? {} : checkAddress(shown)
+
+  const submit = async () => {
+    setTried(true)
+    if (Object.keys(errors).length) return
+    setSaving(true)
+    try {
+      await save(isBlank(shown) ? null : shown)
+      setDraft(null)
+      setTried(false)
+      toast.success(isBlank(shown) ? 'Address removed.' : 'Saved.')
+    } catch {
+      toast.error('We couldn’t save, so your address is unchanged. This is usually a connection problem.', { action: { label: 'Try again', onClick: () => void submit() } })
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <FormPanel
+      title="Delivery address"
+      description="Optional. Saved here, it’s filled in for you at checkout. Leave it empty and checkout asks for it."
+      dirty={dirty}
+      saving={saving || !loaded}
+      onSave={submit}
+    >
+      <CheckoutDelivery value={shown} onChange={setDraft} errors={tried ? errors : undefined} />
     </FormPanel>
   )
 }
