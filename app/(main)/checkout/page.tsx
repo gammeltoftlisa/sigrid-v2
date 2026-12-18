@@ -266,11 +266,7 @@ export default function CheckoutPage({ searchParams }: { searchParams: Promise<{
     <PageContainer>
       <PageHeader
         breadcrumbs={crumbs}
-        title={
-          <>
-            Almost <em className="display-italic">yours</em>
-          </>
-        }
+        title="Checkout"
         compact
       />
 

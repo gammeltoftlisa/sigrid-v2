@@ -40,7 +40,7 @@ export function freeHint(toFree: number | null, onStandard: boolean): string | n
  * under its name, and the totals at the end. How each shop sends, and what's left for free delivery, is chosen on
  * the right. Everything is paid here, in one payment.
  *
- *   Your order
+ *   Summary
  *   [img] Toiletry Bag pattern       €8.00
  *   Lamazi Fabrics
  *   [img] Washed linen, 0.5 m       €14.50
@@ -53,7 +53,7 @@ export function freeHint(toFree: number | null, onStandard: boolean): string | n
 export function CheckoutSummary({
   order,
   country = 'SE',
-  label = 'Your order',
+  label = 'Summary',
   description,
   action,
 }: {
