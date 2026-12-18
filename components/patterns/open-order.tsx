@@ -145,7 +145,7 @@ export function OrderDock() {
   const garment = order ? getGarmentById(order.garmentId) : null
   // In the wizard itself (its steps, or a product opened from it) the panel already says all this
   const inWizard = pathname.endsWith('/get') || (mounted && new URLSearchParams(window.location.search).has('for'))
-  if (!mounted || !order || !garment || inWizard || pathname.startsWith('/checkout')) return null
+  if (!mounted || !order || !garment || inWizard || pathname.startsWith('/checkout') || pathname.startsWith('/orders/')) return null
   const list = loadShoppingList(order.garmentId)
   const done = order.items.filter((s) => list && isSettled(list, s)).length
   const next = order.items.find((s) => !list || !isSettled(list, s))

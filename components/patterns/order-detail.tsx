@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { IconReceipt } from '@tabler/icons-react'
 
 import { GarmentImage } from '@/components/garment/GarmentImage'
 import { AddressLines } from '@/components/patterns/checkout-delivery'
@@ -58,7 +59,7 @@ export function OrderDetail({ order }: { order: OrderView }) {
             description="Yours to keep, in every size. Start whenever you like."
           >
             <div className="flex flex-col">
-              {patterns.map((p) => {
+              {patterns.map((p, n) => {
                 const garment = getGarmentById(p.garmentId)
                 return (
                   <PanelRow
@@ -74,7 +75,8 @@ export function OrderDetail({ order }: { order: OrderView }) {
                     title={p.name}
                     detail="Pattern and guide"
                     trailing={
-                      <Button size="sm" variant="outline" disabled={!paid} nativeButton={false} render={<Link href={`/garment/${p.garmentId}`} />}>
+                      // The one main action here: start the first pattern; any others are a step quieter
+                      <Button size="sm" variant={n === 0 ? 'default' : 'outline'} disabled={!paid} nativeButton={false} render={<Link href={`/garment/${p.garmentId}`} />}>
                         Start sewing
                       </Button>
                     }
@@ -84,6 +86,12 @@ export function OrderDetail({ order }: { order: OrderView }) {
             </div>
           </Panel>
         )}
+        <div>
+          <Button variant="outline" nativeButton={false} render={<Link href="/profile?tab=orders" />}>
+            <IconReceipt data-icon="inline-start" />
+            All your orders
+          </Button>
+        </div>
       </div>
     </div>
   )

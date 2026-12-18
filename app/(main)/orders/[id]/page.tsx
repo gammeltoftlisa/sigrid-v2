@@ -7,7 +7,7 @@ import { StatusMessage } from '@/components/patterns/status-message'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { OrderDetail } from '@/components/patterns/order-detail'
-import { orderDate, useOrder } from '@/lib/orders'
+import { useOrder } from '@/lib/orders'
 
 /**
  * One order: right after paying it's the thank-you page, later it's the order as kept on You. What was bought (the
@@ -33,7 +33,7 @@ export default function OrderPage({
     return () => clearTimeout(t)
   }, [waiting, asked])
 
-  const crumbs = [{ label: 'You', href: '/profile' }, { label: 'Orders', href: '/profile?tab=orders' }, { label: order ? orderDate(order) : 'Order' }]
+  const crumbs = [{ label: 'You', href: '/profile' }, { label: 'Orders', href: '/profile?tab=orders' }, { label: 'Order summary' }]
 
   if (failed && !order)
     return (
