@@ -15,7 +15,6 @@ import { ProductDetail } from '@/components/patterns/product-detail'
 import { ReadMore } from '@/components/patterns/read-more'
 import { exploreHref, kindOf, subOf } from '@/lib/pattern-types'
 import { garmentPhoto } from '@/lib/garment-photos'
-import SizeSheet from '@/components/garment/SizeSheet'
 import { useMounted } from '@/hooks/use-mounted'
 import { usePurchases } from '@/hooks/use-purchases'
 import { PatternNeeds } from '@/components/patterns/pattern-needs'
@@ -23,7 +22,7 @@ import { BuyNeedsDialog } from '@/components/patterns/buy-needs'
 import { getStepHref, loadShoppingList, saveShoppingList } from '@/lib/shopping-list'
 import { catalogGarments, creators, getCatalogItem, getGarmentById, getGuideOutline } from '@/lib/data'
 import { paymentsEnabled } from '@/lib/payments'
-import { loadProject, saveProject, type ProjectState } from '@/lib/projects'
+import { loadProject } from '@/lib/projects'
 import { isWorn, loadSavedSize } from '@/lib/sizes'
 import type { StandardSize } from '@/lib/types'
 import { PhotoLabel } from '@/components/patterns/photo-label'
@@ -42,13 +41,10 @@ export default function GarmentDetailPage({ params }: { params: Promise<{ id: st
 
   // Project state lives in the browser, so read it after mount
   const mounted = useMounted()
-  // undefined = nothing changed on this page yet, so read what's saved
-  const [started, setStarted] = useState<ProjectState | undefined>(undefined)
-  const project = started ?? (mounted ? loadProject(id) : null)
+  const project = mounted ? loadProject(id) : null
   const profileSize = mounted ? loadSavedSize() : null
   // Your profile's size is a body size: it only applies to clothes, never to a bag
   const yourSize = isWorn(garment) ? profileSize : null
-  const [sizeSheetOpen, setSizeSheetOpen] = useState(false)
   // Before a pattern is started or bought: what it takes, and the chance to get what you're missing in the same order
   const [buyOpen, setBuyOpen] = useState(false)
 
@@ -56,17 +52,9 @@ export default function GarmentDetailPage({ params }: { params: Promise<{ id: st
   const finished = !!project && totalSteps > 0 && done >= totalSteps
   const inProgress = !!project && !finished
 
-  const enterGuide = () => {
-    router.push(`/garment/${id}/guide`)
-  }
-
-  const startProject = (size: StandardSize) => {
-    if (needsPaying) return
-    const next = { size, completedUntil: 0 }
-    saveProject(id, next)
-    setStarted(next)
-    // The sheet stays until the guide is there
-    enterGuide()
+  // Every Start sewing goes to the guide, which begins with Before you start (size, what you need, the pattern)
+  const enterGuide = (again = false) => {
+    router.push(`/garment/${id}/guide${again ? '?again=1' : ''}`)
   }
 
 
@@ -93,7 +81,6 @@ export default function GarmentDetailPage({ params }: { params: Promise<{ id: st
         router.replace(`/garment/${id}`)
         if (status === 'active') {
           toast.success('Thank you. The pattern is yours.')
-          setSizeSheetOpen(true)
         } else if (status === 'processing') {
           toast.info('Your payment is still being processed. The pattern opens here as soon as it clears.', { duration: 10_000 })
         } else {
@@ -113,7 +100,7 @@ export default function GarmentDetailPage({ params }: { params: Promise<{ id: st
       })
   }, [purchasesLoading, refreshPurchases, router, id, confirmAttempt])
 
-  const onCta = () => (inProgress || finished ? (inProgress ? enterGuide() : setSizeSheetOpen(true)) : setBuyOpen(true))
+  const onCta = () => (needsPaying ? setBuyOpen(true) : enterGuide(finished))
 
   // From the buy dialog: one step per thing ticked, then your order (or straight to paying or sewing). Products
   // already chosen for a thing that's still ticked are kept, so coming back doesn't lose them
@@ -127,7 +114,7 @@ export default function GarmentDetailPage({ params }: { params: Promise<{ id: st
     if (items.length > 0 && needsPaying) addPatternToBag(id)
     if (items.length > 0) router.push(getStepHref(id, items[0]))
     else if (needsPaying) justThePattern()
-    else startProject(size)
+    else enterGuide()
   }
 
   // Just the pattern: it goes in the bag and you go straight to paying, with anything else already in the bag
@@ -143,22 +130,11 @@ export default function GarmentDetailPage({ params }: { params: Promise<{ id: st
     router.prefetch(checkoutHref(id))
   }, [buyOpen, id, router])
 
-  // From an order's Start sewing (?sew=1): once the pattern is known to be yours, straight on with the sewing, never
-  // asked again about fabric and supplies: the guide if it's started, otherwise the size choice
-  const sewing = useRef(false)
-  useEffect(() => {
-    if (sewing.current || purchasesLoading || needsPaying || new URLSearchParams(window.location.search).get('sew') !== '1') return
-    sewing.current = true
-    if (inProgress) enterGuide()
-    // Opened once the page is drawn, so the sheet slides in over it
-    else requestAnimationFrame(() => setSizeSheetOpen(true))
-  }, [purchasesLoading, needsPaying, inProgress]) // eslint-disable-line react-hooks/exhaustive-deps
-  // Back from the shop's list, nothing left to pay: start in the size chosen before
+  // Back from the shop's list, nothing left to pay: Before you start, in the size chosen before
   useEffect(() => {
     const start = new URLSearchParams(window.location.search).get('start') as StandardSize | null
     if (!start || !garment.sizes.includes(start) || needsPaying || loadProject(id)) return
-    saveProject(id, { size: start, completedUntil: 0 })
-    router.replace(`/garment/${id}/guide`)
+    router.replace(`/garment/${id}/guide?size=${start}`)
   }, [needsPaying, garment.sizes, id, router])
   // One button. Until it's yours it gets the pattern (the dialog then asks: just the pattern, or what it takes too);
   // once it's yours it starts or goes on with the sewing
@@ -297,14 +273,6 @@ export default function GarmentDetailPage({ params }: { params: Promise<{ id: st
         onOpenChange={setBuyOpen}
         initialSize={project?.size ?? (yourSize && garment.sizes.includes(yourSize) ? yourSize : garment.sizes.includes('M') ? 'M' : garment.sizes[0])}
         onContinue={continueFromNeeds}
-        owned={!needsPaying}
-      />
-      <SizeSheet
-        garment={garment}
-        open={sizeSheetOpen}
-        onClose={() => setSizeSheetOpen(false)}
-        initialSize={project?.size ?? yourSize}
-        onConfirm={startProject}
       />
     </main>
   )

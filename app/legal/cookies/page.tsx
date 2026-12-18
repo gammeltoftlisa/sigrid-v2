@@ -11,7 +11,6 @@ const storage = [
   { key: 'sigrid_activity', what: 'The days you marked steps done, for your streak', kept: 'Until you clear it' },
   { key: 'sigrid_fabric_bag', what: 'Fabrics you added to your bag', kept: 'Until you clear it' },
   { key: 'sigrid_welcomed', what: 'That you’ve seen the welcome screens, so they don’t show again', kept: 'Until you clear it' },
-  { key: 'sigrid_ready_…', what: 'That you’ve seen “Before you start” for a pattern', kept: 'Until you clear it' },
   { key: 'sigrid_consent', what: 'Your answer about usage statistics, so nothing loads before you’ve answered', kept: 'Until you clear it or change your answer' },
 ]
 

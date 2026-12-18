@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, use, useEffect, useMemo } from 'react'
+import { useState, use, useEffect, useMemo, useRef } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { IconPrinter, IconChevronDown, IconListNumbers, IconNeedleThread, IconListCheck } from '@tabler/icons-react'
@@ -20,11 +20,9 @@ import StepsList from '@/components/sewing/StepsList'
 import { PanelSheet } from '@/components/patterns/panel-sheet'
 import { PageBreadcrumbs } from '@/components/patterns/page-breadcrumbs'
 import CompletionDialog from '@/components/sewing/CompletionDialog'
-import BeforeYouStart from '@/components/sewing/BeforeYouStart'
-import { TOOLS } from '@/components/sewing/tools'
+import GuideSetup from '@/components/sewing/GuideSetup'
 import { getFabricNeed, metersFor } from '@/lib/fabric/needs'
 import { formatMeters } from '@/lib/fabric/pricing'
-import { readRaw, writeRaw } from '@/lib/local-store'
 import { groupIntoJourneys } from '@/lib/journeys'
 import { fillSteps } from '@/lib/guide-values'
 import { WhatYouNeedDialog } from '@/components/patterns/what-you-need'
@@ -42,8 +40,10 @@ export default function GuidePage({ params }: { params: Promise<{ id: string }> 
   // viewStep: which step is shown on the card (can preview any step independently)
   const [viewStep, setViewStep] = useState(0)
 
-  // The project (size + progress) is set up on the garment page; without one, go back there
+  // The project (size + progress). Without one (or to sew it again) the guide starts with Before you start
   const [size, setSize] = useState<StandardSize | null>(null)
+  const [setup, setSetup] = useState<{ size: StandardSize | null } | null>(null)
+  const again = useRef<boolean | null>(null)
   const [sizeSheetOpen, setSizeSheetOpen] = useState(false)
   const [doneOpen, setDoneOpen] = useState(false)
   // The whole guide, on demand: the step card shows one step at a time
@@ -54,26 +54,41 @@ export default function GuidePage({ params }: { params: Promise<{ id: string }> 
   const [runId, setRunId] = useState(0)
   // Re-read when progress made on another device arrives
   const sewingVersion = useSewingVersion()
-  // The first time a guide opens, before step 1
-  const readyKey = `sigrid_ready_${id}`
-  const [beforeOpen, setBeforeOpen] = useState(false)
-
   useEffect(() => {
-    const project = loadProject(id)
-    if (!project) { router.replace(`/garment/${id}`); return }
     // Wait for the guide: resuming against an empty one would reset the saved progress to 0
     if (guideState !== 'ready') return
+    const query = new URLSearchParams(window.location.search)
+    // "Sew it again" is read once: after Start the same visit goes on to the steps
+    if (again.current === null) again.current = query.get('again') === '1'
+    const project = loadProject(id)
+    // Nothing started yet, or sewing it again: Before you start, with a size already chosen if there is one
+    if (!project || again.current) {
+      setSetup({ size: (query.get('size') as StandardSize | null) ?? null })
+      return
+    }
     const total = guide?.steps.length ?? 0
     const last = Math.max(0, total - 1)
     // completedUntil === total means every step is done
     const resumeAt = Math.min(project.completedUntil, total)
     // Reading saved progress from localStorage has to wait until after hydration
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setSize(project.size)
     setCompletedUntil(resumeAt)
     setViewStep(Math.min(resumeAt, last))
-    if (resumeAt === 0 && !readRaw(readyKey)) setBeforeOpen(true)
-  }, [id, guide, guideState, router, sewingVersion, readyKey])
+    setSetup(null)
+  }, [id, guide, guideState, sewingVersion])
+
+
+  // Before you start is done: the project begins at step 1
+  const start = (next: StandardSize) => {
+    again.current = false
+    saveProject(id, { size: next, completedUntil: 0 })
+    setSize(next)
+    setCompletedUntil(0)
+    setViewStep(0)
+    setRunId((n) => n + 1)
+    setSetup(null)
+    router.replace(`/garment/${id}/guide`)
+  }
 
   // Remember progress so leaving and coming back resumes where you were
   useEffect(() => {
@@ -186,7 +201,7 @@ export default function GuidePage({ params }: { params: Promise<{ id: string }> 
   return (
     <main className="guide-page">
       <GuideTopBar garment={garment}>
-        {size && (
+        {size && !setup && (
           <>
             <Button variant="outline" size="sm" onClick={() => setStepsOpen(true)} aria-label="All steps">
               <IconListNumbers data-icon="inline-start" />
@@ -216,19 +231,6 @@ export default function GuidePage({ params }: { params: Promise<{ id: string }> 
         progress={size ? { size, done: Math.min(completedUntil, steps.length), total: steps.length } : undefined}
       />
 
-      {size && (
-        <BeforeYouStart
-          open={beforeOpen}
-          printHref={garment.patternPdf ?? `/garment/${id}/pattern?print=true&size=${size}`}
-          fabricHref={`/fabric?garment=${id}`}
-          fabricDetail={`${formatMeters(metersFor(getFabricNeed(id), size))} for ${sizeLabel(size, garment)}`}
-          tools={[...new Set(steps.flatMap((s) => (s.tool ? [TOOLS[s.tool].label.toLowerCase()] : [])))].join(', ').replace(/^./, (c) => c.toUpperCase())}
-          onReady={() => {
-            writeRaw(readyKey, '1')
-            setBeforeOpen(false)
-          }}
-        />
-      )}
 
       <CompletionDialog garment={garment} open={doneOpen} onClose={() => setDoneOpen(false)} />
 
@@ -267,7 +269,12 @@ export default function GuidePage({ params }: { params: Promise<{ id: string }> 
       <h1 className="sr-only">{garment.name}: sewing guide</h1>
       {/* One step at a time: the card to read and act on, in the middle of the page. A picture of each step comes later. */}
       <div className="guide-body px-4 pb-3 md:pr-8 md:pb-6 md:pl-4">
-        {size && (
+        {setup && (
+          <div className="flex min-h-0 flex-1 flex-col md:col-span-8 md:col-start-3 lg:col-span-6 lg:col-start-4">
+            <GuideSetup garment={garment} initialSize={setup.size} onStart={start} />
+          </div>
+        )}
+        {size && !setup && (
           <div className="flex min-h-0 flex-1 flex-col md:col-span-8 md:col-start-3 lg:col-span-6 lg:col-start-4">
             <StepCard
               key={runId}

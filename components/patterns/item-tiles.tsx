@@ -64,6 +64,7 @@ export function ItemTiles({
               <Badge variant="secondary">
                 <Icon data-icon="inline-start" aria-hidden />
                 {name}
+                {note && <span className="text-muted-foreground tabular-nums">· {note}</span>}
               </Badge>
             )}
           </motion.li>

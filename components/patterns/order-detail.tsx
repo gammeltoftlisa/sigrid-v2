@@ -72,7 +72,7 @@ export function OrderDetail({ order }: { order: OrderView }) {
                       className="w-full"
                       disabled={!paid}
                       nativeButton={false}
-                      render={<Link href={`/garment/${p.garmentId}?sew=1`} />}
+                      render={<Link href={`/garment/${p.garmentId}/guide`} />}
                     >
                       Start sewing
                       <IconArrowRight data-icon="inline-end" />

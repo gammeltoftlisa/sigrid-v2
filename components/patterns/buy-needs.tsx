@@ -35,7 +35,6 @@ export function BuyNeedsDialog({
   onOpenChange,
   initialSize,
   onContinue,
-  owned = false,
 }: {
   garment: Garment
   open: boolean
@@ -44,8 +43,6 @@ export function BuyNeedsDialog({
   initialSize: StandardSize
   /** With the size and what to get, in the order the wizard goes through them; none = the pattern alone */
   onContinue: (size: StandardSize, items: string[]) => void
-  /** The pattern is already yours, so "no" starts sewing */
-  owned?: boolean
 }) {
   const [step, setStep] = useState<'ask' | 'choose'>('ask')
   const kit = useKit()
@@ -74,7 +71,7 @@ export function BuyNeedsDialog({
             <DialogHeader>
               <DialogTitle>Buy fabric and supplies too?</DialogTitle>
               <DialogDescription>
-                {owned ? `Get them from the Sigrid shop for your ${garment.name}.` : `Get them from the Sigrid shop with the ${garment.name} pattern, and pay for it all at once.`}
+                {`Get them from the Sigrid shop with the ${garment.name} pattern, and pay for it all at once.`}
               </DialogDescription>
             </DialogHeader>
             <div className="flex flex-col gap-2">
@@ -86,7 +83,7 @@ export function BuyNeedsDialog({
               />
               <PanelRow
                 leading={<Bubble Icon={IconArrowRight} />}
-                title={owned ? 'No, start sewing' : 'No, just the pattern'}
+                title="No, just the pattern"
                 detail="I have it, or I’ll buy it elsewhere."
                 onClick={() => onContinue(initialSize, [])}
               />
