@@ -11,13 +11,13 @@ type Fact = { label: string; value: React.ReactNode }
  *
  *   ┌ breadcrumbs ─────────────────────────────── aside ┐   the way back, above the photo
  *   │ photo (sticky, │ ┌ the buy box ──────────────────┐ │
- *   │  the screen's  │ │ by Mia Johansson              │ │   who made it: trust first
+ *   │  the screen's  │ │ (o) Mia Johansson             │ │   who made it: trust first
  *   │  height)       │ │ Cap-Sleeve Button Top         │ │   what it is (h1)
+ *   │                │ │ €12                           │ │   and what it costs, read with the name
  *   │                │ │ Level    Time      Sizes      │ │   `summary`: can I do this? three facts, no more
- *   │                │ │ €12                           │ │   the price, and under it what you get for it
- *   │                │ │ Every size and a 24-step guide│ │
  *   │                │ │ [ size / colour ]             │ │   `buy`: any choice, right before acting on it
- *   │                │ │ [ Start sewing ] [ Bag ]      │ │   `action`: next to the price, where the eye already is
+ *   │                │ │ [     Get the pattern     ]   │ │   `action`: one button, and under it one quiet line
+ *   │                │ │  A PDF to print at home…      │ │   on what you get when you press it
  *   │                │ └───────────────────────────────┘ │
  *   │                │ `status`: your project, if started│   once yours, how far you are comes next
  *   │                │ ┌ About this pattern ───────────┐ │   `about` (+ `details`): for whoever wants to know more
@@ -26,7 +26,7 @@ type Fact = { label: string; value: React.ReactNode }
  *   └ more: related products ───────────────────────────┘
  *
  * The column scrolls; only the photo stays. On phones the action rides above the tab bar instead (ActionBar),
- * because the buy box scrolls away.
+ * because the buy box scrolls away: `barAction` there, with the price in it, since the price has scrolled away too.
  */
 export function ProductDetail({
   breadcrumbs,
@@ -36,6 +36,7 @@ export function ProductDetail({
   summary,
   buy,
   action,
+  barAction,
   status,
   about,
   aboutTitle = 'About it',
@@ -53,6 +54,8 @@ export function ProductDetail({
   buy?: React.ReactNode
   /** The main button (and a second one beside it). In the buy box from md; above the tab bar on phones */
   action?: React.ReactNode
+  /** The phone's bar instead of `action`, when it needs to say more there (the price) */
+  barAction?: React.ReactNode
   /** Straight under the buy box: what's yours of it already (a started project) */
   status?: React.ReactNode
   /** The description: ReadMore, or the studio's field. In its own container under the buy box */
@@ -83,12 +86,10 @@ export function ProductDetail({
               ) : (
                 <div id="product-name">{header.title}</div>
               )}
-            </header>
-            {summary && summary.length > 0 && <ProductFacts items={summary} />}
-            <div className="flex flex-col gap-1">
               <p className="title-lg tabular-nums">{header.price}</p>
               {header.meta && <div className="text-sm text-muted-foreground">{header.meta}</div>}
-            </div>
+            </header>
+            {summary && summary.length > 0 && <ProductFacts items={summary} />}
             {buy}
             {action && <div className="product-action">{action}</div>}
           </section>
@@ -104,7 +105,7 @@ export function ProductDetail({
           {children}
         </div>
       </div>
-      {action && <ActionBar>{action}</ActionBar>}
+      {(barAction ?? action) && <ActionBar>{barAction ?? action}</ActionBar>}
       {more && <div className="product-detail-more">{more}</div>}
     </div>
   )
@@ -120,11 +121,12 @@ export function ProductDetail({
  */
 export function ProductFacts({ items }: { items: Fact[] }) {
   return (
-    <dl className="grid grid-cols-3 gap-2">
+    // Each tile as wide as its value needs, the room left shared out, so "Intermediate" never gets cut on a phone
+    <dl className="flex flex-wrap gap-2">
       {items.slice(0, 3).map((f) => (
-        <div key={f.label} className="flex min-w-0 flex-col gap-1 rounded-(--card-radius) bg-(--soft-fill) px-3 py-2.5">
+        <div key={f.label} className="flex flex-auto flex-col gap-1 rounded-(--card-radius) bg-(--soft-fill) px-3 py-2.5">
           <dt className="text-xs text-muted-foreground">{f.label}</dt>
-          <dd className="truncate text-sm font-medium tabular-nums">{f.value}</dd>
+          <dd className="text-sm font-medium whitespace-nowrap tabular-nums">{f.value}</dd>
         </div>
       ))}
     </dl>

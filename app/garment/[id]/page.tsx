@@ -2,7 +2,7 @@
 
 import { use, useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { IconArrowRight, IconCheck, IconListCheck, IconPrinter, IconShoppingBag } from '@tabler/icons-react'
+import { IconArrowRight, IconListCheck, IconPrinter } from '@tabler/icons-react'
 
 import { PageBreadcrumbs } from '@/components/patterns/page-breadcrumbs'
 import { Panel, PanelRow, StepDot } from '@/components/patterns/panel'
@@ -29,7 +29,7 @@ import type { StandardSize } from '@/lib/types'
 import { PhotoLabel } from '@/components/patterns/photo-label'
 import { toast } from 'sonner'
 import { checkoutHref } from '@/lib/checkout'
-import { addPatternToBag, removePatternFromBag, usePatternBag } from '@/lib/pattern-bag'
+import { addPatternToBag, usePatternBag } from '@/lib/pattern-bag'
 import { useBagSheet } from '@/components/patterns/bag'
 import { flyToBag } from '@/components/shop/wizard-fly'
 
@@ -77,7 +77,6 @@ export default function GarmentDetailPage({ params }: { params: Promise<{ id: st
   const inBag = usePatternBag().includes(id)
   const { setOpen: openBag } = useBagSheet()
   // Paying happens on the pattern's own checkout page
-  const buy = () => router.push(checkoutHref(id))
 
   // Back from Stripe: the server asks Stripe whether this payment is real and this person's.
   // Nothing here is believed from the link alone, and thanks are only said once the money is confirmed.
@@ -129,8 +128,16 @@ export default function GarmentDetailPage({ params }: { params: Promise<{ id: st
     // Getting things with it: the pattern goes in the bag too, so one checkout pays for all of it, from anywhere
     if (items.length > 0 && needsPaying) addPatternToBag(id)
     if (items.length > 0) router.push(getStepHref(id, items[0]))
-    else if (needsPaying) buy()
+    else if (needsPaying) justThePattern()
     else startProject(size)
+  }
+
+  // Just the pattern: it goes in the bag and you stay here, to pay for it with anything else at the one checkout
+  const justThePattern = () => {
+    setBuyOpen(false)
+    addPatternToBag(id)
+    flyToBag(document.querySelector('.product-detail-layout img'))
+    toast(inBag ? 'It’s in your bag.' : 'Added to your bag.', { action: { label: 'View your bag', onClick: () => openBag(true) } })
   }
 
   // The wizard's first step and the checkout load while the dialog is open, so going on is instant
@@ -147,14 +154,9 @@ export default function GarmentDetailPage({ params }: { params: Promise<{ id: st
     saveProject(id, { size: start, completedUntil: 0 })
     router.replace(`/garment/${id}/guide`)
   }, [needsPaying, garment.sizes, id, router])
-  // What you came to do is sew it: the price rides along until it's yours
-  const ctaLabel = needsPaying
-    ? `Start sewing · €${garment.price}`
-    : inProgress
-      ? 'Continue sewing'
-      : finished
-        ? 'Sew it again'
-        : `Start sewing · €${garment.price}`
+  // One button. Until it's yours it gets the pattern (the dialog then asks: just the pattern, or what it takes too);
+  // once it's yours it starts or goes on with the sewing
+  const ctaLabel = needsPaying ? 'Get the pattern' : inProgress ? 'Continue sewing' : finished ? 'Sew it again' : 'Start sewing'
   // A started project's next step, in the size it's sewn in
   const stepsRow = totalSteps > 0 && project && (
     <PanelRow
@@ -173,6 +175,12 @@ export default function GarmentDetailPage({ params }: { params: Promise<{ id: st
 
   // Not knowing what you own mustn't offer to sell you something you may have: check again first
   const ownershipUnknown = paymentsEnabled && purchases.failed && !project
+  const ctaButton = (withPrice: boolean) => (
+    <Button size="lg" className="w-full" disabled={comingSoon || (paymentsEnabled && !project && purchases.loading)} onClick={onCta}>
+      {comingSoon ? 'Guide coming soon' : withPrice ? `${ctaLabel} · €${garment.price}` : ctaLabel}
+      {inProgress && <IconArrowRight data-icon="inline-end" />}
+    </Button>
+  )
   const cta = ownershipUnknown ? (
     <div className="flex flex-col gap-2">
       <p className="text-xs text-muted-foreground">We couldn’t check which patterns you own. This is usually a connection problem.</p>
@@ -182,35 +190,17 @@ export default function GarmentDetailPage({ params }: { params: Promise<{ id: st
     </div>
   ) : (
     <div className="flex flex-col gap-2">
-      {/* Start sewing and the bag side by side where there's room: the same decision, two ways */}
-      <div className="flex flex-col gap-2 md:flex-row md:[&>*]:flex-1">
-        <Button size="lg" className="w-full" disabled={comingSoon || (paymentsEnabled && !project && purchases.loading)} onClick={onCta}>
-          {comingSoon ? 'Guide coming soon' : ctaLabel}
-          {inProgress && <IconArrowRight data-icon="inline-end" />}
-        </Button>
-        {/* To buy later, with other patterns and what the shop has: the same bag everywhere */}
-        {needsPaying && !project && (
-          <Button
-            size="lg"
-            variant="outline"
-            className="w-full"
-            aria-pressed={inBag}
-            disabled={comingSoon || purchases.loading}
-            onClick={() => {
-              if (inBag) return removePatternFromBag(id)
-              addPatternToBag(id)
-              flyToBag(document.querySelector('.product-detail-layout img'))
-              toast('Added to your bag.', { action: { label: 'View your bag', onClick: () => openBag(true) } })
-            }}
-          >
-            {inBag ? <IconCheck data-icon="inline-start" /> : <IconShoppingBag data-icon="inline-start" />}
-            {inBag ? 'In your bag' : 'Add to bag'}
-          </Button>
-        )}
-      </div>
-      {comingSoon && <p className="text-center text-xs text-muted-foreground">The steps for this pattern are still being written. It can’t be bought or started until they’re ready.</p>}
+      {ctaButton(false)}
+      {/* What you get when you press it, said once, right where you decide */}
+      {comingSoon ? (
+        <p className="text-center text-xs text-muted-foreground">The steps for this pattern are still being written. It can’t be bought or started until they’re ready.</p>
+      ) : (
+        !project && <p className="text-center text-xs text-muted-foreground">A PDF to print at home, and a {totalSteps > 0 ? `${totalSteps}-step ` : 'step-by-step '}guide in Sigrid.</p>
+      )}
     </div>
   )
+  // On a phone the box has scrolled away, price and all: the bar's button says the price
+  const barCta = ownershipUnknown ? cta : ctaButton(needsPaying)
 
   // The way back up, like a shop product's: Explore, its type, then the pattern
   const breadcrumbs = <PageBreadcrumbs items={[{ label: 'Patterns', href: '/explore' }, { label: kindOf(garment).name, href: exploreHref(kindOf(garment)) }, ...(subOf(garment) ? [{ label: subOf(garment)!.name, href: exploreHref(kindOf(garment), subOf(garment)!) }] : []), { label: garment.name }]} />
@@ -222,8 +212,6 @@ export default function GarmentDetailPage({ params }: { params: Promise<{ id: st
     { label: 'Time', value: garment.estimatedTime },
     { label: 'Sizes', value: sizesShort },
   ]
-  const pieces = guide?.pieces ?? 0
-  const included = `Printable pattern in every size${pieces > 0 ? ` (${pieces} ${pieces === 1 ? 'piece' : 'pieces'})` : ''}${totalSteps > 0 ? ` and a ${totalSteps}-step guide` : ' and a step-by-step guide'}`
 
   return (
     <main>
@@ -246,10 +234,10 @@ export default function GarmentDetailPage({ params }: { params: Promise<{ id: st
           kicker: creator ? <MakerByline creator={creator} /> : garment.credit && <PatternCredit credit={garment.credit} />,
           title: garment.name,
           price: `€${garment.price}`,
-          meta: included,
         }}
         summary={summary}
         action={cta}
+        barAction={barCta}
         status={
           // A started project: where you are, and the pattern to print
           project && (
@@ -303,6 +291,7 @@ export default function GarmentDetailPage({ params }: { params: Promise<{ id: st
         onOpenChange={setBuyOpen}
         initialSize={project?.size ?? (profileSize && garment.sizes.includes(profileSize) ? profileSize : garment.sizes.includes('M') ? 'M' : garment.sizes[0])}
         onContinue={continueFromNeeds}
+        skipLabel={needsPaying ? 'Just the pattern' : 'Just start sewing'}
       />
       <SizeSheet
         garment={garment}

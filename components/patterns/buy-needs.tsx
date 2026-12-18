@@ -17,7 +17,7 @@ import type { Garment, StandardSize } from '@/lib/types'
  *
  *   1  Get everything in one go?                     one question, nothing else to read
  *      Buy the materials and tools for the …         why it asks, and that you choose next
- *                   I'll sort it myself   [ Show what I need ]
+ *                  Just the pattern   [ Show what I need ]
  *
  *   2  What you need                                 everything it takes, as ItemTiles in two groups
  *      Materials                                     only what Sigrid sells, as tiles; the ink line = get it here.
@@ -26,7 +26,7 @@ import type { Garment, StandardSize } from '@/lib/types'
  *      [needle] [chalk] [pins · You have it]         the name for what's in Your tools
  *      Not sold at Sigrid                            a group like the others, so it's plainly only these: its name
  *      (Wadding) (Zip foot)                          says it all, and tags can't be chosen; none when Sigrid sells it all
- *                      I'll sort it myself   [ Get 7 at Sigrid ]
+ *                         Just the pattern   [ Get 7 at Sigrid ]
  *
  * Saying you already have something happens in the wizard too ("I have this"), one thing at a time.
  */
@@ -36,6 +36,7 @@ export function BuyNeedsDialog({
   onOpenChange,
   initialSize,
   onContinue,
+  skipLabel = 'Just the pattern',
 }: {
   garment: Garment
   open: boolean
@@ -44,6 +45,8 @@ export function BuyNeedsDialog({
   initialSize: StandardSize
   /** With the size and what to get, in the order the wizard goes through them */
   onContinue: (size: StandardSize, items: string[]) => void
+  /** Going on with none of it: the pattern alone (to the bag), or straight to sewing when it's already yours */
+  skipLabel?: string
 }) {
   const kit = useKit()
   const all = needItems(garment, initialSize)
@@ -127,7 +130,7 @@ export function BuyNeedsDialog({
           {step === 'ask' ? (
             <>
               <Button size="lg" variant="outline" onClick={() => onContinue(initialSize, [])}>
-                I’ll sort it myself
+                {skipLabel}
               </Button>
               <Button size="lg" onClick={show}>
                 Show what I need
@@ -136,7 +139,7 @@ export function BuyNeedsDialog({
           ) : (
             <>
               <Button size="lg" variant="outline" onClick={() => onContinue(initialSize, [])}>
-                I’ll sort it myself
+                {skipLabel}
               </Button>
               <Button size="lg" disabled={toGet.length === 0} onClick={() => onContinue(initialSize, toGet)}>
                 {toGet.length === 0 ? 'Get at Sigrid' : `Get ${toGet.length} at Sigrid`}
