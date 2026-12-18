@@ -225,21 +225,9 @@ export default function GuideSetup({
             </>
           ) : (
             <>
-              {/* The title, and beside it what the step can open: as the guide's card, the same place every step */}
+              {/* The step's title, as on the guide's card */}
               <DialogHeader className="pr-10">
-                <div className="flex items-center justify-between gap-3">
-                  <DialogTitle>{titles[step]}</DialogTitle>
-                  {step === "needs" && (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="shrink-0"
-                      onClick={() => setBuyOpen(true)}
-                    >
-                      Get what’s missing
-                    </Button>
-                  )}
-                </div>
+                <DialogTitle>{titles[step]}</DialogTitle>
                 {/* Only what the step needs said: the size needs nothing */}
                 {step === "needs" && size && (
                   <DialogDescription>
@@ -343,6 +331,17 @@ export default function GuideSetup({
                   >
                     <IconChevronLeft />
                   </Button>
+                  {/* What you need: getting what's missing beside going on, the two choices of the step */}
+                  {step === "needs" && (
+                    <Button
+                      variant="outline"
+                      size="lg"
+                      className="flex-1"
+                      onClick={() => setBuyOpen(true)}
+                    >
+                      Get what’s missing
+                    </Button>
+                  )}
                   {step === "print" ? (
                     <Button
                       size="lg"
