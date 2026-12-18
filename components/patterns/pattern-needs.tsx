@@ -100,6 +100,7 @@ export function PatternNeeds({
   initialSize,
   size: chosen,
   action,
+  bare = false,
   defaultTab = 'materials',
 }: {
   garment: Pick<Garment, 'id' | 'sizes' | 'sizeNames'>
@@ -109,6 +110,8 @@ export function PatternNeeds({
   size?: StandardSize | null
   /** In the header instead of the size switch, such as Get what's missing */
   action?: React.ReactNode
+  /** Just the lists, without the panel round them, such as in a dialog */
+  bare?: boolean
   defaultTab?: Tab
 }) {
   const [tab, setTab] = useState<Tab>(defaultTab)
@@ -138,8 +141,7 @@ export function PatternNeeds({
     </>
   )
 
-  return (
-    <Panel label="What you need" action={action ?? (sizeSwitch || undefined)}>
+  const lists = (
       <PageTabs
         label="What you need"
         value={tab}
@@ -159,6 +161,11 @@ export function PatternNeeds({
           },
         ]}
       />
+  )
+  if (bare) return lists
+  return (
+    <Panel label="What you need" action={action ?? (sizeSwitch || undefined)}>
+      {lists}
     </Panel>
   )
 }

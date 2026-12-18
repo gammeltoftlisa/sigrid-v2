@@ -163,7 +163,8 @@ export default function GuidePage({ params }: { params: Promise<{ id: string }> 
   }
 
   // This size's numbers written into the steps
-  const steps = fillSteps(guide, size)
+  // Before you start shows the guide behind it, in the size being chosen
+  const steps = fillSteps(guide, size ?? setup?.size ?? null)
   const isLast = completedUntil === steps.length - 1
   const allDone = completedUntil >= steps.length
 
@@ -261,14 +262,10 @@ export default function GuidePage({ params }: { params: Promise<{ id: string }> 
       <h1 className="sr-only">{garment.name}: sewing guide</h1>
       {/* One step at a time: the card to read and act on, in the middle of the page. A picture of each step comes later. */}
       <div className="guide-body px-4 pb-3 md:pr-8 md:pb-6 md:pl-4">
-        {setup && (
-          // Wider than a step: two columns from a laptop
-          <div className="flex min-h-0 flex-1 flex-col md:col-span-12 xl:col-span-10 xl:col-start-2">
-            <GuideSetup garment={garment} initialSize={setup.size} onStart={start} />
-          </div>
-        )}
-        {size && !setup && (
-          <div className="flex min-h-0 flex-1 flex-col md:col-span-8 md:col-start-3 lg:col-span-6 lg:col-start-4">
+        {/* Before you start sits over the guide: step 1 already shows behind it */}
+        {setup && <GuideSetup garment={garment} initialSize={setup.size} onStart={start} onClose={() => router.push(`/garment/${id}`)} />}
+        {(size || setup) && (
+          <div inert={!!setup} className="flex min-h-0 flex-1 flex-col md:col-span-8 md:col-start-3 lg:col-span-6 lg:col-start-4">
             <StepCard
               key={runId}
               steps={steps}
@@ -276,8 +273,8 @@ export default function GuidePage({ params }: { params: Promise<{ id: string }> 
               viewStep={viewStep}
               completedUntil={completedUntil}
               garmentName={garment.name}
-              onNext={advance}
-              onPreview={preview}
+              onNext={setup ? () => {} : advance}
+              onPreview={setup ? () => {} : preview}
             />
           </div>
         )}

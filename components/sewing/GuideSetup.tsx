@@ -5,6 +5,8 @@ import { IconArrowRight, IconPrinter } from '@tabler/icons-react'
 
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { ProgressSegments } from '@/components/patterns/progress-segments'
 import { BuyNeedsDialog } from '@/components/patterns/buy-needs'
 import { loadNeedsOrder } from '@/lib/needs-order'
 import { useGetNeeds } from '@/components/patterns/needs-picker'
@@ -66,45 +68,67 @@ function PatternPanel({ garment, size, printed }: { garment: Garment; size: Stan
   )
 }
 
+const STEPS = ['size', 'needs', 'print'] as const
+type SetupStep = (typeof STEPS)[number]
+const titles: Record<SetupStep, string> = { size: 'Choose your size', needs: 'What you need', print: 'Print your pattern' }
+
 /**
- * The first thing a guide shows, the same wherever Start sewing was pressed. Two things to do (a size, the pattern
- * printed), and what you need beside them. From a laptop: what to do on the left with Start under it, what you need
- * on the right. Phones: size, what you need, the pattern, Start.
- *
- *   Before you start
- *   Choose a size   [ S ] [ M ] [ L ]          | What you need             Get what's missing
- *   Your pattern    [Print the pattern]        | Materials | Tools
- *                   [ ] It's printed           | (o) Fabric           0.5 m
- *   [ Start sewing in M  → ]                   | (o) Zip              30 cm …
+ * The first thing a guide shows, the same wherever Start sewing was pressed: a dialog over the guide, one thing at a
+ * time, with the same progress line as the wizard. 1 the size, 2 what you need (Get what's missing opens the buy
+ * dialog), 3 the pattern printed, then Start sewing. Closing it goes back to the pattern.
  */
 export default function GuideSetup({
   garment,
   initialSize,
   onStart,
+  onClose,
 }: {
   garment: Garment
   /** A size already chosen, such as for a shopping list; otherwise your profile's, for clothes only */
   initialSize?: StandardSize | null
   onStart: (size: StandardSize) => void
+  onClose: () => void
 }) {
   const worn = isWorn(garment)
   const profile = worn ? loadSavedSize() : null
   const pick = (s: StandardSize | null | undefined) => (s && garment.sizes.includes(s) ? s : null)
   const [size, setSize] = useState<StandardSize | null>(pick(initialSize) ?? pick(profile))
   const [printed, setPrinted] = useState(false)
+  const [step, setStep] = useState<SetupStep>('size')
+  const [buyOpen, setBuyOpen] = useState(false)
+  const getNeeds = useGetNeeds(garment.id)
+  const at = STEPS.indexOf(step)
   const chart: (keyof UserMeasurements)[] = garment.category === 'Bottoms' ? ['waist', 'hips', 'inseam'] : ['bust', 'waist', 'hips']
-  const ready = !!size && printed
 
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto pb-1">
-      {/* Phones: one column (size, what you need, the pattern, Start). From lg: what to do on the left (5 of 12), what you
-          need on the right (7), each a column of its own so neither leaves gaps in the other */}
-      <div className="flex flex-col gap-(--grid-gutter) lg:grid lg:grid-cols-12 lg:items-start">
-        <h2 className="title-lg lg:col-span-12">Before you start</h2>
+    <>
+      <Dialog open onOpenChange={(o) => !o && onClose()}>
+        <DialogContent className="flex max-h-[90svh] flex-col gap-4 sm:max-w-lg">
+          {/* Where you are, as in the wizard: the step's name and how far, then the line */}
+          <div className="flex flex-col gap-2 pr-10">
+            <div className="flex items-baseline justify-between gap-3">
+              <p className="eyebrow text-muted-foreground">Before you start</p>
+              <p className="text-xs font-medium text-brand-ink tabular-nums">
+                {at + 1} of {STEPS.length}
+              </p>
+            </div>
+            <ProgressSegments
+              animateId="setup"
+              label="Before you start"
+              valueText={`Step ${at + 1} of ${STEPS.length}`}
+              segments={STEPS.map((s, i) => ({ key: s, size: 1, done: i < at ? 1 : 0, current: i === at }))}
+            />
+          </div>
 
-        <div className="contents lg:col-span-5 lg:flex lg:flex-col lg:gap-(--grid-gutter)">
-          <div className="order-1">
-            <Panel glass label={worn ? 'Choose your size' : 'Choose a size'}>
+          <DialogHeader>
+            <DialogTitle>{titles[step]}</DialogTitle>
+            {/* Only what the step needs said: the size needs nothing */}
+            {step === 'needs' && size && <DialogDescription>Amounts are for size {sizeLabel(size, garment)}.</DialogDescription>}
+            {step === 'print' && <DialogDescription>Print it at 100%, then cut out the pieces.</DialogDescription>}
+          </DialogHeader>
+
+          <div className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1">
+            {step === 'size' && (
               <div className="flex flex-col gap-4">
                 <SizePicker sizes={garment.sizes} value={size} onValueChange={setSize} details={worn ? undefined : garment.sizeDetails} />
                 {worn && size && (
@@ -120,26 +144,65 @@ export default function GuideSetup({
                 {/* Chosen from your profile: said, never chosen silently */}
                 {worn && size && size === profile && <p className="text-sm text-muted-foreground">{size} is the size on your profile.</p>}
               </div>
-            </Panel>
+            )}
+            {step === 'needs' && <PatternNeeds bare garment={garment} size={size} />}
+            {step === 'print' && (
+              <div className="flex flex-col gap-4">
+                <div>
+                  <Button variant="outline" nativeButton={false} render={<a href={printHrefFor(garment, size)} target="_blank" rel="noopener" />}>
+                    <IconPrinter data-icon="inline-start" />
+                    Print the pattern
+                  </Button>
+                </div>
+                <label className="flex cursor-pointer items-center gap-3 text-sm">
+                  <Checkbox checked={printed} onCheckedChange={(c) => setPrinted(c === true)} />
+                  It’s printed
+                </label>
+              </div>
+            )}
           </div>
-          <div className="order-3">
-            <PatternPanel garment={garment} size={size} printed={{ value: printed, onChange: setPrinted }} />
-          </div>
-          <div className="order-4 flex flex-col gap-2">
-            <Button size="lg" className="w-full" disabled={!ready} onClick={() => size && ready && onStart(size)}>
-              {size ? `Start sewing in ${sizeLabel(size, garment)}` : 'Start sewing'}
-              <IconArrowRight data-icon="inline-end" />
-            </Button>
-            {/* Why it can't be pressed yet, the one thing left */}
-            {!ready && <p className="text-center text-xs text-muted-foreground">{!size ? 'Choose a size to start.' : 'Tick that the pattern is printed to start.'}</p>}
-          </div>
-        </div>
 
-        <div className="order-2 lg:order-none lg:col-span-7">
-          <NeedsPanel garment={garment} size={size} />
-        </div>
-      </div>
-    </div>
+          <DialogFooter className="sm:justify-between">
+            {at > 0 ? (
+              <Button variant="ghost" onClick={() => setStep(STEPS[at - 1])}>
+                Back
+              </Button>
+            ) : (
+              <span aria-hidden className="max-sm:hidden" />
+            )}
+            <div className="flex flex-col-reverse gap-2 sm:flex-row">
+              {step === 'needs' && (
+                <Button variant="outline" size="lg" onClick={() => setBuyOpen(true)}>
+                  Get what’s missing
+                </Button>
+              )}
+              {step === 'print' ? (
+                <Button size="lg" disabled={!size || !printed} onClick={() => size && printed && onStart(size)}>
+                  Start sewing
+                  <IconArrowRight data-icon="inline-end" />
+                </Button>
+              ) : (
+                <Button size="lg" disabled={!size} onClick={() => setStep(STEPS[at + 1])}>
+                  Continue
+                </Button>
+              )}
+            </div>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      {size && (
+        <BuyNeedsDialog
+          key={buyOpen ? 'open' : 'closed'}
+          owned
+          ordered={buyOpen ? loadNeedsOrder(garment.id) : null}
+          garment={garment}
+          open={buyOpen}
+          onOpenChange={setBuyOpen}
+          initialSize={size}
+          onContinue={getNeeds}
+        />
+      )}
+    </>
   )
 }
 
