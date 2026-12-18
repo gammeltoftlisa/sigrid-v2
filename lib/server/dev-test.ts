@@ -13,7 +13,7 @@ import { recordEntitlement } from './entitlements'
  */
 export async function testPay(userId: string, orderId: string): Promise<boolean> {
   const db = getDb()
-  const rows = await db("UPDATE orders SET status = 'paid', paid_at = now() WHERE id = $1 AND user_id = $2 AND status = 'open' RETURNING lines", [orderId, userId])
+  const rows = await db("UPDATE orders SET status = 'paid', paid_at = now(), number = nextval('order_number') WHERE id = $1 AND user_id = $2 AND status = 'open' RETURNING lines", [orderId, userId])
   if (!rows.length) return false
   const { lines } = rows[0] as { lines: PricedOrder }
   const at = Math.floor(Date.now() / 1000)

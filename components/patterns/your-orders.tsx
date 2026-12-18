@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { Skeleton } from '@/components/ui/skeleton'
 import { formatMoney } from '@/lib/fabric/pricing'
-import { orderDate, orderWhat, useOrders, type OrderView } from '@/lib/orders'
+import { orderDate, orderName, orderWhat, useOrders, type OrderView } from '@/lib/orders'
 
 /**
  * Everything you've ordered at Sigrid, newest first: when, what, where it went, what it cost. Each row opens the
@@ -56,8 +56,8 @@ export function OrdersPanel({ orders, failed = false, onRetry }: { orders: Order
             <PanelRow
               key={o.id}
               href={`/orders/${o.id}`}
-              title={orderDate(o)}
-              detail={[orderWhat(o), o.address && `to ${o.address.city}`].filter(Boolean).join(', ')}
+              title={orderName(o)}
+              detail={[orderDate(o), [orderWhat(o), o.address && `to ${o.address.city}`].filter(Boolean).join(', ')].join(' · ')}
               trailing={<span className="text-sm tabular-nums">{formatMoney(o.total, 'EUR')}</span>}
             />
           ))}

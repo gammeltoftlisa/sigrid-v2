@@ -7,6 +7,8 @@ import type { PricedOrder } from './checkout'
 /** An order as the server gives it to its buyer (lib/server/orders.ts) */
 export type OrderView = {
   id: string
+  /** Sigrid's order number, given once it's paid */
+  number: number | null
   status: 'open' | 'paid' | 'failed'
   createdAt: string
   paidAt: string | null
@@ -14,6 +16,9 @@ export type OrderView = {
   order: PricedOrder
   address: { name: string; line1: string; postcode: string; city: string; country: string } | null
 }
+
+/** "Order #1001", or just "Order" until it's paid and has its number */
+export const orderName = (o: OrderView) => (o.number ? `Order #${o.number}` : 'Order')
 
 /** "18 December 2026" */
 export const orderDate = (o: OrderView) =>

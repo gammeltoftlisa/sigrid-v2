@@ -95,14 +95,16 @@ export async function setAddress({ userId, orderId, address }: { userId: string;
  */
 export async function orderPaid(orderId: string) {
   const db = getDb()
-  const rows = await db("UPDATE orders SET status = 'paid', paid_at = now() WHERE id = $1 AND status = 'open' RETURNING lines, address, email", [
-    orderId,
-  ])
+  // Paid is when it gets its number: the next one, once
+  const rows = await db(
+    "UPDATE orders SET status = 'paid', paid_at = now(), number = nextval('order_number') WHERE id = $1 AND status = 'open' RETURNING number, lines, address, email",
+    [orderId],
+  )
   if (!rows.length) return
-  const { lines, address, email } = rows[0] as { lines: PricedOrder; address: Address | null; email: string | null }
+  const { number, lines, address, email } = rows[0] as { number: number; lines: PricedOrder; address: Address | null; email: string | null }
   if (!lines.shops.length) return
   try {
-    await sendOrderEmail(orderId, lines, address, email)
+    await sendOrderEmail(orderId, Number(number), lines, address, email)
     await db('UPDATE orders SET notified_at = now() WHERE id = $1', [orderId])
   } catch (error) {
     // The order is kept either way: `notified_at` stays empty, so it can be found and sent again
@@ -120,7 +122,7 @@ const eur = (n: number) => `€${n.toFixed(2)}`
 export const patternsOf = (order: PricedOrder & { pattern?: OrderPattern }): OrderPattern[] => order.patterns ?? (order.pattern ? [order.pattern] : [])
 
 /** The order as Sigrid reads it to order from each shop: one block per shop, what to order, delivery, where it goes */
-export function orderText(orderId: string, order: PricedOrder, address: Address | null, email: string | null): string {
+export function orderText(orderId: string, number: number, order: PricedOrder, address: Address | null, email: string | null): string {
   const to = address ? [address.name, address.line1, `${address.postcode} ${address.city}`, address.country].join('\n') : '(no address given)'
   const shops = order.shops.map((s) =>
     [
@@ -131,7 +133,8 @@ export function orderText(orderId: string, order: PricedOrder, address: Address 
     ].join('\n'),
   )
   return [
-    `Order ${orderId}`,
+    `Order #${number}`,
+    `(${orderId})`,
     `Buyer: ${email ?? 'unknown'}`,
     ...patternsOf(order).map((p) => `Pattern (Sigrid): ${p.name}  ${eur(p.price)}`),
     '',
@@ -152,12 +155,12 @@ export function orderText(orderId: string, order: PricedOrder, address: Address 
  * Tells Sigrid there's an order to place, grouped by shop. Sent through Resend when RESEND_API_KEY and ORDERS_EMAIL
  * are set; until then the order is written to the server log, and kept in the database either way.
  */
-async function sendOrderEmail(orderId: string, order: PricedOrder, address: Address | null, email: string | null) {
-  const text = orderText(orderId, order, address, email)
+async function sendOrderEmail(orderId: string, number: number, order: PricedOrder, address: Address | null, email: string | null) {
+  const text = orderText(orderId, number, order, address, email)
   const key = process.env.RESEND_API_KEY
   const to = process.env.ORDERS_EMAIL
   if (!key || !to) {
-    logEvent('info', 'order.placed', { orderId, text })
+    logEvent('info', 'order.placed', { orderId, number, text })
     return
   }
   const res = await fetch('https://api.resend.com/emails', {
@@ -166,7 +169,7 @@ async function sendOrderEmail(orderId: string, order: PricedOrder, address: Addr
     body: JSON.stringify({
       from: process.env.ORDERS_FROM ?? 'Sigrid orders <orders@resend.dev>',
       to,
-      subject: `New order ${orderId}: ${order.shops.map((s) => s.shop).join(', ')}`,
+      subject: `New order #${number}: ${order.shops.map((s) => s.shop).join(', ')}`,
       text,
     }),
     signal: AbortSignal.timeout(8000),
@@ -177,6 +180,8 @@ async function sendOrderEmail(orderId: string, order: PricedOrder, address: Addr
 /** One order as its buyer sees it: what, when, where to, and whether it's paid */
 export type OrderView = {
   id: string
+  /** Sigrid's order number, given once it's paid */
+  number: number | null
   status: 'open' | 'paid' | 'failed'
   createdAt: string
   paidAt: string | null
@@ -185,10 +190,11 @@ export type OrderView = {
   address: Address | null
 }
 
-type OrderRow = { id: string; status: OrderView['status']; created_at: Date | string; paid_at: Date | string | null; total_cents: number; lines: PricedOrder; address: Address | null }
+type OrderRow = { id: string; number: number | string | null; status: OrderView['status']; created_at: Date | string; paid_at: Date | string | null; total_cents: number; lines: PricedOrder; address: Address | null }
 const iso = (d: Date | string | null) => (d === null ? null : new Date(d).toISOString())
 const view = (r: OrderRow): OrderView => ({
   id: r.id,
+  number: r.number === null ? null : Number(r.number),
   status: r.status,
   createdAt: iso(r.created_at)!,
   paidAt: iso(r.paid_at),
@@ -200,7 +206,7 @@ const view = (r: OrderRow): OrderView => ({
 /** Everything you've paid for, newest first. Orders that were never paid aren't orders, so they don't show. */
 export async function listOrders(userId: string): Promise<OrderView[]> {
   const rows = (await getDb()(
-    "SELECT id, status, created_at, paid_at, total_cents, lines, address FROM orders WHERE user_id = $1 AND status = 'paid' ORDER BY paid_at DESC LIMIT 100",
+    "SELECT id, number, status, created_at, paid_at, total_cents, lines, address FROM orders WHERE user_id = $1 AND status = 'paid' ORDER BY paid_at DESC LIMIT 100",
     [userId],
   )) as OrderRow[]
   return rows.map(view)
@@ -209,7 +215,7 @@ export async function listOrders(userId: string): Promise<OrderView[]> {
 /** One of your own orders, paid or not (the page right after paying may get here before Stripe has said so) */
 export async function getOrder(userId: string, orderId: string): Promise<(OrderView & { sessionId: string | null }) | null> {
   const rows = (await getDb()(
-    'SELECT id, status, created_at, paid_at, total_cents, lines, address, session_id FROM orders WHERE id = $1 AND user_id = $2',
+    'SELECT id, number, status, created_at, paid_at, total_cents, lines, address, session_id FROM orders WHERE id = $1 AND user_id = $2',
     [orderId, userId],
   )) as (OrderRow & { session_id: string | null })[]
   return rows[0] ? { ...view(rows[0]), sessionId: rows[0].session_id } : null

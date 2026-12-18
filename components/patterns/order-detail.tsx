@@ -9,14 +9,14 @@ import { Panel, PanelRow } from '@/components/patterns/panel'
 import { StatusMessage } from '@/components/patterns/status-message'
 import { Button } from '@/components/ui/button'
 import { getGarmentById } from '@/lib/data'
-import { orderDate, type OrderView } from '@/lib/orders'
+import { orderDate, orderName, type OrderView } from '@/lib/orders'
 
 /**
  * One order, laid out like the checkout it came from, but led by what comes next. On the right (first on phones):
  * the patterns, ready to start, then how the parcels come. On the left: the summary, as a receipt.
  *
  *   Your pattern                         | Summary
- *   Yours to keep, in every size.        | Paid on 18 December 2026. Your receipt is in your email.
+ *   Yours to keep, in every size.        | Order #1001, paid on 18 December 2026. Your receipt is in your email.
  *   [img] Toiletry Bag  [Start sewing]   | Digital · in the app now
  *                                        | [img] Toiletry Bag         €8.00
  *   Delivery                             | Delivered · a parcel from each shop, on its way
@@ -102,7 +102,7 @@ export function OrderDetail({ order }: { order: OrderView }) {
           order={order.order}
           country={order.address?.country}
           paid={paid}
-          description={paid ? `Paid on ${orderDate(order)}. Your receipt is in your email.` : `Ordered on ${orderDate(order)}.`}
+          description={paid ? `${orderName(order)}, paid on ${orderDate(order)}. Your receipt is in your email.` : `Ordered on ${orderDate(order)}.`}
         />
       </div>
     </div>
