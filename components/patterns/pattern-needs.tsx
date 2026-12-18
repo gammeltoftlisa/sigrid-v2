@@ -112,20 +112,13 @@ export function PatternNeeds({
   const [size, setSize] = useState<StandardSize | undefined>(initialSize && sizes.includes(initialSize) ? initialSize : fallback)
     const fabricKinds = need.choices.map((c, i) => (i === 0 ? c.name : c.name.charAt(0).toLowerCase() + c.name.slice(1))).join(', ')
 
-  // The size as a small button group: it only changes the amounts
-  const sizeNames = sizes.map((s) => garment.sizeNames?.[s] ?? s)
-
+  // The size as a small button group of letters (S, M, L), as everywhere on the page, beside the title: it only
+  // changes the amounts, so it stays out of the way of the lists
+  const sizeSwitch = sizes.length > 1 && size && (
+    <CategoryTabs label="Size, for the amounts" options={sizes} value={size} onValueChange={(s) => setSize(s as StandardSize)} />
+  )
   const materials = (
     <>
-      {sizes.length > 1 && size && (
-        <CategoryTabs
-          label="Size, for the amounts"
-          options={sizeNames}
-          value={garment.sizeNames?.[size] ?? size}
-          onValueChange={(name) => setSize(sizes[sizeNames.indexOf(name)])}
-          className="self-start"
-        />
-      )}
       <NeedList>
         <NeedRow Icon={FabricIcon} name="Fabric" detail={fabricKinds} end={size && need.meters[size] !== undefined ? formatMeters(need.meters[size]!) : undefined} />
         {supplies.map((s) => (
@@ -137,7 +130,7 @@ export function PatternNeeds({
   )
 
   return (
-    <Panel label="What you need">
+    <Panel label="What you need" action={sizeSwitch || undefined}>
       <PageTabs
         label="What you need"
         value={tab}

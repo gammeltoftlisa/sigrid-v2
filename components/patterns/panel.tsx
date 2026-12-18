@@ -46,7 +46,8 @@ export function Panel({
     <section className={cn(glass ? 'glass-panel' : 'product-grid solid-panel', 'flex flex-col overflow-hidden rounded-(--radius) border', className)}>
       {!glass && <Stipple />}
       <header className="container-head flex flex-col justify-center gap-2">
-        <div className="flex items-center justify-between gap-3">
+        {/* A wide action (a size switch) goes under the title when the two don't fit on one line */}
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
           <h2 className="title-md">{label}</h2>
           <div className="flex items-center gap-3">
             {meta !== undefined && <span className="text-xs font-medium text-brand-ink tabular-nums">{meta}</span>}

@@ -604,13 +604,9 @@ body { background: transparent !important; isolation: isolate; }
 @media (hover: hover) { .rail-link:hover > svg { transform: translateY(-1px); } }
 @media (prefers-reduced-motion: reduce) { .rail-link, .rail-link > svg { transition: none; } }
 
-/* Horizontal rows (filters, carousels): keep the page gutter when scrolled, and fade
-   the trailing edge on phones so it's clear there's more */
+/* A segmented control that may scroll (CategoryTabs): keep the page gutter when scrolled. Never faded: what fits
+   is never faded, and a handful of options always fits */
 :root .scroll-row { scroll-padding-inline: 1rem; scrollbar-width: none; }
-@media (max-width: 639px) {
-  /* Hints that a long row scrolls; a few short options fit, so they don't fade */
-  :root .scroll-row:not(:has(> :nth-child(-n+4):last-child)) { mask-image: linear-gradient(to right, black calc(100% - 2.5rem), transparent); }
-}
 
 /* ─── 12-column grid ──────────────────────────────────────────────────────────
    Every screen sits on one 12-column grid with a single gutter.

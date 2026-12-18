@@ -24,7 +24,7 @@ import { getStepHref, loadShoppingList, saveShoppingList } from '@/lib/shopping-
 import { catalogGarments, creators, getCatalogItem, getGarmentById, getGuideOutline } from '@/lib/data'
 import { paymentsEnabled } from '@/lib/payments'
 import { loadProject, saveProject, type ProjectState } from '@/lib/projects'
-import { loadSavedSize, sizeLabel } from '@/lib/sizes'
+import { loadSavedSize } from '@/lib/sizes'
 import type { StandardSize } from '@/lib/types'
 import { PhotoLabel } from '@/components/patterns/photo-label'
 import { toast } from 'sonner'
@@ -162,7 +162,7 @@ export default function GarmentDetailPage({ params }: { params: Promise<{ id: st
     <PanelRow
       leading={<StepDot state="active"><IconListCheck className="size-3.5" /></StepDot>}
       title={finished ? 'Every step done' : `Next: ${guide!.steps[done]?.title ?? ''}`}
-      detail={sizeLabel(project.size, garment)}
+      detail={`Size ${project.size}`}
     />
   )
   // Somewhere to go next: the same maker's other patterns, else something at the same level
@@ -247,7 +247,7 @@ export default function GarmentDetailPage({ params }: { params: Promise<{ id: st
                 <PanelRow
                   leading={<StepDot state="upcoming"><IconPrinter className="size-3.5" /></StepDot>}
                   title="Print the pattern"
-                  detail={`Ready in ${sizeLabel(project.size, garment)}`}
+                  detail={`Ready in size ${project.size}`}
                   trailing={
                     <Button size="sm" variant="outline" nativeButton={false} render={<a href={printHref} target="_blank" rel="noopener" />}>
                       Print
