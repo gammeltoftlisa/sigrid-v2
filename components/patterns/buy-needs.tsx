@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { FabricIcon } from '@/components/icons/sewing-icons'
 import { ItemTiles } from '@/components/patterns/item-tiles'
-import { StatusMessage } from '@/components/patterns/status-message'
+import { Badge } from '@/components/ui/badge'
 import { supplyIcon } from '@/components/patterns/supply-icon'
 import { needItems, type NeedItem } from '@/lib/fabric/need-items'
 import { useKit } from '@/lib/kit'
@@ -24,8 +24,9 @@ import type { Garment, StandardSize } from '@/lib/types'
  *      [fabric] [zip] [thread]                       Not in Your tools: chosen to start. Chosen first, in the
  *      Tools                                         order chosen; tapping glides them. "You have it" under
  *      [needle] [chalk] [pins · You have it]         the name for what's in Your tools
- *      (i) Get these elsewhere                       a StatusMessage (info), last, so it's read before going on:
- *          Sigrid doesn't sell wadding or zip foot…  only what you'll have to find; none when Sigrid sells it all
+ *      Not sold at Sigrid                            a group like the others, so it's plainly only these:
+ *      (Wadding) (Zip foot)                          tags, which can't be chosen, and one line on where to look;
+ *      Get these yourself, or use what you have…     none when Sigrid sells it all
  *                      I'll sort it myself   [ Get 7 at Sigrid ]
  *
  * Saying you already have something happens in the wizard too ("I have this"), one thing at a time.
@@ -88,7 +89,7 @@ export function BuyNeedsDialog({
           <DialogDescription>
             {step === 'ask'
               ? `Buy the materials and tools for the ${garment.name} together with the pattern, so you have it all when you start. You choose what to get next.`
-              : 'Tap what you’d like to get at Sigrid.'}
+              : `Everything the ${garment.name} takes. Tap what you’d like to get at Sigrid.`}
           </DialogDescription>
         </DialogHeader>
 
@@ -108,9 +109,19 @@ export function BuyNeedsDialog({
                 </section>
               )}
               {elsewhere.length > 0 && (
-                <StatusMessage status="info" title="Get these elsewhere">
-                  Sigrid doesn’t sell {orList(elsewhere)}. A local fabric shop will have {elsewhere.length === 1 ? 'it' : 'them'}.
-                </StatusMessage>
+                <section aria-labelledby="needs-elsewhere" className="flex flex-col gap-3">
+                  <h3 id="needs-elsewhere" className="eyebrow text-muted-foreground">Not sold at Sigrid</h3>
+                  <ul className="flex flex-wrap gap-2">
+                    {elsewhere.map((name) => (
+                      <li key={name}>
+                        <Badge variant="secondary">{name}</Badge>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="text-sm text-muted-foreground">
+                    Get {elsewhere.length === 1 ? 'this' : 'these'} yourself, or use what you have at home.
+                  </p>
+                </section>
               )}
             </>
           )}
@@ -140,10 +151,4 @@ export function BuyNeedsDialog({
       </DialogContent>
     </Dialog>
   )
-}
-
-/** "wadding", "wadding or zip foot", "wadding, zip foot or printer": in lower case, inside a sentence */
-function orList(names: string[]) {
-  const lower = names.map((n) => n.charAt(0).toLowerCase() + n.slice(1))
-  return lower.length < 2 ? lower.join('') : `${lower.slice(0, -1).join(', ')} or ${lower[lower.length - 1]}`
 }
