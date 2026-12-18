@@ -293,7 +293,7 @@ function ShopHome({ state }: { state: State }) {
   return (
     <>
       <ShopLayout
-        title="Shop"
+        title="Supplies"
         search={<ShopSearch q="" onSearch={(q) => q && router.push(hrefFor({ ...state, q }))} />}
         nav={data && <CategoryBubbles response={{ categories: data.categories, subs: [] }} state={state} />}
       >
@@ -412,12 +412,12 @@ function ShopBrowse({ state }: { state: State }) {
   return (
     <>
       <ShopLayout
-        title={sub ? subLabel(category, sub) : category?.name ?? (q ? `“${q}”` : 'Shop')}
+        title={sub ? subLabel(category, sub) : category?.name ?? (q ? `“${q}”` : 'Supplies')}
         breadcrumbs={
           category
-            ? [{ label: 'Shop', href: '/fabric' }, ...(sub ? [{ label: category.name, href: categoryHref(category.id) }, { label: subLabel(category, sub) }] : [{ label: category.name }])]
+            ? [{ label: 'Supplies', href: '/fabric' }, ...(sub ? [{ label: category.name, href: categoryHref(category.id) }, { label: subLabel(category, sub) }] : [{ label: category.name }])]
             : q
-              ? [{ label: 'Shop', href: '/fabric' }, { label: `“${q}”` }]
+              ? [{ label: 'Supplies', href: '/fabric' }, { label: `“${q}”` }]
               : undefined
         }
         nav={response && <CategoryBubbles response={response} state={state} />}

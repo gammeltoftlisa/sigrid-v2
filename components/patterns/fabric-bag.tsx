@@ -270,7 +270,7 @@ export function FabricBagSheet({ items, open, onOpenChange }: { items: BagItem[]
               <IconShoppingBag />
             </EmptyMedia>
             <EmptyTitle>Nothing here yet</EmptyTitle>
-            <EmptyDescription>Add a pattern from Explore, or fabric and thread from the shop, and it waits here.</EmptyDescription>
+            <EmptyDescription>Add a pattern from Patterns, or fabric and thread from Supplies, and it waits here.</EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
             <Button variant="outline" nativeButton={false} render={<Link href="/fabric" onClick={close} />}>

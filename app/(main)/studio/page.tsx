@@ -31,7 +31,7 @@ export default function StudioPage() {
     <PageContainer>
       <PageHeader
         title="Pattern studio"
-        description="Make a pattern the way sewers will see it, then publish it to Explore."
+        description="Make a pattern the way sewers will see it, then publish it to Patterns."
         breadcrumbs={[{ label: 'You', href: '/profile' }, { label: 'Pattern studio' }]}
         action={patterns.length > 0 ? newButton : undefined}
       />

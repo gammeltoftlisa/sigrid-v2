@@ -57,7 +57,7 @@ export default function CreatorPage({ params }: { params: Promise<{ id: string }
 
   return (
     <PageContainer>
-      <TopBar breadcrumbs={[{ label: 'Explore', href: '/explore?view=makers' }, { label: creator.handle }]} />
+      <TopBar breadcrumbs={[{ label: 'Patterns', href: '/explore?view=makers' }, { label: creator.handle }]} />
 
       <div className="grid-12">
         <ProfileHeader

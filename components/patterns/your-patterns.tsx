@@ -76,7 +76,7 @@ export function OwnedPatterns({ primary = true }: { primary?: boolean }) {
           <EmptyContent>
             {/* Secondary when the page already has a main action (a maker's New pattern) */}
             <Button variant={primary ? 'default' : 'outline'} nativeButton={false} render={<Link href="/explore" />}>
-              Explore patterns
+              Browse patterns
             </Button>
           </EmptyContent>
         </Empty>
@@ -128,7 +128,7 @@ export function MadePatterns() {
               <IconRuler2 />
             </EmptyMedia>
             <EmptyTitle>Make your first pattern</EmptyTitle>
-            <EmptyDescription>Write its sewing guide step by step, then publish it to Explore.</EmptyDescription>
+            <EmptyDescription>Write its sewing guide step by step, then publish it to Patterns.</EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
             <Button onClick={startNew}>

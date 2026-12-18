@@ -206,7 +206,7 @@ export default function GarmentDetailPage({ params }: { params: Promise<{ id: st
   )
 
   // The way back up, like a shop product's: Explore, its type, then the pattern
-  const breadcrumbs = <PageBreadcrumbs items={[{ label: 'Explore', href: '/explore' }, { label: kindOf(garment).name, href: exploreHref(kindOf(garment)) }, ...(subOf(garment) ? [{ label: subOf(garment)!.name, href: exploreHref(kindOf(garment), subOf(garment)!) }] : []), { label: garment.name }]} />
+  const breadcrumbs = <PageBreadcrumbs items={[{ label: 'Patterns', href: '/explore' }, { label: kindOf(garment).name, href: exploreHref(kindOf(garment)) }, ...(subOf(garment) ? [{ label: subOf(garment)!.name, href: exploreHref(kindOf(garment), subOf(garment)!) }] : []), { label: garment.name }]} />
   const facts = [
     { label: 'Level', value: garment.difficulty },
     { label: 'Time', value: garment.estimatedTime },

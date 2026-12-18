@@ -60,7 +60,7 @@ export function CheckSheet({
         ) : (
           <Button size="lg" className="ml-auto" disabled={left.length > 0} onClick={() => {
             onChange({ status: 'ready', publishedAt: Date.now() })
-            toast.success('Published. It’s in Explore now.')
+            toast.success('Published. It’s in Patterns now.')
           }}>
             <IconCircleCheck data-icon="inline-start" />
             Publish
@@ -73,11 +73,11 @@ export function CheckSheet({
           <StatusMessage status="warning" title={left.length === 1 ? 'One part still needs something' : `${left.length} parts still need something`} />
         ) : pattern.publishedAt ? (
           <StatusMessage status="success" title="Published">
-            It’s in Explore with its own product page. Changes you make show there straight away.
+            It’s in Patterns with its own product page. Changes you make show there straight away.
           </StatusMessage>
         ) : (
           <StatusMessage status="info" title="Everything is filled in">
-            Publish it when you have looked it over. It appears in Explore with its own product page.
+            Publish it when you have looked it over. It appears in Patterns with its own product page.
           </StatusMessage>
         )}
         <ol className="flex flex-col gap-2">

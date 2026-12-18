@@ -156,7 +156,7 @@ export default function CheckoutPage({ searchParams }: { searchParams: Promise<{
       ]
     : garment
       ? [{ label: garment.name, href: `/garment/${garment.id}` }, { label: 'Checkout' }]
-      : [{ label: 'Shop', href: '/fabric' }, { label: 'Checkout' }]
+      : [{ label: 'Supplies', href: '/fabric' }, { label: 'Checkout' }]
 
   if (!patterns.length && !parcels) {
     return (

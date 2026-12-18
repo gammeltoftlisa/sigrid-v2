@@ -12,7 +12,7 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTi
 export function NotFoundMessage({
   title,
   description,
-  action = { label: 'Go to Explore', href: '/explore' },
+  action = { label: 'Go to Patterns', href: '/explore' },
   className,
 }: {
   title: string

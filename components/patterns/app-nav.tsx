@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { IconCompass, IconHome, IconBuildingStore, IconUser, type Icon } from '@tabler/icons-react'
+import { IconHanger, IconHome, IconNeedleThread, IconUser, type Icon } from '@tabler/icons-react'
 import { motion } from 'motion/react'
 import { cn } from 'cn'
 
@@ -14,8 +14,8 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 
 const items: { href: string; label: string; /** Tab bar label, when the name is too long for a phone */ short?: string; icon: Icon }[] = [
   { href: '/home', label: 'Home', icon: IconHome },
-  { href: '/explore', label: 'Explore', icon: IconCompass },
-  { href: '/fabric', label: 'Shop', icon: IconBuildingStore },
+  { href: '/explore', label: 'Patterns', icon: IconHanger },
+  { href: '/fabric', label: 'Supplies', icon: IconNeedleThread },
   { href: '/profile', label: 'You', icon: IconUser },
 ]
 

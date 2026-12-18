@@ -27,7 +27,7 @@ export function DeletePattern({ pattern, onDelete }: { pattern: StudioPattern; o
         <AlertDialogHeader>
           <AlertDialogTitle>Delete {pattern.name}?</AlertDialogTitle>
           <AlertDialogDescription>
-            Its {pattern.steps.length} steps, {pattern.pieces.length} pieces and photos are deleted from this browser{pattern.publishedAt ? ', and it leaves Explore' : ''}. This can’t be undone.
+            Its {pattern.steps.length} steps, {pattern.pieces.length} pieces and photos are deleted from this browser{pattern.publishedAt ? ', and it leaves Patterns' : ''}. This can’t be undone.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

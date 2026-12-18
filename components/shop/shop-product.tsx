@@ -193,7 +193,7 @@ export function ShopProduct({
           ) : (
             <PageBreadcrumbs
               items={[
-                { label: 'Shop', href: '/fabric' },
+                { label: 'Supplies', href: '/fabric' },
                 // The subcategory says enough ("Linens"), and the name keeps its room on a phone
                 ...(category ? [{ label: subLabel(category, item.sub), href: `/fabric?category=${category.id}&sub=${encodeURIComponent(item.sub)}` }] : []),
                 { label: item.title },

@@ -79,8 +79,9 @@ function BagCorner() {
   const { open, setOpen } = useBagSheet()
   const pop = useBagPop()
   const pathname = usePathname()
-  // Only where you browse and add: Explore and the Shop
-  if (!bag.shown || !(pathname.startsWith('/explore') || pathname.startsWith('/fabric'))) return null
+  // Only where you browse and add: Patterns, a pattern's own page and Supplies (not its guide or checkout)
+  const pattern = /^\/garment\/[^/]+$/.test(pathname)
+  if (!bag.shown || !(pathname.startsWith('/explore') || pathname.startsWith('/fabric') || pattern)) return null
   return (
     <button
       type="button"

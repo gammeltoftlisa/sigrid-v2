@@ -63,7 +63,7 @@ export default function DevReset() {
                 Reset purchases
               </Button>
               <Button variant="outline" nativeButton={false} render={<Link href="/explore" />}>
-                Go to Explore
+                Go to Patterns
               </Button>
             </div>
           </div>

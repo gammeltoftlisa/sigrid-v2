@@ -31,7 +31,7 @@ export function PublishedGate({ id, children }: { id: string; children: React.Re
         <h1 className="title-compact">This pattern isn’t <em className="display-italic">published</em></h1>
         <p className="text-base text-muted-foreground">It may have been unpublished, or it was published in another browser.</p>
         <Button variant="outline" className="mt-2" nativeButton={false} render={<Link href="/explore" />}>
-          Go to Explore
+          Go to Patterns
         </Button>
       </div>
     )

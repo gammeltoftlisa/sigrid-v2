@@ -168,9 +168,9 @@ export default function ExplorePage({ searchParams }: { searchParams: Promise<{ 
     </CategoryRow>
   )
   const breadcrumbs = kind
-    ? [{ label: 'Explore', href: '/explore' }, ...(sub ? [{ label: kind.name, href: exploreHref(kind) }, { label: sub.name }] : [{ label: kind.name }])]
+    ? [{ label: 'Patterns', href: '/explore' }, ...(sub ? [{ label: kind.name, href: exploreHref(kind) }, { label: sub.name }] : [{ label: kind.name }])]
     : query
-      ? [{ label: 'Explore', href: '/explore' }, { label: `“${query}”` }]
+      ? [{ label: 'Patterns', href: '/explore' }, { label: `“${query}”` }]
       : undefined
   const card = (g: Garment) => (
     <GarmentCard
@@ -203,7 +203,7 @@ export default function ExplorePage({ searchParams }: { searchParams: Promise<{ 
 
   return (
     <ShopLayout
-      title={sub?.name ?? kind?.name ?? 'Explore'}
+      title={sub?.name ?? kind?.name ?? 'Patterns'}
       breadcrumbs={breadcrumbs}
       lead={<div className="hidden shrink-0 md:block">{viewSwitch}</div>}
       search={
