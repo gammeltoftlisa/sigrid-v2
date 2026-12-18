@@ -79,7 +79,7 @@ export function CheckoutSummary({
   return (
     <Panel label={label} description={description}>
       <div className="flex flex-col gap-4">
-        {details && <div className="-my-3">{details}</div>}
+        {details && <div className="-mb-3">{details}</div>}
         {patterns.length > 0 && (
           <section aria-label="Digital" className={cn('flex flex-col gap-3', details && 'divider-top pt-4')}>
             <Kind name="Digital" note={paid ? undefined : `${patterns.length === 1 ? 'The pattern and its guide are' : 'The patterns and their guides are'} in the app as soon as you’ve paid.`} />
