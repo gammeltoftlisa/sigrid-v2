@@ -227,6 +227,8 @@ Both browsing searches are `SearchSuggest`, a combobox like a store's: from the 
 
 Dialogs, confirmations, sheets and phone drawers all read the same way: 16px padding, the title and description left-aligned at the top, actions at the bottom, **on the left, the primary first** (stacked on phones, the primary on top). Choices that fit on one row stay on one row (up to five sizes).
 
+**Scrolling in a pop-up fades its edges.** Where there's more above or below, that edge of the scroll area fades out softly, so it's clear there's more; an end with nothing more, or a list that fits, is never faded. It's automatic on every `overflow-y-auto` inside a dialog, sheet or drawer ("Scrolling in a pop-up" in `globals.css`); never add a fade of your own.
+
 ### Motion in the navigation
 
 The rail's and tab bar's current-page marker is one round white bubble with a 1px ink line, the same shape as the hover under it and the avatar, that glides between destinations (including the avatar for You) on a soft spring with a little give (`bounce: 0.22`, 0.5s). It glides across page frames too, through the app-wide `LayoutGroup` in `MotionProvider`. Links ease their hover in, lift the icon 1px on hover, and give way slightly when pressed. All of it switches off with reduced motion.
