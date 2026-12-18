@@ -93,45 +93,46 @@ export default function GuideSetup({
 
   return (
     <div className="min-h-0 flex-1 overflow-y-auto pb-1">
-      <div className="grid-12 items-start">
+      {/* Phones: one column (size, what you need, the pattern, Start). From lg: what to do on the left (5 of 12), what you
+          need on the right (7), each a column of its own so neither leaves gaps in the other */}
+      <div className="flex flex-col gap-(--grid-gutter) lg:grid lg:grid-cols-12 lg:items-start">
         <h2 className="title-lg lg:col-span-12">Before you start</h2>
 
-        <div className="lg:col-span-5 lg:col-start-1">
-          <Panel glass label={worn ? 'Choose your size' : 'Choose a size'}>
-            <div className="flex flex-col gap-4">
-              <SizePicker sizes={garment.sizes} value={size} onValueChange={setSize} details={worn ? undefined : garment.sizeDetails} />
-              {worn && size && (
-                <dl className="grid grid-cols-3 gap-2">
-                  {chart.map((f) => (
-                    <div key={f} className="flex flex-col gap-1 rounded-(--control-radius) bg-card px-3 py-2 text-center">
-                      <dt className="text-xs text-muted-foreground">{fieldLabels[f]}</dt>
-                      <dd className="text-sm font-medium whitespace-nowrap tabular-nums">{standardSizes[size][f]} cm</dd>
-                    </div>
-                  ))}
-                </dl>
-              )}
-              {/* Chosen from your profile: said, never chosen silently */}
-              {worn && size && size === profile && <p className="text-sm text-muted-foreground">{size} is the size on your profile.</p>}
-            </div>
-          </Panel>
+        <div className="contents lg:col-span-5 lg:flex lg:flex-col lg:gap-(--grid-gutter)">
+          <div className="order-1">
+            <Panel glass label={worn ? 'Choose your size' : 'Choose a size'}>
+              <div className="flex flex-col gap-4">
+                <SizePicker sizes={garment.sizes} value={size} onValueChange={setSize} details={worn ? undefined : garment.sizeDetails} />
+                {worn && size && (
+                  <dl className="grid grid-cols-3 gap-2">
+                    {chart.map((f) => (
+                      <div key={f} className="flex flex-col gap-1 rounded-(--control-radius) bg-card px-3 py-2 text-center">
+                        <dt className="text-xs text-muted-foreground">{fieldLabels[f]}</dt>
+                        <dd className="text-sm font-medium whitespace-nowrap tabular-nums">{standardSizes[size][f]} cm</dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
+                {/* Chosen from your profile: said, never chosen silently */}
+                {worn && size && size === profile && <p className="text-sm text-muted-foreground">{size} is the size on your profile.</p>}
+              </div>
+            </Panel>
+          </div>
+          <div className="order-3">
+            <PatternPanel garment={garment} size={size} printed={{ value: printed, onChange: setPrinted }} />
+          </div>
+          <div className="order-4 flex flex-col gap-2">
+            <Button size="lg" className="w-full" disabled={!ready} onClick={() => size && ready && onStart(size)}>
+              {size ? `Start sewing in ${sizeLabel(size, garment)}` : 'Start sewing'}
+              <IconArrowRight data-icon="inline-end" />
+            </Button>
+            {/* Why it can't be pressed yet, the one thing left */}
+            {!ready && <p className="text-center text-xs text-muted-foreground">{!size ? 'Choose a size to start.' : 'Tick that the pattern is printed to start.'}</p>}
+          </div>
         </div>
 
-        {/* Beside the two things to do from a laptop; between them on phones */}
-        <div className="lg:col-span-7 lg:col-start-6 lg:row-span-3 lg:row-start-2">
+        <div className="order-2 lg:order-none lg:col-span-7">
           <NeedsPanel garment={garment} size={size} />
-        </div>
-
-        <div className="lg:col-span-5 lg:col-start-1">
-          <PatternPanel garment={garment} size={size} printed={{ value: printed, onChange: setPrinted }} />
-        </div>
-
-        <div className="flex flex-col gap-2 lg:col-span-5 lg:col-start-1">
-          <Button size="lg" className="w-full" disabled={!ready} onClick={() => size && ready && onStart(size)}>
-            {size ? `Start sewing in ${sizeLabel(size, garment)}` : 'Start sewing'}
-            <IconArrowRight data-icon="inline-end" />
-          </Button>
-          {/* Why it can't be pressed yet, the one thing left */}
-          {!ready && <p className="text-center text-xs text-muted-foreground">{!size ? 'Choose a size to start.' : 'Tick that the pattern is printed to start.'}</p>}
         </div>
       </div>
     </div>

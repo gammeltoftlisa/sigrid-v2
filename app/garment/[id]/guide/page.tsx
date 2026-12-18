@@ -259,7 +259,8 @@ export default function GuidePage({ params }: { params: Promise<{ id: string }> 
       {/* One step at a time: the card to read and act on, in the middle of the page. A picture of each step comes later. */}
       <div className="guide-body px-4 pb-3 md:pr-8 md:pb-6 md:pl-4">
         {setup && (
-          <div className="flex min-h-0 flex-1 flex-col md:col-span-8 md:col-start-3 lg:col-span-6 lg:col-start-4">
+          // Wider than a step: two columns from a laptop
+          <div className="flex min-h-0 flex-1 flex-col md:col-span-12 xl:col-span-10 xl:col-start-2">
             <GuideSetup garment={garment} initialSize={setup.size} onStart={start} />
           </div>
         )}

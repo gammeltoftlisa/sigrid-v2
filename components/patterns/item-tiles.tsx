@@ -18,8 +18,8 @@ export interface ItemTile {
 }
 
 /**
- * Things to choose from, as tiles that wrap and hug what's in them: the thing's picture over its name and note on one line, never a fixed
- * size, so a long name or a second line always fits inside the padding. Each is a Toggle (outline,
+ * Things to choose from, as choice chips that wrap and hug what's in them: 40px, the thing's picture, its name and
+ * note on one line ("Zip · 30 cm"), like every other choice chip. Each is a Toggle (outline,
  * tile), so it has every control state; chosen ones are white with a 1px ink line, nothing more. A `note` sits
  * quietly under the name; a `disabled` thing is shown but can't be chosen. When the order changes (chosen ones
  * first, say), each tile glides to its new place: transform only, so nothing on glass fades.
@@ -45,8 +45,8 @@ export function ItemTiles({
         return (
           <motion.li key={id} layout="position" transition={{ layout: { duration: 0.35, ease } }} className="flex">
             {onToggle ? (
-              <Toggle variant="outline" size="tile" className="item-tile" pressed={on} disabled={disabled} onPressedChange={() => onToggle(id)}>
-                <Icon aria-hidden />
+              <Toggle variant="outline" pressed={on} disabled={disabled} onPressedChange={() => onToggle(id)}>
+                <Icon data-icon="inline-start" aria-hidden />
                 {/* The name and how much (or that you have it) on one line, the amount quieter */}
                 <span className="flex items-baseline gap-1.5 whitespace-nowrap">
                   <span>{name}</span>
