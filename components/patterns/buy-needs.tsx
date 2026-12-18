@@ -5,9 +5,10 @@ import { useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { FabricIcon } from '@/components/icons/sewing-icons'
-import { IconCheck, IconPlus } from '@tabler/icons-react'
+import { cn } from 'cn'
+import { IconCheck, IconChevronDown, IconChevronUp, IconPlus, IconSelector } from '@tabler/icons-react'
 
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { Table, TableBody, TableCell, TableHead, TableRow } from '@/components/ui/table'
 import { supplyIcon } from '@/components/patterns/supply-icon'
 import { needItems, type NeedItem } from '@/lib/fabric/need-items'
 import { amp } from '@/lib/amp'
@@ -60,8 +61,12 @@ export function BuyNeedsDialog({
   // What you can get first, then what Sigrid doesn't sell, then what you have; each in the pattern's own order
   const rank = (i: NeedItem) => (has(i) ? 2 : i.sold ? 0 : 1)
   const rows = [...all].sort((a, b) => rank(a) - rank(b))
-  const materials = rows.filter((i) => !i.tool)
-  const tools = rows.filter((i) => i.tool)
+  // Any column sorts, up and then down; until one is pressed the order above stands
+  const [sort, setSort] = useState<Sort | null>(null)
+  const onSort = (key: SortKey) => setSort(sort?.key === key ? { key, dir: sort.dir === 'asc' ? 'desc' : 'asc' } : { key, dir: 'asc' })
+  const sorted = sort ? sortNeeds(rows, sort, has) : rows
+  const materials = sorted.filter((i) => !i.tool)
+  const tools = sorted.filter((i) => i.tool)
 
   // In the order they're listed: materials first, then tools
   const toGet = all.filter((i) => i.sold && wanted.includes(i.id)).map((i) => i.id)
@@ -78,9 +83,18 @@ export function BuyNeedsDialog({
           <DialogDescription>Tap + on what you’d like to get at Sigrid. Nothing is added unless you choose it.</DialogDescription>
         </DialogHeader>
 
-        <div ref={body} tabIndex={-1} className="flex min-h-0 flex-col gap-4 overflow-y-auto outline-none">
-          <NeedTable title="Materials" column="Amount" rows={materials} wanted={wanted} toggle={toggle} icon={icon} end={(i) => i.amount} />
-          <NeedTable title="Tools" column="You have" rows={tools} wanted={wanted} toggle={toggle} icon={icon} end={(i) => (has(i) ? <IconCheck className="inline size-4" aria-label="You have it" /> : null)} />
+        <div ref={body} tabIndex={-1} className="flex min-h-0 flex-col overflow-y-auto outline-none">
+          <Table className="need-table" aria-label={`What the ${garment.name} takes`}>
+            {/* One set of columns for both parts: the name takes half and wraps onto a second line when it's long, the
+                rest share the other half evenly */}
+            <colgroup>
+              <col className="w-1/2" />
+              <col className="w-1/4" />
+              <col className="w-1/4" />
+            </colgroup>
+            <NeedGroup sort={sort} onSort={onSort} title="Materials" column="amount" rows={materials} wanted={wanted} toggle={toggle} icon={icon} end={(i) => i.amount} />
+            <NeedGroup sort={sort} onSort={onSort} title="Tools" column="have" rows={tools} wanted={wanted} toggle={toggle} icon={icon} end={(i) => (has(i) ? <IconCheck className="inline size-4" aria-label="You have it" /> : null)} />
+          </Table>
         </div>
 
         <DialogFooter>
@@ -99,10 +113,53 @@ export function BuyNeedsDialog({
 }
 
 /**
- * One part of the list (Materials or Tools). Every part has the same columns, so together they read as one table. Its
- * header row is a round grey bar that stays at the top while the rows scroll under it, until the next part's takes over.
+ * One part of the table (Materials or Tools): its own header row, a round grey bar that stays at the top while its rows
+ * scroll under it, until the next part's header slides up and covers it.
  */
-function NeedTable({
+type SortKey = 'name' | 'amount' | 'have' | 'get'
+type Sort = { key: SortKey; dir: 'asc' | 'desc' }
+
+const COLUMN: Record<Exclude<SortKey, 'name'>, string> = { amount: 'Amount', have: 'You have', get: 'Get' }
+
+/** An amount as one number to sort by: lengths in cm, anything else by its count; none last */
+function amountValue(amount?: string) {
+  const m = amount?.match(/([\d.]+)\s*(mm|cm|m)?\b/)
+  if (!m) return Infinity
+  const n = parseFloat(m[1])
+  return m[2] === 'm' ? n * 100 : m[2] === 'mm' ? n / 10 : n
+}
+
+/** Sorted by one column. "Get" sorts by what Sigrid sells, not by what's chosen, so rows never jump as you tap + */
+function sortNeeds(rows: NeedItem[], { key, dir }: Sort, has: (i: NeedItem) => boolean) {
+  const value = (i: NeedItem): number | string =>
+    key === 'name' ? amp(i.name).toLowerCase() : key === 'amount' ? amountValue(i.amount) : key === 'have' ? (has(i) ? 0 : 1) : i.sold ? 0 : 1
+  const sign = dir === 'asc' ? 1 : -1
+  return [...rows].sort((a, b) => {
+    const x = value(a)
+    const y = value(b)
+    // Nothing to sort by (a tool's amount) stays last either way
+    if (x === Infinity || y === Infinity) return x === y ? 0 : x === Infinity ? 1 : -1
+    return (typeof x === 'string' ? x.localeCompare(y as string) : x - (y as number)) * sign
+  })
+}
+
+/** A column's header: its name and which way it sorts, pressed to sort up, then down */
+function SortHead({ label, sortKey, sort, onSort, align }: { label: string; sortKey: SortKey; sort: Sort | null; onSort: (k: SortKey) => void; align?: 'center' | 'end' }) {
+  const on = sort?.key === sortKey
+  const Arrow = !on ? IconSelector : sort.dir === 'asc' ? IconChevronUp : IconChevronDown
+  return (
+    <TableHead scope="col" aria-sort={on ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'} className={cn(align === 'center' && 'text-center', align === 'end' && 'text-right')}>
+      <Button variant="ghost" size="sm" className="need-sort" onClick={() => onSort(sortKey)}>
+        {label}
+        <Arrow data-icon="inline-end" aria-hidden className={cn(!on && 'opacity-50')} />
+      </Button>
+    </TableHead>
+  )
+}
+
+function NeedGroup({
+  sort,
+  onSort,
   title,
   column,
   rows,
@@ -111,9 +168,11 @@ function NeedTable({
   icon,
   end,
 }: {
+  sort: Sort | null
+  onSort: (key: SortKey) => void
   title: string
   /** The middle column: how much (materials) or whether you have it (tools) */
-  column: string
+  column: 'amount' | 'have'
   rows: NeedItem[]
   wanted: string[]
   toggle: (id: string) => void
@@ -122,24 +181,12 @@ function NeedTable({
 }) {
   if (!rows.length) return null
   return (
-    <Table className="need-table" aria-label={title}>
-      {/* The same columns in every part, so Materials and Tools read as one table: the name takes half and wraps
-          onto a second line when it's long, the rest share the other half evenly */}
-      <colgroup>
-        <col className="w-1/2" />
-        <col className="w-1/4" />
-        <col className="w-1/4" />
-      </colgroup>
-      <TableHeader>
-        <TableRow>
-          <TableHead>{title}</TableHead>
-          <TableHead className="text-center">{column}</TableHead>
-          <TableHead>
-            <span className="sr-only">Get at Sigrid</span>
-          </TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
+    <TableBody>
+      <TableRow data-group-head>
+        <SortHead label={title} sortKey="name" sort={sort} onSort={onSort} />
+        <SortHead label={COLUMN[column]} sortKey={column} sort={sort} onSort={onSort} align="center" />
+        <SortHead label={COLUMN.get} sortKey="get" sort={sort} onSort={onSort} align="end" />
+      </TableRow>
         {rows.map((i) => {
           const Icon = icon(i)
           const chosen = wanted.includes(i.id)
@@ -175,7 +222,6 @@ function NeedTable({
             </TableRow>
           )
         })}
-      </TableBody>
-    </Table>
+    </TableBody>
   )
 }
