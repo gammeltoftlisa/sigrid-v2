@@ -21,8 +21,9 @@ import type { Garment, StandardSize } from '@/lib/types'
  * you have it all. Honest all the way: nothing is chosen for you, and going on with nothing chosen simply means the
  * pattern alone. One line per thing; what you can get first, then what Sigrid doesn't sell, then what you have:
  *
- *   What the Toiletry Bag takes                                    ×
- *   Tap + on what you'd like to get at Sigrid. Nothing is added unless you choose it.
+ *   Before you start your Toiletry Bag                             ×
+ *   Here's everything it needs. Tap + on anything you'd like from the Sigrid shop. Already have it all, or rather
+ *   shop elsewhere? Just press Continue.
  *   ( Item ⇅          Amount ⇅   You have ⇅   Get ⇅ )            one round grey header that stays while rows scroll
  *   (o) Fabric          0.3 m                    (+)              the shop cards' round +: a check once chosen
  *   (o) Wadding         0.5 m                    Elsewhere
@@ -69,14 +70,16 @@ export function BuyNeedsDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent initialFocus={body} className="flex max-h-[90svh] flex-col gap-4 sm:max-w-lg">
+      <DialogContent initialFocus={body} className="dialog-wide flex max-h-[90svh] flex-col gap-4">
         <DialogHeader>
-          <DialogTitle>What the {garment.name} takes</DialogTitle>
-          <DialogDescription>Tap + on what you’d like to get at Sigrid. Nothing is added unless you choose it.</DialogDescription>
+          <DialogTitle>Before you start your {garment.name}</DialogTitle>
+          <DialogDescription>
+            Here’s everything it needs. Tap + on anything you’d like from the Sigrid shop. Already have it all, or rather shop elsewhere? Just press Continue.
+          </DialogDescription>
         </DialogHeader>
 
         <div ref={body} tabIndex={-1} className="flex min-h-0 flex-col overflow-y-auto outline-none">
-          <Table className="need-table" aria-label={`What the ${garment.name} takes`}>
+          <Table className="need-table" aria-label={`What the ${garment.name} needs`}>
             {/* The name takes the most room and wraps onto a second line when it's long; the rest share the remainder */}
             <colgroup>
               <col className="w-2/5" />
