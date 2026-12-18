@@ -168,10 +168,6 @@ export default function GarmentDetailPage({ params }: { params: Promise<{ id: st
   const more = (fromMaker.length > 0 ? fromMaker : catalogGarments.filter((g) => g.difficulty === garment.difficulty && g.id !== id)).slice(0, 4)
   // The guide isn't written yet, so it can't be started or bought
   const comingSoon = mounted && totalSteps === 0
-  // The sizes as the pattern names them: "Small, Medium, Large", or a range of letters
-  const sizeRange = garment.sizeNames
-    ? garment.sizes.map((s) => garment.sizeNames?.[s] ?? s).join(', ')
-    : `${garment.sizes[0]}–${garment.sizes[garment.sizes.length - 1]}`
 
   const printHref = garment.patternPdf ?? `/garment/${id}/pattern?print=true${project ? `&size=${project.size}` : ''}`
 
@@ -219,10 +215,12 @@ export default function GarmentDetailPage({ params }: { params: Promise<{ id: st
   // The way back up, like a shop product's: Explore, its type, then the pattern
   const breadcrumbs = <PageBreadcrumbs items={[{ label: 'Patterns', href: '/explore' }, { label: kindOf(garment).name, href: exploreHref(kindOf(garment)) }, ...(subOf(garment) ? [{ label: subOf(garment)!.name, href: exploreHref(kindOf(garment), subOf(garment)!) }] : []), { label: garment.name }]} />
   // Can I do this? The three facts you decide by; what you get goes under the price
+  // Sizes as letters, so they fit one line however many there are: "S, M, L", or a range from four on
+  const sizesShort = garment.sizes.length <= 3 ? garment.sizes.join(', ') : `${garment.sizes[0]}–${garment.sizes[garment.sizes.length - 1]}`
   const summary = [
     { label: 'Level', value: garment.difficulty },
     { label: 'Time', value: garment.estimatedTime },
-    { label: 'Sizes', value: sizeRange },
+    { label: 'Sizes', value: sizesShort },
   ]
   const pieces = guide?.pieces ?? 0
   const included = `Printable pattern in every size${pieces > 0 ? ` (${pieces} ${pieces === 1 ? 'piece' : 'pieces'})` : ''}${totalSteps > 0 ? ` and a ${totalSteps}-step guide` : ' and a step-by-step guide'}`

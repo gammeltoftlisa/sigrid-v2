@@ -1,4 +1,8 @@
+'use client'
+
+import Image from 'next/image'
 import Link from 'next/link'
+import { useState } from 'react'
 import { cn } from 'cn'
 
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
@@ -30,24 +34,44 @@ export function CreatorAvatar({
   )
 }
 
-/** Who made a pattern, as a small link to their page: their avatar and handle. Above a pattern's name. */
-export function MakerByline({ creator }: { creator: Pick<Creator, 'id' | 'name' | 'handle'> }) {
-  return (
-    <Link href={`/creator/${creator.id}`} className="maker-byline">
-      <CreatorAvatar creator={creator} size="sm" />
-      {creator.handle}
+/**
+ * Who a product is from, above its name: their picture and their name, nothing else. The same for a maker on Sigrid
+ * (their page), a designer from outside (their site, in a new tab) and a shop (its logo). Without a picture, their
+ * initial stands in.
+ */
+export function Byline({ name, image, href, external }: { name: string; image?: string; href?: string; external?: boolean }) {
+  const [broken, setBroken] = useState(false)
+  const body = (
+    <>
+      <Avatar>
+        {image && !broken ? (
+          <Image src={image} alt="" fill sizes="32px" className="rounded-full bg-background object-cover" onError={() => setBroken(true)} />
+        ) : (
+          <AvatarFallback className="bg-background font-medium text-foreground">{name[0]}</AvatarFallback>
+        )}
+      </Avatar>
+      <span>{name}</span>
+    </>
+  )
+  if (!href) return <p className="byline">{body}</p>
+  return external ? (
+    <a href={href} target="_blank" rel="noopener" className="byline byline-link">
+      {body}
+      <span className="sr-only"> (opens their site in a new tab)</span>
+    </a>
+  ) : (
+    <Link href={href} className="byline byline-link">
+      {body}
     </Link>
   )
 }
 
-/** Who designed a pattern that isn't a Sigrid maker's: "Pattern by Tilda", the name a link to their own site */
-export function PatternCredit({ credit }: { credit: { name: string; url: string } }) {
-  return (
-    <p className="pattern-credit">
-      Pattern by{' '}
-      <a href={credit.url} target="_blank" rel="noopener">
-        {credit.name}
-      </a>
-    </p>
-  )
-}
+/** A maker on Sigrid: their picture and handle, to their page */
+export const MakerByline = ({ creator }: { creator: Pick<Creator, 'id' | 'name' | 'handle'> & { avatar?: string } }) => (
+  <Byline name={creator.handle} image={creator.avatar} href={`/creator/${creator.id}`} />
+)
+
+/** A designer from outside Sigrid: their mark and name, to their own site */
+export const PatternCredit = ({ credit }: { credit: { name: string; url: string; image?: string } }) => (
+  <Byline name={credit.name} image={credit.image} href={credit.url} external />
+)

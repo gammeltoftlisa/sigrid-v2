@@ -2,6 +2,7 @@ import { withSentryConfig } from "@sentry/nextjs";
 import type { NextConfig } from "next";
 
 import { IMAGE_HOSTS } from "./lib/fabric/safe-listing";
+import { LOGO_PATTERNS } from "./lib/shop/logos";
 
 const isDev = process.env.NODE_ENV === "development";
 
@@ -69,7 +70,8 @@ const nextConfig: NextConfig = {
     // Product photos (lib/fabric/sources) and garment photography (lib/garment-photos.ts).
     // Listings with photos from any other host lose the photo (lib/fabric/safe-listing.ts).
     // plus Mood Fabrics' blog, for the photo of the example studio pattern (development)
-    remotePatterns: [...IMAGE_HOSTS, "blog.moodfabrics.com"].map((hostname) => ({ protocol: "https" as const, hostname })),
+    // plus the shops' and designers' marks beside their names (lib/shop/logos.ts), each from its own folder only
+    remotePatterns: [...[...IMAGE_HOSTS, "blog.moodfabrics.com"].map((hostname) => ({ protocol: "https" as const, hostname })), ...LOGO_PATTERNS],
   },
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];

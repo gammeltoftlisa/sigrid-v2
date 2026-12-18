@@ -111,18 +111,20 @@ export function ProductDetail({
 }
 
 /**
- * The few facts you decide by, side by side: a small label over each value, read in one glance.
+ * The few facts you decide by, side by side: each a small soft tile, a label over its value, read in one glance.
+ * Values are kept short (sizes as letters) so each stays on one line.
  *
- *   Level          Time          Sizes
- *   Intermediate   5–6 hours     XS–XL
+ *   ╭ Level ───────╮ ╭ Time ──────╮ ╭ Sizes ─╮
+ *   │ Intermediate │ │ 5–6 hours  │ │ XS–XL  │
+ *   ╰──────────────╯ ╰────────────╯ ╰────────╯
  */
 export function ProductFacts({ items }: { items: Fact[] }) {
   return (
-    <dl className="product-facts grid grid-cols-3 gap-3 py-3 divider-top">
+    <dl className="grid grid-cols-3 gap-2">
       {items.slice(0, 3).map((f) => (
-        <div key={f.label} className="flex min-w-0 flex-col gap-1">
+        <div key={f.label} className="flex min-w-0 flex-col gap-1 rounded-(--card-radius) bg-(--soft-fill) px-3 py-2.5">
           <dt className="text-xs text-muted-foreground">{f.label}</dt>
-          <dd className="text-sm font-medium tabular-nums">{f.value}</dd>
+          <dd className="truncate text-sm font-medium tabular-nums">{f.value}</dd>
         </div>
       ))}
     </dl>

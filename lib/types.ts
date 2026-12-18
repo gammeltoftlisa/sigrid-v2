@@ -30,7 +30,7 @@ export interface Garment {
   /** The printable pattern is the maker's own PDF, every size in one file */
   patternPdf?: string
   /** Who drew the pattern, when it's someone else's free pattern */
-  credit?: { name: string; url: string }
+  credit?: { name: string; url: string; /** Their own mark, from their site */ image?: string }
 }
 
 export interface Creator {

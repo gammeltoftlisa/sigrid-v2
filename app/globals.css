@@ -1792,12 +1792,9 @@ body:has(.auth-shell) .atmosphere { display: none; }
 /* Beside the shop's products, sort and filters are quiet: no fill and no shadow, only the one stroke (--stroke) all the
    way round, so the products lead. They take the hover fill like any field when the pointer is on them, and the normal white once open */
 /* A pattern's maker above its name: avatar and handle, a quiet link */
-.maker-byline { display: flex; width: fit-content; align-items: center; gap: 0.5rem; font-size: var(--text-sm); color: var(--muted-foreground); text-underline-offset: 4px; }
-.maker-byline:hover { color: var(--foreground); text-decoration: underline; }
-/* A designer from outside Sigrid: their name is a link, so it's underlined at rest */
-.pattern-credit { font-size: var(--text-sm); color: var(--muted-foreground); }
-.pattern-credit a { color: var(--foreground); text-decoration: underline; text-decoration-color: var(--stroke); text-underline-offset: 4px; }
-.pattern-credit a:hover { text-decoration-color: currentColor; }
+/* Who a product is from (Byline): their picture and name, in ink and medium, so it reads as a name, not a label */
+.byline { display: flex; width: fit-content; align-items: center; gap: 0.5rem; font-size: var(--text-sm); font-weight: 500; color: var(--foreground); text-underline-offset: 4px; }
+.byline-link:hover > span:not(.sr-only) { text-decoration: underline; }
 
 /* ─── Strokes: one strength, one width, round ends. Keep this block last ─────────────────────────────────────
    Every line in the app (a field's or button's edge, a divider between rows, a container's header line, the

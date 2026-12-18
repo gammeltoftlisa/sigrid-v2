@@ -1,3 +1,4 @@
+import { TILDA_LOGO } from '@/lib/shop/logos'
 import { guideOutlines } from './guide-outline.generated'
 import { findPublishedGarment, findPublishedGuide } from './published'
 import { groupIntoJourneys } from './journeys'
@@ -84,7 +85,7 @@ export const garments: Garment[] = [
     sizeNames: { S: 'Small', M: 'Medium', L: 'Large' },
     sizeDetails: { S: '15 × 8.5 × 8.5 cm', M: '20 × 12 × 12 cm', L: '30 × 17 × 17 cm' },
     patternPdf: 'https://www.tildasworld.com/wp-content/uploads/2021/09/Toiletries-Bags.pdf',
-    credit: { name: 'Tilda, Windy Days', url: 'https://www.tildasworld.com' },
+    credit: { name: 'Tilda, Windy Days', url: 'https://www.tildasworld.com', image: TILDA_LOGO },
     description: 'A roomy quilted bag with a zip across the top and a little tab at each end. Three sizes from one pattern piece, and a good first project with a zip.',
   },
 ]

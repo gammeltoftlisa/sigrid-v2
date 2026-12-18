@@ -15,6 +15,8 @@ import { Panel, PanelRow, StepDot } from '@/components/patterns/panel'
 import { PhotoLabel } from '@/components/patterns/photo-label'
 import { ProductGrid } from '@/components/patterns/product-grid'
 import { ProductDetail } from '@/components/patterns/product-detail'
+import { Byline } from '@/components/patterns/creator-avatar'
+import { shopLogo } from '@/lib/shop/logos'
 import { ReadMore } from '@/components/patterns/read-more'
 import { StatusMessage } from '@/components/patterns/status-message'
 import { formatMoney, pricePerMeter, unitLabel } from '@/lib/fabric/pricing'
@@ -217,7 +219,7 @@ export function ShopProduct({
             {tag && <PhotoLabel className="absolute top-3 left-3">{tag}</PhotoLabel>}
           </GarmentGallery>
         }
-        header={{ kicker: <p className="eyebrow text-muted-foreground">{item.sourceName}</p>, title: item.title, price }}
+        header={{ kicker: <Byline name={item.sourceName} image={shopLogo(item.sourceId)} />, title: item.title, price }}
         summary={summary}
         details={details}
         about={
