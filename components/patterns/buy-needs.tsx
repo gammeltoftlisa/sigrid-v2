@@ -24,9 +24,8 @@ import type { Garment, StandardSize } from '@/lib/types'
  *      [fabric] [zip] [thread]                       Not in Your tools: chosen to start. Chosen first, in the
  *      Tools                                         order chosen; tapping glides them. "You have it" under
  *      [needle] [chalk] [pins · You have it]         the name for what's in Your tools
- *      Not sold at Sigrid                            a group like the others, so it's plainly only these:
- *      (Wadding) (Zip foot)                          tags, which can't be chosen, and one line on where to look;
- *      Get these yourself, or use what you have…     none when Sigrid sells it all
+ *      Not sold at Sigrid                            a group like the others, so it's plainly only these: its name
+ *      (Wadding) (Zip foot)                          says it all, and tags can't be chosen; none when Sigrid sells it all
  *                      I'll sort it myself   [ Get 7 at Sigrid ]
  *
  * Saying you already have something happens in the wizard too ("I have this"), one thing at a time.
@@ -118,9 +117,6 @@ export function BuyNeedsDialog({
                       </li>
                     ))}
                   </ul>
-                  <p className="text-sm text-muted-foreground">
-                    Get {elsewhere.length === 1 ? 'this' : 'these'} yourself, or use what you have at home.
-                  </p>
                 </section>
               )}
             </>
