@@ -397,6 +397,7 @@ One easing everywhere: `[0.22, 1, 0.36, 1]` (`ease` in `patterns/reveal.tsx`, `-
 | What | How |
 | --- | --- |
 | Atmosphere | `Atmosphere`: a cutting mat and tiny dots behind every screen. Nothing moves |
+| Adding something | `launchFly` / `flyToBag` with `WizardFly` (`components/shop/wizard-fly.tsx`), the same everywhere: the photo flies on a hop, stays a photo with rounded corners and closes in to a square, then lands in a `FlyTarget` (28px, the thumbnail radius): the wizard's row, or over the bag's icon, which bounces (`fly-pop`). Never round, never a dot |
 | Sliding marker (tabs, navigation) | Built into `CategoryTabs`, `AppSidebar`, `AppTabBar` |
 | Hover | Controls take the see-through film (§6), never move or swap colour; `hover-zoom` on photos |
 

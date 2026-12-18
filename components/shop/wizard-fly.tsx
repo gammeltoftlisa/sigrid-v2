@@ -3,7 +3,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
 import { motion } from 'motion/react'
-
+import { cn } from 'cn'
 
 /**
  * Choosing a product in the wizard: its photo flies from where it is (a card, or the product's own page) into the
@@ -68,12 +68,34 @@ export function launchFly(step: string, photo: Element | null | undefined): Prom
   const shown = img?.complete && img.naturalWidth > 0 ? img.currentSrc || img.src : undefined
   if (!shown || !photo || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return Promise.resolve()
   landed?.()
-  pending = { step, src: shown, from: photo.getBoundingClientRect(), fromRadius: getComputedStyle(photo).borderRadius }
+  pending = { step, src: shown, from: photo.getBoundingClientRect(), fromRadius: radiusOf(photo) }
   // The card's own photo gives a little as it's picked up
   img?.animate([{ transform: 'scale(1)' }, { transform: 'scale(0.94)' }, { transform: 'scale(1)' }], { duration: 380, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' })
   const done = new Promise<void>((resolve) => (landed = resolve))
   setLanding(step)
   return done
+}
+
+/** The corner radius the photo is seen with: its own, or that of the frame that clips it */
+function radiusOf(el: Element) {
+  for (let e: Element | null = el, n = 0; e && n < 4; e = e.parentElement, n++) {
+    const r = getComputedStyle(e).borderTopLeftRadius
+    if (parseFloat(r) > 0) return r
+  }
+  return '0px'
+}
+
+/**
+ * Where a flying photo lands, the same everywhere: a small square with rounded corners (28px, the thumbnail radius).
+ * In the wizard it's the thing's row, which then shows its photo; on the bag it sits over the icon, which gives the same
+ * small bounce as the photo lands.
+ */
+export function FlyTarget({ id, className, children }: { id: string; className?: string; children?: React.ReactNode }) {
+  return (
+    <span data-fly-target={id} className={cn('relative flex size-7 shrink-0 rounded-(--thumb-radius)', className)}>
+      {children}
+    </span>
+  )
 }
 
 /** Anything added to the bag outside the wizard: its photo flies to the bag in the navigation, as a chosen thing flies to its row */
@@ -130,11 +152,15 @@ export function WizardFly() {
     setLanding(null)
     setFly(null)
   }
-  // Flown by its centre: the copy keeps the starting size and is moved and scaled, so it stays sharp and round
+  // Flown by its centre: the copy keeps the starting size and is moved and scaled, so it stays sharp.
+  // It closes in to a square on the way (a tall photo loses its top and bottom), so it lands exactly in the square
   const { from, to } = fly
   const dx = to.left + to.width / 2 - (from.left + from.width / 2)
   const dy = to.top + to.height / 2 - (from.top + from.height / 2)
-  const end = to.width / from.width
+  const side = Math.min(from.width, from.height)
+  const end = to.width / side
+  const cropY = (from.height - side) / 2
+  const cropX = (from.width - side) / 2
   // The hop: up above the higher of the two ends, then down into the row
   // Small by the top of the hop, so it never hides what's under it for long
   const mid = Math.max(end * 2.4, 0.32)
@@ -142,21 +168,24 @@ export function WizardFly() {
   // …and never above the top of the screen
   const apex = Math.max(rise, 16 - (from.top + from.height / 2) + (from.height * mid) / 2)
   const px = (v: string) => parseFloat(v) || 0
+  const r0 = px(fly.fromRadius)
+  const r1 = px(fly.toRadius) / end
+  const clip = (y: number, x: number, r: number) => `inset(${y}px ${x}px ${y}px ${x}px round ${r}px)`
   return createPortal(
     <motion.img
       src={fly.src}
       alt=""
       aria-hidden
-      className="pointer-events-none fixed z-50 object-cover shadow-(--menu-lift)"
+      className="pointer-events-none fixed z-50 object-cover"
       style={{ left: from.left, top: from.top, width: from.width, height: from.height, transformOrigin: '50% 50%' }}
-      initial={{ x: 0, y: 0, scale: 1, rotate: 0, borderRadius: px(fly.fromRadius) }}
+      initial={{ x: 0, y: 0, scale: 1, rotate: 0, clipPath: clip(0, 0, r0) }}
       animate={{
         // Lifted a little as you press, then thrown: slow up to the top of the hop, faster down into place
         x: [0, 0, dx],
         y: [0, -6, apex, dy],
         scale: [1, 1.06, mid, end],
         rotate: [0, -4, -8, 0],
-        borderRadius: [px(fly.fromRadius), px(fly.fromRadius), px(fly.toRadius) / end],
+        clipPath: [clip(0, 0, r0), clip(0, 0, r0), clip(cropY, cropX, r1)],
       }}
       transition={{
         duration: 0.75,
@@ -164,7 +193,7 @@ export function WizardFly() {
         y: { duration: 0.75, times: [0, 0.12, 0.5, 1], ease: ['easeOut', [0.35, 0.1, 0.4, 1], [0.6, 0, 0.9, 0.5]] },
         scale: { duration: 0.75, times: [0, 0.12, 0.48, 1], ease: ['easeOut', [0.15, 0.6, 0.3, 1], [0.5, 0, 0.8, 0.6]] },
         rotate: { duration: 0.75, times: [0, 0.12, 0.5, 1], ease: 'easeInOut' },
-        borderRadius: { duration: 0.75, times: [0, 0.12, 1] },
+        clipPath: { duration: 0.75, times: [0, 0.12, 1], ease: [0.22, 1, 0.36, 1] },
       }}
       onAnimationComplete={land}
     />,

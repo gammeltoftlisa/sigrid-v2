@@ -6,7 +6,7 @@ import { IconShoppingBag } from '@tabler/icons-react'
 
 import { FabricBagSheet } from '@/components/patterns/fabric-bag'
 import { OrderDock } from '@/components/patterns/open-order'
-import { WizardFly, useLanding } from '@/components/shop/wizard-fly'
+import { FlyTarget, WizardFly, useLanding } from '@/components/shop/wizard-fly'
 import { useMounted } from '@/hooks/use-mounted'
 import { useBag } from '@/lib/fabric/bag'
 import { useOpenOrder } from '@/lib/open-order'
@@ -86,17 +86,15 @@ function BagCorner() {
     <button
       type="button"
       data-bag-corner
-      data-fly-target="bag"
       onClick={() => setOpen(true)}
       aria-label={bagLabel(bag.count, bag.building)}
       aria-expanded={open}
       className="glass fixed top-(--rail-inset) right-3 z-40 flex size-12 items-center justify-center rounded-full text-foreground outline-none md:right-(--rail-inset)"
     >
-      <IconShoppingBag
-        className={cn('size-5 transition-transform duration-300 ease-(--ease-out-soft)', pop && 'scale-125')}
-        stroke={1.5}
-        aria-hidden
-      />
+      {/* Photos land here as in the wizard's rows: a small rounded square over the icon, which then bounces */}
+      <FlyTarget id="bag" className="items-center justify-center">
+        <IconShoppingBag className={cn('m-auto size-5', pop && 'fly-pop')} stroke={1.5} aria-hidden />
+      </FlyTarget>
       <BagCount count={bag.count} className="top-0.5 right-0.5" />
     </button>
   )

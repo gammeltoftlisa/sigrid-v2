@@ -18,7 +18,7 @@ import { ProgressSegments } from '@/components/patterns/progress-segments'
 import { FabricCard } from '@/components/patterns/fabric-card'
 import { PageContainer } from '@/components/patterns/page-header'
 import { ease } from '@/components/patterns/reveal'
-import { WizardFly, launchFly, photoOf, useLanding } from './wizard-fly'
+import { FlyTarget, WizardFly, launchFly, photoOf, useLanding } from './wizard-fly'
 import { waveIn } from './wizard-wave'
 import { cachedListings, loadListings, queryFor, warmPhotos } from './wizard-data'
 import { StepDot } from '@/components/patterns/panel'
@@ -252,7 +252,7 @@ function WizardList({ garmentId, rows, at, onGo }: { garmentId: string; rows: Wi
             )}
             {/* The icon's place, where a chosen photo lands (WizardFly). The icon stays until the photo arrives, then
                 the photo takes its place: a small square with rounded corners */}
-            <span data-fly-target={r.step} className="relative flex size-7 shrink-0 rounded-(--thumb-radius)">
+            <FlyTarget id={r.step}>
               {r.image && landing !== r.step ? (
                 <span className={cn('relative size-7 overflow-hidden rounded-(--thumb-radius)', popped === r.step && 'fly-pop')}>
                   <Image src={r.image} alt="" fill sizes="28px" className="object-cover" />
@@ -275,7 +275,7 @@ function WizardList({ garmentId, rows, at, onGo }: { garmentId: string; rows: Wi
                   )}
                 </StepDot>
               )}
-            </span>
+            </FlyTarget>
             <span className="relative flex min-w-0 flex-1 flex-col">
               <span className={cn('truncate text-sm', i === at && 'font-medium')}>{r.name}</span>
               {r.detail && (
