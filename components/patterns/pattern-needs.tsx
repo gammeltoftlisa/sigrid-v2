@@ -9,6 +9,7 @@ import { CategoryTabs } from '@/components/patterns/category-tabs'
 import { PageTabs } from '@/components/patterns/page-tabs'
 import { Panel } from '@/components/patterns/panel'
 import { supplyIcon } from '@/components/patterns/supply-icon'
+import { amp } from '@/lib/amp'
 import { getFabricNeed } from '@/lib/fabric/needs'
 import { formatMeters } from '@/lib/fabric/pricing'
 import { amountFor, basics, suppliesFor } from '@/lib/fabric/supplies'
@@ -52,8 +53,8 @@ export function NeedRow({
         <Icon />
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="text-sm">{name}</span>
-        {detail && <span className="text-xs text-muted-foreground">{detail}</span>}
+        <span className="text-sm">{amp(name)}</span>
+        {detail && <span className="text-xs text-muted-foreground">{amp(detail)}</span>}
       </span>
       {end && <span className="flex shrink-0 flex-col items-end text-right text-sm tabular-nums">{end}</span>}
     </>

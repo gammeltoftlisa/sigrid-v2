@@ -10,6 +10,7 @@ import { IconCheck, IconPlus } from '@tabler/icons-react'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { supplyIcon } from '@/components/patterns/supply-icon'
 import { needItems, type NeedItem } from '@/lib/fabric/need-items'
+import { amp } from '@/lib/amp'
 import { useKit } from '@/lib/kit'
 import type { Garment, StandardSize } from '@/lib/types'
 
@@ -20,12 +21,12 @@ import type { Garment, StandardSize } from '@/lib/types'
  *
  *   What the Toiletry Bag takes                                    ×
  *   Tap + on what you'd like to get at Sigrid. Nothing is added unless you choose it.
- *   Item                     Amount   You have
- *   (o) Fabric                0.3 m                (+)             the shop cards' round +: a check once chosen
- *   (o) Zip                   30 cm                (+)
- *   (o) Wadding               0.5 m                                not sold at Sigrid: no button, said in words to
- *   (o) Pins                             ✓         (+)             a screen reader; Your tools: a check, and still
- *   Just the pattern                                               a + in case you want a new one
+ *   [ Materials               Amount       ]                      a grey bar that stays while the rows scroll
+ *   (o) Fabric                0.3 m   (+)                          the shop cards' round +: a check once chosen
+ *   (o) Wadding               0.5 m   Not sold here
+ *   [ Tools                   You have     ]                      takes over from Materials' bar
+ *   (o) Pins                      ✓   (+)                          Your tools: a check, and still a + for a new one
+ *   Just the pattern
  *   [ Continue ]                                                   the one action, always the same meaning
  *
  * Saying you already have something happens in the wizard too ("I have this"), one thing at a time.
@@ -59,6 +60,8 @@ export function BuyNeedsDialog({
   // What you can get first, then what Sigrid doesn't sell, then what you have; each in the pattern's own order
   const rank = (i: NeedItem) => (has(i) ? 2 : i.sold ? 0 : 1)
   const rows = [...all].sort((a, b) => rank(a) - rank(b))
+  const materials = rows.filter((i) => !i.tool)
+  const tools = rows.filter((i) => i.tool)
 
   // In the order they're listed: materials first, then tools
   const toGet = all.filter((i) => i.sold && wanted.includes(i.id)).map((i) => i.id)
@@ -75,56 +78,9 @@ export function BuyNeedsDialog({
           <DialogDescription>Tap + on what you’d like to get at Sigrid. Nothing is added unless you choose it.</DialogDescription>
         </DialogHeader>
 
-        <div ref={body} tabIndex={-1} className="-m-1 flex min-h-0 flex-col gap-4 overflow-y-auto p-1 outline-none">
-          <Table className="need-table" aria-label={`What the ${garment.name} takes`}>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Item</TableHead>
-                <TableHead className="w-px text-right">Amount</TableHead>
-                <TableHead className="w-px text-center">You have</TableHead>
-                <TableHead className="w-px">
-                  <span className="sr-only">Get at Sigrid</span>
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {rows.map((i) => {
-                const Icon = icon(i)
-                const chosen = wanted.includes(i.id)
-                return (
-                  <TableRow key={i.id}>
-                    <TableCell>
-                      <span className="flex items-center gap-3">
-                        <span aria-hidden className="icon-bubble size-8">
-                          <Icon />
-                        </span>
-                        {i.name}
-                      </span>
-                    </TableCell>
-                    <TableCell className="text-right text-muted-foreground tabular-nums">{i.amount}</TableCell>
-                    <TableCell className="text-center">
-                      {has(i) && <IconCheck className="inline size-4" aria-label="You have it" />}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      {i.sold ? (
-                        <Button
-                          variant="outline"
-                          size="icon-sm"
-                          aria-pressed={chosen}
-                          aria-label={chosen ? `Don’t get ${i.name.toLowerCase()}` : `Get ${i.name.toLowerCase()} at Sigrid`}
-                          onClick={() => toggle(i.id)}
-                        >
-                          {chosen ? <IconCheck aria-hidden /> : <IconPlus aria-hidden />}
-                        </Button>
-                      ) : (
-                        <span className="sr-only">Not sold at Sigrid</span>
-                      )}
-                    </TableCell>
-                  </TableRow>
-                )
-              })}
-            </TableBody>
-          </Table>
+        <div ref={body} tabIndex={-1} className="flex min-h-0 flex-col gap-6 overflow-y-auto outline-none">
+          <NeedTable title="Materials" column="Amount" rows={materials} wanted={wanted} toggle={toggle} icon={icon} end={(i) => i.amount} />
+          <NeedTable title="Tools" column="You have" rows={tools} wanted={wanted} toggle={toggle} icon={icon} end={(i) => (has(i) ? <IconCheck className="inline size-4" aria-label="You have it" /> : null)} />
         </div>
 
         <DialogFooter>
@@ -139,5 +95,78 @@ export function BuyNeedsDialog({
         </DialogFooter>
       </DialogContent>
     </Dialog>
+  )
+}
+
+/**
+ * One part of the list (Materials or Tools) as a table. Its header row sits in a grey bar that stays at the top while
+ * the rows scroll under it, until the next part's header takes its place.
+ */
+function NeedTable({
+  title,
+  column,
+  rows,
+  wanted,
+  toggle,
+  icon,
+  end,
+}: {
+  title: string
+  /** The middle column: how much (materials) or whether you have it (tools) */
+  column: string
+  rows: NeedItem[]
+  wanted: string[]
+  toggle: (id: string) => void
+  icon: (i: NeedItem) => React.ComponentType<{ className?: string }>
+  end: (i: NeedItem) => React.ReactNode
+}) {
+  if (!rows.length) return null
+  return (
+    <Table className="need-table" aria-label={title}>
+      <TableHeader>
+        <TableRow>
+          <TableHead>{title}</TableHead>
+          <TableHead className="w-px text-right">{column}</TableHead>
+          <TableHead className="w-px">
+            <span className="sr-only">Get at Sigrid</span>
+          </TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {rows.map((i) => {
+          const Icon = icon(i)
+          const chosen = wanted.includes(i.id)
+          const name = amp(i.name)
+          return (
+            <TableRow key={i.id}>
+              <TableCell>
+                <span className="flex items-center gap-3">
+                  <span aria-hidden className="icon-bubble size-8">
+                    <Icon />
+                  </span>
+                  {name}
+                </span>
+              </TableCell>
+              <TableCell className="text-right text-muted-foreground tabular-nums">{end(i)}</TableCell>
+              <TableCell className="text-right">
+                {i.sold ? (
+                  <Button
+                    variant="outline"
+                    size="icon-sm"
+                    aria-pressed={chosen}
+                    aria-label={chosen ? `Don’t get ${name.toLowerCase()}` : `Get ${name.toLowerCase()} at Sigrid`}
+                    onClick={() => toggle(i.id)}
+                  >
+                    {chosen ? <IconCheck aria-hidden /> : <IconPlus aria-hidden />}
+                  </Button>
+                ) : (
+                  <span className="text-xs whitespace-nowrap text-muted-foreground">Not sold here</span>
+                )}
+              </TableCell>
+            </TableRow>
+          )
+        })}
+      </TableBody>
+    </Table>
   )
 }
