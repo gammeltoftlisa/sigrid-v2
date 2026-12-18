@@ -18,10 +18,10 @@ import type { Garment, StandardSize } from '@/lib/types'
  * Before buying a pattern, one question, then (only if you want) one choice. Baby simple: whoever has it all, or
  * shops elsewhere, is done with one tap. What the pattern needs is already listed on its page.
  *
- *   1  Get what it needs too?                                       ×
- *      You're getting the Toiletry Bag pattern. The Sigrid shop has most of what it takes to sew it.
- *      ( Yes, choose things           Pick what you're missing. You pay for it all in one go.  › )
- *      ( No, just the pattern         You have it, or you'll get it elsewhere.                 › )   → checkout
+ *   1  Buy fabric and supplies too?                                 ×
+ *      Get them from the Sigrid shop with the Toiletry Bag pattern, and pay for it all at once.
+ *      ( Yes, choose what I need      Fabric, lining fabric, zip and more.    › )   its own things, so it fits every pattern
+ *      ( No, just the pattern         I have it, or I'll buy it elsewhere.    › )   → checkout
  *
  *   2  What would you like?                                         ×
  *      Tap what you're missing. Amounts are for size M.
@@ -62,6 +62,9 @@ export function BuyNeedsDialog({
   const toGet = sold.filter((i) => wanted.includes(i.id)).map((i) => i.id)
   const toggle = (id: string) => setWanted(wanted.includes(id) ? wanted.filter((x) => x !== id) : [...wanted, id])
   const size = garment.sizeNames?.[initialSize] ?? initialSize
+  // What Yes leads to, in the pattern's own words: "Fabric, lining fabric, zip and more."
+  const names = sold.map((i, n) => (n === 0 ? amp(i.name) : amp(i.name).toLowerCase()))
+  const preview = names.length > 3 ? `${names.slice(0, 3).join(', ')} and more.` : `${names.slice(0, -1).join(', ')}${names.length > 1 ? ' and ' : ''}${names.at(-1) ?? ''}.`
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -69,22 +72,22 @@ export function BuyNeedsDialog({
         {step === 'ask' ? (
           <>
             <DialogHeader>
-              <DialogTitle>Get what it needs too?</DialogTitle>
+              <DialogTitle>Buy fabric and supplies too?</DialogTitle>
               <DialogDescription>
-                {owned ? `The Sigrid shop has most of what the ${garment.name} takes.` : `You’re getting the ${garment.name} pattern. The Sigrid shop has most of what it takes to sew it.`}
+                {owned ? `Get them from the Sigrid shop for your ${garment.name}.` : `Get them from the Sigrid shop with the ${garment.name} pattern, and pay for it all at once.`}
               </DialogDescription>
             </DialogHeader>
             <div className="flex flex-col gap-2">
               <PanelRow
                 leading={<Bubble Icon={IconShoppingBag} />}
-                title="Yes, choose things"
-                detail={owned ? 'Pick what you’re missing.' : 'Pick what you’re missing. You pay for it all in one go.'}
+                title="Yes, choose what I need"
+                detail={preview}
                 onClick={() => setStep('choose')}
               />
               <PanelRow
                 leading={<Bubble Icon={IconArrowRight} />}
                 title={owned ? 'No, start sewing' : 'No, just the pattern'}
-                detail="You have it, or you’ll get it elsewhere."
+                detail="I have it, or I’ll buy it elsewhere."
                 onClick={() => onContinue(initialSize, [])}
               />
             </div>
