@@ -1,7 +1,6 @@
 'use client'
 
 import { useState } from 'react'
-import { IconBulb, IconColorSwatch } from '@tabler/icons-react'
 
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -10,8 +9,7 @@ import { SizePicker } from '@/components/patterns/size-picker'
 import { StatusMessage } from '@/components/patterns/status-message'
 import { useMediaQuery } from '@/hooks/use-media-query'
 import { standardSizes } from '@/lib/data'
-import { getFabricNeed, metersFor } from '@/lib/fabric/needs'
-import { sizeLabel } from '@/lib/sizes'
+import { isWorn, sizeLabel } from '@/lib/sizes'
 import type { Garment, StandardSize, UserMeasurements } from '@/lib/types'
 
 type SizeField = keyof UserMeasurements
@@ -37,15 +35,16 @@ interface Props {
 /** Choose (or change) the size a project is sewn in. Bottom drawer on phones, dialog from md up. */
 export default function SizeSheet({ garment, open, onClose, initialSize, onConfirm, progress }: Props) {
   const isDesktop = useMediaQuery('(min-width: 768px)')
-  const [size, setSize] = useState<StandardSize | null>(initialSize)
-  const need = getFabricNeed(garment.id)
-  const fabric = need.choices[0]
+  const worn = isWorn(garment)
+  // Your profile's size is a body size: it only ever starts chosen for clothes, never for a bag
+  const start = (s: StandardSize | null) => (s && garment.sizes.includes(s) && (worn || progress) ? s : null)
+  const [size, setSize] = useState<StandardSize | null>(start(initialSize))
 
   // Re-sync each time the sheet opens
   const [wasOpen, setWasOpen] = useState(open)
   if (open !== wasOpen) {
     setWasOpen(open)
-    if (open) setSize(initialSize && garment.sizes.includes(initialSize) ? initialSize : null)
+    if (open) setSize(start(initialSize))
   }
 
   const isChange = !!progress
@@ -54,15 +53,14 @@ export default function SizeSheet({ garment, open, onClose, initialSize, onConfi
 
   const chartFields: SizeField[] = garment.category === 'Bottoms' ? ['waist', 'hips', 'inseam'] : ['bust', 'waist', 'hips']
 
-  const title = isChange ? 'Change size' : 'Choose your size'
+  const title = isChange ? 'Change size' : worn ? 'Choose your size' : 'Choose a size'
+  // Only what helps you choose: what changing it later means
   const description = isChange
-    ? `You’re sewing ${garment.name} in ${sizeLabel(progress.size, garment)}.`
-    : garment.sizeDetails
-      ? 'Each size is the same bag, made bigger or smaller. You can change it later, though that starts the steps again.'
-      : 'Your pattern is drafted in this size. You can change it later, though that starts the steps again.'
+    ? `You’re sewing it in ${sizeLabel(progress.size, garment)}.`
+    : 'You can change it later, but the steps then start again.'
 
   const confirmLabel = !size
-    ? 'Choose a size to continue'
+    ? 'Start sewing'
     : !isChange
       ? `Start sewing in ${sizeLabel(size, garment)}`
       : !changed
@@ -79,38 +77,22 @@ export default function SizeSheet({ garment, open, onClose, initialSize, onConfi
 
   const body = (
     <div className="flex flex-col gap-4">
-      <SizePicker sizes={garment.sizes} value={size} onValueChange={setSize} current={progress?.size} names={garment.sizeNames} details={garment.sizeDetails} />
+      <SizePicker sizes={garment.sizes} value={size} onValueChange={setSize} current={progress?.size} details={worn ? undefined : garment.sizeDetails} />
 
-      {garment.sizeDetails ? null : size ? (
+      {/* Clothes: the body measurements of the size chosen, so you can check it against your own. A bag's finished
+          size is already on each choice */}
+      {worn && size && (
         <dl className="grid grid-cols-3 gap-2">
           {chartFields.map((f) => (
-            <div key={f} className="flex flex-col gap-0.5 rounded-(--control-radius) bg-card px-3 py-2 text-center">
+            <div key={f} className="flex flex-col gap-1 rounded-(--control-radius) bg-card px-3 py-2 text-center">
               <dt className="text-xs text-muted-foreground">{fieldLabels[f]}</dt>
               <dd className="text-sm font-medium whitespace-nowrap tabular-nums">{standardSizes[size][f]} cm</dd>
             </div>
           ))}
         </dl>
-      ) : (
-        <p className="text-sm text-muted-foreground">Choose a size to see its body measurements.</p>
       )}
-
-      <ul className="flex flex-col gap-2 text-sm text-muted-foreground">
-        {!isChange && size && size === initialSize && <li>Your size, from your profile.</li>}
-        {size && (
-          <li className="flex items-start gap-2">
-            <IconColorSwatch className="mt-0.5 size-4 shrink-0" aria-hidden />
-            <span className="tabular-nums">
-              {metersFor(need, size)} m of {fabric.name.toLowerCase()} for {sizeLabel(size, garment)}
-            </span>
-          </li>
-        )}
-        {!garment.sizeDetails && (
-          <li className="flex items-start gap-2">
-            <IconBulb className="mt-0.5 size-4 shrink-0" aria-hidden />
-            Between two sizes? Go for the larger one. It’s easier to take in than let out.
-          </li>
-        )}
-      </ul>
+      {/* The size that starts chosen comes from your profile: said, never chosen silently */}
+      {worn && !isChange && size && size === initialSize && <p className="text-sm text-muted-foreground">{size} is the size on your profile.</p>}
 
       {willReset && (
         <StatusMessage status="warning" title="This starts the steps again">

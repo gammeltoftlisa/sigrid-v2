@@ -7,7 +7,8 @@ import { euSizes } from '@/lib/sizes'
 import type { StandardSize } from '@/lib/types'
 
 /**
- * Pick one letter size: a ToggleGroup of outline toggles, one line each (the letter, then the EU number in grey).
+ * Pick one letter size: a ToggleGroup of outline toggles, one line each (the letter, then in grey the EU number, or
+ * for things that aren't worn their finished size). Always the letter, as everywhere else.
  * `current` marks the size a project is already in with a small dot, so it stays recognisable while choosing another.
  */
 export function SizePicker({
@@ -16,7 +17,6 @@ export function SizePicker({
   onValueChange,
   current,
   label = 'Size',
-  names,
   details,
 }: {
   sizes: StandardSize[]
@@ -24,8 +24,6 @@ export function SizePicker({
   onValueChange: (size: StandardSize) => void
   current?: StandardSize
   label?: string
-  /** Sizes that aren't body sizes (a bag's Small, Medium, Large), shown instead of the letter */
-  names?: Partial<Record<StandardSize, string>>
   /** The second line instead of the EU size, such as the finished size */
   details?: Partial<Record<StandardSize, string>>
 }) {
@@ -45,10 +43,11 @@ export function SizePicker({
         <ToggleGroupItem
           key={s}
           value={s}
-          aria-label={`Size ${names?.[s] ?? s}, ${details?.[s] ?? `EU ${euSizes[s]}`}${current === s ? ', current size' : ''}`}
-          className="w-full min-w-0 gap-1.5 px-2"
+          aria-label={`Size ${s}, ${details?.[s] ?? `EU ${euSizes[s]}`}${current === s ? ', current size' : ''}`}
+          // A finished size (a bag's "20 × 12 × 12 cm") is too long for one line: the letter over it, a 48px tile
+          className={cn('w-full min-w-0 px-2', details?.[s] ? 'h-12 flex-col gap-0' : 'gap-1.5')}
         >
-          <span>{names?.[s] ?? s}</span>
+          <span>{s}</span>
           <span className="truncate text-xs text-muted-foreground tabular-nums">{details?.[s] ?? euSizes[s]}</span>
           {current === s && <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-foreground" />}
         </ToggleGroupItem>

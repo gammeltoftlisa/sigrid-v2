@@ -24,7 +24,7 @@ import { getStepHref, loadShoppingList, saveShoppingList } from '@/lib/shopping-
 import { catalogGarments, creators, getCatalogItem, getGarmentById, getGuideOutline } from '@/lib/data'
 import { paymentsEnabled } from '@/lib/payments'
 import { loadProject, saveProject, type ProjectState } from '@/lib/projects'
-import { loadSavedSize } from '@/lib/sizes'
+import { isWorn, loadSavedSize } from '@/lib/sizes'
 import type { StandardSize } from '@/lib/types'
 import { PhotoLabel } from '@/components/patterns/photo-label'
 import { toast } from 'sonner'
@@ -46,6 +46,8 @@ export default function GarmentDetailPage({ params }: { params: Promise<{ id: st
   const [started, setStarted] = useState<ProjectState | undefined>(undefined)
   const project = started ?? (mounted ? loadProject(id) : null)
   const profileSize = mounted ? loadSavedSize() : null
+  // Your profile's size is a body size: it only applies to clothes, never to a bag
+  const yourSize = isWorn(garment) ? profileSize : null
   const [sizeSheetOpen, setSizeSheetOpen] = useState(false)
   // Before a pattern is started or bought: what it takes, and the chance to get what you're missing in the same order
   const [buyOpen, setBuyOpen] = useState(false)
@@ -284,7 +286,7 @@ export default function GarmentDetailPage({ params }: { params: Promise<{ id: st
       >
         {/* What it takes, as plain lists: nothing here is included, so it never says so */}
         {/* Opens in your size: keyed, since your size is only known after mount */}
-        <PatternNeeds key={project?.size ?? profileSize ?? 'none'} garment={garment} initialSize={project?.size ?? profileSize} />
+        <PatternNeeds key={project?.size ?? yourSize ?? 'none'} garment={garment} initialSize={project?.size ?? yourSize} />
 
       </ProductDetail>
 
@@ -293,7 +295,7 @@ export default function GarmentDetailPage({ params }: { params: Promise<{ id: st
         garment={garment}
         open={buyOpen}
         onOpenChange={setBuyOpen}
-        initialSize={project?.size ?? (profileSize && garment.sizes.includes(profileSize) ? profileSize : garment.sizes.includes('M') ? 'M' : garment.sizes[0])}
+        initialSize={project?.size ?? (yourSize && garment.sizes.includes(yourSize) ? yourSize : garment.sizes.includes('M') ? 'M' : garment.sizes[0])}
         onContinue={continueFromNeeds}
         owned={!needsPaying}
       />
@@ -301,7 +303,7 @@ export default function GarmentDetailPage({ params }: { params: Promise<{ id: st
         garment={garment}
         open={sizeSheetOpen}
         onClose={() => setSizeSheetOpen(false)}
-        initialSize={project?.size ?? profileSize}
+        initialSize={project?.size ?? yourSize}
         onConfirm={startProject}
       />
     </main>

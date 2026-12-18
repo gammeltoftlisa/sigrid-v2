@@ -15,8 +15,14 @@ export const euSizes: Record<StandardSize, number> = {
   XXL: 44,
 }
 
-/** "M / 38", or a garment's own name for the size (a bag's "Medium") */
-export const sizeLabel = (size: StandardSize, garment?: Pick<Garment, 'sizeNames'> | null) => garment?.sizeNames?.[size] ?? `${size} / ${euSizes[size]}`
+/**
+ * A size as it's written everywhere: always the letter (S, M, L), as on the pattern's page. Clothes add the EU size
+ * ("M / 38"); things that aren't worn (a bag) have no EU size, so just the letter.
+ */
+export const sizeLabel = (size: StandardSize, garment?: Pick<Garment, 'category'> | null) => (garment && !isWorn(garment) ? size : `${size} / ${euSizes[size]}`)
+
+/** Clothes are sized to a body, so your profile's size applies; accessories (a bag) aren't */
+export const isWorn = (garment: Pick<Garment, 'category'>) => garment.category !== 'Accessories'
 
 const STORAGE_KEY = 'sigrid_user_size'
 

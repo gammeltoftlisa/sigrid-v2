@@ -61,7 +61,7 @@ export function BuyNeedsDialog({
   // In the order they're listed
   const toGet = sold.filter((i) => wanted.includes(i.id)).map((i) => i.id)
   const toggle = (id: string) => setWanted(wanted.includes(id) ? wanted.filter((x) => x !== id) : [...wanted, id])
-  const size = garment.sizeNames?.[initialSize] ?? initialSize
+  const size = initialSize
   // What Yes leads to, in the pattern's own words: "Fabric, lining fabric, zip and more."
   const names = sold.map((i, n) => (n === 0 ? amp(i.name) : amp(i.name).toLowerCase()))
   const preview = names.length > 3 ? `${names.slice(0, 3).join(', ')} and more.` : `${names.slice(0, -1).join(', ')}${names.length > 1 ? ' and ' : ''}${names.at(-1) ?? ''}.`
