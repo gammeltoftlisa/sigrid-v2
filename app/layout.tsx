@@ -5,6 +5,7 @@ import { Geist, Geist_Mono, Inter, Newsreader } from 'next/font/google'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { Toaster } from '@/components/ui/sonner'
 import { MotionProvider } from '@/components/motion-provider'
+import { ScrollFades } from '@/components/patterns/scroll-fades'
 import { ThemeProvider } from '@/components/theme-provider'
 import { Atmosphere } from '@/components/patterns/atmosphere'
 import { clerkAppearance, clerkLocalization } from '@/lib/clerk-appearance'
@@ -53,6 +54,7 @@ export default function RootLayout({
                 <SewingSync />
                 <ConsentProvider>{children}</ConsentProvider>
                 <Toaster position="bottom-center" />
+                <ScrollFades />
                 <StorageAlerts />
               </TooltipProvider>
             </MotionProvider>

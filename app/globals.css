@@ -1950,15 +1950,15 @@ body:has(.auth-shell) .atmosphere { display: none; }
 
 /* Scrolling in a pop-up (dialog, sheet, drawer): where there's more above or below, that edge fades out softly, so
    it's clear there's more to scroll to. Nothing is faded at an end with nothing more, and nothing at all when it
-   all fits. Read from the scroll itself (a scroll-driven animation of two lengths), so it works on every scroll area
-   in a pop-up with no code: the top fade grows over the first 2.5rem scrolled, the bottom one shrinks over the last.
+   all fits. Read from the scroll itself (a scroll-driven animation of two lengths), only where `ScrollFades` (root layout) has marked the
+   area as really scrolling (data-scrolls), so one that fits is never faded: the top fade grows over the first 2.5rem scrolled, the bottom one shrinks over the last.
    The scroll area holds no glass of its own (it's inside the pop-up's), so masking it never cuts glass off. */
 @property --fade-top { syntax: "<length>"; inherits: false; initial-value: 0px; }
 @property --fade-bottom { syntax: "<length>"; inherits: false; initial-value: 0px; }
 @keyframes scroll-fade-top { from { --fade-top: 0px; } to { --fade-top: 2.5rem; } }
 @keyframes scroll-fade-bottom { from { --fade-bottom: 2.5rem; } to { --fade-bottom: 0px; } }
 @supports (animation-timeline: scroll()) {
-  :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="sheet-content"], [data-slot="drawer-content"]) :is(.overflow-y-auto, .overflow-auto) {
+  :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="sheet-content"], [data-slot="drawer-content"]) :is(.overflow-y-auto, .overflow-auto)[data-scrolls] {
     -webkit-mask-image: linear-gradient(to bottom, transparent 0, black var(--fade-top), black calc(100% - var(--fade-bottom)), transparent 100%);
     mask-image: linear-gradient(to bottom, transparent 0, black var(--fade-top), black calc(100% - var(--fade-bottom)), transparent 100%);
     animation: scroll-fade-top linear both, scroll-fade-bottom linear both;
