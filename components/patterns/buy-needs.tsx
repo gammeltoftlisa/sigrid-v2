@@ -8,6 +8,7 @@ import { FabricIcon } from '@/components/icons/sewing-icons'
 import { cn } from 'cn'
 import { IconCheck, IconChevronDown, IconChevronUp, IconPlus, IconSelector } from '@tabler/icons-react'
 
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { supplyIcon } from '@/components/patterns/supply-icon'
 import { needItems, type NeedItem } from '@/lib/fabric/need-items'
@@ -134,16 +135,27 @@ function sortNeeds(rows: NeedItem[], { key, dir }: Sort, has: (i: NeedItem) => b
   })
 }
 
+/** What each column means, on hover or focus of its title */
+const TIP: Record<SortKey, string> = {
+  name: 'Everything the pattern takes: materials first, then tools.',
+  amount: 'How much to get in your size.',
+  have: 'Tools you’ve saved in Your tools, on You.',
+  get: 'Tap + to get it at Sigrid. Elsewhere means Sigrid doesn’t sell it.',
+}
+
 /** A column's header: its name and which way it sorts, pressed to sort up, then down */
 function SortHead({ label, sortKey, sort, onSort, align }: { label: string; sortKey: SortKey; sort: Sort | null; onSort: (k: SortKey) => void; align?: 'center' | 'end' }) {
   const on = sort?.key === sortKey
   const Arrow = !on ? IconSelector : sort.dir === 'asc' ? IconChevronUp : IconChevronDown
   return (
     <TableHead scope="col" aria-sort={on ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'} className={cn(align === 'center' && 'text-center', align === 'end' && 'text-right')}>
-      <Button variant="ghost" size="sm" className="need-sort" onClick={() => onSort(sortKey)}>
-        {label}
-        <Arrow data-icon="inline-end" aria-hidden className={cn(!on && 'opacity-50')} />
-      </Button>
+      <Tooltip>
+        <TooltipTrigger render={<Button variant="ghost" size="sm" className="need-sort" onClick={() => onSort(sortKey)} />}>
+          {label}
+          <Arrow data-icon="inline-end" aria-hidden className={cn(!on && 'opacity-50')} />
+        </TooltipTrigger>
+        <TooltipContent>{TIP[sortKey]}</TooltipContent>
+      </Tooltip>
     </TableHead>
   )
 }
