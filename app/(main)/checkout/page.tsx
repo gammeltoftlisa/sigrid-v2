@@ -82,8 +82,9 @@ export default function CheckoutPage({ searchParams }: { searchParams: Promise<{
   // are off in the beta
   const [leftOut, setLeftOut] = useState<string[]>([])
   const { order: openOrder, forget } = useOpenOrder()
-  // One checkout for everything: the pattern bought from its page, the wizard's pattern, and the whole bag
-  const patterns: OrderPattern[] = [...new Set([...(garment ? [garment.id] : []), ...(openOrder ? [openOrder.garmentId] : []), ...bagPatterns])]
+  // One checkout for everything: the pattern bought from its page, and the whole bag (the wizard's pattern is in it;
+  // taken out of the bag, it isn't bought)
+  const patterns: OrderPattern[] = [...new Set([...(garment ? [garment.id] : []), ...bagPatterns])]
     .map((id) => getGarmentById(id))
     .filter((g) => !!g && !!getCatalogItem(g.id) && !!getGuideOutline(g.id)?.steps.length && !purchases.garmentIds.includes(g.id) && !leftOut.includes(g.id))
     .map((g) => ({ garmentId: g!.id, name: g!.name, price: paymentsEnabled ? g!.price : 0 }))
@@ -136,6 +137,8 @@ export default function CheckoutPage({ searchParams }: { searchParams: Promise<{
       removePatternFromBag(p.garmentId)
       clearShoppingList(p.garmentId)
     }
+    // The wizard's list goes too, also when its pattern was yours already and only its things were bought
+    if (openOrder) clearShoppingList(openOrder.garmentId)
     forget()
     // The order's own page asks Stripe once more, unlocks the patterns and says what happens next
     router.replace(`/orders/${orderId}?checkout_session=${sessionId}`)

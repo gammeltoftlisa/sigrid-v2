@@ -41,7 +41,7 @@ export const REVIEW = 'review'
 
 /** One step of the wizard: a thing on the list, or the review */
 export const getStepHref = (garmentId: string, step: string) =>
-  step === REVIEW ? checkoutHref(garmentId) : `/garment/${garmentId}/get?step=${encodeURIComponent(step)}`
+  step === REVIEW ? checkoutHref() : `/garment/${garmentId}/get?step=${encodeURIComponent(step)}`
 
 /** The step after this one: the next thing on the list, or the review */
 export const stepAfter = (list: ShoppingList, step: string) => list.items[list.items.indexOf(step) + 1] ?? REVIEW
