@@ -11,6 +11,7 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTi
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useBagSheet } from '@/components/patterns/bag'
+import { flyToBag, photoOf } from './wizard-fly'
 import { ProductGrid } from '@/components/patterns/product-grid'
 import { ProductRow, ProductRows } from '@/components/patterns/product-row'
 import { SearchSuggest, type Suggestion, type SuggestionGroup } from '@/components/patterns/search-suggest'
@@ -149,6 +150,8 @@ export function useShopBag() {
     }
     // One metre (or one item) to start, changeable in the bag
     addToBag({ listing, units: unitsFor(listing, 1), garmentId: '' })
+    // From its card, or from its own page
+    flyToBag(photoOf(document, listing.id) ?? document.querySelector('.product-detail-layout img'))
     toast('Added to your bag.', { action: { label: 'View your bag', onClick: () => setBagOpen(true) } })
   }
   return { bag, bagOpen, setBagOpen, inBag, toggleBag }

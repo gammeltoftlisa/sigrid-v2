@@ -1933,3 +1933,12 @@ body:has(.auth-shell) .atmosphere { display: none; }
 :root :is([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"], [data-slot="input-group"], [data-slot="input-group-control"]):is(:focus-visible, :focus-within, [data-popup-open]) {
   --tw-ring-shadow: 0 0 #0000 !important;
 }
+
+/* The bag, top right from the first thing in it, and the order in progress, a small card bottom centre (bag.tsx,
+   OrderDock): the shop's bar leaves room for the bag, and pages for the card, so neither covers anything */
+@utility bottom-dock {
+  bottom: calc(var(--tabbar-room) + 0.5rem);
+  @media (width >= 48rem) { bottom: var(--rail-inset); }
+}
+:root:has([data-bag-corner]) .shop-bar { margin-right: 3.5rem; }
+:root:has([data-order-dock]) .page:not(.fit-screen) { padding-bottom: calc(var(--page-bottom) + 5rem); }

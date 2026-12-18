@@ -4,6 +4,8 @@ import { createContext, useContext, useMemo, useState } from 'react'
 import { IconShoppingBag } from '@tabler/icons-react'
 
 import { FabricBagSheet } from '@/components/patterns/fabric-bag'
+import { OrderDock } from '@/components/patterns/open-order'
+import { WizardFly, useLanding } from '@/components/shop/wizard-fly'
 import { useMounted } from '@/hooks/use-mounted'
 import { useBag } from '@/lib/fabric/bag'
 import { useOpenOrder } from '@/lib/open-order'
@@ -28,21 +30,22 @@ export function BagProvider({ children }: { children: React.ReactNode }) {
     <BagContext.Provider value={value}>
       {children}
       <FabricBagSheet items={items} open={open} onOpenChange={setOpen} />
+      <BagCorner />
+      <OrderDock />
+      {/* Photos fly from where they're added to the bag (or, in the wizard, to the thing's row) */}
+      <WizardFly />
     </BagContext.Provider>
   )
 }
 
-/**
- * What the bag holds, and whether it shows in the navigation: from the first thing added, or while an order is being
- * put together in the wizard, until it's paid or emptied
- */
+/** What the bag holds, and whether it shows: from the first thing added until it's paid or emptied */
 export function useBagCount() {
   const mounted = useMounted()
   const items = useBag()
   const patterns = usePatternBag()
   const { order } = useOpenOrder()
   const count = items.length + patterns.length
-  return { count, shown: mounted && (count > 0 || !!order), building: mounted && !!order }
+  return { count, shown: mounted && count > 0, building: mounted && !!order }
 }
 
 /** The number on the bag: a tiny ink mark, as on every app's bag */
@@ -61,7 +64,32 @@ export function BagCount({ count, className }: { count: number; className?: stri
   )
 }
 
+/** The bag gives a small bounce as a photo lands in it */
+export const useBagPop = () => useLanding().popped === 'bag'
+
 export const bagLabel = (count: number, building: boolean) =>
   `Your bag, ${count} ${count === 1 ? 'thing' : 'things'}${building ? ', an order in progress' : ''}`
 
 export { IconShoppingBag as BagIcon }
+
+/** The bag, top right on every page from the first thing in it: a round glass bubble with the count; photos land here */
+function BagCorner() {
+  const bag = useBagCount()
+  const { open, setOpen } = useBagSheet()
+  const pop = useBagPop()
+  if (!bag.shown) return null
+  return (
+    <button
+      type="button"
+      data-bag-corner
+      data-fly-target="bag"
+      onClick={() => setOpen(true)}
+      aria-label={bagLabel(bag.count, bag.building)}
+      aria-expanded={open}
+      className="glass fixed top-(--rail-inset) right-3 z-40 flex size-12 items-center justify-center rounded-full text-foreground outline-none md:right-(--rail-inset)"
+    >
+      <IconShoppingBag className={cn('size-5 transition-transform duration-300 ease-(--ease-out-soft)', pop && 'scale-125')} stroke={1.5} aria-hidden />
+      <BagCount count={bag.count} className="top-0.5 right-0.5" />
+    </button>
+  )
+}

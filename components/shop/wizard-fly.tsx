@@ -16,6 +16,8 @@ import { motion } from 'motion/react'
 type Fly = { step: string; src: string; from: DOMRect; fromRadius: string }
 
 let pending: Fly | null = null
+/** The WizardFly that does the flying, when more than one is on the page */
+let flyer: symbol | null = null
 /** The thing whose row is waiting for its photo: the row keeps it hidden until the copy lands */
 let landing: string | null = null
 /** Waiting for the photo to land (or for the flight to be called off) */
@@ -74,14 +76,21 @@ export function launchFly(step: string, photo: Element | null | undefined): Prom
   return done
 }
 
+/** Anything added to the bag outside the wizard: its photo flies to the bag in the navigation, as a chosen thing flies to its row */
+export const flyToBag = (photo: Element | null | undefined) => void launchFly('bag', photo)
+
 /** Where a photo is, inside a card or on a product's page */
 export const photoOf = (root: ParentNode, id: string) => root.querySelector(`[data-fly-source="${CSS.escape(id)}"]`)
 
 /** In the panel: waits for the row's photo to appear, then flies the copy there */
 export function WizardFly() {
   const [fly, setFly] = useState<(Fly & { to: DOMRect; toRadius: string }) | null>(null)
+  // The app has one in its frame and the wizard its own (for when it stands alone): only one of them flies
+  const [owner] = useState(() => Symbol('fly'))
 
   useEffect(() => {
+    if (flyer && flyer !== owner) return
+    flyer = owner
     let frame = 0
     const look = () => {
       cancelAnimationFrame(frame)
@@ -90,7 +99,8 @@ export function WizardFly() {
       const tick = () => {
         const p = pending
         if (!p) return
-        const target = document.querySelector<HTMLElement>(`[data-fly-target="${CSS.escape(p.step)}"]`)
+        // The one on screen: the rail's bag and the tab bar's are both there, one of them hidden
+        const target = [...document.querySelectorAll<HTMLElement>(`[data-fly-target="${CSS.escape(p.step)}"]`)].find((t) => t.getBoundingClientRect().width > 0)
         if (target) {
           pending = null
           const to = target.getBoundingClientRect()
@@ -108,10 +118,11 @@ export function WizardFly() {
     listeners.add(look)
     look()
     return () => {
+      if (flyer === owner) flyer = null
       listeners.delete(look)
       cancelAnimationFrame(frame)
     }
-  }, [])
+  }, [owner])
 
   if (!fly) return null
   const land = () => {

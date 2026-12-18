@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import { useState } from 'react'
 import { cn } from 'cn'
 
@@ -46,7 +47,13 @@ export function OpenOrderPanel() {
 }
 
 /** The order's pattern, how far it got, Cancel and Continue: in its panel on Home, and at the top of the bag */
-export function OpenOrderBody({ onGo, stacked = false }: { onGo?: () => void; /** One under the other, for a narrow place like the bag */ stacked?: boolean }) {
+export function OpenOrderBody({
+  onGo,
+  stacked = false,
+}: {
+  onGo?: () => void
+  /** One under the other, for a narrow place like the bag */ stacked?: boolean
+}) {
   const mounted = useMounted()
   const { order, forget } = useOpenOrder()
   const [asking, setAsking] = useState(false)
@@ -121,5 +128,55 @@ export function OpenOrderBody({ onGo, stacked = false }: { onGo?: () => void; /*
         </AlertDialogContent>
       </AlertDialog>
     </>
+  )
+}
+
+/**
+ * The order in progress as a small card, bottom centre on every page but the wizard's own: the pattern, how far it
+ * got and Continue, so it's always one tap back. Cancel is in the bag.
+ *
+ *   [photo] Toiletry Bag, Medium          [ Continue ]
+ *           2 of 4 done. Next: Zip
+ */
+export function OrderDock() {
+  const mounted = useMounted()
+  const { order } = useOpenOrder()
+  const pathname = usePathname()
+  const garment = order ? getGarmentById(order.garmentId) : null
+  // In the wizard itself (its steps, or a product opened from it) the panel already says all this
+  const inWizard = pathname.endsWith('/get') || (mounted && new URLSearchParams(window.location.search).has('for'))
+  if (!mounted || !order || !garment || inWizard || pathname.startsWith('/checkout')) return null
+  const list = loadShoppingList(order.garmentId)
+  const done = order.items.filter((s) => list && isSettled(list, s)).length
+  const next = order.items.find((s) => !list || !isSettled(list, s))
+  return (
+    <aside
+      aria-label="Your order in progress"
+      data-order-dock
+      className="glass fixed inset-x-3 bottom-dock z-30 mx-auto flex max-w-sm items-center gap-3 rounded-(--radius) p-2"
+    >
+      <GarmentImage
+        name={garment.name}
+        photoSrc={garment.photo}
+        sizes="40px"
+        className="relative size-10 shrink-0 overflow-hidden rounded-(--thumb-radius)"
+      />
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="truncate text-sm font-medium">
+          {garment.name}, {sizeLabel(order.size, garment)}
+        </span>
+        <span className="truncate text-xs text-muted-foreground">
+          {next ? `${done} of ${order.items.length} done. Next: ${stepName(order.garmentId, next)}` : 'Everything chosen. Next: paying'}
+        </span>
+      </span>
+      <Button
+        size="sm"
+        nativeButton={false}
+        onClick={() => restoreList(order)}
+        render={<Link href={getStepHref(order.garmentId, order.step === REVIEW || !next ? REVIEW : next)} />}
+      >
+        Continue
+      </Button>
+    </aside>
   )
 }

@@ -11,6 +11,7 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTi
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useBagSheet } from '@/components/patterns/bag'
+import { flyToBag, photoOf } from './wizard-fly'
 import { FabricCard } from '@/components/patterns/fabric-card'
 import { GarmentThumb } from '@/components/patterns/fabric-choices'
 import { PageContainer, PageHeader } from '@/components/patterns/page-header'
@@ -164,6 +165,7 @@ export function PatternFabric({ params }: { params: Params }) {
     }
     // Garment view: the length for the size. Store: one metre (or one item) to start, changeable in the bag.
     addToBag({ listing, units: unitsFor(listing, meters ?? 1), garmentId: garment?.id ?? '' })
+    flyToBag(photoOf(document, listing.id))
     toast('Added to your bag.', { action: { label: 'View your bag', onClick: () => setBagOpen(true) } })
   }
 

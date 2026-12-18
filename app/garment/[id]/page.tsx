@@ -31,6 +31,7 @@ import { toast } from 'sonner'
 import { checkoutHref } from '@/lib/checkout'
 import { addPatternToBag, removePatternFromBag, usePatternBag } from '@/lib/pattern-bag'
 import { useBagSheet } from '@/components/patterns/bag'
+import { flyToBag } from '@/components/shop/wizard-fly'
 
 export default function GarmentDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params)
@@ -190,6 +191,7 @@ export default function GarmentDetailPage({ params }: { params: Promise<{ id: st
           onClick={() => {
             if (inBag) return removePatternFromBag(id)
             addPatternToBag(id)
+            flyToBag(document.querySelector('.product-detail-layout img'))
             toast('Added to your bag.', { action: { label: 'View your bag', onClick: () => openBag(true) } })
           }}
         >

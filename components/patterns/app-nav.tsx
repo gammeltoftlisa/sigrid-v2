@@ -8,7 +8,7 @@ import { cn } from 'cn'
 
 import { Logomark } from '@/components/patterns/wordmark'
 import { UserAvatar } from '@/components/patterns/profile-photo'
-import { BagCount, BagIcon, BagProvider, bagLabel, useBagCount, useBagSheet } from '@/components/patterns/bag'
+import { BagProvider } from '@/components/patterns/bag'
 
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 
@@ -27,18 +27,14 @@ function useActive() {
 /** Phones: a floating glass tab bar, like iOS. Thin icons, short labels, a round pill marks the current tab. */
 export function AppTabBar() {
   const isActive = useActive()
-  const bag = useBagCount()
-  const { setOpen } = useBagSheet()
-  // The bag joins the tabs from the first thing added, before You, so it's always one tap away
   const tabItems = items
-  const bagOpen = useBagSheet().open
   return (
     <nav aria-label="Main" className="glass fixed inset-x-3 bottom-tabbar z-40 mx-auto max-w-md rounded-full p-1 text-foreground md:hidden">
       <ul className="flex">
         {tabItems.map(({ href, label, short, icon: ItemIcon }) => {
           const active = isActive(href)
           return (
-            <li key={href} className={cn('flex-1', href === '/profile' && 'order-last')}>
+            <li key={href} className={cn('flex-1')}>
               <Link
                 href={href}
                 aria-current={active ? 'page' : undefined}
@@ -65,23 +61,6 @@ export function AppTabBar() {
             </li>
           )
         })}
-        {bag.shown && (
-          <li className="flex-1">
-            <button
-              type="button"
-              onClick={() => setOpen(true)}
-              aria-label={bagLabel(bag.count, bag.building)}
-              aria-expanded={bagOpen}
-              className="nav-link rail-link relative flex h-13 w-full flex-col items-center justify-center gap-0.5 rounded-full text-2xs font-medium text-muted-foreground outline-none transition-colors hover:text-foreground"
-            >
-              <span className="relative">
-                <BagIcon className="size-5" stroke={1.4} aria-hidden />
-                <BagCount count={bag.count} className="-top-1.5 -right-2.5" />
-              </span>
-              <span className="relative">Bag</span>
-            </button>
-          </li>
-        )}
       </ul>
     </nav>
   )
@@ -152,7 +131,6 @@ export function AppSidebar() {
           </ul>
         </nav>
         <div className="mt-auto flex flex-col items-center gap-2">
-          <RailBag />
           <Tooltip>
             <TooltipTrigger
               render={
@@ -175,34 +153,6 @@ export function AppSidebar() {
         </div>
       </div>
     </aside>
-  )
-}
-
-/** The bag in the rail, just above you: there from the first thing added, with how many things are in it */
-function RailBag() {
-  const bag = useBagCount()
-  const { open, setOpen } = useBagSheet()
-  if (!bag.shown) return null
-  return (
-    <Tooltip>
-      <TooltipTrigger
-        render={
-          <button
-            type="button"
-            onClick={() => setOpen(true)}
-            aria-label={bagLabel(bag.count, bag.building)}
-            aria-expanded={open}
-            className="nav-link rail-link rail-bubble relative flex size-11 items-center justify-center rounded-full text-muted-foreground outline-none hover:text-foreground"
-          />
-        }
-      >
-        <BagIcon className="relative size-5" stroke={1.4} aria-hidden />
-        <BagCount count={bag.count} className="top-0 right-0" />
-      </TooltipTrigger>
-      <TooltipContent side="right" sideOffset={10}>
-        Your bag
-      </TooltipContent>
-    </Tooltip>
   )
 }
 
