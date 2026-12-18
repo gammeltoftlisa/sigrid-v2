@@ -31,6 +31,7 @@ export function BuyNeedsDialog({
   onOpenChange,
   initialSize,
   onContinue,
+  owned = false,
 }: {
   garment: Garment
   open: boolean
@@ -39,8 +40,10 @@ export function BuyNeedsDialog({
   initialSize: StandardSize
   /** With the size and what to get, in the order the wizard goes through them; none = the pattern alone */
   onContinue: (size: StandardSize, items: string[]) => void
+  /** The pattern is already yours (Before you start, the guide's Details): straight to choosing, and only things are bought */
+  owned?: boolean
 }) {
-  const [step, setStep] = useState<'ask' | 'choose'>('ask')
+  const [step, setStep] = useState<'ask' | 'choose'>(owned ? 'choose' : 'ask')
   // Nothing starts chosen: what you get is only ever what you tap
   const [wanted, setWanted] = useState<string[]>([])
   const { sold } = useNeeds(garment, initialSize, initialSize)
@@ -82,16 +85,21 @@ export function BuyNeedsDialog({
         ) : (
           <>
             <DialogHeader>
-              <DialogTitle>Choose what you need</DialogTitle>
-              <DialogDescription>Tap what you’re missing. Amounts are for size {size}.</DialogDescription>
+              <DialogTitle>{owned ? 'Get what’s missing' : 'Choose what you need'}</DialogTitle>
+              <DialogDescription>
+                {owned ? `Tap what you don’t have yet. Amounts are for size ${size}.` : `Tap what you’re missing. Amounts are for size ${size}.`}
+              </DialogDescription>
             </DialogHeader>
             <div className="flex min-h-0 flex-col gap-4 overflow-y-auto">
               <NeedsPicker garment={garment} size={initialSize} wanted={wanted} onToggle={toggle} />
             </div>
-            <DialogFooter className="sm:justify-between">
-              <Button variant="ghost" onClick={() => setStep('ask')}>
-                Back
-              </Button>
+            <DialogFooter className={owned ? undefined : 'sm:justify-between'}>
+              {/* With the pattern already yours there's no question before this, so nothing to go back to */}
+              {!owned && (
+                <Button variant="ghost" onClick={() => setStep('ask')}>
+                  Back
+                </Button>
+              )}
               <Button size="lg" disabled={!toGet.length} onClick={() => onContinue(initialSize, toGet)}>
                 {toGet.length ? `Continue with ${toGet.length} ${toGet.length === 1 ? 'thing' : 'things'}` : 'Continue'}
               </Button>

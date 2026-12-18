@@ -98,11 +98,17 @@ export function patternThings(garmentId: string) {
 export function PatternNeeds({
   garment,
   initialSize,
+  size: chosen,
+  action,
   defaultTab = 'materials',
 }: {
   garment: Pick<Garment, 'id' | 'sizes' | 'sizeNames'>
   /** Your size, if the pattern comes in it */
   initialSize?: StandardSize | null
+  /** The size chosen elsewhere (Before you start): no switch here, and no amounts until there is one */
+  size?: StandardSize | null
+  /** In the header instead of the size switch, such as Get what's missing */
+  action?: React.ReactNode
   defaultTab?: Tab
 }) {
   const [tab, setTab] = useState<Tab>(defaultTab)
@@ -110,12 +116,14 @@ export function PatternNeeds({
   const { supplies, tools, complete } = patternThings(garment.id)
   const sizes = garment.sizes.filter((s) => need.meters[s])
   const fallback = sizes.includes('M') ? 'M' : sizes[0]
-  const [size, setSize] = useState<StandardSize | undefined>(initialSize && sizes.includes(initialSize) ? initialSize : fallback)
+  const [own, setSize] = useState<StandardSize | undefined>(initialSize && sizes.includes(initialSize) ? initialSize : fallback)
+  const controlled = chosen !== undefined
+  const size = controlled ? (chosen ?? undefined) : own
     const fabricKinds = need.choices.map((c, i) => (i === 0 ? c.name : c.name.charAt(0).toLowerCase() + c.name.slice(1))).join(', ')
 
   // The size as a small button group of letters (S, M, L), as everywhere on the page, beside the title: it only
   // changes the amounts, so it stays out of the way of the lists
-  const sizeSwitch = sizes.length > 1 && size && (
+  const sizeSwitch = !controlled && sizes.length > 1 && size && (
     <CategoryTabs label="Size, for the amounts" options={sizes} value={size} onValueChange={(s) => setSize(s as StandardSize)} />
   )
   const materials = (
@@ -131,7 +139,7 @@ export function PatternNeeds({
   )
 
   return (
-    <Panel label="What you need" action={sizeSwitch || undefined}>
+    <Panel label="What you need" action={action ?? (sizeSwitch || undefined)}>
       <PageTabs
         label="What you need"
         value={tab}

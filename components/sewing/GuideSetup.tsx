@@ -5,7 +5,9 @@ import { IconArrowRight, IconPrinter } from '@tabler/icons-react'
 
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
-import { NeedsPicker, useGetNeeds } from '@/components/patterns/needs-picker'
+import { BuyNeedsDialog } from '@/components/patterns/buy-needs'
+import { useGetNeeds } from '@/components/patterns/needs-picker'
+import { PatternNeeds } from '@/components/patterns/pattern-needs'
 import { Panel } from '@/components/patterns/panel'
 import { PanelSheet } from '@/components/patterns/panel-sheet'
 import { SizePicker } from '@/components/patterns/size-picker'
@@ -18,25 +20,26 @@ const fieldLabels: Record<keyof UserMeasurements, string> = { bust: 'Bust', wais
 const printHrefFor = (garment: Garment, size: StandardSize | null) =>
   garment.patternPdf ?? `/garment/${garment.id}/pattern?print=true${size ? `&size=${size}` : ''}`
 
-/** What the pattern needs, as tiles to tap; the chosen ones are got in the shop's wizard, then checkout */
+/**
+ * What the pattern needs, the same list as on its page, in the size chosen. Get what's missing opens the same
+ * dialog as when buying the pattern, straight at choosing (the pattern is yours), then the wizard and checkout.
+ */
 function NeedsPanel({ garment, size }: { garment: Garment; size: StandardSize | null }) {
-  const [wanted, setWanted] = useState<string[]>([])
-  const toggle = (id: string) => setWanted(wanted.includes(id) ? wanted.filter((x) => x !== id) : [...wanted, id])
+  const [open, setOpen] = useState(false)
   const getNeeds = useGetNeeds(garment.id)
-  const n = wanted.length
   return (
-    <Panel
-      glass
-      label="What you need"
-      description="Tap what you’re missing to get it from the shop."
-      footer={
-        <Button variant="outline" className="w-full" disabled={!n || !size} onClick={() => size && getNeeds(size, wanted)}>
-          {n ? `Get ${n} ${n === 1 ? 'thing' : 'things'}` : 'Get what you’re missing'}
-        </Button>
-      }
-    >
-      <NeedsPicker garment={garment} size={size} wanted={wanted} onToggle={toggle} />
-    </Panel>
+    <>
+      <PatternNeeds
+        garment={garment}
+        size={size}
+        action={
+          <Button variant="ghost" size="sm" disabled={!size} onClick={() => setOpen(true)}>
+            Get what’s missing
+          </Button>
+        }
+      />
+      {size && <BuyNeedsDialog key={open ? 'open' : 'closed'} owned garment={garment} open={open} onOpenChange={setOpen} initialSize={size} onContinue={getNeeds} />}
+    </>
   )
 }
 
@@ -68,10 +71,10 @@ function PatternPanel({ garment, size, printed }: { garment: Garment; size: Stan
  * on the right. Phones: size, what you need, the pattern, Start.
  *
  *   Before you start
- *   Choose a size   [ S ] [ M ] [ L ]          | What you need
- *   Your pattern    [Print the pattern]        | [Fabric · 0.5 m] [Zip · 30 cm] [Pins · You have it] …
- *                   [ ] It's printed           | Our shop doesn't have: wadding, zip foot, printer
- *   [ Start sewing in M  → ]                   | [ Get 2 things ]
+ *   Choose a size   [ S ] [ M ] [ L ]          | What you need             Get what's missing
+ *   Your pattern    [Print the pattern]        | Materials | Tools
+ *                   [ ] It's printed           | (o) Fabric           0.5 m
+ *   [ Start sewing in M  → ]                   | (o) Zip              30 cm …
  */
 export default function GuideSetup({
   garment,
