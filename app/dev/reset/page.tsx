@@ -3,11 +3,13 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { useUser } from '@clerk/nextjs'
 
 import { PageContainer, PageHeader } from '@/components/patterns/page-header'
 import { Panel } from '@/components/patterns/panel'
 import { StatusMessage } from '@/components/patterns/status-message'
 import { Button } from '@/components/ui/button'
+import { useOpenOrder } from '@/lib/open-order'
 
 /** This device's part of buying: the bag, the wizard, its lists, and the sewing of what was bought */
 function forgetHere(garmentIds: string[]) {
@@ -24,6 +26,8 @@ function forgetHere(garmentIds: string[]) {
 /** Dev only: start the way to buying again, as if nothing had been bought */
 export default function DevReset() {
   const [state, setState] = useState<'idle' | 'busy' | 'done' | 'failed'>('idle')
+  const { user } = useUser()
+  const { forget } = useOpenOrder()
   if (process.env.NODE_ENV !== 'development') notFound()
 
   const reset = async () => {
@@ -33,6 +37,9 @@ export default function DevReset() {
       if (!res.ok) throw new Error(String(res.status))
       const { garmentIds } = (await res.json()) as { garmentIds: string[] }
       forgetHere(garmentIds)
+      // The account was changed on the server: this tab reads it again, so the order in progress is gone here too
+      forget()
+      await user?.reload()
       setState('done')
     } catch {
       setState('failed')
