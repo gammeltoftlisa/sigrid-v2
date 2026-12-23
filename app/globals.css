@@ -1975,3 +1975,11 @@ body:has(.auth-shell) .atmosphere { display: none; }
 :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="sheet-content"], [data-slot="drawer-content"]) :is(.overflow-y-auto, .overflow-auto):has(+ .divider-top) {
   margin-bottom: -1rem;
 }
+
+/* The guide's picture: a step's film on the cutting table (GuideStage), two canvases on each other, filling it */
+.guide-stage { position: relative; width: 100%; height: 100%; min-height: 0; overflow: hidden; }
+.guide-stage-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* The film's frame: a solid container (it's to look at, not to act on), the big photo's radius and lift. Phones: a
+   band over the card; from md it fills its columns, as tall as the card */
+.guide-picture { position: relative; flex-shrink: 0; height: 42svh; overflow: hidden; border-radius: var(--radius); background: var(--product-fill); box-shadow: var(--surface-lift); }
+@media (min-width: 768px) { .guide-picture { height: auto; min-height: 0; } }

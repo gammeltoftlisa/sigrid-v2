@@ -477,3 +477,14 @@ Each main page answers one question. **Home:** what am I sewing and how is it go
 
 **No entrance animations.** Pages and their content are simply there when you arrive: no rising, fading, wiping or staggering. Motion only answers something you do, like a hover, a press or opening a panel.
 The one exception is the login, the first thing anyone sees: first the mat fades in from the bottom left to the top right, then the form rises from the bottom edge, and only then do the pieces start coming onto the mat: a piece of cloth with a garment drawn on it, then a photo of a garment filling its square, in turn. Once, and not at all with reduced motion.
+
+## Guide films
+
+Every step of a guide that has them plays as a short film on a cutting mat beside the step card (`components/sewing/stage/`): **what you do, the whole way along, then the result**, which rests, then it plays again. A step's film is written as data (`Scene` in `scene.ts`, one file per pattern, such as `toiletry-bag.ts`), measured in centimetres from the pattern, in the size being sewn. Viewing another step plays that step's film.
+
+- **The cloth** is the login's cotton, in white: a weave you can see, soft light from the top left, a shadow where it lifts. It lives: loose cloth breathes slowly, and a fold is one even movement with a little air under it that settles flat. Lining has a small dot, wadding is cream and matt, the pattern is smooth white paper with its lines printed on, the zip is dark tape with its teeth.
+- **Cutting:** what comes in pairs is cut through a fold, all at once: the fabric folds in half, the rectangle is marked once (ruler and chalk), the scissors cut through both layers, the rest lifts away and the two pieces lie apart. What comes once is cut from a single layer, all at once. A hole always lies seamlessly round its piece until the piece is lifted out.
+- **Tools** are drawn like the interface (white with a 1.5px ink line, from above), always the same size on screen, at their working point and heading the way they go: scissors that snip, the machine's foot with its needle going up and down (the zip foot for zips), the iron, the hand needle with its thread, chalk and ruler. Pins go in one after another and come out as the machine reaches them. The same tool used again soon glides to its next line; it never vanishes and comes back.
+- **Every tool moves along the whole line** it works on, and the camera follows the work, pulling back for the result.
+- **Labels** name the pieces the way the step does ("Outer 1", "Lining"), as small white pills.
+- Reduced motion shows the result, still. `/dev/stage?step=3&t=4` shows one frame (development only).

@@ -20,6 +20,8 @@ import { PanelSheet } from '@/components/patterns/panel-sheet'
 import { PageBreadcrumbs } from '@/components/patterns/page-breadcrumbs'
 import CompletionDialog from '@/components/sewing/CompletionDialog'
 import { clearNeedsOrder } from '@/lib/needs-order'
+import { GuideStage } from '@/components/sewing/stage/GuideStage'
+import { filmsFor } from '@/components/sewing/stage/films'
 import GuideSetup, { GuideDetails } from '@/components/sewing/GuideSetup'
 import { groupIntoJourneys } from '@/lib/journeys'
 import { fillSteps } from '@/lib/guide-values'
@@ -162,10 +164,14 @@ export default function GuidePage({ params }: { params: Promise<{ id: string }> 
     )
   }
 
+  // The films of the steps, where this guide has them, in the size being sewn (or chosen)
+  const films = filmsFor(id, size ?? setup?.size ?? null, garment.photo)
   // This size's numbers written into the steps
   // Before you start shows the guide behind it, in the size being chosen
   const steps = fillSteps(guide, size ?? setup?.size ?? null)
   const isLast = completedUntil === steps.length - 1
+  const shown = steps[Math.min(viewStep, steps.length - 1)]
+  const stage = films && shown ? films[shown.id] ?? null : null
   const allDone = completedUntil >= steps.length
 
   // Mark current step done and advance
@@ -265,7 +271,7 @@ export default function GuidePage({ params }: { params: Promise<{ id: string }> 
         {/* Before you start sits over the guide: step 1 already shows behind it */}
         {setup && <GuideSetup garment={garment} initialSize={setup.size} onStart={start} onClose={() => router.push(`/garment/${id}`)} />}
         {(size || setup) && (
-          <div inert={!!setup} className="flex min-h-0 flex-1 flex-col md:col-span-8 md:col-start-3 lg:col-span-6 lg:col-start-4">
+          <div inert={!!setup} className={stage ? "order-last flex min-h-0 flex-1 flex-col md:order-none md:col-span-5 lg:col-span-4 xl:col-span-3" : "flex min-h-0 flex-1 flex-col md:col-span-8 md:col-start-3 lg:col-span-6 lg:col-start-4"}>
             <StepCard
               key={runId}
               steps={steps}
@@ -276,6 +282,12 @@ export default function GuidePage({ params }: { params: Promise<{ id: string }> 
               onNext={setup ? () => {} : advance}
               onPreview={setup ? () => {} : preview}
             />
+          </div>
+        )}
+        {/* The step's film, beside the card: what you do, the whole way along, then the result */}
+        {(size || setup) && stage && (
+          <div inert={!!setup} className="guide-picture md:col-span-7 lg:col-span-8 xl:col-span-9">
+            <GuideStage scene={stage} label={`${steps[Math.min(viewStep, steps.length - 1)]?.title ?? ''}: how it's done`} />
           </div>
         )}
       </div>

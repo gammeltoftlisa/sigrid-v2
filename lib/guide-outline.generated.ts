@@ -228,23 +228,15 @@ export const guideOutlines: Record<string, GuideOutline> = {
   "toiletry-bag": {
     "steps": [
       {
-        "title": "Print the pattern",
-        "tool": "printer"
-      },
-      {
-        "title": "Cut out the paper piece",
+        "title": "Cut out paper piece A",
         "tool": "paper-scissors"
       },
       {
-        "title": "Cut the outer fabric",
+        "title": "Cut what comes in pairs",
         "tool": "scissors"
       },
       {
-        "title": "Cut the lining and wadding",
-        "tool": "scissors"
-      },
-      {
-        "title": "Cut the tabs and binding",
+        "title": "Cut what comes once",
         "tool": "scissors"
       },
       {
@@ -283,7 +275,7 @@ export const guideOutlines: Record<string, GuideOutline> = {
         "title": "Turn it right side out"
       },
       {
-        "title": "Fold the tab strips",
+        "title": "Fold the tabs",
         "tool": "iron"
       },
       {
@@ -323,8 +315,8 @@ export const guideOutlines: Record<string, GuideOutline> = {
       }
     ],
     "stages": [
+      1,
       2,
-      3,
       6,
       3,
       4,
