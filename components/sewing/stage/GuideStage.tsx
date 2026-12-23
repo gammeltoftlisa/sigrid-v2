@@ -7,7 +7,7 @@ import { drawPin, drawTool, drawRuler } from './tools'
 
 /**
  * A step's film, played on a cutting table: the stage on the guide's right. One WebGL canvas, straight on the page (no mat, no container), draws the
- * cloth (white cotton with the login's weave, alive: it breathes, folds over in one even movement with air under
+ * cloth (white cloth that looks like what it is (cotton, lining, wadding), alive: it breathes, folds over in one even movement with air under
  * it, and casts a soft shadow where it lifts); a 2D canvas over it draws what's held in the hand and what's on top
  * (the tool, the pins, the labels), always the same size on screen, whatever the camera does.
  *
@@ -86,7 +86,7 @@ void main(){
   if(uPass<.5){
     // The shadow, on the table, falling down and to the right of where it has lifted
     vZ=w.z;
-    w.xy+=vec2(.35,.5)*w.z;
+    w.xy+=vec2(.35,.5)*w.z+vec2(.06,.1);
     w.z=-.01;
   } else vZ=w.z;
   vWorld=w;
@@ -106,36 +106,38 @@ out vec4 o;
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);vec2 u=f*f*(3.-2.*f);
   return mix(mix(hash(i),hash(i+vec2(1.,0.)),u.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),u.x),u.y);}
-// The surface of each material, before the marks on it
+// Soft layered noise: no straight lines anywhere, so it reads as fibre, never as a grid
+float fbm(vec2 p){float v=0.,a=.5;mat2 r=mat2(.8,.6,-.6,.8);for(int i=0;i<4;i++){v+=a*noise(p);p=r*p*2.03+11.7;a*=.5;}return v;}
+// Fine detail fades out before it gets smaller than a pixel, so nothing shimmers
+float near(vec2 p, float size){vec2 w=fwidth(p);return 1.-smoothstep(.25,.7,max(w.x,w.y)/size);}
+// The surface of each material, before the marks on it. Everything is white: what tells them apart is what they're made of
 vec3 surface(float m, vec2 p){
-  if(m<.5||m>.5&&m<1.5){
-    // Cotton: warm white, a plain weave you can see, a light weft so it shimmers a little
-    vec3 col=vec3(.985,.978,.962);
-    vec2 g=p*7.;
-    vec2 cell=floor(g);
-    float over=mod(cell.x+cell.y,2.);
-    vec2 f=fract(g)-.5;
-    float rnd=over>.5?1.-f.x*f.x*3.2:1.-f.y*f.y*3.2;
-    float slub=over>.5?noise(vec2(cell.x*.7,cell.y*.06)):noise(vec2(cell.x*.06,cell.y*.7));
-    float fine=1.-smoothstep(.35,1.,length(fwidth(g)));
-    col*=1.+((rnd-.75)*.07+(slub-.5)*.05)*fine;
-    col*=1.+(noise(p*vec2(24.,1.2))+noise(p*vec2(1.2,24.))-1.)*.025;
-    if(m>.5){
-      // Lining: the same cotton with a small dot, so the layers read apart
-      vec2 d=p/1.1; d.x+=mod(floor(d.y),2.)*.5;
-      float r=length(fract(d)-.5);
-      float aa=fwidth(d.x)*.8;
-      col=mix(col,vec3(.83,.79,.72),(1.-smoothstep(.12-aa,.12+aa,r))*.8);
-    }
-    return col;
+  // A touch under full white, so the texture has room to show both ways
+  vec3 white=vec3(.968,.964,.956);
+  if(m<.5){
+    // Cotton: matt, a soft mottle of yarn, the faint grain of the threads running along and across
+    vec2 q=mat2(.995,.1,-.1,.995)*p;
+    float t=(fbm(q*.7)-.5)*.05;
+    t+=((noise(q*vec2(3.,.8))-.5)+(noise(q*vec2(.8,3.))-.5))*.05*near(q,.3);
+    t+=(fbm(q*6.)-.5)*.08*near(q,.15);
+    t+=(fbm(q*16.)-.5)*.06*near(q,.06);
+    return white*(1.+t);
+  }
+  if(m<1.5){
+    // Lining: finer and smoother than the cotton, with a soft sheen in long bands that catches the light
+    float t=(noise(p*vec2(.12,1.2))-.5)*.05;
+    t+=(fbm(p*10.)-.5)*.035*near(p,.1);
+    return white*(1.+t+.02);
   }
   if(m<2.5){
-    // Wadding: cream, matt, soft clouds of fibre
-    return vec3(.965,.95,.915)*(1.+(noise(p*1.1)-.5)*.035+(noise(p*5.)-.5)*.03);
+    // Wadding: thick and felted: deep soft clouds and tufts of fibre, matt, a touch warmer
+    float cloud=(fbm(p*.9)-.5)*.11;
+    float tuft=(fbm(p*4.5)-.5)*.1*near(p,.2);
+    return white*(1.+cloud+tuft)*vec3(1.,.994,.982);
   }
-  if(m<3.5) return vec3(1.)*(1.+(noise(p*14.)-.5)*.012);
+  // Paper: smooth and bright, the faintest grain
+  if(m<3.5) return white*(1.+(noise(p*14.)-.5)*.012);
   // A zip: dark tape, and the teeth along its middle
-  float w=abs(fract(vUV.y)-.5);
   vec3 tape=vec3(.23,.21,.19)*(1.+(noise(p*vec2(30.,3.))-.5)*.15);
   float teeth=step(abs(vUV.y-.5),.13)*step(.5,fract(p.x*3.2));
   return mix(tape,vec3(.66,.63,.58),teeth);
@@ -145,7 +147,7 @@ void main(){
   if(uPass<.5){
     // A soft shadow, only where the cloth has lifted
     float m=texture(uTex,vUV,3.).a;
-    float a=m*smoothstep(.05,2.5,vZ)*.16*uAlpha;
+    float a=m*(.05+smoothstep(.05,2.5,vZ)*.13)*uAlpha;
     o=vec4(vec3(.12,.11,.1)*a,a);
     return;
   }
@@ -162,9 +164,9 @@ void main(){
   vec3 L=normalize(vec3(-.4,-.55,.75));
   float d=(dot(n,L)+.55)/1.55;
   // Paper is flat and bright; cloth takes the light a little more
-  col*=m>2.5&&m<3.5?.9+.12*d:.8+.24*d;
+  col*=m>2.5&&m<3.5?.95+.06*d:.9+.13*d;
   // The other side, seen when it turns over, a little in its own shadow
-  if(!up) col*=.93;
+  if(!up) col*=.96;
   // Marks on it: chalk, stitches, printed lines
   col*=tex.rgb;
   o=vec4(col*alpha*uAlpha,alpha*uAlpha);
