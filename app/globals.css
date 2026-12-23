@@ -1982,5 +1982,5 @@ body:has(.auth-shell) .atmosphere { display: none; }
 /* The film lies straight on the page, on the atmosphere: no container, no mat. Phones: a band over the card; from md it fills its columns */
 .guide-picture { position: relative; flex-shrink: 0; height: 42svh; }
 @media (min-width: 768px) { .guide-picture { height: auto; min-height: 0; } }
-/* In the sewing guide the step's film is the floor: the page keeps its dots, but not the cutting mat's grid */
-body:has(.guide-page) .cutting-mat { display: none; }
+/* In the sewing guide the step's film lies on a plain page: no cutting mat, no dots */
+body:has(.guide-page) .atmosphere { display: none; }
