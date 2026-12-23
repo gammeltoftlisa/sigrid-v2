@@ -23,6 +23,7 @@ import { ProgressSegments } from "@/components/patterns/progress-segments";
 import { BuyNeedsDialog } from "@/components/patterns/buy-needs";
 import { loadNeedsOrder } from "@/lib/needs-order";
 import { useGetNeeds } from "@/components/patterns/needs-picker";
+import { PrintArt, SizeArt } from "@/components/sewing/setup-art";
 import { PatternNeeds } from "@/components/patterns/pattern-needs";
 import { Panel, PanelRow } from "@/components/patterns/panel";
 import { PanelSheet } from "@/components/patterns/panel-sheet";
@@ -245,16 +246,17 @@ export default function GuideSetup({
                 )}
                 {step === "print" && (
                   <DialogDescription>
-                    Print it at 100%, then cut out the pieces.
+                    Print at 100%, then measure the square on the first page: it should be 10 cm.
                   </DialogDescription>
                 )}
               </DialogHeader>
 
               <div className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1">
-                {/* Every size one under the other, the full width, with what it comes out as on the chip itself:
-                    a bag's finished size, or for clothes the EU size and body measurements. In the middle of the room */}
+                {/* The size drawn, its measurements written in as you pick; then every size one under the other,
+                    the full width, with what it comes out as on the chip itself */}
                 {step === "size" && (
-                  <div className="flex min-h-full flex-col justify-center gap-3 py-2">
+                  <div className="flex flex-col gap-4">
+                    <SizeArt garment={garment} size={size} worn={worn} />
                     <SizePicker
                       stacked
                       sizes={garment.sizes}
@@ -275,9 +277,11 @@ export default function GuideSetup({
                 )}
                 {step === "print" && (
                   <div className="flex flex-col gap-4">
-                    <div>
+                    <PrintArt />
                       <Button
                         variant="outline"
+                        size="lg"
+                        className="w-full"
                         nativeButton={false}
                         render={
                           <a
@@ -290,7 +294,6 @@ export default function GuideSetup({
                         <IconPrinter data-icon="inline-start" />
                         Print the pattern
                       </Button>
-                    </div>
                     <label className="flex cursor-pointer items-center gap-3 text-sm">
                       <Checkbox
                         checked={printed}
