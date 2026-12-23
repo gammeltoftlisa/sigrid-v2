@@ -7,7 +7,9 @@ import { inset, rect, round, type Item, type Mark, type Pin, type Scene, type To
  * pattern: the outer pieces, the joined body and its notches, the lining, the binding and the zip.
  *
  * Cutting follows one rule: what comes in pairs is cut through a fold, all at once, so the two pieces are the same;
- * what comes once is cut from a single layer, all at once. Every tool moves along the whole line it works on.
+ * what comes once is cut from a single layer, all at once. Every piece is laid against the fabric's own edges, in a
+ * corner, so only the sides inside the fabric are marked and cut: an edge already there is never cut again.
+ * Every tool moves along the whole line it works on.
  */
 
 type Dims = { ow: number; oh: number; lw: number; lh: number; bl: number; zip: number; d: number; t: number; b1: number; b2: number }
@@ -38,14 +40,38 @@ function go(tool: ToolUse['tool'], path: V2[], start: number, speed: number): To
   return { tool, path, start, end: start + len(path) / speed }
 }
 
-/** Marking a rectangle: the ruler along each side in turn, the chalk drawing it. In world cm, for an item at `origin` */
-function markRect(r: V2[], origin: V2, start: number) {
-  const path = round(r)
+/**
+ * A rectangle laid against the fabric's own edges (a `fw` × `fh` piece of fabric from 0, 0), to save cutting: `line`
+ * is only its sides inside the fabric, as one path from an edge to an edge, for the chalk and the scissors; `hole` is
+ * what it leaves in the fabric, reaching past the edges it lies on.
+ */
+function againstEdges(x: number, y: number, w: number, h: number, fw: number, fh: number) {
+  const c: V2[] = [[x, y], [x + w, y], [x + w, y + h], [x, y + h]]
+  // Side i runs from c[i] to c[i + 1]: top, right, bottom, left
+  const edge = [y <= 0, x + w >= fw, y + h >= fh, x <= 0]
+  const first = edge.findIndex((e, i) => e && !edge[(i + 1) % 4])
+  let line: V2[] = round(c)
+  if (first >= 0) {
+    line = []
+    for (let k = 1; k <= 4; k++) {
+      const i = (first + k) % 4
+      if (edge[i]) break
+      if (!line.length) line.push(c[i])
+      line.push(c[(i + 1) % 4])
+    }
+  }
+  const e = 1
+  const hole = rect(x - (edge[3] ? e : 0), y - (edge[0] ? e : 0), w + (edge[3] ? e : 0) + (edge[1] ? e : 0), h + (edge[0] ? e : 0) + (edge[2] ? e : 0))
+  return { piece: c, line, hole }
+}
+
+/** Marking a line: the ruler along each straight part in turn, the chalk drawing it. In world cm, for an item at `origin` */
+function markLine(path: V2[], origin: V2, start: number) {
   const chalk = go('chalk', shift(path, origin[0], origin[1]), start, CHALK)
   const tools: ToolUse[] = [chalk]
   let t = start
-  for (let i = 0; i < 4; i++) {
-    const a = r[i], b = r[(i + 1) % 4]
+  for (let i = 1; i < path.length; i++) {
+    const a = path[i - 1], b = path[i]
     const dt = Math.hypot(b[0] - a[0], b[1] - a[1]) / CHALK
     tools.push({ tool: 'ruler', path: shift([a, b], origin[0], origin[1]), start: t, end: t + dt, still: true })
     t += dt
@@ -124,17 +150,19 @@ export function toiletryBagScenes(size: StandardSize | null, photo?: string): Re
     const tfW = 10, tfH = (7.6 + 2.5) * 2
     const oPos: V2 = [0, 0], tPos: V2 = [ofW + 6, ofH / 2 - tfH / 2]
     const oFold = ofH / 2, tFold = tfH / 2
-    // Away from the fold, in the corner, through both layers: below the fold, and its mirror above
-    const oRect = rect(2, ofH - 1.5 - D.oh, D.ow, D.oh)
-    const oMirror = oRect.map(([x, y]) => [x, 2 * oFold - y] as V2)
-    const tRect = rect(1.8, tfH - 1.5 - 7.6, 6.4, 7.6)
-    const tMirror = tRect.map(([x, y]) => [x, 2 * tFold - y] as V2)
+    // In the corner of the folded fabric, against its edges, through both layers: below the fold, and its mirror above
+    const mirror = (fold: number) => (path: V2[]) => path.map(([x, y]) => [x, 2 * fold - y] as V2)
+    const mo = mirror(oFold), mt = mirror(tFold)
+    const o = againstEdges(0, ofH - D.oh, D.ow, D.oh, ofW, ofH)
+    const t = againstEdges(0, tfH - 7.6, 6.4, 7.6, tfW, tfH)
+    const oRect = o.piece, oMirror = mo(oRect)
+    const tRect = t.piece, tMirror = mt(tRect)
     const foldO = { at: [0, oFold] as V2, normal: [0, -1] as V2, angle: [[0.6, 0], [2, 1]] as Track<number> }
     const foldT = { at: [0, tFold] as V2, normal: [0, -1] as V2, angle: [[1, 0], [2.4, 1]] as Track<number> }
-    const mO = markRect(oRect, oPos, 2.8)
-    const mT = markRect(tRect, tPos, mO.end + 0.4)
-    const cutO = go('scissors', shift(round(oRect), oPos[0], oPos[1]), mT.end + 0.5, CUT)
-    const cutT = go('scissors', shift(round(tRect), tPos[0], tPos[1]), cutO.end + 0.4, CUT)
+    const mO = markLine(o.line, oPos, 2.8)
+    const mT = markLine(t.line, tPos, mO.end + 0.4)
+    const cutO = go('scissors', shift(o.line, oPos[0], oPos[1]), mT.end + 0.5, CUT)
+    const cutT = go('scissors', shift(t.line, tPos[0], tPos[1]), cutO.end + 0.4, CUT)
     const gone = cutT.end + 0.4
     const offO = away(gone, 0, -12), offT = away(gone + 0.2, 0, -12)
     const apart = gone + 1.4
@@ -143,12 +171,12 @@ export function toiletryBagScenes(size: StandardSize | null, photo?: string): Re
     scenes[2] = {
       duration: apart + 1.6,
       items: [
-        { id: 'outer-rest', material: 'cotton', shape: rect(0, 0, ofW, ofH), holes: [oRect, oMirror], folds: [foldO], marks: [mO.mark, { ...mO.mark, path: round(oMirror) }], pos: [[gone, oPos], [gone + 1.1, [oPos[0], oPos[1] - 12]]], lift: offO.lift, gone: offO.gone, layer: 0, labels: lbl('Outer fabric', [ofW / 2, ofH * 0.82], 0, 0.5) },
-        { id: 'outer-1', material: 'cotton', shape: oRect, marks: [mO.mark], pos: [[apart, oPos], [apart + 1.2, [oPos[0] - sep / 2, oPos[1]]]], layer: 0, labels: lbl('Outer 1', [2 + D.ow / 2, ofH - 1.5 - D.oh / 2], apart + 0.8) },
-        { id: 'outer-2', material: 'cotton', shape: oMirror, folds: [foldO], marks: [{ ...mO.mark, path: round(oMirror) }], pos: [[apart, oPos], [apart + 1.2, [oPos[0] + sep / 2, oPos[1]]]], lift: [[apart, 0], [apart + 0.5, 1.5], [apart + 1.2, 0]], layer: 1, labels: lbl('Outer 2', [2 + D.ow / 2, 2 * oFold - (ofH - 1.5 - D.oh / 2)], apart + 0.8) },
-        { id: 'tab-rest', material: 'cotton', shape: rect(0, 0, tfW, tfH), holes: [tRect, tMirror], folds: [foldT], marks: [mT.mark, { ...mT.mark, path: round(tMirror) }], pos: [[gone + 0.2, tPos], [gone + 1.3, [tPos[0], tPos[1] - 12]]], lift: offT.lift, gone: offT.gone, layer: 0, labels: lbl('Tab fabric', [tfW / 2, tfH * 0.85], 0, 0.5) },
-        { id: 'tab-1', material: 'cotton', shape: tRect, marks: [mT.mark], pos: [[apart, tPos], [apart + 1.2, [tPos[0] + sep / 2 - 3, tPos[1]]]], layer: 0, labels: lbl('Tab 1', [5, tfH - 1.5 - 3.8], apart + 0.8) },
-        { id: 'tab-2', material: 'cotton', shape: tMirror, folds: [foldT], marks: [{ ...mT.mark, path: round(tMirror) }], pos: [[apart, tPos], [apart + 1.2, [tPos[0] + sep / 2 + 6, tPos[1]]]], lift: [[apart, 0], [apart + 0.5, 1.5], [apart + 1.2, 0]], layer: 1, labels: lbl('Tab 2', [5, 2 * tFold - (tfH - 1.5 - 3.8)], apart + 0.8) },
+        { id: 'outer-rest', material: 'cotton', shape: rect(0, 0, ofW, ofH), holes: [o.hole, mo(o.hole)], folds: [foldO], marks: [mO.mark, { ...mO.mark, path: mo(o.line) }], pos: [[gone, oPos], [gone + 1.1, [oPos[0], oPos[1] - 12]]], lift: offO.lift, gone: offO.gone, layer: 0, labels: lbl('Outer fabric', [ofW / 2, ofH * 0.82], 0, 0.5) },
+        { id: 'outer-1', material: 'cotton', shape: oRect, marks: [mO.mark], pos: [[apart, oPos], [apart + 1.2, [oPos[0] - sep / 2, oPos[1]]]], layer: 0, labels: lbl('Outer 1', [D.ow / 2, ofH - D.oh / 2], apart + 0.8) },
+        { id: 'outer-2', material: 'cotton', shape: oMirror, folds: [foldO], marks: [{ ...mO.mark, path: mo(o.line) }], pos: [[apart, oPos], [apart + 1.2, [oPos[0] + sep / 2, oPos[1]]]], lift: [[apart, 0], [apart + 0.5, 1.5], [apart + 1.2, 0]], layer: 1, labels: lbl('Outer 2', [D.ow / 2, D.oh / 2], apart + 0.8) },
+        { id: 'tab-rest', material: 'cotton', shape: rect(0, 0, tfW, tfH), holes: [t.hole, mt(t.hole)], folds: [foldT], marks: [mT.mark, { ...mT.mark, path: mt(t.line) }], pos: [[gone + 0.2, tPos], [gone + 1.3, [tPos[0], tPos[1] - 12]]], lift: offT.lift, gone: offT.gone, layer: 0, labels: lbl('Tab fabric', [tfW / 2, tfH * 0.85], 0, 0.5) },
+        { id: 'tab-1', material: 'cotton', shape: tRect, marks: [mT.mark], pos: [[apart, tPos], [apart + 1.2, [tPos[0] + sep / 2 - 3, tPos[1]]]], layer: 0, labels: lbl('Tab 1', [3.2, tfH - 3.8], apart + 0.8) },
+        { id: 'tab-2', material: 'cotton', shape: tMirror, folds: [foldT], marks: [{ ...mT.mark, path: mt(t.line) }], pos: [[apart, tPos], [apart + 1.2, [tPos[0] + sep / 2 + 6, tPos[1]]]], lift: [[apart, 0], [apart + 0.5, 1.5], [apart + 1.2, 0]], layer: 1, labels: lbl('Tab 2', [3.2, 3.8], apart + 0.8) },
       ],
       tools: [...mO.tools, ...mT.tools, cutO, cutT],
       camera: [
@@ -163,13 +191,17 @@ export function toiletryBagScenes(size: StandardSize | null, photo?: string): Re
   // 3 · Cut what comes once: lining, wadding and the binding strip, each from a single layer
   {
     const lPos: V2 = [0, 0], wPos: V2 = [D.lw + 7, 0], bPos: V2 = [0, D.lh + 8]
-    const lr = rect(2, 2, D.lw, D.lh), wr = rect(2, 2, D.lw, D.lh), br = rect(2, 1.5, D.bl, 5.7)
-    const mL = markRect(lr, lPos, 0.8)
-    const mW = markRect(wr, wPos, mL.end + 0.3)
-    const mB = markRect(br, bPos, mW.end + 0.3)
-    const cL = go('scissors', shift(round(lr), lPos[0], lPos[1]), mB.end + 0.5, CUT * 1.4)
-    const cW = go('scissors', shift(round(wr), wPos[0], wPos[1]), cL.end + 0.3, CUT * 1.4)
-    const cB = go('scissors', shift(round(br), bPos[0], bPos[1]), cW.end + 0.3, CUT * 1.4)
+    // Each in the fabric's corner, against two of its edges
+    const l = againstEdges(0, 0, D.lw, D.lh, D.lw + 4, D.lh + 4)
+    const w = againstEdges(0, 0, D.lw, D.lh, D.lw + 4, D.lh + 4)
+    const bd = againstEdges(0, 0, D.bl, 5.7, D.bl + 4, 9)
+    const lr = l.piece, wr = w.piece, br = bd.piece
+    const mL = markLine(l.line, lPos, 0.8)
+    const mW = markLine(w.line, wPos, mL.end + 0.3)
+    const mB = markLine(bd.line, bPos, mW.end + 0.3)
+    const cL = go('scissors', shift(l.line, lPos[0], lPos[1]), mB.end + 0.5, CUT * 1.4)
+    const cW = go('scissors', shift(w.line, wPos[0], wPos[1]), cL.end + 0.3, CUT * 1.4)
+    const cB = go('scissors', shift(bd.line, bPos[0], bPos[1]), cW.end + 0.3, CUT * 1.4)
     const g = cB.end + 0.3
     const rest = (id: string, mat: Item['material'], w: number, h: number, hole: V2[], m: Mark, p: V2, at: number): Item => {
       const a = away(at, 0, -10)
@@ -180,12 +212,12 @@ export function toiletryBagScenes(size: StandardSize | null, photo?: string): Re
     scenes[3] = {
       duration: g + 2.4,
       items: [
-        rest('lining-rest', 'lining', D.lw + 4, D.lh + 4, lr, mL.mark, lPos, g),
-        { id: 'lining', material: 'lining', shape: lr, marks: [mL.mark], pos: still(lPos), layer: 0, labels: [{ text: 'Lining', at: [2 + D.lw / 2, 2 + D.lh / 2], show: show(0) }] },
-        rest('wadding-rest', 'wadding', D.lw + 4, D.lh + 4, wr, mW.mark, wPos, g + 0.15),
-        { id: 'wadding', material: 'wadding', shape: wr, marks: [mW.mark], pos: still(wPos), layer: 0, thick: 1, labels: [{ text: 'Wadding', at: [2 + D.lw / 2, 2 + D.lh / 2], show: show(0) }] },
-        rest('binding-rest', 'cotton', D.bl + 4, 9, br, mB.mark, bPos, g + 0.3),
-        { id: 'binding', material: 'cotton', shape: br, marks: [mB.mark], pos: still(bPos), layer: 0, labels: [{ text: 'Binding', at: [2 + D.bl / 2, 4.35], show: show(0) }] },
+        rest('lining-rest', 'lining', D.lw + 4, D.lh + 4, l.hole, mL.mark, lPos, g),
+        { id: 'lining', material: 'lining', shape: lr, marks: [mL.mark], pos: still(lPos), layer: 0, labels: [{ text: 'Lining', at: [D.lw / 2, D.lh / 2], show: show(0) }] },
+        rest('wadding-rest', 'wadding', D.lw + 4, D.lh + 4, w.hole, mW.mark, wPos, g + 0.15),
+        { id: 'wadding', material: 'wadding', shape: wr, marks: [mW.mark], pos: still(wPos), layer: 0, thick: 1, labels: [{ text: 'Wadding', at: [D.lw / 2, D.lh / 2], show: show(0) }] },
+        rest('binding-rest', 'cotton', D.bl + 4, 9, bd.hole, mB.mark, bPos, g + 0.3),
+        { id: 'binding', material: 'cotton', shape: br, marks: [mB.mark], pos: still(bPos), layer: 0, labels: [{ text: 'Binding', at: [D.bl / 2, 2.85], show: show(0) }] },
       ],
       tools: [...mL.tools, ...mW.tools, ...mB.tools, cL, cW, cB],
       camera: [[0, view(b / 2, totalH / 2, b + 10)]],
