@@ -480,7 +480,7 @@ The one exception is the login, the first thing anyone sees: first the mat fades
 
 ## Guide films
 
-Every step of a guide that has them plays as a short film on a cutting mat beside the step card (`components/sewing/stage/`): **what you do, the whole way along, then the result**, which rests, then it plays again. A step's film is written as data (`Scene` in `scene.ts`, one file per pattern, such as `toiletry-bag.ts`), measured in centimetres from the pattern, in the size being sewn. Viewing another step plays that step's film.
+Every step of a guide that has them plays as a short film straight on the page beside the step card (`components/sewing/stage/`): **what you do, the whole way along, then the result**, which rests, then it plays again. A step's film is written as data (`Scene` in `scene.ts`, one file per pattern, such as `toiletry-bag.ts`), measured in centimetres from the pattern, in the size being sewn. Viewing another step plays that step's film.
 
 - **The cloth** is the login's cotton, in white: a weave you can see, soft light from the top left, a shadow where it lifts. It lives: loose cloth breathes slowly, and a fold is one even movement with a little air under it that settles flat. Lining has a small dot, wadding is cream and matt, the pattern is smooth white paper with its lines printed on, the zip is dark tape with its teeth.
 - **Cutting:** what comes in pairs is cut through a fold, all at once: the fabric folds in half, the rectangle is marked once (ruler and chalk), the scissors cut through both layers, the rest lifts away and the two pieces lie apart. What comes once is cut from a single layer, all at once. A hole always lies seamlessly round its piece until the piece is lifted out.

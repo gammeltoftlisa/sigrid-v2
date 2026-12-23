@@ -6,7 +6,7 @@ import { along, at, inset, partOf, place, progress, type Item, type Material, ty
 import { drawPin, drawTool, drawRuler } from './tools'
 
 /**
- * A step's film, played on a cutting table: the stage on the guide's right. One WebGL canvas draws the mat and the
+ * A step's film, played on a cutting table: the stage on the guide's right. One WebGL canvas, straight on the page (no mat, no container), draws the
  * cloth (white cotton with the login's weave, alive: it breathes, folds over in one even movement with air under
  * it, and casts a soft shadow where it lifts); a 2D canvas over it draws what's held in the hand and what's on top
  * (the tool, the pins, the labels), always the same size on screen, whatever the camera does.
@@ -170,36 +170,6 @@ void main(){
   o=vec4(col*alpha*uAlpha,alpha*uAlpha);
 }`
 
-/** The mat under it all: the cutting mat's squares, 1 cm and 5 cm, in the page's own tones */
-const MAT_VERTEX = `#version 300 es
-precision highp float;
-in vec2 a;
-uniform vec4 uCam;
-uniform vec2 uView, uDepth;
-uniform float uSize;
-out vec2 vP;
-void main(){
-  vec2 p=uCam.xy+(a-.5)*uSize;
-  vP=p;
-  float X=p.x-uCam.x, Y=p.y-uCam.y;
-  float s=sin(${TILT}), c=cos(${TILT});
-  float depth=max(uCam.w-Y*s,1.);
-  float nz=(depth-uDepth.x)/(uDepth.y-uDepth.x)*2.-1.;
-  gl_Position=vec4(2.*X*uCam.z/uView.x,-2.*Y*c*uCam.z/uView.y,min(nz,.999)*depth,depth);
-}`
-const MAT_FRAGMENT = `#version 300 es
-precision highp float;
-in vec2 vP;
-uniform vec3 uBase, uLine;
-out vec4 o;
-float grid(vec2 p,float step,float w){vec2 g=abs(fract(p/step-.5)-.5)*step;vec2 f=fwidth(p)*.8;vec2 l=1.-smoothstep(w-f,w+f,g);return max(l.x,l.y);}
-void main(){
-  float fine=grid(vP,1.,.015)*(1.-smoothstep(.12,.4,length(fwidth(vP))));
-  float major=grid(vP,5.,.03);
-  vec3 col=mix(uBase,uLine,max(fine*.1,major*.22));
-  o=vec4(col,1.);
-}`
-
 type Prepared = {
   item: Item
   tex: WebGLTexture
@@ -220,14 +190,6 @@ function bounds(item: Item): [number, number, number, number] {
 function css(name: string, fallback: string) {
   const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim()
   return v || fallback
-}
-/** Any CSS colour, as 0–1 rgb, through the browser */
-function rgbOf(colour: string): [number, number, number] {
-  const c = document.createElement('canvas').getContext('2d')!
-  c.fillStyle = colour
-  c.fillRect(0, 0, 1, 1)
-  const [r, g, b] = c.getImageData(0, 0, 1, 1).data
-  return [r / 255, g / 255, b / 255]
 }
 
 /** The item's outline and its marks, on its texture: alpha is the cloth, rgb darkens where something is drawn */
@@ -344,7 +306,6 @@ export function GuideStage({ scene, time, label }: { scene: Scene; time?: number
       return pr
     }
     const cloth = link(VERTEX, FRAGMENT)
-    const mat = link(MAT_VERTEX, MAT_FRAGMENT)
 
     const verts: number[] = []
     for (let j = 0; j <= SEGS; j++) for (let i = 0; i <= SEGS; i++) verts.push(i / SEGS, j / SEGS)
@@ -359,7 +320,7 @@ export function GuideStage({ scene, time, label }: { scene: Scene; time?: number
     const vb = gl.createBuffer()
     gl.bindBuffer(gl.ARRAY_BUFFER, vb)
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.STATIC_DRAW)
-    for (const pr of [cloth, mat]) {
+    for (const pr of [cloth]) {
       const loc = gl.getAttribLocation(pr, 'a')
       gl.enableVertexAttribArray(loc)
       gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
@@ -369,7 +330,6 @@ export function GuideStage({ scene, time, label }: { scene: Scene; time?: number
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW)
 
     const uC = (n: string) => gl.getUniformLocation(cloth, n)
-    const uM = (n: string) => gl.getUniformLocation(mat, n)
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false)
     gl.enable(gl.BLEND)
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
@@ -438,16 +398,7 @@ export function GuideStage({ scene, time, label }: { scene: Scene; time?: number
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
       gl.bindVertexArray(vao)
 
-      // The mat
       gl.disable(gl.DEPTH_TEST)
-      gl.useProgram(mat)
-      gl.uniform4f(uM('uCam'), cx, cy, f, D)
-      gl.uniform2f(uM('uView'), W, H)
-      gl.uniform2f(uM('uDepth'), near, far)
-      gl.uniform1f(uM('uSize'), span * 3)
-      gl.uniform3fv(uM('uBase'), rgbOf(css('--soft-fill', '#f3f4f5')))
-      gl.uniform3fv(uM('uLine'), rgbOf(css('--app-text-soft', '#6b6052')))
-      gl.drawElements(gl.TRIANGLES, idx.length, gl.UNSIGNED_SHORT, 0)
 
       // The cloth: shadows first, then the pieces from the bottom up
       gl.useProgram(cloth)
@@ -622,7 +573,6 @@ export function GuideStage({ scene, time, label }: { scene: Scene; time?: number
       ro.disconnect()
       for (const p of prepared) gl.deleteTexture(p.tex)
       gl.deleteProgram(cloth)
-      gl.deleteProgram(mat)
       gl.deleteBuffer(vb)
       gl.deleteBuffer(ib)
       gl.deleteVertexArray(vao)
