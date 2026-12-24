@@ -354,9 +354,10 @@ if want('u8'): iron_scene()
 def rip_scene():
     key = 'u9'; N = 5; cyc = 1.35; D = .4 + cyc * N + 1.0; T = lambda x: x / D
     cam = Cam(58, 80); ys = 12; sc = .42
-    # laid as in its tile, the long point's tip sits 10.5 right of the place point; turned round, it points left with the ball above
-    rp = f'<g transform="rotate(180) scale({sc}) translate(-10.5 .5)">{place(tool(src, "Sprättkniv", key), (0, 0), (118.2, 36.4), 1, 29.9)}</g>'
-    CR = 26.5 * sc                                        # tip to the blade in the fork
+    # only the ripper itself, not its cap; in its tile it points right with the ball above, here it is mirrored to point left
+    m = tool(src, "Sprättkniv", key); m = m[m.index('<g data-part="ripper">'):]
+    rp = f'<g transform="scale({-sc} {sc})">{place(m, (0, 0), (154.4, 40.5), 1, 22.1)}</g>'
+    CR = 17 * sc                                          # tip to the blade in the fork
     lay = (tcloth(cam, poly([(-62, -28), (70, -28), (70, 50), (-62, 50)]), t=.6)
            + tcloth(cam, poly([(-61.4, -27.4), (69.4, -27.4), (69.4, 49.4), (-61.4, 49.4)]), t=.6, h=.6, lift=.5))
     ex0, ey = cam.p(0, ys, 1.2); sx = lambda x: ex0 + x
@@ -387,14 +388,14 @@ def rip_scene():
         cut = halves((A + 1.4, ey - 1.7), (B - 1.5, ey - 1.5), (A + 1.3, ey - .2), (B - 1.2, ey - .3))
         snap = halves((A + 1.9, ey - 2.3), (B - 2.0, ey - 2.1), (A + 1.2, ey - .3), (B - 1.1, ey - .4))
         k = f'{key}s{i}'
-        st += kf(k, [(0, flat), (T(t1 + .1), flat), (T(t2 - .3), lift(.9)), (T(t2 - .02), lift(1.6)), (T(t2 + .04), snap), (T(t2 + .2), cut), (T(D - .4), cut), (T(D - .1), flat), (1, flat)])
+        st += kf(k, [(0, flat), (T(t1 + .1), flat), (T(t2 - .3), lift(1.9)), (T(t2 - .02), lift(2.9)), (T(t2 + .04), snap), (T(t2 + .2), cut), (T(D - .4), cut), (T(D - .1), flat), (1, flat)])
         stitches += f'<path class="{k}" d="M0 0" style="{THREAD};stroke-width:1.1"/>'
         st += f'.{k}{{animation:{k} {D}s linear infinite}}'
     mk = (f'<mask id="{key}m" maskUnits="userSpaceOnUse" x="-50" y="-50" width="260" height="220"><rect x="-50" y="-50" width="260" height="220" fill="#fff"/>'
           f'<rect x="-50" y="{f(ey + .1)}" width="260" height="80" fill="#000"/></mask>')
     tool_ = f'<g class="a" style="animation:{key}M {D}s linear infinite">{rp}</g>'
     inner = (lay + f'<path d="{rest}" style="{THREAD};stroke-width:1.1"/>' + f'<defs>{mk}</defs><g mask="url(#{key}m)">{cast(tool_, ey)}</g>'
-             + stitches + f'<g mask="url(#{key}m)">{tool_}</g>')
+             + f'<g mask="url(#{key}m)">{tool_}</g>' + stitches)   # the thread lies over the point
     zx, zy, Z = sx(-2), ey - 6, 1.7   # close in on the seam
     inner = f'<g transform="translate(80 62) scale({Z}) translate({f(-zx)} {f(-zy)})">{inner}</g>'
     SC.append(figure('Sprättkniv som skär upp en söm stygn för stygn', 'Sprätta upp en söm', 'Den långa spetsen sticks in under ett stygn, och kulan stannar ovanpå tyget. Tråden glider upp på spetsen och ner i klykan, där eggen skär av den, och de två ändarna fjädrar upp. Sedan tar sprättkniven nästa stygn, ett i taget.', inner, st, round(D - .6, 2)))
