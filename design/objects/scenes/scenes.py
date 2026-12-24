@@ -309,34 +309,62 @@ def gauge_scene():
 
 # ---------- pressing: the iron glides over the cloth, and the creases are gone where it has been
 def iron_scene():
+    # rumpled cloth: soft folds with real relief all over the piece. The iron is set down past the right edge and glides left
+    # point first; just in front of the point the folds bunch up and are pushed along a little, under the sole they go flat,
+    # and behind it the cloth lies smooth. Folds outside the sole's width stay. At the end the iron lifts away
     key = 'u8'; D = 7.6; T = lambda x: x / D
     m = tile(src, 'Strykjärn')
     m = m.replace('animation: ironGo 6s cubic-bezier(.45,0,.55,1) infinite; ', '').replace('animation: ironSh 6s cubic-bezier(.45,0,.55,1) infinite', '')
     m = re.sub(r'<path class="hl" d="\{\{glI\}\}".*?</path>', '', m, flags=re.S)
     m = reid(noshadow(m), key)
-    o = Old(81)
-    iron = place(m, (0, 0), (16.8, 100.5), .48 * o.a)   # the iron's point on the cloth
-    band = [(10, 50), (150, 50), (160, 112), (0, 112)]
-    cr = ''
-    import random; R = random.Random(5)
-    for i in range(6):
-        x = 22 + i * 23 + R.uniform(-5, 5); w = R.uniform(16, 24); y0 = 56 + R.uniform(0, 6); y1 = 110 - R.uniform(0, 4)
-        c = f'M{f(x)} {f(y0)} C{f(x + w * .15)} {f(y0 + 10)} {f(x + w * .35)} {f(y1 - 12)} {f(x + w * .6)} {f(y1)}'
-        cr += (f'<path d="{c}" transform="translate(1.4 .3)" style="fill:none;stroke:#1C2026;stroke-opacity:.075;stroke-width:5;stroke-linecap:round;filter:url(#tcS)"/>'
-               f'<path d="{c}" transform="translate(.7 .2)" style="fill:none;stroke:#1C2026;stroke-opacity:.07;stroke-width:1.6;stroke-linecap:round;filter:url(#tcC)"/>'
-               f'<path d="{c}" style="fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;filter:url(#tcC)"/>')
-    x0, x1 = 110, 4
-    yb = 81
-    g, k1 = mover(key + 'M', o.frames([(0, x0, yb, 0), (.6, x0, yb, 0), (3.8, x1, yb, 0), (5.0, x1, yb, 0), (6.6, x0, yb, 0), (D, x0, yb, 0)]), D,
-                  iron, 'cubic-bezier(.45,0,.55,1)')
-    # the creases are pressed out from the iron's point on: a mask that only grows while it goes forward
-    mk = kf(key + 'K', [(0, tr(x0 + 2, 0)), (T(.6), tr(x0 + 2, 0)), (T(3.8), tr(x1 + 2, 0)), (1, tr(x1 + 2, 0))])
-    back = kf(key + 'B', [(0, 'opacity:1'), (T(D - .5), 'opacity:0'), (1, 'opacity:1')])
-    inner = (cloth(poly(band), .4) + f'<mask id="{key}m" maskUnits="userSpaceOnUse" x="0" y="0" width="160" height="120"><rect width="160" height="120" fill="#fff"/>'
-             f'<rect class="a" x="0" y="{yb - 15}" width="200" height="30" fill="#000" style="animation:{key}K {D}s cubic-bezier(.45,0,.55,1) infinite"/></mask>'
-             f'<g mask="url(#{key}m)">{cr}</g>')
-    inner = o.g(inner) + cast(g, o.p(0, yb)[1]) + g
-    SC.append(figure('Strykjärn som glider över tyget och pressar bort vecken', 'Pressa', 'Strykjärnet står på sin sula och glider långsamt fram med spetsen först. Där sulan har varit ligger tyget slätt. Vecken framför spetsen, och utanför sulans bredd, finns kvar.', inner, k1 + mk, 4.9))
+    cam = Cam(76, 70); X0, X1, Y0, Y1 = -60, 56, -26, 24; yb, W = 0, 24
+    iron = place(m, (0, 0), (16.8, 100.5), .45)                     # the sole's point on the table
+    sm = lambda u: 0 if u <= 0 else 1 if u >= 1 else u * u * (3 - 2 * u)
+    # the iron: (t, point x, height)
+    K = [(0, 120, 26), (.7, 60, 0), (4.5, -64, 0), (5.3, -70, 40), (5.31, 140, 40), (D, 120, 26)]
+    def at(t):
+        for (ta, xa, ha), (tb, xb, hb) in zip(K, K[1:]):
+            if ta <= t <= tb: u = sm((t - ta) / (tb - ta)) if tb - ta > .02 else 1; return xa + (xb - xa) * u, ha + (hb - ha) * u
+        return K[-1][1], K[-1][2]
+    import random; R = random.Random(11)
+    folds = []
+    for i in range(13):
+        c = X0 + 6 + i * (X1 - X0 - 10) / 12 + R.uniform(-3, 3); ya = R.uniform(Y0 - 2, Y0 + 14); yz = R.uniform(Y1 - 14, Y1 + 2)
+        folds.append((c, R.uniform(-.7, .5), R.uniform(0, 6), max(Y0 + .5, ya), min(Y1 - .5, yz), R.uniform(.6, 1.4)))
+    NY = 14; ts = [i * .1 for i in range(int(D / .1) + 1)]
+    pressed = [[[0] * NY for _ in folds] for _ in ts]
+    run = [[0] * NY for _ in folds]
+    style = ''; g = ''
+    for fi, (c, sl, ph, ya, yz, A) in enumerate(folds):
+        sh_, hi_, rg_ = [], [], []
+        for ti, t in enumerate(ts):
+            xt, ht = at(t); down = 1 - sm(ht / 3)
+            if t > D - 1.3: run[fi] = [r * (1 - sm((t - (D - 1.3)) / 1.1)) for r in run[fi]]    # the cloth rumples back for the next round
+            top, bl, br = [], [], []
+            for j in range(NY):
+                y = ya + (yz - ya) * j / (NY - 1); u = j / (NY - 1)
+                x = c + sl * y + 3.4 * math.sin(y / 7 + ph)
+                inY = sm((W / 2 - abs(y - yb)) / 2)
+                if down: run[fi][j] = max(run[fi][j], inY * sm((x - xt) / 3 + .5))
+                bunch = inY * down * sm(1 - (xt - x) / 8) * (1 if x < xt else 0)
+                amp = A * math.sin(math.pi * u) ** .5 * (1 - run[fi][j]) * (1 + .6 * bunch)
+                x -= 1.6 * bunch
+                h = 2.0 * amp; w = 3.6 * amp + .01
+                top.append(cam.p(x, y, h)); bl.append(cam.p(x - w, y)); br.append(cam.p(x + w * 1.3, y))
+            sh_.append((T(t), f'd:path("{poly(top + br[::-1])}")')); hi_.append((T(t), f'd:path("{poly(top + bl[::-1])}")')); rg_.append((T(t), f'd:path("{poly(top, False)}")'))
+        k = f'{key}f{fi}'
+        style += kf(k + 's', sh_) + kf(k + 'h', hi_) + kf(k + 'r', rg_)
+        style += f'.{k}s{{animation:{k}s {D}s linear infinite}}.{k}h{{animation:{k}h {D}s linear infinite}}.{k}r{{animation:{k}r {D}s linear infinite}}'
+        d0 = lambda L: L[0][1][8:-2]
+        g += (f'<path class="{k}s" d="{d0(sh_)}" style="fill:#1C2026;opacity:.07;filter:url(#tcS)"/>'
+              f'<path class="{k}s" d="{d0(sh_)}" style="fill:#1C2026;opacity:.09;filter:url(#tcC)"/>'
+              f'<path class="{k}h" d="{d0(hi_)}" style="fill:#1C2026;opacity:.025"/>'
+              f'<path class="{k}r" d="{d0(rg_)}" style="fill:none;stroke:#fff;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round"/>')
+    mv = [(T(t), tr(*cam.p(at(t)[0], yb, at(t)[1]))) for t in ts]
+    style += kf(key + 'M', mv)
+    ig = f'<g class="a" style="animation:{key}M {D}s linear infinite">{iron}</g>'
+    inner = tcloth(cam, poly([(X0, Y0), (X1, Y0), (X1, Y1), (X0, Y1)])) + g + cast(ig, cam.p(0, yb)[1]) + ig
+    SC.append(figure('Strykjärn som glider över skrynkligt tyg och pressar det slätt', 'Pressa', 'Tyget ligger skrynkligt. Strykjärnet ställs ner på sin sula och glider långsamt fram med spetsen först. Framför spetsen trycks vecken ihop och skjuts lite framåt, under sulan blir de platta, och bakom ligger tyget slätt. Vecken utanför sulans bredd finns kvar.', inner, style, 4.9))
 
 if want('u6'): chalk_scene()
 if want('u7'): gauge_scene()
