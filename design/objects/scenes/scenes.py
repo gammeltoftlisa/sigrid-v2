@@ -328,30 +328,56 @@ if want('u6'): chalk_scene()
 if want('u7'): gauge_scene()
 if want('u8'): iron_scene()
 
-# ---------- unpicking: the seam ripper's long point slides under the stitches and cuts them one by one
+# ---------- unpicking, seen side-on, one stitch at a time: the ripper's long point goes in under a stitch, the thread rides
+# up on it, and as the point goes on the thread slides down into the fork, where the blade cuts it; the two ends spring up.
+# Then the ripper steps back and takes the next stitch, with the same small movement every time
 def rip_scene():
-    key = 'u9'; D = 6.6; T = lambda x: x / D
-    rp = place(tool(src, 'Sprättkniv', key), (0, 0), (118.2, 36.4), .5, 29.9)
-    y = 58; x0, x1 = 30, 128
-    seam = stitch_line(22, 138, y)
-    import random; R = random.Random(11); ends = ''
-    x = 22
-    while x + 3.2 <= 138:
-        for (ex, dirn) in ((x, -1), (x + 3.2, 1)):
-            if R.random() < .55:
-                a = math.radians(R.uniform(-70, 70) + (180 if dirn < 0 else 0)); l = R.uniform(.7, 1.5)
-                ends += f'M{f(ex)} {f(y + R.uniform(-.3, .3))} l{f(math.cos(a) * l)} {f(math.sin(a) * l)} '
-        x += 4.5
-    ends = f'<path d="{ends}" style="fill:none;stroke:#1C2026;stroke-opacity:.8;stroke-width:.9;stroke-linecap:round"/>'
-    g, k1 = mover(key + 'M', [(0, x0 - 40, y + 1, 0), (.5, x0 - 40, y + 1, 0), (1.2, x0, y + 1, 0), (4.4, x1, y + 1, 0), (5.0, x1 + 50, y - 6, 0), (D, x1 + 50, y - 6, 0)], D, rp, 'cubic-bezier(.45,0,.55,1)')
-    mv = kf(key + 'K', [(0, tr(x0, 0)), (T(1.2), tr(x0, 0)), (T(4.4), tr(x1, 0)), (1, tr(x1, 0))])
-    back = kf(key + 'B', [(0, 'opacity:0'), (T(D - .5), 'opacity:0'), (1, 'opacity:1')])
-    inner = (cloth(poly([(12, 30), (148, 30), (148, 100), (12, 100)])) + cloth(poly([(12.6, 29.2), (147.4, 29.2), (147.4, y + .6), (12.6, y + .6)]), .4) +
-             f'<defs><clipPath id="{key}a"><rect class="a" x="0" y="0" width="200" height="120" style="animation:{key}K {D}s cubic-bezier(.45,0,.55,1) infinite"/></clipPath>'
-             f'<clipPath id="{key}b"><rect class="a" x="-200" y="0" width="200" height="120" style="animation:{key}K {D}s cubic-bezier(.45,0,.55,1) infinite"/></clipPath></defs>'
-             f'<g clip-path="url(#{key}a)">{seam}</g><g clip-path="url(#{key}b)">{ends}</g>' + lit(g))
-    inner = Old(64).g(inner)
-    SC.append(figure('Sprättkniv som skär upp en söm stygn för stygn', 'Sprätta upp en söm', 'Den långa spetsen glider in under stygnen längs sömmen, och eggen i klykan skär av dem ett i taget. Bakom den finns bara korta trådändar kvar.', inner, k1 + mv, 4.6))
+    key = 'u9'; N = 5; cyc = 1.35; D = .4 + cyc * N + 1.0; T = lambda x: x / D
+    cam = Cam(58, 80); ys = 12; sc = .42
+    # laid as in its tile, the long point's tip sits 10.5 right of the place point; turned round, it points left with the ball above
+    rp = f'<g transform="rotate(180) scale({sc}) translate(-10.5 .5)">{place(tool(src, "Sprättkniv", key), (0, 0), (118.2, 36.4), 1, 29.9)}</g>'
+    CR = 18 * sc                                         # tip to the blade in the fork
+    lay = (tcloth(cam, poly([(-62, -28), (70, -28), (70, 50), (-62, 50)]), t=.6)
+           + tcloth(cam, poly([(-61.4, -27.4), (69.4, -27.4), (69.4, 49.4), (-61.4, 49.4)]), t=.6, h=.6, lift=.5))
+    ex0, ey = cam.p(0, ys, 1.2); sx = lambda x: ex0 + x
+    Ls, gap = 5, 2.2; P = Ls + gap
+    xs = [12 - i * P for i in range(N)]                   # the stitches to unpick, right to left (each from x to x + Ls)
+    rest = ''.join(f'M{f(sx(x))} {f(ey)} h{Ls}' for x in [12 - i * P for i in range(N, N + 4)] + [12 + P, 12 + 2 * P])
+    ease = lambda u: u * u * (3 - 2 * u)
+    K = [(0, xs[0] + Ls + 26, 18, -16)]; t = .4; cuts = []
+    for i, a in enumerate(xs):
+        b = a + Ls; m = a + Ls / 2
+        K += [(t, b + 4, 3, -14), (t + .25, b, 0, -14), (t + .45, b - 1.5, -.7, -6), (t + .8, a - 1.5, .5, -5), (t + 1.05, m - CR, 1.2, -6)]
+        cuts.append((t + .45, t + 1.05, a, b)); t += cyc
+    K += [(t + .3, xs[-1] + 10, 18, -16), (D, xs[0] + Ls + 26, 18, -16)]
+    S = []
+    for (t1, x1, h1, a1), (t2, x2, h2, a2) in zip(K, K[1:]):
+        for j in range(4):
+            u = ease(j / 4); S.append((t1 + (t2 - t1) * j / 4, x1 + (x2 - x1) * u, h1 + (h2 - h1) * u, a1 + (a2 - a1) * u))
+    S.append(K[-1])
+    mv = kf(key + 'M', [(tt / D, f'transform:translate({f(sx(x))}px,{f(ey - h)}px) rotate({f(an)}deg)') for tt, x, h, an in S])
+    st = mv
+    stitches = ''
+    for i, (t1, t2, a, b) in enumerate(cuts):
+        m = (a + b) / 2; A, B, M = sx(a), sx(b), sx(m)
+        def halves(e1, e2, c1, c2):
+            return f'd:path("M{f(A)} {f(ey)} Q{f(c1[0])} {f(c1[1])} {f(e1[0])} {f(e1[1])} M{f(B)} {f(ey)} Q{f(c2[0])} {f(c2[1])} {f(e2[0])} {f(e2[1])}")'
+        flat = halves((M, ey), (M, ey), (A + 1.2, ey), (B - 1.2, ey))
+        lift = lambda hh: halves((M, ey - hh), (M, ey - hh), (A + 1.4, ey - hh * .55), (B - 1.4, ey - hh * .55))
+        cut = halves((A + 1.4, ey - 1.7), (B - 1.5, ey - 1.5), (A + 1.3, ey - .2), (B - 1.2, ey - .3))
+        snap = halves((A + 1.9, ey - 2.3), (B - 2.0, ey - 2.1), (A + 1.2, ey - .3), (B - 1.1, ey - .4))
+        k = f'{key}s{i}'
+        st += kf(k, [(0, flat), (T(t1 + .1), flat), (T(t2 - .3), lift(.9)), (T(t2 - .02), lift(1.6)), (T(t2 + .04), snap), (T(t2 + .2), cut), (T(D - .4), cut), (T(D - .1), flat), (1, flat)])
+        stitches += f'<path class="{k}" d="M0 0" style="{THREAD};stroke-width:1.1"/>'
+        st += f'.{k}{{animation:{k} {D}s linear infinite}}'
+    mk = (f'<mask id="{key}m" maskUnits="userSpaceOnUse" x="-50" y="-50" width="260" height="220"><rect x="-50" y="-50" width="260" height="220" fill="#fff"/>'
+          f'<rect x="-50" y="{f(ey + .1)}" width="260" height="80" fill="#000"/></mask>')
+    tool_ = f'<g class="a" style="animation:{key}M {D}s linear infinite">{rp}</g>'
+    inner = (lay + f'<path d="{rest}" style="{THREAD};stroke-width:1.1"/>' + f'<defs>{mk}</defs><g mask="url(#{key}m)">{cast(tool_, ey)}</g>'
+             + stitches + f'<g mask="url(#{key}m)">{tool_}</g>')
+    zx, zy, Z = sx(-2), ey - 6, 1.7   # close in on the seam
+    inner = f'<g transform="translate(80 62) scale({Z}) translate({f(-zx)} {f(-zy)})">{inner}</g>'
+    SC.append(figure('Sprättkniv som skär upp en söm stygn för stygn', 'Sprätta upp en söm', 'Den långa spetsen sticks in under ett stygn, och kulan stannar ovanpå tyget. Tråden glider upp på spetsen och ner i klykan, där eggen skär av den, och de två ändarna fjädrar upp. Sedan tar sprättkniven nästa stygn, ett i taget.', inner, st, round(D - .6, 2)))
 
 # ---------- threading elastic through a casing: the bodkin goes in at one end, shows as a bump under the cloth, and comes out at the other
 def bodkin_scene():
