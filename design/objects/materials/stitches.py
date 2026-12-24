@@ -16,7 +16,7 @@ class Thread:
     def stitch(s,x0,y0,x1,y1,hole=True,dh=None,w=None):
         # a thread lies as an even round strand from hole to hole: one width all along, round where it goes in,
         # lit along its top, its ply twisting across it, and its soft shadow just below
-        dh=s.dh if dh is None else dh; w=(s.w if w is None else w)*.8
+        dh=s.dh if dh is None else dh; w=(s.w if w is None else w)*.45
         a=Q(x0,y0,dh); b=Q(x1,y1,dh)
         dx,dy=b[0]-a[0],b[1]-a[1]; L=math.hypot(dx,dy) or 1; ux,uy=dx/L,dy/L
         k=min(w*.5+s.gap,L*.3); a2=(a[0]+ux*k,a[1]+uy*k); b2=(b[0]-ux*k,b[1]-uy*k)
@@ -38,7 +38,7 @@ class Thread:
         L=[Q(x0,y0)]+[Q(x,y,.06) for x,y in pts_]
         s.tails+=f'<path d="{smooth(L,False)}" fill="none" stroke="#1c2026" stroke-opacity=".12" stroke-width="{w*2}" filter="url(#{s.p}H)" transform="translate(.22 .38)"/><path d="{smooth(L,False)}" fill="none" stroke="{INK}" stroke-width="{w}" stroke-linecap="round"/>'
     def strand(s,x0,y0,x1,y1,w=.5,dh=.3,bow=.25):
-        w*=.8
+        w*=.45
         a=Q(x0,y0,dh); b=Q(x1,y1,dh); m=((a[0]+b[0])/2,(a[1]+b[1])/2-bow)
         d=f'M{f(a[0])} {f(a[1])} Q{f(m[0])} {f(m[1])} {f(b[0])} {f(b[1])}'
         s.strands+=f'<path d="{d}" stroke="#1c2026" stroke-opacity=".14" stroke-width="{w*1.2}" fill="none" transform="translate(.16 .32)" filter="url(#{s.p}Hs)"/>'
