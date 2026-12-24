@@ -552,11 +552,11 @@ def rotary_scene():
 
 # ---------- clips: pushed onto the edge of two layers one after another, the flat base sliding under the cloth (which rides up
 # over it) and the jaw lying on top; the fabric's edge stops in the throat by the hinge
-def clip_scene():
+def clip_scene(BT=64.2):   # BT: the top of the base plate in the tile; the cloth covers the base up to it
     key = 'ue'; D = 8.0; T = lambda x: x / D
     cam = Cam(66, 86); Xe, X1, Y0, Y1 = -34, 70, -36, 78
     sc = .42; throat, bottom, slit, tipx = (63.05, 73.55), 73.55, 69.05, 116.9
-    hs = (bottom - slit) * sc; reach = (tipx - throat[0]) * sc
+    hs = (bottom - BT) * sc; reach = (tipx - throat[0]) * sc
     m = tool(src, 'Tygclips', key)
     lay = (tcloth(cam, poly([(Xe, Y0), (X1, Y0), (X1, Y1), (Xe, Y1)]), t=.6)
            + tcloth(cam, poly([(Xe + .5, Y0 + .6), (X1 - .6, Y0 + .6), (X1 - .6, Y1 - .6), (Xe + .5, Y1 - .6)]), t=.6, h=.6, lift=.5))
@@ -586,9 +586,11 @@ def clip_scene():
         clip_ = place(reid(m, str(i)).replace('class="clR"', f'class="a" style="animation:{k}r {D}s cubic-bezier(.45,0,.55,1) infinite"'), (0, 0), (throat[0], bottom), sc)
         mvg = lambda inner: f'<g class="a" style="animation:{k} {D}s cubic-bezier(.45,0,.55,1) infinite">{inner}</g>'
         t_d, l_d = tent(-99)
+        # the jaw again, alone, over the cloth: everything else hidden, the jaw's group shown
+        jaw = place(f'<g style="visibility:hidden">' + reid(m, f'{i}j').replace('class="clR"', f'class="a" style="visibility:visible;animation:{k}r {D}s cubic-bezier(.45,0,.55,1) infinite"') + '</g>', (0, 0), (throat[0], bottom), sc)
         g += (cast(mvg(clip_), y0_) + mvg(clip_) +
               f'<g transform="translate({f(x0)} {f(y0_)})"><path class="{k}t" d="{t_d}" style="fill:#fff"/><path class="{k}t" d="{t_d}" style="fill:#fff;filter:url(#tcN)"/><path class="{k}t" d="{t_d}" style="fill:url(#ttent)"/>'
-              f'<path class="{k}l" d="{l_d}" style="fill:none;stroke:#1C2026;stroke-opacity:.18;stroke-width:.6"/></g>')
+              f'<path class="{k}l" d="{l_d}" style="fill:none;stroke:#1C2026;stroke-opacity:.18;stroke-width:.6"/></g>' + mvg(jaw))
     SC.append(figure('Tygclips som skjuts på kanten av två lager tyg', 'Tygclips', 'Två lager ligger kant mot kant. Man trycker på clipsens bakdel så att käften öppnar sig, och skjuter den på kanten: den platta foten glider in under tyget och käften hamnar ovanpå. Tygkanten tar stopp vid gångjärnet. När man släpper stänger fjädern käften om lagren. Clipsen håller utan hål och öppnas igen för att tas av.', lay + seam + g, st, round(D - 2.2, 2)))
 
 if want('ud'): rotary_scene()
