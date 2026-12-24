@@ -83,8 +83,8 @@ def zigzag():
 def tristep():
     p='st'; random.seed(32)
     defs,under,lit,over=cloth2(p,ridges=band('st',Y0,Y0+7.5,.04))
-    T=Thread(p,w=.27,gap=0)
-    x=-30; top=True; Wd=5.5; B=1.2; SW=3.2; n=4; pts_=[]
+    T=Thread(p,w=.3,gap=.16)
+    x=-30; top=True; Wd=5.5; B=1.2; SW=4.2; n=3; pts_=[]
     while x<=24:
         yA,yB=(B,B+Wd) if top else (B+Wd,B)
         for i in range(n):
@@ -118,10 +118,10 @@ def overlock():
 def stretch():
     p='se'; random.seed(34)
     defs,under,lit,over=cloth2(p)
-    T=Thread(p,w=.42)
+    T=Thread(p,w=.42,gap=.32)
     x=-28; SL=2.5; Y=-3
     while x+SL<=26:
-        for dy in (-.1,0,.1): T.stitch(x,Y+dy,x+SL,Y+dy,hole=dy==0,w=.24)
+        for dy in (-.17,0,.17): T.stitch(x,Y+dy,x+SL,Y+dy,hole=dy==0,w=.3)
         x+=SL
     T.tail(x,Y,[(x+1.6,Y-.6),(x+3.2,Y-.5),(x+4.8,Y-1.1)],w=.36)
     return p,defs+T.defs(),under+lit()+T.draw(.3)+over
@@ -140,7 +140,7 @@ def topstitch():
 def baste():
     p='sb'; random.seed(36)
     defs,under,lit,over=cloth2(p)
-    T=Thread(p,w=.3,dh=.1)
+    T=Thread(p,w=.32,dh=.12,gap=.75)
     x=-25; SL=5; Y=0
     T.tail(x,Y,[(x-1.6,Y+.7),(x-3.2,Y+.4),(x-4.8,Y+1.2),(x-6,Y+2)],w=.3)
     while x+SL<=25: T.stitch(x,Y,x+SL,Y); x+=SL

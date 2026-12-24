@@ -3,7 +3,7 @@
 from base import *
 random.seed(12)
 X0,X1,Y0,Y1=-44,40,-24,26
-A=(X1-26,Y0); B=(X1,Y0+20)            # the fold line across the front right corner
+A=(X1-42,Y0); B=(X1,Y0+30)            # the fold line across the front right corner
 def side(x,y): return (B[0]-A[0])*(y-A[1])-(B[1]-A[1])*(x-A[0])
 def refl(x,y):
     dx,dy=B[0]-A[0],B[1]-A[1]; L=dx*dx+dy*dy; t=((x-A[0])*dx+(y-A[1])*dy)/L
