@@ -18,6 +18,7 @@ body{margin:0;background:#F7F8F8}button:focus-visible{outline:2px solid #1C2026;
 .fi{fill:#fff}
 .h{fill:#1C2026}
 .ln{fill:none;stroke:#1C2026;stroke-width:1;stroke-linecap:round;stroke-linejoin:round}
+.pw{fill:#fff;stroke:#1C2026;stroke-width:.8;stroke-linejoin:round}
 .ln2{fill:none;stroke:#1C2026;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .hl{fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round}
 .shade{fill:#1C2026;opacity:.13;filter:url(#soft)}
@@ -31,8 +32,7 @@ body{margin:0;background:#F7F8F8}button:focus-visible{outline:2px solid #1C2026;
 @keyframes ironSh{0%,100%{transform:translateX(4px)}50%{transform:translateX(-10px)}}
 @keyframes wisp{0%{transform:translate(0,2px) scale(.7);opacity:0}10%{opacity:.8}55%,100%{transform:translate(-4px,-12px) scale(1.25);opacity:0}}
 @keyframes haze{0%{transform:translate(0,0) scale(.6);opacity:0}14%{opacity:.07}60%,100%{transform:translate(-5px,-14px) scale(1.6);opacity:0}}
-@keyframes pinRoll{0%,100%{transform:translate(0,0)}50%{transform:translate(-1.6px,2.4px)}}
-@keyframes pinSh{0%,100%{transform:translateX(0)}50%{transform:translateX(-1.6px)}}
+@keyframes pinRoll{0%,100%{transform:rotate(0)}50%{transform:rotate(-3deg)}}
 @keyframes legOpen{0%,10%{transform:rotate(0)}20%,24%{transform:rotate(-7.8deg)}44%,58%{transform:rotate(27deg)}76%,80%{transform:rotate(-7.8deg)}90%,100%{transform:rotate(0)}}
 @keyframes flapOver{0%,22%{opacity:1}22.001%,78%{opacity:0}78.001%,100%{opacity:1}}
 @keyframes needleSway{0%,100%{transform:rotate(0)}50%{transform:rotate(-2deg)}}
@@ -137,13 +137,13 @@ body{margin:0;background:#F7F8F8}button:focus-visible{outline:2px solid #1C2026;
 <figure style="margin: 0; background: #fff; border-radius: 20px; padding: 8px 8px 16px; box-shadow: 0 0 32px rgba(28,32,38,.06); display: flex; flex-direction: column; gap: 12px">
 <div style="border-radius: 12px; overflow: hidden; background: #fff"><svg viewBox="0 0 160 120" role="img" aria-label="Knappnål som rullar lugnt fram och tillbaka" style="display: block; width: 100%; height: auto">
 <defs><clipPath id="cPin"><path d="{{pinD}}" /></clipPath></defs>
-<g class="a" style="animation: pinSh 6s cubic-bezier(.45,0,.55,1) infinite"><path class="shA" d="{{pinD}}" transform="translate(2.6 4.2)" /><ellipse class="shC" cx="41.2" cy="39.4" rx="3.4" ry="1.1" /></g>
-<g class="a" style="animation: pinRoll 6s cubic-bezier(.45,0,.55,1) infinite">
-<path class="sw" d="{{pinD}}" transform="translate(.4 .5)" /><path class="st" d="{{pinD}}" /><path class="fi" d="{{pinD}}" /><g clip-path="url(#cPin)"><path class="h" d="{{pinH}}" /></g><path class="ln" d="{{pinL}}" /><path class="h" d="{{pinSw}}" /><path class="hl" d="{{pinG}}" /><path class="hl" d="{{pinHl}}" style="stroke-width: 1.6" />
-<path class="hl" d="{{pinGl}}" pathLength="100" stroke-dasharray="0 100" style="stroke-width: .9"><animate attributeName="stroke-dasharray" values="0 100;0 100;16 84;0 100;0 100" keyTimes="0;.2;.4;.6;1" dur="6s" repeatCount="indefinite" /><animate attributeName="stroke-dashoffset" values="0;0;-42;-90;-90" keyTimes="0;.2;.4;.6;1" dur="6s" repeatCount="indefinite" /></path>
+<g class="a" style="animation: pinRoll 6s cubic-bezier(.45,0,.55,1) infinite; transform-origin: 25px 83px">
+<path class="shA" d="{{pinD}}" transform="translate(25 83) rotate(3.6) scale(1.035) translate(-25 -83)" /><path class="shC" d="{{pinD}}" transform="translate(25 83) rotate(.9) scale(1.008) translate(-25 -83)" />
+<path class="sw" d="{{pinD}}" transform="translate(.25 .35)" style="stroke-width: 2" /><path class="st" d="{{pinD}}" /><path class="fi" d="{{pinD}}" /><g clip-path="url(#cPin)"><path class="h" d="{{pinH}}" /></g><path class="h" d="{{pinSw}}" /><path d="{{pinHl}}" style="fill: #fff" /><path class="pw" d="{{pinL}}" />
+<path class="hl" d="{{pinGl}}" pathLength="100" stroke-dasharray="0 100" style="stroke-width: 1.6; stroke-linecap: butt"><animate attributeName="stroke-dasharray" values="0 100;0 100;12 88;0 100;0 100" keyTimes="0;.2;.4;.6;1" dur="6s" repeatCount="indefinite" /><animate attributeName="stroke-dashoffset" values="0;0;-42;-90;-90" keyTimes="0;.2;.4;.6;1" dur="6s" repeatCount="indefinite" /></path>
 </g>
 </svg></div>
-<figcaption style="padding: 0 8px; display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Fraunces', serif; font-size: 19px">Knappnål</span><span style="font-size: 13px; color: #62686F">Ett litet runt glashuvud, knappt en tiondel av nålens längd, på ett långt och jämnt hårfint skaft som smalnar av först längst ut till spetsen. Huvudet skuggas som ett klot med en liten ljusglimt uppe till vänster, och skaftet har en fin skuggrand och en glimt som löper längs det när nålen rullar.</span></figcaption>
+<figcaption style="padding: 0 8px; display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Fraunces', serif; font-size: 19px">Knappnål</span><span style="font-size: 13px; color: #62686F">En liten glaskula, en tiondel av nålens längd, på ett jämnt skaft av blankt stål som smalnar av först allra längst ut. Fönstret speglar sig i kulan och omgivningen som en mörk linje i skaftet. Eftersom kulan är tjockare än skaftet rullar nålen i en båge runt sin egen spets.</span></figcaption>
 </figure>
 <figure style="margin: 0; background: #fff; border-radius: 20px; padding: 8px 8px 16px; box-shadow: 0 0 32px rgba(28,32,38,.06); display: flex; flex-direction: column; gap: 12px">
 <div style="border-radius: 12px; overflow: hidden; background: #fff"><svg viewBox="0 0 160 120" role="img" aria-label="Säkerhetsnål som öppnas och stängs" style="display: block; width: 100%; height: auto">
@@ -358,11 +358,11 @@ body{margin:0;background:#F7F8F8}button:focus-visible{outline:2px solid #1C2026;
 <path class="sw" d="{{pcDome}}" transform="translate(.4 .5)" /><path class="st" d="{{pcDome}}" /><path class="fi" d="{{pcDome}}" /><g clip-path="url(#cPcD)"><path class="h" d="{{pcH}}" /><path class="h" d="{{pcPl}}" /></g>
 <path class="sw" d="{{pcBase}}" transform="translate(.4 .5)" /><path class="st" d="{{pcBase}}" /><path class="fi" d="{{pcBase}}" /><g clip-path="url(#cPcB)"><path class="h" d="{{pcWall}}" /></g><path class="ln" d="{{pcLip}}" />
 <path class="h" d="{{pcdim}}" /><path class="h" d="{{pmDim}}" />
-<g clip-path="url(#cPn0)"><g transform="{{pnT0}}"><path class="sw" d="{{pinD}}" transform="translate(1 1.2)" /><path class="st" d="{{pinD}}" style="stroke-width: 3.4" /><path class="fi" d="{{pinD}}" /><g clip-path="url(#cPin)"><path class="h" d="{{pinH}}" /></g><path class="ln" d="{{pinL}}" style="stroke-width: 1.7" /><path class="h" d="{{pinSw}}" /><path class="hl" d="{{pinG}}" style="stroke-width: 2.6" /><path class="hl" d="{{pinHl}}" style="stroke-width: 2.2" /></g></g>
-<g clip-path="url(#cPn1)"><g transform="{{pnT1}}"><path class="sw" d="{{pinD}}" transform="translate(1 1.2)" /><path class="st" d="{{pinD}}" style="stroke-width: 3.4" /><path class="fi" d="{{pinD}}" /><g clip-path="url(#cPin)"><path class="h" d="{{pinH}}" /></g><path class="ln" d="{{pinL}}" style="stroke-width: 1.7" /><path class="h" d="{{pinSw}}" /><path class="hl" d="{{pinG}}" style="stroke-width: 2.6" /><path class="hl" d="{{pinHl}}" style="stroke-width: 2.2" /></g></g>
-<g clip-path="url(#cPn2)"><g transform="{{pnT2}}"><path class="sw" d="{{pinD}}" transform="translate(1 1.2)" /><path class="st" d="{{pinD}}" style="stroke-width: 3.4" /><path class="fi" d="{{pinD}}" /><g clip-path="url(#cPin)"><path class="h" d="{{pinH}}" /></g><path class="ln" d="{{pinL}}" style="stroke-width: 1.7" /><path class="h" d="{{pinSw}}" /><path class="hl" d="{{pinG}}" style="stroke-width: 2.6" /><path class="hl" d="{{pinHl}}" style="stroke-width: 2.2" /></g></g>
-<g clip-path="url(#cPn3)"><g transform="{{pnT3}}"><path class="sw" d="{{pinD}}" transform="translate(1 1.2)" /><path class="st" d="{{pinD}}" style="stroke-width: 3.4" /><path class="fi" d="{{pinD}}" /><g clip-path="url(#cPin)"><path class="h" d="{{pinH}}" /></g><path class="ln" d="{{pinL}}" style="stroke-width: 1.7" /><path class="h" d="{{pinSw}}" /><path class="hl" d="{{pinG}}" style="stroke-width: 2.6" /><path class="hl" d="{{pinHl}}" style="stroke-width: 2.2" /></g></g>
-<g clip-path="url(#cPnM)"><g><animateTransform attributeName="transform" type="translate" values="{{pmT}}" keyTimes="0;.16;.44;.6;.88;1" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1;.45 0 .55 1;.45 0 .55 1;.45 0 .55 1" dur="6s" repeatCount="indefinite" /><g transform="{{pnTM}}"><path class="sw" d="{{pinD}}" transform="translate(1 1.2)" /><path class="st" d="{{pinD}}" style="stroke-width: 3.4" /><path class="fi" d="{{pinD}}" /><g clip-path="url(#cPin)"><path class="h" d="{{pinH}}" /></g><path class="ln" d="{{pinL}}" style="stroke-width: 1.7" /><path class="h" d="{{pinSw}}" /><path class="hl" d="{{pinG}}" style="stroke-width: 2.6" /><path class="hl" d="{{pinHl}}" style="stroke-width: 2.2" /></g></g></g>
+<g clip-path="url(#cPn0)"><g transform="{{pnT0}}"><path class="sw" d="{{pinD}}" transform="translate(.5 .6)" style="stroke-width: 1.6" /><path class="st" d="{{pinD}}" style="stroke-width: 2.4" /><path class="fi" d="{{pinD}}" /><g clip-path="url(#cPin)"><path class="h" d="{{pinH}}" /></g><path class="h" d="{{pinSw}}" /><path d="{{pinHl}}" style="fill: #fff" /><path d="{{pinL}}" style="fill: #fff" /></g></g>
+<g clip-path="url(#cPn1)"><g transform="{{pnT1}}"><path class="sw" d="{{pinD}}" transform="translate(.5 .6)" style="stroke-width: 1.6" /><path class="st" d="{{pinD}}" style="stroke-width: 2.4" /><path class="fi" d="{{pinD}}" /><g clip-path="url(#cPin)"><path class="h" d="{{pinH}}" /></g><path class="h" d="{{pinSw}}" /><path d="{{pinHl}}" style="fill: #fff" /><path d="{{pinL}}" style="fill: #fff" /></g></g>
+<g clip-path="url(#cPn2)"><g transform="{{pnT2}}"><path class="sw" d="{{pinD}}" transform="translate(.5 .6)" style="stroke-width: 1.6" /><path class="st" d="{{pinD}}" style="stroke-width: 2.4" /><path class="fi" d="{{pinD}}" /><g clip-path="url(#cPin)"><path class="h" d="{{pinH}}" /></g><path class="h" d="{{pinSw}}" /><path d="{{pinHl}}" style="fill: #fff" /><path d="{{pinL}}" style="fill: #fff" /></g></g>
+<g clip-path="url(#cPn3)"><g transform="{{pnT3}}"><path class="sw" d="{{pinD}}" transform="translate(.5 .6)" style="stroke-width: 1.6" /><path class="st" d="{{pinD}}" style="stroke-width: 2.4" /><path class="fi" d="{{pinD}}" /><g clip-path="url(#cPin)"><path class="h" d="{{pinH}}" /></g><path class="h" d="{{pinSw}}" /><path d="{{pinHl}}" style="fill: #fff" /><path d="{{pinL}}" style="fill: #fff" /></g></g>
+<g clip-path="url(#cPnM)"><g><animateTransform attributeName="transform" type="translate" values="{{pmT}}" keyTimes="0;.16;.44;.6;.88;1" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1;.45 0 .55 1;.45 0 .55 1;.45 0 .55 1" dur="6s" repeatCount="indefinite" /><g transform="{{pnTM}}"><path class="sw" d="{{pinD}}" transform="translate(.5 .6)" style="stroke-width: 1.6" /><path class="st" d="{{pinD}}" style="stroke-width: 2.4" /><path class="fi" d="{{pinD}}" /><g clip-path="url(#cPin)"><path class="h" d="{{pinH}}" /></g><path class="h" d="{{pinSw}}" /><path d="{{pinHl}}" style="fill: #fff" /><path d="{{pinL}}" style="fill: #fff" /></g></g></g>
 </svg></div>
 <figcaption style="padding: 0 8px; display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Fraunces', serif; font-size: 19px">Nåldyna</span><span style="font-size: 13px; color: #62686F">En rund kudde av bomull som puffar upp ur en låg träskål, med veck där tyget går ner i kanten. Samma knappnålar som ovan sitter nedstuckna i tyget, och en av dem trycks in och dras ut igen.</span></figcaption>
 </figure>
@@ -1422,16 +1422,26 @@ class Component extends DCLogic {
     const shaftShade = (a, b, r1, r2, t0, t1, w) => { const ux = b[0] - a[0], uy = b[1] - a[1], L = Math.hypot(ux, uy), nx = -uy / L, ny = ux / L, sgn = -(nx * LT[0] + ny * LT[1]) > 0 ? 1 : -1; return lens(samp((t) => { const r = r1 + (r2 - r1) * t; return [a[0] + ux * t + nx * sgn * r * 0.45, a[1] + uy * t + ny * sgn * r * 0.45]; }, t0, t1, 24), w); };
     const shaftGlint = (a, b, r1, r2, t0, t1) => { const ux = b[0] - a[0], uy = b[1] - a[1], L = Math.hypot(ux, uy), nx = -uy / L, ny = ux / L, sgn = -(nx * LT[0] + ny * LT[1]) > 0 ? -1 : 1; return open(samp((t) => { const r = r1 + (r2 - r1) * t; return [a[0] + ux * t + nx * sgn * r * 0.35, a[1] + uy * t + ny * sgn * r * 0.35]; }, t0, t1, 24)); };
     const threadPen = (p, sd, w) => { let dd = '', i = 0; seed = sd; while (i < p.length - 3) { const n = 9 + Math.floor(rnd() * 8), j = Math.min(p.length - 1, i + n); dd += lens(p.slice(i, j + 1), w); i = j - (rnd() < 0.28 ? -1 : 2); } const N = normals(p); return dd + lens(p.slice(3, Math.floor(p.length * 0.6)).map((q, m) => [q[0] - N[m + 3][0] * 0.7, q[1] - N[m + 3][1] * 0.7]), 0.12); };
-    const needles = globalThis.__sigNeedles9 || (globalThis.__sigNeedles9 = (() => {
-      // the pin: a small glass ball on a long, even, hair-fine shaft that tapers only at its very end
-      const PH = [40, 34], PT = [132, 94], PL = Math.hypot(PT[0] - PH[0], PT[1] - PH[1]), pu = [(PT[0] - PH[0]) / PL, (PT[1] - PH[1]) / PL];
-      const PS0 = [PH[0] + pu[0] * 4.2, PH[1] + pu[1] * 4.2], PS1 = [PH[0] + pu[0] * PL * 0.9, PH[1] + pu[1] * PL * 0.9], PR = 5.2, SR = 0.56;
-      const pinF = (p) => smin(sdCircle(p, PH, PR), Math.min(sdCone(p, PS0, PS1, SR, SR), sdCone(p, PS1, PT, SR, 0.04)), 0.5);
-      const pin = inkPiece(pinF, [26, 136, 20, 98], 71, [[0.45, 0.05, 0.3], [0.9, 0.2, 0.28], [1.4, 0.3, 0.26], [1.9, 0.38, 0.25], [2.4, 0.46, 0.24], [2.9, 0.54, 0.22], [3.4, 0.62, 0.21], [3.9, 0.7, 0.2], [4.4, 0.78, 0.19]], 0.5);
-      pin.h += shaftShade(PS0, PS1, SR, SR, 0.03, 1, 0.13);
-      pin.l = open(ellP(PH[0], PH[1], 4.3, 4.3, 0, 195, 255, 10));
-      pin.hl = open(ellP(PH[0] - 1.8, PH[1] - 1.9, 1.5, 1.05, -35, 150, 290, 8));
-      pin.glint = shaftGlint(PS0, PS1, SR, SR, 0, 1);
+    const needles = globalThis.__sigNeedles10 || (globalThis.__sigNeedles10 = (() => {
+      // the pin, measured from a photo of real ones: a glass ball a tenth of the pin's length on an even shaft of polished steel, a
+      // seventh as thick as the ball, that tapers only at its very end
+      const PH = [133, 35], PT = [25, 83], PL = Math.hypot(PT[0] - PH[0], PT[1] - PH[1]), pu = [(PT[0] - PH[0]) / PL, (PT[1] - PH[1]) / PL];
+      const PR = PL * 0.0495, SR = 0.72, on = (d, s = 0) => [PH[0] + pu[0] * d - pu[1] * s, PH[1] + pu[1] * d + pu[0] * s], PS0 = on(PR * 0.7), PS1 = on(PL * 0.925);
+      const headF = (p) => sdCircle(p, PH, PR), shaftF = (p) => sdCone(p, PS0, PS1, SR, SR);
+      const pin = inkPiece((p) => Math.min(headF(p), shaftF(p)), [20, 142, 26, 88], 71, [], 0.3);
+      // the point is drawn as its own long wedge, so it ends truly sharp
+      pin.d += poly(orient([on(PL * 0.92, SR), on(PL * 0.96, SR * 0.62), PT, on(PL * 0.96, -SR * 0.62), on(PL * 0.92, -SR)], 1));
+      pin.sw += lens([0, 0.25, 0.5, 0.75, 1].map((t) => on(PL * (0.9 + 0.1 * t), -SR * (1 - t))), 0.14);
+      // the ball: strokes that follow its round edge, closer and longer towards the lower right
+      const ball = inkPiece(headF, [PH[0] - 9, PH[0] + 9, PH[1] - 9, PH[1] + 9], 73, [[0.5, -0.25, 0.3], [1, -0.05, 0.28], [1.5, 0.12, 0.26], [2, 0.26, 0.24], [2.5, 0.38, 0.22], [3, 0.5, 0.2], [3.5, 0.6, 0.18]], 0.55);
+      // the steel mirrors the dark round it as one long line, a little above its middle, that thins out at both ends
+      const mir = []; for (let k = 0; k <= 60; k++) mir.push(on(PR + 0.6 + (PL * 0.95 - PR) * k / 60, 0.12));
+      pin.h = ball.h + lens(mir, 0.2) + lens(ellP(PH[0], PH[1], PR, PR, 0, Math.atan2(pu[1], pu[0]) * 180 / Math.PI - 15, Math.atan2(pu[1], pu[0]) * 180 / Math.PI + 15, 12), 0.3);
+      pin.sw += ball.sw;
+      // the window's reflection in the glass: a curved pane near the light, and its faint answer on the far side
+      { const pane = (o) => (t) => { const a = (184 + 58 * t) * Math.PI / 180, r = 3.75 + o * 0.62 * Math.pow(Math.max(0, 1 - Math.pow(2 * t - 1, 4)), 0.5); return [PH[0] + r * Math.cos(a), PH[1] + r * Math.sin(a)]; }; pin.l = poly(samp(pane(1), 0, 1, 28).concat(samp(pane(-1), 1, 0, 28).slice(1, -1))); }
+      pin.hl = lens(ellP(PH[0], PH[1], 3.5, 3.5, 0, 22, 64, 14), 0.42);
+      pin.glint = open([on(PR + 2, 0.1), on(PL * 0.5, 0.1), on(PL * 0.9, 0.1)]);
       // the hand needle: a long taper, a slotted eye, the thread through it
       const NT = [22, 94], NE = [126, 34], nu = [(NE[0] - NT[0]) / Math.hypot(NE[0] - NT[0], NE[1] - NT[1]), (NE[1] - NT[1]) / Math.hypot(NE[0] - NT[0], NE[1] - NT[1])];
       const NB = [NE[0] - nu[0] * 2.2, NE[1] - nu[1] * 2.2], EC = [NE[0] - nu[0] * 7.4, NE[1] - nu[1] * 7.4], eAng = Math.atan2(nu[1], nu[0]) * 180 / Math.PI;
@@ -1650,7 +1660,7 @@ class Component extends DCLogic {
     })());
 
     // ---------- group 5: rotary cutter, pincushion, presser foot and needle ----------
-    const g5 = globalThis.__sigG5n || (globalThis.__sigG5n = (() => {
+    const g5 = globalThis.__sigG5o || (globalThis.__sigG5o = (() => {
       const unit = (a) => { const l = Math.hypot(a[0], a[1]) || 1; return [a[0] / l, a[1] / l]; };
       const LV = [[0.7, 0.08, 0.34], [1.3, 0.22, 0.32], [1.9, 0.32, 0.3], [2.6, 0.4, 0.28], [3.3, 0.48, 0.26], [4, 0.56, 0.24], [4.8, 0.63, 0.23], [5.6, 0.7, 0.22]];
       const hole = (cx, cy, rx, ry) => lens(ellP(cx, cy + ry * 0.1, rx * 0.9, ry * 0.85, 0, 186, 354, 16), Math.min(0.5, ry * 0.3)) + lens(ellP(cx, cy + ry * 0.35, rx * 0.8, ry * 0.6, 0, 205, 335, 10), Math.min(0.26, ry * 0.16));
@@ -1684,9 +1694,9 @@ class Component extends DCLogic {
       const PS = [[[64, domeY(64) + 6], unit([-0.42, -1]), 14], [[77, domeY(77) + 3.5], unit([-0.12, -1]), 16], [[100, domeY(100) + 7], unit([0.5, -1]), 13.5], [[58, domeY(58) + 13], unit([-0.85, -0.7]), 12]].map(([s, d, l]) => pinOf(s, d, l));
       const mv = [[89, domeY(89) + 4], unit([0.22, -1]), 15], push = 5.5, pinM = pinOf(mv[0], mv[1], mv[2]), pinMi = pinOf(mv[0], mv[1], mv[2] - push);
       // every pin in the cushion is the Knappnål itself, scaled down and turned, cut where it enters the cloth
-      const KH = [40, 34], KT = [132, 94], KA = Math.atan2(KT[1] - KH[1], KT[0] - KH[0]), KS = 2.7 / 10;
+      const KH = [133, 35], KT = [25, 83], KA = Math.atan2(KT[1] - KH[1], KT[0] - KH[0]), KS = 2.7 / 10;
       const place = (o) => { const dv = unit([o.hc[0] - o.s[0], o.hc[1] - o.s[1]]), ang = (Math.atan2(-dv[1], -dv[0]) - KA) * 180 / Math.PI, n = [-dv[1], dv[0]];
-        const t = 'translate(' + f(o.hc[0]) + ' ' + f(o.hc[1]) + ') rotate(' + f(ang) + ') scale(' + KS + ') translate(-40 -34)';
+        const t = 'translate(' + f(o.hc[0]) + ' ' + f(o.hc[1]) + ') rotate(' + f(ang) + ') scale(' + KS + ') translate(-133 -35)';
         const c = poly([[o.s[0] + n[0] * 9, o.s[1] + n[1] * 9], [o.s[0] + n[0] * 9 + dv[0] * 30, o.s[1] + n[1] * 9 + dv[1] * 30], [o.s[0] - n[0] * 9 + dv[0] * 30, o.s[1] - n[1] * 9 + dv[1] * 30], [o.s[0] - n[0] * 9, o.s[1] - n[1] * 9]]);
         return { t, c }; };
       const pinPl = {}; PS.forEach((o, i) => { const q = place(o); pinPl['pnT' + i] = q.t; pinPl['pnC' + i] = q.c; }); { const q = place(pinM); pinPl.pnTM = q.t; pinPl.pnCM = q.c; }
