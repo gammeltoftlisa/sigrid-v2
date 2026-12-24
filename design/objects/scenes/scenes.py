@@ -430,7 +430,7 @@ if want('ua'): bodkin_scene()
 # ---------- turning a corner: the point turner inside the turned piece pushes the blunt corner out sharp
 def corner_scene():
     key = 'ub'; D = 6.4; T = lambda x: x / D
-    pt = place(tool(src, 'Vändpinne', key), (0, 0), (121.6, 38), .5, -32)   # tip at (0, 0), pointing up and to the right
+    pt = place(tool(src, 'Vändpinne', key), (0, 0), (132, 27), .42, -29)   # tip at (0, 0), pointing up and to the right
     X0, C, Y1 = 58, (104, 24), 66   # the piece: open along the bottom, sewn round the other three sides
     def piece(r):
         a = (C[0] - r, C[1]); b = (C[0], C[1] + r)
