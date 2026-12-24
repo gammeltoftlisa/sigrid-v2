@@ -196,9 +196,9 @@ body{margin:0;background:#F7F8F8}button:focus-visible{outline:2px solid #1C2026;
 </figure>
 <figure style="margin: 0; background: #fff; border-radius: 20px; padding: 8px 8px 16px; box-shadow: 0 0 32px rgba(28,32,38,.06); display: flex; flex-direction: column; gap: 12px">
 <div style="border-radius: 12px; overflow: hidden; background: #fff"><svg viewBox="0 0 160 120" role="img" aria-label="Hake och hyska" style="display: block; width: 100%; height: auto">
-<defs><clipPath id="chh"><path d="{{hhD}}" /></clipPath><clipPath id="chq"><path d="{{hqD}}" /></clipPath><clipPath id="chy"><path d="{{hyD}}" /></clipPath></defs><path class="shA" d="{{hhD}}" transform="translate(2.6 4.4)" /><path class="shC" d="{{hhD}}" transform="translate(.5 .8)" /><path class="sw" d="{{hhD}}" transform="translate(.4 .5)" /><path class="st" d="{{hhD}}" style="stroke-width: 1.3" /><path class="fi" d="{{hhD}}" /><g clip-path="url(#chh)"><path class="h" d="{{hhH}}" /></g><path class="h" d="{{hhSw}}" /><path class="hl" d="{{hhG}}" /><path class="sw" d="{{hqD}}" transform="translate(.4 .5)" /><path class="st" d="{{hqD}}" style="stroke-width: 1.3" /><path class="fi" d="{{hqD}}" /><g clip-path="url(#chq)"><path class="h" d="{{hqH}}" /></g><path class="h" d="{{hqSw}}" /><path class="hl" d="{{hqG}}" /><path class="shA" d="{{hyD}}" transform="translate(2.6 4.4)" /><path class="shC" d="{{hyD}}" transform="translate(.5 .8)" /><path class="sw" d="{{hyD}}" transform="translate(.4 .5)" /><path class="st" d="{{hyD}}" style="stroke-width: 1.3" /><path class="fi" d="{{hyD}}" /><g clip-path="url(#chy)"><path class="h" d="{{hyH}}" /></g><path class="h" d="{{hySw}}" /><path class="hl" d="{{hyG}}" />
+<defs><clipPath id="chh"><path d="{{hhD}}" /></clipPath><clipPath id="chq"><path d="{{hqD}}" /></clipPath><clipPath id="chy"><path d="{{hyD}}" /></clipPath></defs><path class="shA" d="{{hhD}}" transform="translate(2.6 4.4)" /><path class="shC" d="{{hhD}}" transform="translate(.5 .8)" /><path class="sw" d="{{hhD}}" transform="translate(.4 .5)" /><path class="st" d="{{hhD}}" style="stroke-width: 1.3" /><path class="fi" d="{{hhD}}" /><g clip-path="url(#chh)"><path class="h" d="{{hhH}}" /></g><path class="h" d="{{hhSw}}" /><path class="hl" d="{{hhG}}" /><path class="shC" d="{{hqD}}" transform="translate(.7 1.1)" /><path class="sw" d="{{hqD}}" transform="translate(.4 .5)" /><path class="st" d="{{hqD}}" style="stroke-width: 1.3" /><path class="fi" d="{{hqD}}" /><g clip-path="url(#chq)"><path class="h" d="{{hqH}}" /></g><path class="h" d="{{hqSw}}" /><path class="hl" d="{{hqG}}" /><path class="ln" d="{{hqL}}" style="opacity: .45" /><path class="shA" d="{{hyD}}" transform="translate(2.6 4.4)" /><path class="shC" d="{{hyD}}" transform="translate(.5 .8)" /><path class="sw" d="{{hyD}}" transform="translate(.4 .5)" /><path class="st" d="{{hyD}}" style="stroke-width: 1.3" /><path class="fi" d="{{hyD}}" /><g clip-path="url(#chy)"><path class="h" d="{{hyH}}" /></g><path class="h" d="{{hySw}}" /><path class="hl" d="{{hyG}}" />
 </svg></div>
-<figcaption style="padding: 0 8px; display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Fraunces', serif; font-size: 19px">Hake och hyska</span><span style="font-size: 13px; color: #62686F">En hake och en hyska av böjd metalltråd, de små sorterna som håller ihop en kant ovanför ett blixtlås. Haken har två ringar att sy fast den med och spetsen böjd bakåt; hyskan är en bred ögla med en ring i var ände.</span></figcaption>
+<figcaption style="padding: 0 8px; display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Fraunces', serif; font-size: 19px">Hake och hyska</span><span style="font-size: 13px; color: #62686F">En hake och en hyska av böjd metalltråd, de små sorterna som håller ihop en kant ovanför ett blixtlås. Haken har två öppna ringar att sy fast den med, två trådar sida vid sida ut till böjen, och spetsen dubbelvikt bakåt över dem som en platt tunga med en skugga under. Hyskan är en rund ögla av samma tråd med en ring i var ände.</span></figcaption>
 </figure>
 <figure style="margin: 0; background: #fff; border-radius: 20px; padding: 8px 8px 16px; box-shadow: 0 0 32px rgba(28,32,38,.06); display: flex; flex-direction: column; gap: 12px">
 <div style="border-radius: 12px; overflow: hidden; background: #fff"><svg viewBox="0 0 160 120" role="img" aria-label="Kardborreband, två remsor" style="display: block; width: 100%; height: auto">
@@ -1786,7 +1786,7 @@ class Component extends DCLogic {
         hwD: hw.d, hwH: hw.h, hwSw: hw.sw, hwK0, hwKV, armTop, guide, spBody, spTop, spPin, spW, spM0, spMV, smT1_0, smT1V, smT2, smT3_0, smT3V };
     })());
     // ---------- more tools: thread snips, bodkin, seam gauge, point turner, clip, snap, marker ----------
-    const more = globalThis.__sigMore8 || (globalThis.__sigMore4 = (() => {
+    const more = globalThis.__sigMore10 || (globalThis.__sigMore4 = (() => {
       const LVm = [[0.7, 0.08, 0.34], [1.3, 0.22, 0.32], [1.9, 0.32, 0.3], [2.6, 0.4, 0.28], [3.3, 0.48, 0.26]];
       const sdB = (p, c, hx, hy, r) => { const dx = Math.abs(p[0] - c[0]) - hx + r, dy = Math.abs(p[1] - c[1]) - hy + r; return Math.hypot(Math.max(dx, 0), Math.max(dy, 0)) + Math.min(Math.max(dx, dy), 0) - r; };
       // a form drawn along its own length, then laid on the table at an angle
@@ -1896,12 +1896,17 @@ class Component extends DCLogic {
       // hook and eye: bent wire. The hook: two sewing rings, two wires running out side by side to a round end,
       // the tip bent back over them; the eye: a wide loop of wire with a ring at each end
       { const ringW = (c, r, t) => (p) => Math.abs(Math.hypot(p[0] - c[0], p[1] - c[1]) - r) - t;
-        const H = lay(54, 60, -8, 1.9), Wr = 0.85;
-        const hook = (p) => smin(smin(ringW([-13, -4.2], 2.6, Wr)(p), ringW([-13, 4.2], 2.6, Wr)(p), 0.3), band(cr([[-10.6, -3.4], [0, -2.9], [9, -2.6], [12.4, -1.2], [13.2, 0], [12.4, 1.2], [9, 2.6], [0, 2.9], [-10.6, 3.4]], 6), Wr)(p), 0.5);
+        const H = lay(52, 60, -8, 1.9), Wr = 0.72;
+        // the hook: round wire; two open sewing loops at the back, the two wires side by side out to the bend
+        const hook = (p) => smin(smin(ringW([-14, -4.6], 3.1, Wr * 0.85)(p), ringW([-14, 4.6], 3.1, Wr * 0.85)(p), 0.3), band(cr([[-11, -3.7], [-4, -3], [6, -2.5], [11.2, -1.8], [13.4, 0], [11.2, 1.8], [6, 2.5], [-4, 3], [-11, 3.7]], 6), Wr)(p), 0.4);
         put('hh', piece(H.F(hook), bx(H, -18, 16, -8, 8), 981));
-        put('hq', piece(H.F(band(cr([[13.4, -0.2], [12, -0.6], [7, -0.5], [3.4, 0]], 6), Wr * 1.1)), bx(H, 0, 16, -3, 3), 983));
+        // the tip, doubled back over the wires and pressed flat: a tongue from the bend back to a rounded end, a groove where the two wires meet
+        const tongue = (p) => smin(smin(band(cr([[12.2, 0], [9.4, 0], [6, 0], [3.4, 0]], 5), (t) => 2.1 - 0.55 * t)(p), sdCircle(p, [3.4, 0], 1.55), 0.3), sdCircle(p, [12.2, 0], 2.1), 0.3);
+        put('hq', piece(H.F(tongue), bx(H, 0, 17, -4, 4), 983));
+        out.hqL = ln(H, samp((t) => [4.6 + 8 * t, 0], 0, 1, 8));
+        // the eye: a round loop of wire with an open sewing loop at each end
         const E = lay(112, 62, -8, 1.9);
-        const eye = (p) => smin(smin(ringW([-9, -7.4], 2.6, Wr)(p), ringW([-9, 7.4], 2.6, Wr)(p), 0.3), band(cr([[-6.6, -8.2], [0, -8.4], [6.6, -6.4], [9.4, 0], [6.6, 6.4], [0, 8.4], [-6.6, 8.2]], 8), Wr)(p), 0.5);
+        const eye = (p) => smin(smin(ringW([-9.8, -7.8], 3.1, Wr * 0.85)(p), ringW([-9.8, 7.8], 3.1, Wr * 0.85)(p), 0.3), band(cr([[-6.8, -8.4], [0, -8.6], [6.8, -6.6], [9.6, 0], [6.8, 6.6], [0, 8.6], [-6.8, 8.4]], 8), Wr)(p), 0.4);
         put('hy', piece(E.F(eye), bx(E, -14, 12, -12, 12), 985)); }
 
       // hook and loop tape: two white strips, the loop side lying over the hook side and lifting off it at one end;
