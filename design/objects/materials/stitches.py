@@ -172,19 +172,57 @@ def gather():
     return p,defs+T.defs(),under+lit()+T.draw(.24)+over
 # ---------- 8. buttonhole: 18 mm long, two columns of close satin stitch 1.8 mm wide, a bar tack at each end, the slit cut between
 def buttonhole():
+    # each column is a raised round cord of satin stitches: lit along its crown, darker where the thread dives into the
+    # cloth at its outer edge, with its shadow on the cloth; the cloth is drawn down along every needle line; the bar
+    # tacks are wider and stand higher; the slit between is cut open a little, widest in the middle, its cut edges fuzzy
     p='sq'; random.seed(38)
-    xa,xb,yc=-9,9,0; cw=1.8; g=.22; bt=1.1
-    bead=band('sq',yc-g-cw,yc+g+cw,.22,.2,xa,xb)
+    xa,xb,yc=-9,9,0; cw=1.8; g=.3; bt=1.2
+    bead=band('sq',yc-g-cw,yc+g+cw,.3,.25,xa-.2,xb+.2)
     defs,under,lit,over=cloth2(p,ridges=bead)
-    T=Thread(p,w=.17,dh=.22,ply=0,gap=0)
-    def satin(x0,x1,y0,y1,step=.2):
+    T=Thread(p,w=.26,dh=.36,ply=0,gap=0)
+    grooves=[]
+    def satin(x0,x1,y0,y1,step=.135,dh=.36):
         x=x0
-        while x<x1-.01: T.stitch(u(x,y0),y0,u(x+step*.4,y1),y1,hole=False); x+=step
-    satin(xa+bt,xb-bt,yc+g,yc+g+cw); satin(xa+bt,xb-bt,yc-g-cw,yc-g)
-    for xx in (xa,xb-bt): satin(xx,xx+bt,yc-g-cw-.15,yc+g+cw+.15,.17)
-    s1=Q(xa+bt+.25,yc,.05); s2=Q(xb-bt-.25,yc,.05)
-    slit=f'<path d="M{f(s1[0])} {f(s1[1])} L{f(s2[0])} {f(s2[1])}" stroke="#4a5058" stroke-width=".34" stroke-linecap="round"/><path d="M{f(s1[0])} {f(s1[1]-.14)} L{f(s2[0])} {f(s2[1]-.14)}" stroke="#fff" stroke-opacity=".6" stroke-width=".08"/>'
-    return p,defs+T.defs(),under+lit()+T.draw(.1)+slit+over
+        while x<x1-.01:
+            T.stitch(u(x,y0),y0,u(x+step*.45,y1),y1,hole=False,dh=dh)
+            # the groove between this thread and the next, and the light along the thread's top
+            gx=x+step*.5; a_=Q(u(gx,y0+.05),y0+.05,dh); b_=Q(u(gx+step*.45,y1-.05),y1-.05,dh)
+            hx=x-step*.12; c_=Q(u(hx,y0+.15),y0+.15,dh+.02); d_=Q(u(hx+step*.45,y1-.15),y1-.15,dh+.02)
+            grooves.append(f'<path d="M{f(a_[0])} {f(a_[1])} L{f(b_[0])} {f(b_[1])}" stroke="#111417" stroke-width=".035"/>'
+                           f'<path d="M{f(c_[0])} {f(c_[1])} L{f(d_[0])} {f(d_[1])}" stroke="#8a929a" stroke-opacity=".7" stroke-width=".03"/>')
+            x+=step
+    cols=[(xa+bt,xb-bt,yc+g,yc+g+cw),(xa+bt,xb-bt,yc-g-cw,yc-g)]
+    for c in cols: satin(*c)
+    bars=[(xx,xx+bt,yc-g-cw-.2,yc+g+cw+.2) for xx in (xa,xb-bt)]
+    for c in bars: satin(*c,step=.12,dh=.5)
+    def quad(x0,x1,y0,y1,h): return [Q(u(x0,y0),y0,h),Q(u(x1,y0),y0,h),Q(u(x1,y1),y1,h),Q(u(x0,y1),y1,h)]
+    def pd(q): return 'M'+' L'.join(f'{f(a)} {f(b)}' for a,b in q)+'Z'
+    gr=(f'<linearGradient id="sqG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".5"/><stop offset=".25" stop-color="#000" stop-opacity="0"/>'
+        f'<stop offset=".42" stop-color="#fff" stop-opacity=".5"/><stop offset=".58" stop-color="#fff" stop-opacity=".12"/><stop offset=".8" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></linearGradient>'
+        f'<linearGradient id="sqB" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset=".4" stop-color="#fff" stop-opacity=".4"/><stop offset=".7" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></linearGradient>'
+        f'<filter id="sqSh" x="-.3" y="-.6" width="1.6" height="2.2"><feGaussianBlur stdDeviation=".35"/></filter><filter id="sqDn" x="-.3" y="-.6" width="1.6" height="2.2"><feGaussianBlur stdDeviation=".22"/></filter>')
+    shadow=''.join(f'<path d="{pd(quad(*c,0))}" fill="#1c2026" opacity=".17" transform="translate(.22 .4)" filter="url(#sqSh)"/>' for c in cols+bars)
+    # the cloth drawn down along each outer needle line, and a faint dimple at every needle hole
+    down=''
+    for x0,x1,y0,y1 in cols+bars:
+        for yy in (y0,y1):
+            a_,b_=Q(u(x0,yy),yy),Q(u(x1,yy),yy)
+            down+=f'<path d="M{f(a_[0])} {f(a_[1])} L{f(b_[0])} {f(b_[1])}" stroke="#1c2026" stroke-opacity=".22" stroke-width=".32" filter="url(#sqDn)"/>'
+    shade=(''.join(f'<path d="{pd(quad(*c,.36))}" fill="url(#sqG)"/>' for c in cols)
+           + ''.join(f'<path d="{pd(quad(*c,.5))}" fill="url(#sqB)"/>' for c in bars))
+    # the slit: open a little, widest in the middle, dark inside, with cut fibres standing over its edges
+    x0s,x1s=xa+bt+.15,xb-bt-.15; up=[];lo=[]
+    for i in range(21):
+        t=i/20; x=x0s+(x1s-x0s)*t; w_=.07+.2*math.sin(math.pi*t)**.6
+        up.append(Q(u(x,yc-w_),yc-w_,.12)); lo.append(Q(u(x,yc+w_),yc+w_,.12))
+    sl='M'+' L'.join(f'{f(a)} {f(b)}' for a,b in up+lo[::-1])+'Z'
+    fib=''
+    for i in range(46):
+        x=random.uniform(x0s+.2,x1s-.2); side=random.choice((-1,1)); l=random.uniform(.12,.3)
+        a_=Q(u(x,yc+side*.18),yc+side*.18,.2); b_=Q(u(x+random.uniform(-.12,.12),yc-side*(l-.18)),yc-side*(l-.18),.22)
+        fib+=f'<path d="M{f(a_[0])} {f(a_[1])} L{f(b_[0])} {f(b_[1])}" stroke="{random.choice(("#fff","#e9ebec","#d7dadc"))}" stroke-width=".05" stroke-linecap="round"/>'
+    slit=f'<path d="{sl}" fill="#2b2f34"/><path d="{sl}" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width=".06" transform="translate(-.04 -.08)"/>{fib}'
+    return p,defs+T.defs()+gr,under+lit()+down+shadow+T.draw(.1)+'<g stroke-linecap="round">'+''.join(grooves)+'</g>'+shade+slit+over
 # ---------- 9. backstitch by hand: 3.5 mm stitches, each going back to meet the last, so the line is unbroken
 def backstitch():
     p='hb'; random.seed(41)
@@ -231,10 +269,10 @@ ALL=[zigzag,tristep,overlock,stretch,topstitch,baste,gather,buttonhole,backstitc
 # where the camera looks (plane point) for each, and how close
 FOCUS={'zigzag':(-3,Y0+7),'tristep':(-3,Y0+8),'overlock':(-2,Y0+7),'stretch':(-1,-3),'topstitch':(-3,Y0+9),
  'baste':(0,0),'gather':(-3,10),'buttonhole':(0,0),'backstitch':(-2,-1),'slipstitch':(-3,Y0+12),'overcast':(-3,Y0+6)}
-Z=2.6
+Z=2.6; ZS={'buttonhole':4.4}
 def zoom(name):
-    x,y=FOCUS[name]; cx,cy=P(x,y)
-    return f'translate(80 62) scale({Z}) translate({-cx:.2f} {-cy:.2f})'
+    x,y=FOCUS[name]; cx,cy=P(x,y); z=ZS.get(name,Z)
+    return f'translate(80 62) scale({z}) translate({-cx:.2f} {-cy:.2f})'
 if __name__=='__main__':
     for fn in ALL:
         p,d,b=fn()
