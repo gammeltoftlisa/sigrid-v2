@@ -542,13 +542,11 @@ if want('uc'): backstitch_scene()
 def rotary_scene():
     key = 'ud'; D = 7.0; T = lambda x: x / D
     m = tile(src, 'Rullkniv')
-    m = re.sub(r'<defs>.*?</defs>', lambda d: d.group(0).replace(re.search(r'<clipPath id="cCut">.*?</clipPath>', d.group(0), re.S).group(0), ''), m, count=1, flags=re.S)
-    m = re.sub(r'<g clip-path="url\(#cCut\)">.*?</g></g>', '', m, flags=re.S)
-    m = m.replace('animation: rcGo 6s cubic-bezier(.45,0,.55,1) infinite', '').replace('animation: rcSpin 6s cubic-bezier(.45,0,.55,1) infinite', f'animation: {key}W {D}s cubic-bezier(.45,0,.55,1) infinite')
-    m = re.sub(r'<path class="hl" d="\{\{rcGl\}\}".*?</path>', '', m, flags=re.S)
+    # in its tile the blade is drawn back; squeezed, as here, it comes forward out of the guard, and it turns as it rolls
+    m = m.replace('<g data-part="disc">', '<g transform="translate(-3.45 1.84)">').replace('<g data-part="spin">', f'<g class="a" style="animation: {key}W {D}s cubic-bezier(.45,0,.55,1) infinite; transform-origin: 35.68px 81.57px">')
     m = reid(noshadow(m), key)
     yc = 92; o = Old(yc - 18)
-    rc = place(m, (0, 0), (52, 93), .62 * o.a)   # the cut, along the ruler's front edge
+    rc = place(m, (0, 0), (32.23, 100.60), .62 * o.a)   # the cut, along the ruler's front edge
     ruler = (f'<path d="M6 {yc - 7.5} H154 V{yc - 1.6} H6 Z" style="fill:#fff;stroke:#1C2026;stroke-width:1.1"/>'
              f'<path d="M6 {yc - 1.6} H154 V{yc} H6 Z" style="fill:#fff;stroke:#1C2026;stroke-width:1.1"/>'
              + ''.join(f'<path d="M{x} {yc - 7.5} v{2.2 if (x - 10) % 10 else 3.6}" style="fill:none;stroke:#1C2026;stroke-opacity:.55;stroke-width:.7"/>' for x in range(10, 152, 2))
@@ -557,7 +555,7 @@ def rotary_scene():
     strip = cloth(poly([(0, yc), (160, yc), (160, 110), (0, 110)]), .4)
     x0, x1 = 146, 14
     g, k1 = mover(key + 'M', o.frames([(0, x0 + 30, yc, 30), (.4, x0 + 30, yc, 30), (1.1, x0, yc, 0), (4.4, x1, yc, 0), (5.0, x1 - 30, yc, 30), (D, x1 - 30, yc, 30)]), D, rc, 'cubic-bezier(.45,0,.55,1)')
-    spin = kf(key + 'W', [(0, 'transform:rotate(0deg)'), (T(1.1), 'transform:rotate(0deg)'), (T(4.4), f'transform:rotate({f(-(x0 - x1) / (19.5 * .62) * 180 / math.pi)}deg)'), (1, f'transform:rotate({f(-(x0 - x1) / (19.5 * .62) * 180 / math.pi)}deg)')])
+    spin = kf(key + 'W', [(0, 'transform:rotate(0deg)'), (T(1.1), 'transform:rotate(0deg)'), (T(4.4), f'transform:rotate({f(-(x0 - x1) / (17.2 * .62) * 180 / math.pi)}deg)'), (1, f'transform:rotate({f(-(x0 - x1) / (17.2 * .62) * 180 / math.pi)}deg)')])
     cutk = kf(key + 'C', [(0, tr(x0, 0)), (T(1.1), tr(x0, 0)), (T(4.4), tr(x1, 0)), (1, tr(x1, 0))])
     slide = kf(key + 'S', [(0, tr(0, 0)), (T(4.9), tr(0, 0)), (T(5.8), tr(0, 3.2)), (T(D - .5), tr(0, 3.2)), (T(D - .05), tr(0, 0)), (1, tr(0, 0))])
     cut = (f'<defs><clipPath id="{key}k"><rect class="a" x="0" y="0" width="200" height="120" style="animation:{key}C {D}s cubic-bezier(.45,0,.55,1) infinite"/></clipPath></defs>'
