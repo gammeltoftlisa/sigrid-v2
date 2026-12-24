@@ -202,9 +202,9 @@ body{margin:0;background:#F7F8F8}button:focus-visible{outline:2px solid #1C2026;
 </figure>
 <figure style="margin: 0; background: #fff; border-radius: 20px; padding: 8px 8px 16px; box-shadow: 0 0 32px rgba(28,32,38,.06); display: flex; flex-direction: column; gap: 12px">
 <div style="border-radius: 12px; overflow: hidden; background: #fff"><svg viewBox="0 0 160 120" role="img" aria-label="Kardborreband, två remsor" style="display: block; width: 100%; height: auto">
-<defs><clipPath id="cvk"><path d="{{vkD}}" /></clipPath><clipPath id="cvl"><path d="{{vlD}}" /></clipPath></defs><path class="shA" d="{{vkD}}" transform="translate(2.6 4.4)" /><path class="shC" d="{{vkD}}" transform="translate(.5 .8)" /><path class="sw" d="{{vkD}}" transform="translate(.4 .5)" /><path class="st" d="{{vkD}}" /><path class="fi" d="{{vkD}}" /><g clip-path="url(#cvk)"><path class="h" d="{{vkH}}" /></g><path class="h" d="{{vkSw}}" /><path class="hl" d="{{vkG}}" /><path class="ln" d="{{vkL}}" style="opacity: .55" /><path class="ln" d="{{vkE}}" style="opacity: .6" /><path class="shA" d="{{vlD}}" transform="translate(2.6 4.4)" /><path class="shC" d="{{vlD}}" transform="translate(.5 .8)" /><path class="sw" d="{{vlD}}" transform="translate(.4 .5)" /><path class="st" d="{{vlD}}" /><path class="fi" d="{{vlD}}" /><g clip-path="url(#cvl)"><path class="h" d="{{vlH}}" /></g><path class="h" d="{{vlSw}}" /><path class="hl" d="{{vlG}}" /><path class="ln" d="{{vlL}}" style="opacity: .4" /><path class="ln" d="{{vlE}}" style="opacity: .6" />
+<defs><clipPath id="cvk"><path d="{{vkD}}" /></clipPath><clipPath id="cvl"><path d="{{vlD}}" /></clipPath></defs><path class="shA" d="{{vkD}}" transform="translate(2.6 4.4)" /><path class="shC" d="{{vkD}}" transform="translate(.5 .8)" /><path class="sw" d="{{vkD}}" transform="translate(.4 .5)" /><path class="st" d="{{vkD}}" /><path class="fi" d="{{vkD}}" /><g clip-path="url(#cvk)"><path class="h" d="{{vkH}}" /></g><path class="h" d="{{vkSw}}" /><path class="hl" d="{{vkG}}" /><path class="ln" d="{{vkL}}" style="opacity: .6; stroke-width: .3" /><path class="ln" d="{{vkE}}" style="opacity: .45; stroke-width: .3" /><path class="shA" d="{{vlD}}" transform="translate(2.6 4.4)" /><path class="shC" d="{{vlD}}" transform="translate(.5 .8)" /><path class="sw" d="{{vlD}}" transform="translate(.4 .5)" /><path class="st" d="{{vlD}}" /><path class="fi" d="{{vlD}}" /><g clip-path="url(#cvl)"><path class="h" d="{{vlH}}" /></g><path class="h" d="{{vlSw}}" /><path class="hl" d="{{vlG}}" /><path class="ln" d="{{vlL}}" style="opacity: .45; stroke-width: .25" /><path class="ln" d="{{vlE}}" style="opacity: .45; stroke-width: .3" />
 </svg></div>
-<figcaption style="padding: 0 8px; display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Fraunces', serif; font-size: 19px">Kardborreband</span><span style="font-size: 13px; color: #62686F">Vitt kardborreband i två remsor: krokdelen med sina små krokar i rader, och den mjuka öglesidan som ligger ovanpå och lättar i ena änden. Längs båda kanterna löper en vävd stadkant.</span></figcaption>
+<figcaption style="padding: 0 8px; display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Fraunces', serif; font-size: 19px">Kardborreband</span><span style="font-size: 13px; color: #62686F">Vitt kardborreband i två platta remsor: krokdelen, tät av små stela krokar som står upp i rader och vänder åt olika håll, och den mjuka öglesidan med små trassliga öglor, som ligger ovanpå och lättar i ena änden. Längs båda kanterna löper en slät vävd stadkant.</span></figcaption>
 </figure>
 
 
@@ -1786,7 +1786,7 @@ class Component extends DCLogic {
         hwD: hw.d, hwH: hw.h, hwSw: hw.sw, hwK0, hwKV, armTop, guide, spBody, spTop, spPin, spW, spM0, spMV, smT1_0, smT1V, smT2, smT3_0, smT3V };
     })());
     // ---------- more tools: thread snips, bodkin, seam gauge, point turner, clip, snap, marker ----------
-    const more = globalThis.__sigMore10 || (globalThis.__sigMore4 = (() => {
+    const more = globalThis.__sigMore12 || (globalThis.__sigMore4 = (() => {
       const LVm = [[0.7, 0.08, 0.34], [1.3, 0.22, 0.32], [1.9, 0.32, 0.3], [2.6, 0.4, 0.28], [3.3, 0.48, 0.26]];
       const sdB = (p, c, hx, hy, r) => { const dx = Math.abs(p[0] - c[0]) - hx + r, dy = Math.abs(p[1] - c[1]) - hy + r; return Math.hypot(Math.max(dx, 0), Math.max(dy, 0)) + Math.min(Math.max(dx, dy), 0) - r; };
       // a form drawn along its own length, then laid on the table at an angle
@@ -1913,11 +1913,16 @@ class Component extends DCLogic {
       // the hook side's tiny hooks in rows, the loop side's soft fuzz, a woven selvedge along each edge
       { const A = lay(74, 66, -14, 1), B = lay(86, 52, -6, 1);
         const SA = (p) => sdB(p, [0, 0], 50, 7.2, 0.8), SB = (p) => sdPoly(p, [[-50, -7.2], [30, -7.2], [50, -9.6], [50, 4.6], [30, 7.2], [-50, 7.2]]);
-        put('vk', piece(A.F(SA), bx(A, -51, 51, -8, 8), 991)); put('vl', piece(B.F(SB), bx(B, -51, 51, -10, 8), 993));
-        let h = ''; for (let x = -47; x <= 47; x += 1.6) for (let y = -4.6; y <= 4.6; y += 1.5) { const q = A.W([x + ((y * 10) % 2 ? 0.8 : 0), y]); h += `M${f(q[0] - 0.3)} ${f(q[1] + 0.3)}q0 -.7 .6 -.6`; } out.vkL = h;
-        out.vkE = ln(A, [[-49, -5.8], [49, -5.8]]) + ln(A, [[-49, 5.8], [49, 5.8]]);
-        seed = 995; let d = ''; for (let k = 0; k < 900; k++) { const x = -48 + rnd() * 96, y = -5.4 + rnd() * 10.8; if (x > 30 && y < -5.4 + (x - 30) * -0.1) continue; const q = B.W([x, y]); d += `M${f(q[0])} ${f(q[1])}l${f(rnd() * 0.6 - 0.3)} ${f(rnd() * 0.5 - 0.25)}`; } out.vlL = d;
-        out.vlE = ln(B, [[-49, -5.9], [30, -5.9], [49, -8.2]]) + ln(B, [[-49, 5.9], [30, 5.9], [49, 3.4]]); }
+        put('vk', inkPiece(A.F(SA), bx(A, -51, 51, -8, 8), 991, [[0.5, 0.3, 0.24]], 0.32)); put('vl', inkPiece(B.F(SB), bx(B, -51, 51, -10, 8), 993, [[0.5, 0.3, 0.24]], 0.32));
+        // the hook side, as in the photo: a dense field of tiny stiff hooks standing up, each a little J, rows facing opposite ways
+        seed = 994; let h = ''; let row = 0; for (let y = -4.4; y <= 4.45; y += 1.1, row++) for (let x = -47.5 + (row % 2) * 0.7; x <= 47.5; x += 1.4) { const q = A.W([x + rnd() * 0.4 - 0.2, y + rnd() * 0.3 - 0.15]), s_ = row % 2 ? 1 : -1, k = 0.85 + rnd() * 0.3; h += `M${f(q[0])} ${f(q[1] + 0.35 * k)}l0 ${f(-0.75 * k)}q0 ${f(-0.45 * k)} ${f(s_ * 0.42 * k)} ${f(-0.45 * k)}q${f(s_ * 0.4 * k)} 0 ${f(s_ * 0.4 * k)} ${f(0.4 * k)}`; } out.vkL = h;
+        // a plain woven selvedge along each edge: a line where the hooks stop, and the weave as fine marks across
+        const selv = (L, x0, x1, yy, edge) => { let e = ''; yy.forEach((y) => { e += ln(L, [[x0, y], [x1, y]]); for (let x = x0 + 0.3; x < x1; x += 0.75) e += ln(L, [[x, y + Math.sign(y) * 0.45], [x + 0.25, y + Math.sign(y) * 1.4]]); }); return e; };
+        out.vkE = selv(A, -49, 49, [-5.3, 5.3]);
+        // the loop side: soft little loops of yarn, close and tangled, a faint fuzz between
+        seed = 995; let d = ''; for (let k = 0; k < 1100; k++) { const x = -48 + rnd() * 96, y = -4.6 + rnd() * 9.2; if (x > 30 && y < -4.6 + (x - 30) * -0.1) continue; const q = B.W([x, y]), r = 0.3 + rnd() * 0.25, an = rnd() * 6.28; if (rnd() < 0.7) d += `M${f(q[0] + Math.cos(an) * r)} ${f(q[1] + Math.sin(an) * r * 0.8)}a${f(r)} ${f(r * 0.8)} 0 1 1 ${f(-Math.cos(an) * r * 0.3)} ${f(-Math.sin(an) * r * 0.3 + 0.1)}`; else d += `M${f(q[0])} ${f(q[1])}l${f(rnd() * 0.7 - 0.35)} ${f(rnd() * 0.5 - 0.25)}`; } out.vlL = d;
+        out.vlE = ln(B, [[-49, -5.4], [30, -5.4], [49, -7.7]]) + ln(B, [[-49, 5.4], [30, 5.4], [49, 2.9]]);
+        for (let x = -48.7; x < 30; x += 0.75) out.vlE += ln(B, [[x, -5.85], [x + 0.25, -6.8]]) + ln(B, [[x, 5.85], [x + 0.25, 6.8]]); }
 
       // tailor's ham: a firm, full egg lying on its side, the round end on the left, the narrower end on the right;
       // its top is felted wool, its underside smooth cotton, and the seam between runs round its widest girth
