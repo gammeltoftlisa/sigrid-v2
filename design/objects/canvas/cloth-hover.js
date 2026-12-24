@@ -22,8 +22,8 @@ function clothHover() {
   };
   const still = () => window.__clothStill || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   const PLANE = 'matrix(1.25 0 0.475 -0.6875 80 62)';
-  const MX = 48, MY = 36, MS = 12;   // displacement grid over the 160 × 120 drawing, and its scale
-  const GX = 30, GY = 20;           // height grid in the plane
+  const MX = 64, MY = 48, MS = 12;   // displacement grid over the 160 × 120 drawing, and its scale
+  const GX = 44, GY = 30;           // height grid in the plane
   const live = new Map(), states = new WeakMap();
   const mk = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const a in attrs) e.setAttribute(a, attrs[a]); if (parent) parent.appendChild(e); return e; };
 
@@ -56,7 +56,7 @@ function clothHover() {
     }
     const f = mk('filter', { id: id('Move'), filterUnits: 'userSpaceOnUse', primitiveUnits: 'userSpaceOnUse', x: -10, y: -10, width: 180, height: 140, 'color-interpolation-filters': 'sRGB' }, defs);
     mk('feImage', { href: '#' + id('Map'), x: -10, y: -10, width: 180, height: 140, result: 'm' }, f);
-    mk('feGaussianBlur', { in: 'm', stdDeviation: 2.6, result: 'mb' }, f);
+    mk('feGaussianBlur', { in: 'm', stdDeviation: 1.5, result: 'mb' }, f);
     mk('feDisplacementMap', { in: 'SourceGraphic', in2: 'mb', scale: MS, xChannelSelector: 'R', yChannelSelector: 'G' }, f);
     // height in the material's own lighting
     const lit = c.paint ? [] : [...svg.querySelectorAll('g[filter]')].filter((g) => {
@@ -69,7 +69,7 @@ function clothHover() {
       try { const bb = g.getBBox(); fl.setAttribute('filterUnits', 'userSpaceOnUse'); fl.setAttribute('x', bb.x - 4); fl.setAttribute('y', bb.y - 4); fl.setAttribute('width', bb.width + 8); fl.setAttribute('height', bb.height + 8); fl.dataset.clothLocked = '1'; } catch (e) { /* not rendered */ }
     });
     const bl = mk('filter', { id: id('Soft'), x: '-.2', y: '-.2', width: '1.4', height: '1.4' }, defs);
-    mk('feGaussianBlur', { stdDeviation: 1.6 }, bl);
+    mk('feGaussianBlur', { stdDeviation: 1 }, bl);
     const [x0, x1, y0, y1] = c.b ? [c.b[0] - 8, c.b[1] + 8, c.b[2] - 8, c.b[3] + 8] : [-62, 62, -34, 34];
     const planes = lit.map((g) => mk('g', { transform: PLANE, filter: `url(#${id('Soft')})`, 'data-cloth-hover': '' }, g));
     const hcells = [];
@@ -82,23 +82,27 @@ function clothHover() {
   }
   // how far the cloth lifts above its rest, at a point of the plane
   function height(st, x, y) {
-    // No lift round the pointer: the cloth flutters. Its free edges ripple up and down in waves that run along
-    // them (corners, freest, most), and a long, slow swell crosses the whole piece, as if air moved under it.
-    // The pointer only wakes it and makes the side it is on, and a quick move, flutter a little more.
+    // No dome round the pointer: the cloth flutters, most where the pointer is and hardly at all far from it.
+    // Near it, the free edges ripple up and down in waves that run along them (a corner, freest, most), with a
+    // fine quick tremble riding on them, and the cloth between trembles in fine crossing ripples that run one
+    // way, as if air moved under it. A quick move flutters it more.
     const c = st.c, t = st.t, w = 2 * Math.PI, sp = c.sp, boost = 1 + .7 * st.sp;
-    const dx = x - st.x, dy = y - st.y, near = .6 + .4 * Math.exp(-(dx * dx + dy * dy) / 2025);
-    const wave = (s, ph) => (.5 + .5 * Math.sin(s * w / c.lam - t * w * 1.05 * sp + ph)) * (.65 + .35 * Math.sin(s * w / (c.lam * 2.3) + t * w * .5 * sp + ph * 1.7));
-    let h = c.W * .6 * boost * (.5 + .5 * Math.sin((x * .8 + y * .5) * w / (c.lam * 3.4) - t * w * .3 * sp));
+    const dx = x - st.x, dy = y - st.y, d2 = dx * dx + dy * dy;
+    const near = .08 + .92 * Math.exp(-d2 / 400), edgeNear = .06 + .94 * Math.exp(-d2 / 700);
+    const wave = (s, ph) => (.5 + .5 * Math.sin(s * w / c.lam - t * w * 1.05 * sp + ph)) * (.65 + .35 * Math.sin(s * w / (c.lam * 2.3) + t * w * .5 * sp + ph * 1.7))
+      + .22 * Math.sin(s * w / (c.lam * .36) - t * w * 2.3 * sp + ph * 2.3);
+    let h = c.W * boost * near * ((.5 + .5 * Math.sin((x * .9 + y * .45) * w / (c.lam * .85) - t * w * .8 * sp)) * (.6 + .4 * Math.sin((y - x * .3) * w / (c.lam * 1.5) + t * w * .45 * sp))
+      + .3 * Math.sin((x * .5 - y) * w / (c.lam * .4) - t * w * 1.6 * sp));
     if (c.b && c.E) {
       const [X0, X1, Y0, Y1] = c.b;
       const ex = Math.min(x - X0, X1 - x), ey = Math.min(y - Y0, Y1 - y);
       if (Math.min(ex, ey) > -3) {
         const ax = Math.exp(-Math.pow(Math.max(0, ex) / 7, 2)), ay = Math.exp(-Math.pow(Math.max(0, ey) / 6, 2));
         const side = x - X0 < X1 - x ? 0 : 2.1, end = y - Y0 < Y1 - y ? .9 : 3.4;
-        h += c.E * boost * near * (ay * wave(x, end) + ax * wave(y, side) * .85 + .5 * ax * ay * (.5 + .5 * Math.sin(t * w * .7 * sp + side + end)));
+        h += c.E * boost * edgeNear * (ay * wave(x, end) + ax * wave(y, side) * .85 + .5 * ax * ay * (.5 + .5 * Math.sin(t * w * .7 * sp + side + end)));
       }
     } else {
-      h += c.L * .7 * boost * near * wave(x, 0);
+      h += c.L * .8 * boost * edgeNear * wave(x, 0);
     }
     return h;
   }
