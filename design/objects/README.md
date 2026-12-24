@@ -15,3 +15,6 @@ top left. Before showing it, our render is checked side by side with the photo.
 ends, swelling in the middle, half-width 0.17 to 0.26, clipped to their part. Where the edge turns from the light, two or
 three finer strokes follow it, each shorter than the last. Never a uniform `ln` traced along a photo's edges. No white glints
 along an edge that lies against another part: it turns into a dashed line.
+
+Cotton, lining, wadding, leather and interfacing are flat swatches rendered thread by thread and fibre by fibre: in `materials/`,
+`./all.sh <dir>` renders them (`swatch.mjs`, one recipe per material), then `python3 place.py <dir>` puts them in their tiles.

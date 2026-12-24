@@ -11,18 +11,21 @@ function clothHover() {
   // b: the piece's edges in the plane (null for bands). L lift, W swell, E edge flutter, lam wavelength,
   // sp speed; paint: the material lights its own fibres, so only the displacement moves it.
   const cotton = { b: [-46, 40, -24, 26], L: 1.6, W: .5, E: 2.8, lam: 12, sp: 1 };
+  // the five flat swatches (materials/swatch.mjs) lie square to us and are deeper: q is how much their sides slant
+  const swatch = { ...cotton, b: [-46, 46, -51, 51], q: .22 };
   const KIND = {
-    ct: cotton, ms: cotton, mh: cotton, mc: cotton, ml: cotton, mp: { ...cotton, E: 2 },
+    ct: swatch, ms: cotton, mh: cotton, mc: cotton, ml: cotton, mp: { ...cotton, E: 2 },
     sz: cotton, st: cotton, so: { ...cotton, E: 2 }, se: cotton, sk: { ...cotton, E: 1.8 }, sb: cotton, sr: { ...cotton, E: 2.2 }, sq: cotton, hb: cotton, hs: { ...cotton, E: 1.8 }, hk: cotton,
-    li: { b: [-46, 40, -24, 26], L: 1.5, W: .7, E: 3.2, lam: 13, sp: 1.05 },
-    wa: { b: [-44, 38, -20, 22], L: 1.6, W: .35, E: 1.8, lam: 15, sp: .8, paint: true },
-    le: { b: [-42, 38, -23, 23], L: 1.8, W: .8, E: 3.4, lam: 22, sp: .7 },
+    li: { ...swatch, L: 1.5, W: .7, E: 3.2, lam: 13, sp: 1.05 },
+    wa: { ...swatch, L: 1.6, W: .35, E: 1.8, lam: 15, sp: .8 },
+    le: { ...swatch, L: 1.8, W: .8, E: 3, lam: 22, sp: .7 },
+    in: { ...swatch, L: 1.4, W: .5, E: 2.4, lam: 20, sp: .85 },
     ra: { b: null, L: .7, W: .35, E: 0, lam: 14, sp: .6 },   // the hank lies still and only breathes; the roll of bias binding is wound tight and does not move
   };
   // calm: every cloth moves in longer, slower waves than its numbers above, a little lower at the edges
   for (const k in KIND) KIND[k] = { ...KIND[k], lam: KIND[k].lam * 1.5, sp: KIND[k].sp * .62, E: KIND[k].E * .85 };
   const still = () => window.__clothStill || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const PLANE = 'matrix(1.25 0 0.475 -0.6875 80 62)';
+  const planeOf = (c) => `matrix(1.25 0 ${c.q || .475} -0.6875 80 62)`;
   const MX = 72, MY = 56, MS = 12;   // displacement grid over the 160 × 120 drawing, and its scale
   const GX = 44, GY = 30;           // height grid in the plane
   const live = new Map(), states = new WeakMap();
@@ -76,13 +79,13 @@ function clothHover() {
     const bl = mk('filter', { id: id('Soft'), x: '-.2', y: '-.2', width: '1.4', height: '1.4' }, defs);
     mk('feGaussianBlur', { stdDeviation: 1 }, bl);
     const [x0, x1, y0, y1] = c.b ? [c.b[0] - 8, c.b[1] + 8, c.b[2] - 8, c.b[3] + 8] : [-62, 62, -34, 34];
-    const planes = lit.map((g) => mk('g', { transform: PLANE, filter: `url(#${id('Soft')})`, 'data-cloth-hover': '' }, g));
+    const planes = lit.map((g) => mk('g', { transform: planeOf(c), filter: `url(#${id('Soft')})`, 'data-cloth-hover': '' }, g));
     const hcells = [];
     if (planes.length) for (let j = 0; j < GY; j++) for (let i = 0; i < GX; i++) {
       const x = x0 + (x1 - x0) * i / GX, y = y0 + (y1 - y0) * j / GY, w = (x1 - x0) / GX, h = (y1 - y0) / GY;
       hcells.push({ rs: planes.map((p) => mk('rect', { x: x - .05, y: y - .05, width: w + .1, height: h + .1, fill: '#000', 'fill-opacity': 0 }, p)), px: x + w / 2, py: y + h / 2 });
     }
-    const probe = mk('g', { transform: PLANE }, inner);   // the pointer, in the plane
+    const probe = mk('g', { transform: planeOf(c) }, inner);   // the pointer, in the plane
     return { svg, k, c, move, Z, OX, OY, cells, cv, cx2, img, fe, hcells, probe, fid: id('Move'), tx: 0, ty: 0, x: 0, y: 0, vx: 0, vy: 0, e: 0, on: false, t: 0, sp: 0, last: 0, moving: false };
   }
   // how far the cloth lifts above its rest, at a point of the plane
@@ -115,7 +118,7 @@ function clothHover() {
     const e = st.e * st.e * (3 - 2 * st.e);
     for (const cell of st.cells) {
       const lx = (cell.sx - 80) / st.Z + st.OX, ly = (cell.sy - 62) / st.Z + st.OY;   // the drawing's own coordinates
-      const py = (62 - ly) / .6875, px = (lx - 80 - .475 * py) / 1.25;
+      const py = (62 - ly) / .6875, px = (lx - 80 - (st.c.q || .475) * py) / 1.25;
       const h = e * height(st, px, py);
       const g = Math.max(0, Math.min(255, Math.round(255 * (.5 + 1.35 * h / MS))));
       st.img.data[cell.o + 1] = g;
