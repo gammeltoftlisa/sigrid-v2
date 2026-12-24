@@ -36,16 +36,19 @@ holeTop=pts(ring(r0,HH)); holeFloor=pts(ring(r0*.92,0))
 top=pts(ring(R,HH))+' '+holeTop
 # every wrap is a rounded ridge: one spiral from the outer end inwards, where the tail leaves
 ts=math.radians(-28); NW=(R-r0)/t
+WJ=[random.uniform(-.14,.14) for _ in range(40)]   # no wrap lies quite as even as the next
 rid=[]; k=int(NW*90)
 for i in range(k+1):
-    tb=TAU*NW*i/k; r=R-t*.5-t*tb/TAU+.08*math.sin(tb*.41+1)
+    tb=TAU*NW*i/k; w_=int(tb/TAU); r=R-t*.5-t*tb/TAU+.08*math.sin(tb*.41+1)+WJ[w_%len(WJ)]*math.sin(tb*.5+w_)
     if r<r0+.3: break
     rid.append(P(cx+r*math.cos(ts+tb),cy+r*math.sin(ts+tb),HH))
 ridge=pts(rid,False)
 # a few wraps sit a hair higher or lower than the next, as on a real roll
 steps=''
-for j in range(5):
-    r=random.uniform(r0+2,R-1.5); steps+=smooth(ring(r,HH,0,TAU,48)[::2],True)+' '
+for j in range(7):
+    r=random.uniform(r0+2,R-1.5); a0=random.uniform(0,TAU); steps+=smooth(ring(r,HH,a0,a0+random.uniform(2.2,TAU),40)[::2],False)+' '
+# the outer wrap is wound a little looser where the band leaves: a soft gap between it and the wrap inside
+loose=smooth(ring(R-t*.95,HH,ts-1.1,ts-.05,30),False)
 rimF=smooth(ring(R-.15,HH,tA+math.pi+.02,tA+TAU-.02,60)[::2],False)
 rimH=smooth(ring(r0+.15,HH,tA,tA+math.pi,40)[::2],False)
 # the tail: the band leaves the roll standing on its edge and turns over onto the table
@@ -80,6 +83,12 @@ endF=pts([X(n-1,0),X(n-1,1),X(n-1,1,-T),X(n-1,0,-T)])
 stepT=smooth([X(i,.1) for i in range(0,n,3)],False)
 foldT=smooth([X(i,.985) for i in range(0,n,3)],False)
 foldS=smooth([X(i,.95) for i in range(0,n,3)],False)
+# the cut end shows how it is folded: the outer layer wraps round the centre fold, the two edges are folded in
+# under it and meet near the middle, the lower half a touch narrower (the step of the open edge)
+def EP(u,h): return X(n-1,u,-T*h)
+layers=''
+for a,b in ((EP(.02,.5),EP(.99,.5)),(EP(.06,.25),EP(.47,.25)),(EP(.1,.75),EP(.53,.75)),(EP(.47,.25),EP(.5,.38)),(EP(.53,.75),EP(.5,.62))):
+    layers+=f'M{f(a[0])} {f(a[1])}L{f(b[0])} {f(b[1])}'
 fr=''
 c=C[-1]; nn=N[-1]; tg=(-nn[1],nn[0])
 for j in range(12):
@@ -91,14 +100,16 @@ defs=SH.format(p='kb')+light('kbL',ss=1.4,blur=.14,amb=.36,kd=1.1,el=56)+noise('
 <filter id="kbE" x="-.1" y="-.1" width="1.2" height="1.2"><feGaussianBlur stdDeviation=".5"/></filter>
 <filter id="kbF" x="-.05" y="-.1" width="1.1" height="1.2"><feGaussianBlur stdDeviation=".14"/></filter>
 <filter id="kbH" x="-.3" y="-.3" width="1.6" height="1.6"><feGaussianBlur stdDeviation="1.6"/></filter>
+<pattern id="kbBW" width=".55" height=".55" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><rect width=".55" height=".2" fill="#1c2026" fill-opacity=".035"/></pattern>
 <linearGradient id="kbAO" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#1c2026" stop-opacity=".06"/><stop offset=".3" stop-color="#1c2026" stop-opacity="0"/></linearGradient>'''
-body=shadow('kb',foot)+f'''<g>{wall}</g><g clip-path="url(#kbWC)"><path d="{wallSil}" fill="url(#kbAO)"/><path d="{stepW}" fill="none" stroke="#1c2026" stroke-opacity=".1" stroke-width=".22" filter="url(#kbF)"/><rect width="160" height="120" filter="url(#kbN)"/></g>
+body=shadow('kb',foot)+f'''<g>{wall}</g><g clip-path="url(#kbWC)"><path d="{wallSil}" fill="url(#kbAO)"/><path d="{stepW}" fill="none" stroke="#1c2026" stroke-opacity=".16" stroke-width=".24" filter="url(#kbF)"/><path d="{wallSil}" fill="url(#kbBW)"/><rect width="160" height="120" filter="url(#kbN)"/></g>
 <g clip-path="url(#kbHC)"><path d="{holeTop}" fill="{col(.84)}"/><path d="{holeFloor}" fill="{col(.9)}" transform="translate(1.4 .6)"/>{inner}<path d="{holeFloor}" fill="#1c2026" opacity=".12" filter="url(#kbH)" transform="translate(-1.4 1)"/></g>
 <g clip-path="url(#kbTC)"><g filter="url(#kbL)"><path d="{top}" fill="#000" fill-opacity=".14" fill-rule="evenodd"/>
 <path d="{ridge}" fill="none" stroke="#000" stroke-opacity=".09" stroke-width="{t*.62:.2f}" filter="url(#kbF)"/>
 <path d="{steps}" fill="none" stroke="#000" stroke-opacity=".1" stroke-width=".5" filter="url(#kbE)"/>
+<path d="{loose}" fill="none" stroke="#000" stroke-opacity=".22" stroke-width=".45" filter="url(#kbF)"/>
 <rect width="160" height="120" filter="url(#kbN)"/></g></g>
 <path d="{rimF}" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width=".3"/><path d="{rimH}" fill="none" stroke="#1c2026" stroke-opacity=".12" stroke-width=".3" filter="url(#kbF)"/>
-<g>{tail}</g><g clip-path="url(#kbQC)"><path d="{stepT}" fill="none" stroke="#1c2026" stroke-opacity=".1" stroke-width=".25" filter="url(#kbF)"/><path d="{foldS}" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width=".5" filter="url(#kbF)"/><path d="{foldT}" fill="none" stroke="#1c2026" stroke-opacity=".08" stroke-width=".25"/><rect width="160" height="120" filter="url(#kbN)"/></g>
-<path d="{endF}" fill="{col(.8)}"/><path d="{fr}" fill="none" stroke="#d3d7db" stroke-width=".12" stroke-linecap="round"/>'''
+<g>{tail}</g><g clip-path="url(#kbQC)"><path d="{stepT}" fill="none" stroke="#1c2026" stroke-opacity=".1" stroke-width=".25" filter="url(#kbF)"/><path d="{foldS}" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width=".5" filter="url(#kbF)"/><path d="{foldT}" fill="none" stroke="#1c2026" stroke-opacity=".08" stroke-width=".25"/><path d="{tailSil}" fill="url(#kbBW)"/><rect width="160" height="120" filter="url(#kbN)"/></g>
+<path d="{endF}" fill="{col(.86)}"/><path d="{layers}" fill="none" stroke="#1c2026" stroke-opacity=".32" stroke-width=".12" stroke-linecap="round"/><path d="{fr}" fill="none" stroke="#d3d7db" stroke-width=".12" stroke-linecap="round"/>'''
 open('bias.svg','w').write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120"><defs>{defs}</defs><rect width="160" height="120" fill="#fff"/>{body}</svg>')
