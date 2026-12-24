@@ -225,20 +225,20 @@ def stitch_line(x0, x1, y, L=3.2, g=1.3, style=None):
 
 # ---------- chalk along a ruler: the ruler lies flat on the cloth; the chalk stands on its thin edge against the ruler's
 # front edge, leaning back as it is drawn along, and the line comes out behind it
-def chalk_draw(key, deg=0):
+def chalk_draw(key, deg=0, k=.3):
     # the chalk from its tile, standing on its lower edge: the point that touches at (0, 0)
     m = tile(src, 'Skräddarkrita'); m = m[m.index('<g data-part="chalk">'):]; m = m[:m.rindex('</g>')]
-    return place(reid(m, key), (0, 0), (64.7, 104), .3, deg)
+    return place(reid(m, key), (0, 0), (64.7, 104), k, deg)
 def chalk_scene(YL=28.5):
     key = 'u6'; D = 7.0; T = lambda x: x / D
     cam = Cam(74, 82); X0, X1, Y0, Y1 = -56, 62, -40, 50
     yr = 8                                             # the ruler's front edge, along x
     rl = tool(src, 'Linjal', key + 'r')
-    ruler = f'<g transform="{cam.flat(.2)}">{place(rl, (-50, yr), (13.2, 70), .82, 10.3)}</g>'
+    ruler = f'<g transform="{cam.flat(.2)}">{place(rl, (-55, 16.2), (20.0, 114.3), .68, 36)}</g>'
     yl = yr - YL            # the line on the cloth, just in front of the ruler's front edge
     x0, x1 = -42, 46; ys = cam.p(0, yl)[1]
     sx = lambda x: cam.p(x, yl)[0]
-    ch = chalk_draw(key, 5)
+    ch = chalk_draw(key, 5, .25)
     g = f'<g class="a" style="animation:{key}M {D}s cubic-bezier(.45,0,.55,1) infinite">{ch}</g>'
     fr = [(0, sx(x0) - 30, ys - 16), (.5, sx(x0) - 30, ys - 16), (1.2, sx(x0), ys), (4.6, sx(x1), ys), (5.1, sx(x1) + 8, ys - 12), (6.3, sx(x0) - 30, ys - 16), (D, sx(x0) - 30, ys - 16)]
     k1 = kf(key + 'M', [(t / D, tr(x, y)) for t, x, y in fr])
