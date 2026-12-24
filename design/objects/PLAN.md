@@ -46,12 +46,11 @@ One tile per action, built from the same drawings, on the same white cloth, foll
 
 ## 4. Like the photo (2026-12-24)
 
-Each drawing below is redone from its photo in `reference/` (sources in `reference/sources.json`; the reference page is
-the artifact "Syföremål i verkligheten"). Same design: a white object, the 1.5px ink line, light from the top left, the
+Each drawing below was redone from a reference photo (the photos are now removed: we go on from our own drawings). Same design: a white object, the 1.5px ink line, light from the top left, the
 shadow down and to the right; but shape, proportions and details come from the photo. One at a time: measure the
 photo, redraw, render beside the photo, adjust until it matches, then commit and update Skiss.
 
-All fifteen done on 2026-12-24 (commits 28aa8db … d3ea318). The reference page's drawings are now older than Skiss.
+All fifteen done on 2026-12-24 (commits 28aa8db … d3ea318).
 
 1. Elastic: bright white, 8–12 soft raised ribs lengthwise with shade between, a much finer, fainter braid (one V per
    rib), thin (about 1 mm), soft rounded edges instead of teeth, cut ends with short yarns and rubber strands.
