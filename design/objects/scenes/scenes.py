@@ -9,7 +9,7 @@ SC = []
 
 def want(k): return not ONLY or k in ONLY
 
-def scissors_scene(key, tool, name, desc, label, teeth=False):
+def scissors_scene(key, tool, name, desc, label, teeth=False, DR=2.4, BEH=18):
     # seen from the front, as in a photo: the scissors stand upright, the lower blade slides along the table and lifts the
     # cloth over its edge, the upper blade comes down on top. The cut opens behind the point where the edges cross.
     D = 8.0; T = lambda s: s / D
@@ -37,38 +37,44 @@ def scissors_scene(key, tool, name, desc, label, teeth=False):
     # blade's edge, down past the tip; then the same line brought forward to where the cloth meets the table again
     def tent(ang):
         xc = cross(ang); top = []
-        for i in range(7): u = i / 6; top.append((xc - 10 * (1 - u), E - (E - edgeB(xc)) * u * u * (3 - 2 * u)))
+        for i in range(9): u = i / 8; top.append((xc - BEH * (1 - u), E - (E - edgeB(xc)) * u * u * (3 - 2 * u)))
         for i in range(1, 9): x = xc + (tipx - xc) * i / 8; top.append((x, edgeB(x)))
         hT = E - edgeB(tipx)
         for i in range(1, 5): u = i / 4; top.append((tipx + (2.6 * hT + 3) * u, edgeB(tipx) + hT * u * u * (3 - 2 * u)))
-        dr = lambda q: 1.1 * (E - q[1]) + .01
+        dr = lambda q: DR * (E - q[1]) ** .8 + .01            # the drape: a longer, softer fall where the cloth is lifted higher
         foot = [(q[0] - KX * dr(q), E + KY * dr(q)) for q in top]
         return top, foot
     def tent_d(ang):
         top, foot = tent(ang); return poly(top + foot[::-1])
     def ridge_d(ang):
-        top, _ = tent(ang); return poly(top[6:-3], False)
+        top, _ = tent(ang); return poly(top[8:-3], False)
     def edge_d(ang):
-        top, _ = tent(ang); return poly(top[:7], False)
+        top, _ = tent(ang); return poly(top[:9], False)
+    def folds_d(ang):
+        # soft drape folds running from the crossing down the lifted cloth to the table
+        top, foot = tent(ang); n_ = len(top); o = ''
+        for i in (5, 9, 12):
+            if i < n_ - 3: a_, b_ = top[i], foot[i]; o += f'M{f(a_[0])} {f(a_[1] + .4)} Q{f((a_[0] + b_[0]) / 2 + .6)} {f((a_[1] + b_[1]) / 2)} {f(b_[0])} {f(b_[1] - .2)} '
+        return o.strip() or 'M0 0'
     step = cross(SHUT) - cross(OPEN) - 2
     px0 = xl - cross(OPEN) - 2; n = 1
     while px0 + step * (n - 1) + cross(SHUT) < xr + 1: n += 1
     D = round(.3 + n * .78 + 3.0, 1)
     m = re.sub(r'animation: (\w+) 8\.0s', lambda g: f'animation: {g.group(1)} {D}s', m)
     mv = [(0, tr(px0 - 40, py)), (T(.3), tr(px0 - 40, py))]; bA = [(0, f'transform:rotate({OPEN}deg)')]
-    td = [(0, f'd:path("{tent_d(OPEN)}")')]; rd = [(0, f'd:path("{ridge_d(OPEN)}")')]; ce = [(0, f'd:path("{edge_d(OPEN)}")')]; cut = [(0, tr(xl, 0))]
+    td = [(0, f'd:path("{tent_d(OPEN)}")')]; rd = [(0, f'd:path("{ridge_d(OPEN)}")')]; ce = [(0, f'd:path("{edge_d(OPEN)}")')]; fd = [(0, f'd:path("{folds_d(OPEN)}")')]; cut = [(0, tr(xl, 0))]
     t = .3; cutx = xl
     for k in range(n):
         p_ = px0 + k * step
         # open while sliding forward, until the end of the cut sits deep between the blades
         for tt, ang in ((t, SHUT if k else OPEN), (t + .3, OPEN), (t + .42, OPEN)):
-            bA.append((T(tt), f'transform:rotate({ang}deg)')); td.append((T(tt), f'd:path("{tent_d(ang)}")')); rd.append((T(tt), f'd:path("{ridge_d(ang)}")')); ce.append((T(tt), f'd:path("{edge_d(ang)}")'))
+            bA.append((T(tt), f'transform:rotate({ang}deg)')); td.append((T(tt), f'd:path("{tent_d(ang)}")')); rd.append((T(tt), f'd:path("{ridge_d(ang)}")')); ce.append((T(tt), f'd:path("{edge_d(ang)}")')); fd.append((T(tt), f'd:path("{folds_d(ang)}")'))
         mv += [(T(t + .42), tr(p_, py))]; cut += [(T(t + .42), tr(cutx, 0))]
         t += .42
         # close: the cut runs forward with the crossing point, never to the very tips
         for j in range(1, 4):
             ang = OPEN + (SHUT - OPEN) * j / 3; tt = t + .36 * j / 3
-            bA.append((T(tt), f'transform:rotate({f(ang)}deg)')); td.append((T(tt), f'd:path("{tent_d(ang)}")')); rd.append((T(tt), f'd:path("{ridge_d(ang)}")')); ce.append((T(tt), f'd:path("{edge_d(ang)}")'))
+            bA.append((T(tt), f'transform:rotate({f(ang)}deg)')); td.append((T(tt), f'd:path("{tent_d(ang)}")')); rd.append((T(tt), f'd:path("{ridge_d(ang)}")')); ce.append((T(tt), f'd:path("{edge_d(ang)}")')); fd.append((T(tt), f'd:path("{folds_d(ang)}")'))
             cut.append((T(tt), tr(min(xr + 1, p_ + cross(ang)), 0)))
         mv += [(T(t + .36), tr(p_, py))]; cutx = min(xr + 1, p_ + cross(SHUT))
         t += .36
@@ -78,6 +84,7 @@ def scissors_scene(key, tool, name, desc, label, teeth=False):
     td += [(T(tc + .3), f'd:path("{tent_d(-8)}")'), (T(D - .4), f'd:path("{tent_d(-8)}")'), (1, f'd:path("{tent_d(OPEN)}")')]
     rd += [(T(tc + .3), f'd:path("{ridge_d(-8)}")'), (T(D - .4), f'd:path("{ridge_d(-8)}")'), (1, f'd:path("{ridge_d(OPEN)}")')]
     ce += [(T(tc + .3), f'd:path("{edge_d(-8)}")'), (T(D - .4), f'd:path("{edge_d(-8)}")'), (1, f'd:path("{edge_d(OPEN)}")')]
+    fd += [(T(tc + .3), f'd:path("{folds_d(-8)}")'), (T(D - .4), f'd:path("{folds_d(-8)}")'), (1, f'd:path("{folds_d(OPEN)}")')]
     lift = [(0, 'opacity:1'), (T(tc + .05), 'opacity:1'), (T(tc + .25), 'opacity:0'), (T(D - .05), 'opacity:0'), (1, 'opacity:1')]
     mv += [(T(tc + .5), tr(px0 + (n - 1) * step + 14, py - 16)), (T(tc + 1.1), tr(xr + 80, py - 30)), (T(D - .9001), tr(xr + 80, py - 30)), (T(D - .9), tr(px0 - 40, py)), (1, tr(px0 - 40, py))]
     cut += [(T(D - .06), tr(xr + 2, 0)), (T(D - .05), tr(xl, 0)), (1, tr(xl, 0))]
@@ -104,6 +111,8 @@ def scissors_scene(key, tool, name, desc, label, teeth=False):
     tentg = (f'<g clip-path="url(#{key}c)"><g style="animation:{key}L {D}s linear infinite"><g class="a" style="animation:{key}M {D}s linear infinite">'
              f'<path class="{key}t" d="{tent_d(OPEN)}" style="fill:#fff"/><path class="{key}t" d="{tent_d(OPEN)}" style="fill:#fff;filter:url(#tcN)"/>'
              f'<path class="{key}t" d="{tent_d(OPEN)}" style="fill:url(#ttent)"/>'
+             f'<path class="{key}f" d="{folds_d(OPEN)}" style="fill:none;stroke:#1C2026;stroke-opacity:.16;stroke-width:1.2;stroke-linecap:round;filter:url(#tcast)"/>'
+             f'<path class="{key}f" d="{folds_d(OPEN)}" style="fill:none;stroke:#fff;stroke-width:.5;stroke-linecap:round;transform:translate(-.5px,-.3px)"/>'
              f'<path class="{key}r" d="{ridge_d(OPEN)}" style="{CHALK}"/>'
              f'<path class="{key}e" d="{edge_d(OPEN)}" style="fill:none;stroke:#1C2026;stroke-opacity:.45;stroke-width:.7;stroke-linecap:round"/></g></g></g>')
     toolg = (cast(f'<g class="a" style="animation:{key}M {D}s linear infinite">{sciss}</g>', ys)
@@ -113,8 +122,8 @@ def scissors_scene(key, tool, name, desc, label, teeth=False):
              f'<g style="animation:{key}V {D}s step-end infinite">{tcloth(cam, front_p)}<g class="a" style="animation:{key}O {D}s cubic-bezier(.45,0,.55,1) infinite">{tcloth(cam, back_p, lift=1.2)}</g></g>'
              + toolg + tentg)
     style = (kf(key + 'M', mv) + kf(key + 'A', bA) + kf(key + 'B', [(0, f'transform:rotate({RB}deg)'), (1, f'transform:rotate({RB}deg)')]) + kf(key + 'C', cut)
-             + kf(key + 'O', oc) + kf(key + 'W', swap) + kf(key + 'V', swap2) + kf(key + 'T', td) + kf(key + 'R', rd) + kf(key + 'E', ce) + kf(key + 'L', lift)
-             + f'.{key}t{{animation:{key}T {D}s linear infinite}}.{key}r{{animation:{key}R {D}s linear infinite}}.{key}e{{animation:{key}E {D}s linear infinite}}')
+             + kf(key + 'O', oc) + kf(key + 'W', swap) + kf(key + 'V', swap2) + kf(key + 'T', td) + kf(key + 'R', rd) + kf(key + 'E', ce) + kf(key + 'Fd', fd) + kf(key + 'L', lift)
+             + f'.{key}t{{animation:{key}T {D}s linear infinite}}.{key}r{{animation:{key}R {D}s linear infinite}}.{key}e{{animation:{key}E {D}s linear infinite}}.{key}f{{animation:{key}Fd {D}s linear infinite}}')
     SC.append(figure(label, name, desc, inner, style, round(tc + 1.8, 2)))
 
 if want('u1'): scissors_scene('u1', 'Sax', 'Klippa med sax', 'Det undre bladet glider längs bordet under tyget och det övre kommer ner ovanpå. Saxen öppnas, skjuts fram tills tyget sitter långt in mellan bladen, och sluts nästan ända ut. Snittet öppnar sig bakom saxen. När linjen är klippt lyfts saxen bort och den avklippta biten glider undan.', 'Sax som klipper upprätt längs en kritlinje')
