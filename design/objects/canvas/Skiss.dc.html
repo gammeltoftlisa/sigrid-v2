@@ -113,9 +113,9 @@ body{margin:0;background:#F7F8F8}button:focus-visible{outline:2px solid #1C2026;
 </figure>
 <figure style="margin: 0; background: #fff; border-radius: 20px; padding: 8px 8px 16px; box-shadow: 0 0 32px rgba(28,32,38,.06); display: flex; flex-direction: column; gap: 12px">
 <div style="border-radius: 12px; overflow: hidden; background: #fff"><svg viewBox="0 0 160 120" role="img" aria-label="Pressdyna" style="display: block; width: 100%; height: auto">
-<defs><clipPath id="chm"><path d="{{hmD}}" /></clipPath></defs><path class="shA" d="{{hmD}}" transform="translate(2.6 4.4)" /><path class="shC" d="{{hmD}}" transform="translate(.5 .8)" /><path class="sw" d="{{hmD}}" transform="translate(.4 .5)" /><path class="st" d="{{hmD}}" /><path class="fi" d="{{hmD}}" /><g clip-path="url(#chm)"><path class="h" d="{{hmH}}" /></g><path class="h" d="{{hmSw}}" /><path class="hl" d="{{hmG}}" /><path class="ln" d="{{hmL}}" style="stroke-dasharray: 1.4 1" /><path class="ln" d="{{hmW}}" style="opacity: .45" /><path class="ln" d="{{hmC}}" style="opacity: .5" />
+<defs><clipPath id="chm"><path d="{{hmD}}" /></clipPath></defs><path class="shA" d="{{hmD}}" transform="translate(2.6 4.4)" /><path class="shC" d="{{hmD}}" transform="translate(.5 .8)" /><path class="sw" d="{{hmD}}" transform="translate(.4 .5)" /><path class="st" d="{{hmD}}" /><path class="fi" d="{{hmD}}" /><g clip-path="url(#chm)"><path class="h" d="{{hmH}}" /></g><path class="h" d="{{hmSw}}" /><path class="hl" d="{{hmG}}" /><path class="ln" d="{{hmW}}" style="opacity: .42; stroke-width: .22" /><path class="ln" d="{{hmC}}" style="opacity: .4" /><path class="ln" d="{{hmL}}" />
 </svg></div>
-<figcaption style="padding: 0 8px; display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Fraunces', serif; font-size: 19px">Pressdyna</span><span style="font-size: 13px; color: #62686F">En fast, äggformad dyna att pressa rundade sömmar över, som axlar och inprovningar. Ena halvan är av ylle, den andra av bomull, med sömmen mellan dem.</span></figcaption>
+<figcaption style="padding: 0 8px; display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Fraunces', serif; font-size: 19px">Pressdyna</span><span style="font-size: 13px; color: #62686F">En fast, fylligt äggformad dyna att pressa rundade sömmar över, som axlar och inprovningar. Den ligger på sidan med den runda änden till vänster och den smalare till höger. Ovansidan är filtad ylle med små lockiga fibrer, undersidan slät bomull, och sömmen mellan dem går runt dynans bredaste del.</span></figcaption>
 </figure>
 
 
@@ -1782,7 +1782,7 @@ class Component extends DCLogic {
         hwD: hw.d, hwH: hw.h, hwSw: hw.sw, hwK0, hwKV, armTop, guide, spBody, spTop, spPin, spW, spM0, spMV, smT1_0, smT1V, smT2, smT3_0, smT3V };
     })());
     // ---------- more tools: thread snips, bodkin, seam gauge, point turner, clip, snap, marker ----------
-    const more = globalThis.__sigMore1 || (globalThis.__sigMore1 = (() => {
+    const more = globalThis.__sigMore5 || (globalThis.__sigMore4 = (() => {
       const LVm = [[0.7, 0.08, 0.34], [1.3, 0.22, 0.32], [1.9, 0.32, 0.3], [2.6, 0.4, 0.28], [3.3, 0.48, 0.26]];
       const sdB = (p, c, hx, hy, r) => { const dx = Math.abs(p[0] - c[0]) - hx + r, dy = Math.abs(p[1] - c[1]) - hy + r; return Math.hypot(Math.max(dx, 0), Math.max(dy, 0)) + Math.min(Math.max(dx, dy), 0) - r; };
       // a form drawn along its own length, then laid on the table at an angle
@@ -1904,16 +1904,26 @@ class Component extends DCLogic {
         seed = 995; let d = ''; for (let k = 0; k < 900; k++) { const x = -48 + rnd() * 96, y = -5.4 + rnd() * 10.8; if (x > 30 && y < -5.4 + (x - 30) * -0.1) continue; const q = B.W([x, y]); d += `M${f(q[0])} ${f(q[1])}l${f(rnd() * 0.6 - 0.3)} ${f(rnd() * 0.5 - 0.25)}`; } out.vlL = d;
         out.vlE = ln(B, [[-49, -5.9], [30, -5.9], [49, -8.2]]) + ln(B, [[-49, 5.9], [30, 5.9], [49, 3.4]]); }
 
-      // tailor's ham: a firm egg-shaped cushion for pressing curves, one half wool, one half cotton, the seam between
-      { const Fh = (p) => smin(sdEll(p, [62, 64], 30, 19, 0), sdEll(p, [96, 60], 34, 27, 0), 14);
-        put('hm', piece(Fh, [22, 138, 26, 96], 1001));
-        // the seam runs round its widest part: seen from above, the front half of a long oval round the middle
-        const sy = (x) => 66 + 13 * Math.sin(Math.PI * Math.min(1, Math.max(0, (x - 32) / 98)));
-        out.hmL = open(samp((t) => [32.6 + 97 * t, sy(32.6 + 97 * t)], 0, 1, 48));
-        seed = 1003; let w = ''; for (let k = 0; k < 260; k++) { const x = 34 + rnd() * 94, y = 34 + rnd() * 50; if (Fh([x, y]) > -2.5 || y > sy(x) - 2.5) continue; w += `M${f(x)} ${f(y)}l${f(rnd() * 1.4 - 0.7)} ${f(rnd() * 1 - 0.5)}`; } out.hmW = w;
-        // its roundness: curved lines that follow the form, close together low on the shaded side, none in the light
-        let c = ''; for (let k = 1; k <= 5; k++) { const P = samp((t) => { const x = 40 + 92 * t; return [x, sy(x) + k * 2.3 + (1 - Math.sin(Math.PI * t)) * k * 0.4]; }, 0, 1, 40).filter((q) => Fh(q) < -0.8 && q[0] > 52 + k * 6); if (P.length > 2) c += open(P); }
-        for (let k = 1; k <= 4; k++) { const P = samp((t) => [120 - k * 3.2 + 6 * Math.sin(Math.PI * t) * (k / 4), 44 + 26 * t], 0, 1, 20).filter((q) => Fh(q) < -0.8 && q[1] < sy(q[0]) - 1); if (P.length > 2) c += open(P); }
+      // tailor's ham: a firm, full egg lying on its side, the round end on the left, the narrower end on the right;
+      // its top is felted wool, its underside smooth cotton, and the seam between runs round its widest girth
+      { const HX = 80, HR = 57, hu = (x) => Math.min(1, Math.max(0, (x - 23) / 114)), hry = (x) => 34 - 9 * hu(x), hcy = (x) => 59 + 4 * hu(x);
+        const Fh = (p) => (Math.hypot((p[0] - HX) / HR, (p[1] - hcy(p[0])) / hry(p[0])) - 1) * 27;
+        put('hm', piece(Fh, [18, 142, 22, 98], 1001));
+        // the seam, seen from a little above: the front half of the girth, from one end's middle round the front to the other
+        const sy = (x) => { const v = (x - HX) / HR; return hcy(x) + hry(x) * 0.6 * Math.sqrt(Math.max(0, 1 - v * v)); };
+        const inside = (q, m) => Fh(q) < -m;
+        out.hmL = open(samp((t) => [24 + 112 * t, sy(24 + 112 * t)], 0, 1, 70).filter((q) => inside(q, 0.3)));
+        // the seam's ridge: a fine second line just under it
+        let c = open(samp((t) => [28 + 104 * t, sy(28 + 104 * t) + 1.1], 0, 1, 60).filter((q) => inside(q, 0.9)));
+        // the wool: a felted surface of tiny curled fibres, denser where it turns from the light, and a fuzz along its top edge
+        seed = 1003; let w = ''; for (let k = 0; k < 1700; k++) { const x = 22 + rnd() * 116, y = 26 + rnd() * 66, d = Fh([x, y]); if (d > -1.2 || y > sy(x) - 1.6) continue; const dark = (x - 30) / 110 * 0.5 + (y - 30) / 60 * 0.5; if (rnd() > 0.3 + 0.7 * dark) continue; const an = rnd() * Math.PI, L = 0.6 + rnd() * 0.8, bend = rnd() * 0.5 - 0.25; w += `M${f(x)} ${f(y)}q${f(Math.cos(an) * L * 0.5 + bend)} ${f(Math.sin(an) * L * 0.5 - bend)} ${f(Math.cos(an) * L)} ${f(Math.sin(an) * L)}`; }
+        seed = 1005; for (let k = 0; k < 110; k++) { const x = 28 + 108 * rnd(); let y = 24; while (y < 96 && Fh([x, y]) > 0) y += 0.25; if (y >= 96 || y > sy(x) - 3) continue; const an = -Math.PI / 2 + (rnd() - 0.5) * 1.6, L = 0.5 + rnd() * 0.7; w += `M${f(x)} ${f(y + 0.3)}l${f(Math.cos(an) * L)} ${f(Math.sin(an) * L)}`; }
+        out.hmW = w;
+        // its fullness: lines along the girth above the seam, only on the shaded lower right, never crossing
+        for (let k = 1; k <= 4; k++) { const P = samp((t) => [28 + 104 * t, sy(28 + 104 * t) - k * 2.4], 0, 1, 50).filter((q) => inside(q, 1.2 + k * 0.4) && q[0] > 70 + k * 12); if (P.length > 2) c += open(P); }
+        for (let k = 1; k <= 3; k++) { const P = samp((t) => { const a = -0.5 + 1.0 * t; return [HX + (HR - 1.5 - k * 2.6) * Math.cos(a), hcy(HX + HR) + hry(HX + HR - 6) * 0.95 * Math.sin(a)]; }, 0, 1, 24).filter((q) => inside(q, 1) && q[1] < sy(q[0]) - 11); if (P.length > 2) c += open(P); }
+        // the cotton underneath: smooth, a few long lines along its curve, closer together towards the floor
+        for (let k = 1; k <= 3; k++) { const P = samp((t) => [28 + 104 * t, sy(28 + 104 * t) + 1.1 + k * 2], 0, 1, 50).filter((q) => inside(q, 0.8) && q[0] > 40 + k * 12); if (P.length > 2) c += open(P); }
         out.hmC = c; }
 
       // fabric glue: a small squeeze bottle standing up, a rounded shoulder, a pointed nozzle with its cap beside it
