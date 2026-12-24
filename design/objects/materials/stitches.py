@@ -150,15 +150,21 @@ def baste():
 def gather():
     p='sr'; random.seed(37)
     H0=K.H
-    per=3
+    # as in the photo: the cloth drawn up hard, so it stands in deep folds about 7 mm apart, each a little different,
+    # pinched tight at the stitching and opening out as they run down the cloth
+    random.seed(5); xs_=[]; xx=-46
+    while xx<46: xs_.append((xx,random.uniform(.6,1.4),random.uniform(-4,4))); xx+=random.uniform(4.6,8.8)
     def HG(x,y):
-        a=1.1*(.75+.25*math.sin(x*.37+1))
-        fall=1-.55*min(1,max(0,(12-y)/36))
-        return H0(x,y)+a*fall*(.5+.5*math.sin(2*math.pi*x/per+.9*math.sin(x*.23)+.5*math.sin(x*.61)))
+        fall=1-.5*min(1,max(0,(12-y)/40)); h=0
+        for c,k,j in xs_:
+            sp=(1.1+1.9*min(1,max(0,(12-y)/34)))*k
+            cy=c+(c*.3+j)*max(0,12-y)/40
+            h+=k*math.exp(-((x-cy)/sp)**2)
+        pin=.22+.78*min(1,abs(y-12)/9)
+        return H0(x,y)+2.2*fall*pin*h
     K.H=HG
-    random.seed(5); xs_=[]; xx=-44
-    while xx<44: xs_.append((xx,random.uniform(.45,1.4))); xx+=per*random.uniform(.55,1.45)
-    rid=''.join(f'<path d="M{f(x_)} 40 L{f(x_)} 16 Q{f(x_)} 0 {f(x_+(x_-0)*.12)} -40" stroke="#000" stroke-opacity="{.06*k:.3f}" stroke-width="{per*.5*k:.2f}" fill="none"/>' for x_,k in xs_)
+    rid=''.join(f'<path d="M{f(x_+(x_*.3+j)*1.3)} -40 L{f(x_)} 12 L{f(x_+(x_)*.03)} 40" stroke="#000" stroke-opacity="{.085*k:.3f}" stroke-width="{2.6*k:.2f}" fill="none"/>' for x_,k,j in xs_)
+    rid+=''.join(f'<path d="M{f(x_+3.4+(x_*.3+j)*1.3)} -40 L{f(x_+1.6)} 12" stroke="#fff" stroke-opacity="{.35*k:.3f}" stroke-width="{1.6*k:.2f}" fill="none"/>' for x_,k,j in xs_)
     rid=f'<g filter="url(#srR)">{rid}</g>'
     defs,under,lit,over=cloth2(p,ridges=rid)
     defs=defs.replace('<filter id="srR" x="-.2" y="-.2" width="1.4" height="1.4"><feGaussianBlur stdDeviation=".6"/>','<filter id="srR" x="-.2" y="-.2" width="1.4" height="1.4"><feGaussianBlur stdDeviation=".9"/>')
@@ -268,8 +274,8 @@ def overcast():
 ALL=[zigzag,tristep,overlock,stretch,topstitch,baste,gather,buttonhole,backstitch,slipstitch,overcast]
 # where the camera looks (plane point) for each, and how close
 FOCUS={'zigzag':(-3,Y0+7),'tristep':(-3,Y0+8),'overlock':(-2,Y0+7),'stretch':(-1,-3),'topstitch':(-3,Y0+9),
- 'baste':(0,0),'gather':(-3,10),'buttonhole':(0,0),'backstitch':(-2,-1),'slipstitch':(-3,Y0+12),'overcast':(-3,Y0+6)}
-Z=2.6; ZS={'buttonhole':4.4}
+ 'baste':(0,0),'gather':(-3,6),'buttonhole':(0,0),'backstitch':(-2,-1),'slipstitch':(-3,Y0+12),'overcast':(-3,Y0+6)}
+Z=2.6; ZS={'buttonhole':4.4,'gather':1.9}
 def zoom(name):
     x,y=FOCUS[name]; cx,cy=P(x,y); z=ZS.get(name,Z)
     return f'translate(80 62) scale({z}) translate({-cx:.2f} {-cy:.2f})'
