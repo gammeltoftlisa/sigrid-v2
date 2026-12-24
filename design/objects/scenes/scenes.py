@@ -331,7 +331,7 @@ def iron_scene():
     for i in range(13):
         c = X0 + 6 + i * (X1 - X0 - 10) / 12 + R.uniform(-3, 3); ya = R.uniform(Y0 - 2, Y0 + 14); yz = R.uniform(Y1 - 14, Y1 + 2)
         folds.append((c, R.uniform(-.7, .5), R.uniform(0, 6), max(Y0 + .5, ya), min(Y1 - .5, yz), R.uniform(.6, 1.4)))
-    NY = 14; ts = [i * .1 for i in range(int(D / .1) + 1)]
+    NY = 10; ts = [i * .19 for i in range(int(D / .19) + 1)] + [D]
     pressed = [[[0] * NY for _ in folds] for _ in ts]
     run = [[0] * NY for _ in folds]
     style = ''; g = ''
