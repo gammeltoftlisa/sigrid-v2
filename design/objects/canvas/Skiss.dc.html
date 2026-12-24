@@ -178,6 +178,16 @@ body{margin:0;background:#F7F8F8}button:focus-visible{outline:2px solid #1C2026;
 <figcaption style="padding: 0 8px; display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Fraunces', serif; font-size: 19px">Handsömnadsnål</span><span style="font-size: 13px; color: #62686F">En lång avsmalning med ett avlångt öga. Tråden går genom ögat, bakom nålen på ena sidan och fram på den andra, ritad med samma penna som trådrullens tråd. Svansen svajar lite efter nålen.</span></figcaption>
 </figure>
 <figure style="margin: 0; background: #fff; border-radius: 20px; padding: 8px 8px 16px; box-shadow: 0 0 32px rgba(28,32,38,.06); display: flex; flex-direction: column; gap: 12px">
+<div style="border-radius: 12px; overflow: hidden; background: #fff"><svg viewBox="0 0 160 120" role="img" aria-label="Symaskinsnål från båda sidorna" style="display: block; width: 100%; height: auto">
+<defs><clipPath id="cMnA"><path d="{{mnAD}}" /></clipPath><clipPath id="cMnB"><path d="{{mnBD}}" /></clipPath></defs>
+<path class="shA" d="{{mnAD}}" transform="translate(1.6 2.8)" /><path class="shC" d="{{mnAD}}" transform="translate(.4 .7)" />
+<path class="sw" d="{{mnAD}}" transform="translate(.25 .35)" style="stroke-width: 2" /><path class="st" d="{{mnAD}}" /><path class="fi" d="{{mnAD}}" /><g clip-path="url(#cMnA)"><path class="h" d="{{mnAH}}" /><path class="hl" d="{{mnAG}}" pathLength="100" stroke-dasharray="0 100" style="stroke-width: 1.6; stroke-linecap: butt"><animate attributeName="stroke-dasharray" values="0 100;0 100;14 86;0 100;0 100" keyTimes="0;0.1;0.30;0.50;1" dur="6s" repeatCount="indefinite" /><animate attributeName="stroke-dashoffset" values="0;0;-42;-95;-95" keyTimes="0;0.1;0.30;0.50;1" dur="6s" repeatCount="indefinite" /></path></g><path class="h" d="{{mnAE}}" /><path d="{{mnAW}}" style="fill: #fff" />
+<path class="shA" d="{{mnBD}}" transform="translate(1.6 2.8)" /><path class="shC" d="{{mnBD}}" transform="translate(.4 .7)" />
+<path class="sw" d="{{mnBD}}" transform="translate(.25 .35)" style="stroke-width: 2" /><path class="st" d="{{mnBD}}" /><path class="fi" d="{{mnBD}}" /><g clip-path="url(#cMnB)"><path class="h" d="{{mnBH}}" /><path class="hl" d="{{mnBG}}" pathLength="100" stroke-dasharray="0 100" style="stroke-width: 1.6; stroke-linecap: butt"><animate attributeName="stroke-dasharray" values="0 100;0 100;14 86;0 100;0 100" keyTimes="0;0.25;0.45;0.65;1" dur="6s" repeatCount="indefinite" /><animate attributeName="stroke-dashoffset" values="0;0;-42;-95;-95" keyTimes="0;0.25;0.45;0.65;1" dur="6s" repeatCount="indefinite" /></path></g><path class="h" d="{{mnBE}}" /><path d="{{mnBW}}" style="fill: #fff" />
+</svg></div>
+<figcaption style="padding: 0 8px; display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Fraunces', serif; font-size: 19px">Symaskinsnål</span><span style="font-size: 13px; color: #62686F">Samma nål från två håll. Överst den platta sidan av kolven, som på de flesta hemmamaskiner vänds bakåt när nålen sätts i, med urtaget ovanför ögat. Underst den runda sidan med den långa rännan som tråden löper i. Ögat sitter nere vid spetsen.</span></figcaption>
+</figure>
+<figure style="margin: 0; background: #fff; border-radius: 20px; padding: 8px 8px 16px; box-shadow: 0 0 32px rgba(28,32,38,.06); display: flex; flex-direction: column; gap: 12px">
 <div style="border-radius: 12px; overflow: hidden; background: #fff"><svg viewBox="0 0 160 120" role="img" aria-label="Knapp" style="display: block; width: 100%; height: auto">
 <defs><clipPath id="cBtn"><path d="{{bTopF}}" /></clipPath><clipPath id="cBtnS"><path d="{{bSide}}" /></clipPath></defs>
 <path class="shA" d="{{buttonShA}}" /><path class="shC" d="{{buttonShC}}" />
@@ -1856,7 +1866,7 @@ class Component extends DCLogic {
         hwD: hw.d, hwH: hw.h, hwSw: hw.sw, hwK0, hwKV, armTop, guide, spBody, spTop, spPin, spW, spM0, spMV, smT1_0, smT1V, smT2, smT3_0, smT3V };
     })());
     // ---------- more tools: thread snips, bodkin, seam gauge, point turner, clip, snap, marker ----------
-    const more = globalThis.__sigMore31 || (globalThis.__sigMore31 = (() => {
+    const more = globalThis.__sigMore32 || (globalThis.__sigMore32 = (() => {
       const LVm = [[0.7, 0.08, 0.34], [1.3, 0.22, 0.32], [1.9, 0.32, 0.3], [2.6, 0.4, 0.28], [3.3, 0.48, 0.26]];
       const sdB = (p, c, hx, hy, r) => { const dx = Math.abs(p[0] - c[0]) - hx + r, dy = Math.abs(p[1] - c[1]) - hy + r; return Math.hypot(Math.max(dx, 0), Math.max(dy, 0)) + Math.min(Math.max(dx, dy), 0) - r; };
       // a form drawn along its own length, then laid on the table at an angle
@@ -2112,6 +2122,39 @@ class Component extends DCLogic {
         out.sfL = lens(samp((t) => M([170.6 + 2.6 * t + 3 * t * t, 354 + 34 * t]), 0, 1, 24), 0.24) + lens(samp((t) => { const a = Math.PI * (1.04 + 0.62 * t); return M([CC[0] + (CR + 1) * Math.cos(a), CC[1] + (CR + 1) * Math.sin(a)]); }, 0, 1, 24), 0.18);
         out.sfC = poly(ring(...M(CC), 23.4 * Z, 23.4 * Z, 0));
         const o = M(CC); out.coilO = o[0].toFixed(2) + 'px ' + o[1].toFixed(2) + 'px'; }
+
+      // sewing machine needle, traced from a photo of a real one, seen from both sides: the flat side of the shank, and the round
+      // side with the long groove the thread runs in. Measured along each needle: u from the point to the butt, v across it
+      { const s = 0.153, side = (T, B) => { const L = Math.hypot(B[0] - T[0], B[1] - T[1]), a = [(B[0] - T[0]) / L, (B[1] - T[1]) / L]; return (P) => P.map(([u, v]) => [T[0] + s * (a[0] * u - a[1] * v), T[1] + s * (a[1] * u + a[0] * v)]); };
+        const A = side([18, 81], [121, 18.4]), B = side([30.5, 108], [136.4, 44.7]), 
+          // through the measured points without overshooting between them (Fritsch-Carlson)
+          c = (P) => { const n = P.length, d = [], m = [], o = []; for (let i = 0; i < n - 1; i++) d.push((P[i + 1][1] - P[i][1]) / (P[i + 1][0] - P[i][0])); for (let i = 0; i < n; i++) m.push(i === 0 ? d[0] : i === n - 1 ? d[n - 2] : d[i - 1] * d[i] <= 0 ? 0 : 2 * d[i - 1] * d[i] / (d[i - 1] + d[i]));
+            for (let i = 0; i < n - 1; i++) { const h = P[i + 1][0] - P[i][0]; for (let k = 0; k < 8; k++) { const t = k / 8, t2 = t * t, t3 = t2 * t; o.push([P[i][0] + h * t, (2 * t3 - 3 * t2 + 1) * P[i][1] + (t3 - 2 * t2 + t) * h * m[i] + (3 * t2 - 2 * t3) * P[i + 1][1] + (t3 - t2) * h * m[i + 1]]); } } o.push(P[n - 1]); return o; },
+          arc = (sg) => samp((t) => { const q = t * Math.PI / 2; return [785 + 22 * Math.sin(q), sg * 19.6 * Math.pow(Math.cos(q), 0.85)]; }, 0, 1, 14),
+          shape = (I, t, b) => poly(orient(I(t.concat(b.slice().reverse())), 1));
+        const aT = c([[0, 0], [30, -4.2], [60, -8.2], [85, -11.2], [103, -11.6], [125, -10.4], [200, -10], [400, -10], [500, -10.2], [520, -11.4], [536, -14.4], [553, -17.4], [575, -18], [769, -18]]).concat([[777, -15.5], [788, 1]]);
+        const aB = c([[0, 0], [20, 4], [50, 9], [80, 12.2], [110, 13], [200, 12], [400, 12], [500, 11.8], [520, 13.2], [545, 17], [580, 19.4], [650, 19.6], [769, 18.4]]).concat([[777, 16], [788, 1]]);
+        const bT = c([[0, 0], [30, -4.2], [60, -9], [85, -12.8], [105, -13], [150, -11], [300, -10.6], [515, -10.6], [540, -13], [565, -17], [600, -19.2], [700, -20], [784, -19.8]]).concat(arc(-1));
+        const bB = c([[0, 0], [30, 6], [60, 12], [80, 13.6], [110, 13], [200, 11.6], [400, 11.6], [525, 12], [548, 15.6], [580, 19.6], [700, 19.8], [784, 19.6]]).concat(arc(1));
+        out.mnAD = shape(A, aT, aB); out.mnBD = shape(B, bT, bB);
+        const band = (I, P) => { const t = P.map((q) => [q[0], q[1]]), b = P.map((q) => [q[0], q[2]]); return shape(I, c(t), c(b)); };
+        const line = (I, P, w) => lens(I(cr(P, 6)), w * s);
+        // the flat side: the scarf above the eye is a long flat facet, below it the steel mirrors the dark as one band that bends out
+        // round the flat of the shank and runs along its edge
+        out.mnAH = band(A, [[108, 9, 9], [150, 7.4, 8.8], [180, 5.6, 7.6], [196, 3.4, 6.6], [207, 0.4, 6.4], [240, 0.2, 6.6], [400, 0.4, 6.6], [495, 0.6, 6.4], [520, 0.2, 6.6], [540, 4.4, 9], [556, 9, 11.6], [600, 10, 12.4], [700, 10.2, 12.2], [776, 10.4, 10.8]])
+          + band(A, [[6, 0.6, 1], [30, 1.4, 4.4], [55, 3.2, 6.4], [80, 5, 7], [104, 6, 6.6]]) + line(A, [[50, -6], [70, -7.6], [90, -9.2], [108, -8.4], [113, -3]], 1.5)
+          + line(A, [[522, -8], [534, -4], [546, 1], [556, 6]], 0.9) + line(A, [[766, -17], [776, -8], [779, 1], [776, 10], [768, 17]], 1.3)
+          + [0, 1, 2].map((k) => line(A, [[590 + 34 * k, 15 + k * 1.1], [660 + 10 * k, 15.2 + k * 1.1], [762 - 8 * k, 14.8 + k * 1.1]], 0.6)).join('');
+        // the round side: the groove's two edges run from the eye up into the shank, where it ends round; the shank mirrors one broad band
+        out.mnBH = line(B, [[70, -6], [100, -7], [200, -6.2], [350, -6], [480, -6.2], [556, -7]], 1.4) + band(B, [[106, 5, 5.4], [200, 4.6, 7], [350, 4.4, 7.4], [480, 4, 7.2], [530, 3.8, 8], [560, 3.2, 10], [574, 1.6, 10.6], [640, 1, 10.4], [720, 1, 10], [755, 1.2, 9.4], [771, 4.6, 5.4]])
+          + band(B, [[6, 0.6, 1], [30, 0.8, 3.6], [55, 1.2, 6.2], [72, 4, 7], [84, 6.4, 6.8]]) + line(B, [[553, -7], [564, -5.4], [569, -1.6], [571, 3]], 1)
+          + line(B, [[781, -19], [776, -9], [775, 0], [777, 10], [782, 18]], 1.2) + [0, 1, 2].map((k) => lens(B(samp((t) => [786 + (17 - 4 * k) * Math.cos(t), (15 - 2.6 * k) * Math.sin(t)], 0.15 + 0.1 * k, 1.4 - 0.1 * k, 12)), 0.12)).join('')
+          + [0, 1, 2, 3].map((k) => line(B, [[584 + 26 * k, 13 + k * 1.7], [670, 13.2 + k * 1.7], [772 - 10 * k, 12.8 + k * 1.7]], 0.7)).join('');
+        // the eye goes right through; its upper wall lies in shadow
+        const eye = (I, u0, u1, v0, v1) => { const r = (v1 - v0) / 2, m = (v0 + v1) / 2; const P = samp((t) => [u0 + r + r * Math.cos(t), m + r * Math.sin(t)], Math.PI / 2, Math.PI * 1.5, 12).concat(samp((t) => [u1 - r + r * Math.cos(t), m + r * Math.sin(t)], -Math.PI / 2, Math.PI / 2, 12)); return poly(I(P)); };
+        out.mnAE = eye(A, 75, 107, -6.6, 5.6); out.mnAW = eye(A, 79, 104, -2, 4);
+        out.mnBE = eye(B, 78, 111, -6.4, 5.8); out.mnBW = eye(B, 82, 108, -1.8, 4.2);
+        out.mnAG = open(A([[120, -5], [500, -5], [560, -8], [765, -8]])); out.mnBG = open(B([[120, -1], [540, -1], [585, -8], [770, -9]])); }
 
       // tailor's ham, traced from a photo of a real one: the silhouette, the seam between the checked wool on top and the smooth
       // cotton underneath, and the check itself, whose lines wrap round the form. Points are photo pixels
