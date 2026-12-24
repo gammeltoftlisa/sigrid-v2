@@ -258,13 +258,13 @@ body{margin:0;background:#F7F8F8}button:focus-visible{outline:2px solid #1C2026;
 
 <figure style="margin: 0; background: #fff; border-radius: 20px; padding: 8px 8px 16px; box-shadow: 0 0 32px rgba(28,32,38,.06); display: flex; flex-direction: column; gap: 12px">
 <div style="border-radius: 12px; overflow: hidden; background: #fff"><svg viewBox="0 0 160 120" role="img" aria-label="Fingerborg" style="display: block; width: 100%; height: auto">
-<defs><clipPath id="cThm"><path d="{{tBody}}" /></clipPath></defs>
+<defs><clipPath id="ctbD"><path d="{{tbD}}" /></clipPath><clipPath id="ctbO"><path d="{{tbO}}" /></clipPath><clipPath id="ctbP"><path d="{{tbP}}" /></clipPath><clipPath id="ctbF"><path d="{{tbF}}" /></clipPath><clipPath id="ctbR"><path d="{{tbR}}" /></clipPath></defs>
 <path class="shA" d="{{thimbleShA}}" /><path class="shC" d="{{thimbleShC}}" />
-<path class="sw" d="{{tBody}}" transform="translate(.4 .5)" /><path class="st" d="{{tBody}}" /><path class="fi" d="{{tBody}}" />
-<g clip-path="url(#cThm)"><path class="h" d="{{tH}}" /><path class="h" d="{{tDim0}}"></path><path class="h" d="{{tRim0}}"></path></g><path class="ln" d="{{tL}}" />
-<path class="hl" d="{{tG}}" /><path class="hl" d="{{tGl}}" pathLength="100" stroke-dasharray="0 100" style="vector-effect: none; stroke-width: .36; stroke-linecap: butt"><animate attributeName="stroke-dasharray" values="0 100;0 100;16 84;0 100;0 100" keyTimes="0;.2;.4;.6;1" dur="6s" repeatCount="indefinite" /><animate attributeName="stroke-dashoffset" values="0;0;-42;-90;-90" keyTimes="0;.2;.4;.6;1" dur="6s" repeatCount="indefinite" /></path>
+<path class="sw" d="{{tbD}}" transform="translate(.4 .5)" /><path class="st" d="{{tbD}}" /><path class="fi" d="{{tbD}}" />
+<g clip-path="url(#ctbD)"><path class="h" d="{{tbH}}" /><path class="ln" d="{{tbL}}" style="stroke-width: .7" /><path class="hl" d="{{tbG}}" pathLength="100" stroke-dasharray="0 100" style="vector-effect: none; stroke-width: .55; stroke-linecap: butt"><animate attributeName="stroke-dasharray" values="0 100;0 100;16 84;0 100;0 100" keyTimes="0;.2;.4;.6;1" dur="6s" repeatCount="indefinite" /><animate attributeName="stroke-dashoffset" values="0;0;-42;-96;-96" keyTimes="0;.2;.4;.6;1" dur="6s" repeatCount="indefinite" /></path><path class="fi" d="{{tbF}}" /><g clip-path="url(#ctbF)"><path class="h" d="{{tbM}}" /></g><path class="h" d="{{tbK}}" /></g>
+<path d="{{tbR}}" style="fill: #fff; stroke: #1C2026; stroke-width: 1" /><g clip-path="url(#ctbR)"><path class="h" d="{{tbS}}" /></g><path d="{{tbO}}" style="fill: #fff; stroke: #1C2026; stroke-width: 1" /><g clip-path="url(#ctbO)"><path class="h" d="{{tbI}}" /><path d="{{tbP}}" style="fill: #fff; stroke: #1C2026; stroke-width: .7" /><g clip-path="url(#ctbP)"><path class="ln" d="{{tbW}}" style="stroke-width: .6" /><path class="h" d="{{tbX}}" /></g></g>
 </svg></div>
-<figcaption style="padding: 0 8px; display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Fraunces', serif; font-size: 19px">Fingerborg</span><span style="font-size: 13px; color: #62686F">En kupol på en svagt utsvängd cylinder, full av små gropar. Groparna trycks ihop mot sidorna och skuggas inuti, och kroppen får täta lodräta streck mot den skuggade högersidan. Den står still, och ljuset glider längs sidan.</span></figcaption>
+<figcaption style="padding: 0 8px; display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Fraunces', serif; font-size: 19px">Fingerborg</span><span style="font-size: 13px; color: #62686F">En fingerborg av metall som skyddar fingret när man trycker nålen genom tyget. Ribborna och avsatserna runt om och rutnätet i den försänkta toppen gör att nålen inte glider. Den står still, och ljuset glider längs sidan.</span></figcaption>
 </figure>
 <figure style="margin: 0; background: #fff; border-radius: 20px; padding: 8px 8px 16px; box-shadow: 0 0 32px rgba(28,32,38,.06); display: flex; flex-direction: column; gap: 12px">
 <div style="border-radius: 12px; overflow: hidden; background: #fff"><svg viewBox="0 0 160 120" role="img" aria-label="Spole som snurrar med tråden lindad" style="display: block; width: 100%; height: auto">
@@ -1504,14 +1504,14 @@ class Component extends DCLogic {
       return { pin, need, back, th0: tf[0], thF: tf.join(';') };
     })());
 
-    // ---------- round things: button, thimble, bobbin. Built like the spool: ellipses, rim marks that thicken into the shade, a slow turn ----------
+    // ---------- round things: button, bobbin. Built like the spool: ellipses, rim marks that thicken into the shade, a slow turn ----------
     const framesP = (fn, per, nf) => { const fr = []; for (let i = 0; i <= nf; i++) fr.push(fn(per * i / nf)); return { first: fr[0], all: fr.join(';') }; };
     const rimAt = (ccx, cy, rx, ry, h, set, per) => (phi) => { let d = ''; for (let r = 0; r < 360 / per; r++) set.forEach((m) => { const th = (m.a + r * per + phi) * Math.PI / 180, sn = Math.sin(th); if (sn <= 0) return; const x = ccx + rx * Math.cos(th), y0 = cy + ry * sn, full = x > ccx + rx * 0.5, L = full ? h : h * m.f, a0 = m.top ? y0 - 0.4 : y0 + h - L + 0.4; d += vline(x, a0, L + 0.3, 0.27 * Math.pow(sn, 0.6) * litX(x, ccx, rx)); }); return d; };
     const marksOf = (sd, n, per) => { seed = sd; const m = []; for (let k = 0; k < n; k++) m.push({ a: k * (per / n) + rnd() * per / n * 0.4, f: 0.3 + rnd() * 0.6, top: rnd() < 0.5 }); return m; };
     // broken pointed strokes along an arc, heavier towards the shaded right
     const arcInk = (ccx, cy, rx, ry, a0, a1, w, sd, wt) => { seed = sd; let d = '', a = a0 + rnd() * 6; while (a < a1) { const L = 14 + rnd() * 26, b = Math.min(a1, a + L), mid = (a + b) / 2 * Math.PI / 180, k = wt ? wt(mid) : 1; if (k > 0.08) d += lens(ellP(ccx, cy, rx, ry, 0, a, b, Math.max(6, Math.round((b - a) / 3))), w * k); a = b + 3 + rnd() * 9; } return d; };
     const shR = (a) => Math.max(0, Math.min(1, 0.55 + 0.6 * Math.cos(a - 0.9)));
-    const round = globalThis.__sigRound7 || (globalThis.__sigRound7 = (() => {
+    const round = globalThis.__sigRound8 || (globalThis.__sigRound8 = (() => {
       // the button: a rim round a sunken dish with four holes; it turns slowly where it lies
       const B = { x: 80, y: 50, rx: 46, ry: 25, t: 7 }, D = { rx: 34, ry: 18.4 };
       const bTopF = poly(ring(B.x, B.y, B.rx, B.ry, 0)), bSide = 'M' + (B.x - B.rx) + ' ' + B.y + ' A' + B.rx + ' ' + B.ry + ' 0 0 0 ' + (B.x + B.rx) + ' ' + B.y + ' L' + (B.x + B.rx) + ' ' + (B.y + B.t) + ' A' + B.rx + ' ' + B.ry + ' 0 0 1 ' + (B.x - B.rx) + ' ' + (B.y + B.t) + ' Z';
@@ -1525,21 +1525,6 @@ class Component extends DCLogic {
       const bRim = framesP(rimAt(B.x, B.y, B.rx, B.ry, B.t, marksOf(331, 7, 90), 90), 90, 18);
       const holesAt = (phi) => { let d = '', w = ''; for (let k = 0; k < 4; k++) { const a = (phi + 45 + k * 90) * Math.PI / 180, x = B.x + 11 * Math.cos(a), y = B.y + 2.4 + 11 * 0.545 * Math.sin(a); d += poly(ring(x, y, 3.4, 1.95, 0)); w += lens(ellP(x, y + 0.15, 3.0, 1.65, 0, 186, 354, 14), 0.48) + lens(ellP(x, y + 0.65, 2.7, 1.35, 0, 205, 335, 10), 0.26); } return d + '|' + w; };
       const hf = []; for (let i = 0; i <= 18; i++) hf.push(holesAt(90 * i / 18));
-      // the thimble: a dome on a slightly flaring cylinder, dimpled all over, a plain lip at the foot
-      const T = { x: 80, yt: 44, yb: 92, rt: 19.5, rb: 23, ryt: 5.2, ryb: 6.4, apex: 29 };
-      const tBody = 'M' + (T.x - T.rb) + ' ' + T.yb + ' L' + (T.x - T.rt) + ' ' + T.yt + ' C' + (T.x - T.rt) + ' ' + (T.yt - 10) + ' ' + (T.x - 9) + ' ' + T.apex + ' ' + T.x + ' ' + T.apex + ' C' + (T.x + 9) + ' ' + T.apex + ' ' + (T.x + T.rt) + ' ' + (T.yt - 10) + ' ' + (T.x + T.rt) + ' ' + T.yt + ' L' + (T.x + T.rb) + ' ' + T.yb + ' A' + T.rb + ' ' + T.ryb + ' 0 0 1 ' + (T.x - T.rb) + ' ' + T.yb + ' Z';
-      const rAt = (y) => T.rt + (T.rb - T.rt) * (y - T.yt) / (T.yb - T.yt), ryAt = (y) => T.ryt + (T.ryb - T.ryt) * (y - T.yt) / (T.yb - T.yt);
-      const DS = 15;
-      const dimples = (phi) => { let d = ''; let row = 0; for (let y = 49; y <= 82; y += 3.3, row++) for (let a0 = -180; a0 < 180; a0 += DS) { const a = (a0 + phi + (row % 2) * DS / 2) * Math.PI / 180, c = Math.cos(a); if (c < 0.12) continue; const x = T.x + rAt(y) * Math.sin(a), yy = y + ryAt(y) * c, w = 1.6 * Math.pow(c, 0.85), sh = 0.65 + 0.35 * Math.max(0, Math.sin(a)); d += lens(ellP(x, yy, w, 1.1, 0, 185, 355, 8), 0.5 * sh * Math.min(1, c * 2.2)); }
-        // on the dome, rings of dimples that close in towards the top
-        for (let j = 1; j <= 4; j++) { const u = j / 5, yr = T.yt - (T.yt - T.apex) * Math.sin(u * Math.PI / 2) * 0.96, rr = T.rt * Math.cos(u * Math.PI / 2), n = Math.max(6, Math.round(24 * Math.cos(u * Math.PI / 2))); for (let k = 0; k < n; k++) { const a = (k * 360 / n + phi * (24 / n) + (j % 2) * 180 / n) * Math.PI / 180, c = Math.cos(a); if (c < 0.1) continue; const x = T.x + rr * Math.sin(a), yy = yr + rr * 0.27 * c, w = 1.2 * Math.pow(c, 0.85) * (1 - u * 0.25); d += lens(ellP(x, yy, w * 1.15, 0.9 * (1 - u * 0.4), 0, 185, 355, 8), 0.42 * (0.6 + 0.45 * Math.max(0, Math.sin(a))) * Math.min(1, c * 2.2)); } }
-        return d; };
-      const tDim = framesP(dimples, DS, 10);
-      let tH = ''; seed = 341; for (let x = T.x + 8; x < T.x + T.rb - 0.4; x += 0.9) { const f = (x - T.x - 8) / (T.rb - 8); if (rnd() < 0.3 + 0.6 * f) { const y0 = T.yt + 2 + rnd() * 8, L = (T.yb - y0 - 2) * (0.4 + 0.6 * rnd()); tH += lens(samp((t) => [x + 0.07 * t * (T.rb - T.rt), y0 + t * L], 0, 1, 10), 0.14 + 0.18 * f); } }
-      tH += arcInk(T.x, T.yt, T.rt - 1, 13.5, -90, 0, 0.3, 343, (a) => 0.4 + 0.6 * Math.cos(a)) + arcInk(T.x, T.yt, T.rt - 2.4, 12.2, -80, 0, 0.26, 344, (a) => 0.3 + 0.6 * Math.cos(a));
-      const tL = open(ellP(T.x, 86.2, rAt(86.2), ryAt(86.2), 0, 0, 180, 30)) + open(ellP(T.x, 87.6, rAt(87.6) + 0.2, ryAt(87.6), 0, 8, 172, 30));
-      const tRim = framesP(rimAt(T.x, 87.8, rAt(88) + 0.6, ryAt(88), 4, marksOf(351, 8, DS * 4), DS * 4), DS, 10);
-      const tG = open(samp((t) => [T.x - T.rt + 1.2 - t * 2.6, T.yt + 6 + t * 32], 0, 1, 6)) + open(ellP(T.x, T.yt, T.rt - 1, 13.5, 0, 210, 232, 6));
       // the bobbin: two flat discs with holes and thread wound evenly between them
       const O = { x: 80, yt: 40, yb: 72, rx: 35, ry: 13, t: 3, rw: 30.5 };
       const disc = (cy) => 'M' + (O.x - O.rx) + ' ' + cy + ' A' + O.rx + ' ' + O.ry + ' 0 0 0 ' + (O.x + O.rx) + ' ' + cy + ' L' + (O.x + O.rx) + ' ' + (cy + O.t) + ' A' + O.rx + ' ' + O.ry + ' 0 0 1 ' + (O.x - O.rx) + ' ' + (cy + O.t) + ' Z';
@@ -1558,9 +1543,8 @@ class Component extends DCLogic {
       const xo = O.x + O.rw - 0.4, looseO = (y) => (t) => (t < 0.55 ? cb([xo, y], [xo + 6, y + 1.4], [119.5, y + (88 - y) * 0.5], [122, 88], t / 0.55) : cb([122, 88], [123.4, 92], [130, 93.6], [142, 94], (t - 0.55) / 0.45));
       const looseOD = (y) => { const p = samp(looseO(y), 0, 1, 76), N = normals(p), hair = p.slice(6, 40).map((q, i) => [q[0] + N[i + 6][0] * 0.75, q[1] + N[i + 6][1] * 0.75]); return strokesOf(p) + lens(hair, 0.13) + lens([[xo, y - 1.2], [xo + 0.1, y + 1], [xo - 0.1, y + 3.4]], 0.5); };
       const lf = []; for (let m = 0; m <= 24; m++) lf.push(looseOD(58 - 12.5 * Math.cos(m / 24 * Math.PI * 2)));
-      const bGl = open(ellP(B.x, B.y, B.rx - 1.4, B.ry - 0.8, 0, 160, 290, 40)), tGl = open(samp((t) => [T.x - T.rt + 2.4 - t * 3.2, T.yt + 2 + t * 40], 0, 1, 12));
-      return { bGl, tGl, bTopF, bSide, bH, bDish, bL, bG, bRim0: bRim.first, bRimF: bRim.all, bHo0: hf[0].split('|')[0], bHoF: hf.map((x) => x.split('|')[0]).join(';'), bHw0: hf[0].split('|')[1], bHwF: hf.map((x) => x.split('|')[1]).join(';'),
-        tBody, tDim0: tDim.first, tDimF: tDim.all, tH, tL, tRim0: tRim.first, tRimF: tRim.all, tG,
+      const bGl = open(ellP(B.x, B.y, B.rx - 1.4, B.ry - 0.8, 0, 160, 290, 40));
+      return { bGl, bTopF, bSide, bH, bDish, bL, bG, bRim0: bRim.first, bRimF: bRim.all, bHo0: hf[0].split('|')[0], bHoF: hf.map((x) => x.split('|')[0]).join(';'), bHw0: hf[0].split('|')[1], bHwF: hf.map((x) => x.split('|')[1]).join(';'),
         oTop: disc(O.yt), oBot: disc(O.yb), oTopF, oBotF, wind, wH, oHo0: of[0].split('|')[0], oHoF: of.map((x) => x.split('|')[0]).join(';'), oHs0: of[0].split('|')[1], oHsF: of.map((x) => x.split('|')[1]).join(';'), oRT0: oRimT.first, oRTF: oRimT.all, oRB0: oRimB.first, oRBF: oRimB.all, oL, oC, oCw, oG, oLo0: lf[0], oLoF: lf.join(';') };
     })());
 
@@ -1905,7 +1889,7 @@ class Component extends DCLogic {
         hwD: hw.d, hwH: hw.h, hwSw: hw.sw, hwK0, hwKV, armTop, guide, spBody, spTop, spPin, spW, spM0, spMV, smT1_0, smT1V, smT2, smT3_0, smT3V };
     })());
     // ---------- more tools: thread snips, bodkin, seam gauge, point turner, clip, snap, marker ----------
-    const more = globalThis.__sigMore37 || (globalThis.__sigMore37 = (() => {
+    const more = globalThis.__sigMore38 || (globalThis.__sigMore38 = (() => {
       const LVm = [[0.7, 0.08, 0.34], [1.3, 0.22, 0.32], [1.9, 0.32, 0.3], [2.6, 0.4, 0.28], [3.3, 0.48, 0.26]];
       const sdB = (p, c, hx, hy, r) => { const dx = Math.abs(p[0] - c[0]) - hx + r, dy = Math.abs(p[1] - c[1]) - hy + r; return Math.hypot(Math.max(dx, 0), Math.max(dy, 0)) + Math.min(Math.max(dx, dy), 0) - r; };
       // a form drawn along its own length, then laid on the table at an angle
@@ -2124,6 +2108,52 @@ class Component extends DCLogic {
         seed = 999; let bs = ''; for (let k = 0; k < 17; k++) { const o = 6 + 6.6 * k, i0 = 62 + k * 0.5 + 5 * rnd(), i1 = kT - 4 - 26 * (k / 17) - 8 * rnd(), n = normals(nA), P = []; for (let i = Math.round(i0); i <= i1; i++) { const q = nA[i], m = n[i], g = (m[0] * (300 - q[0]) + m[1] * (450 - q[1])) > 0 ? 1 : -1; P.push([q[0] + g * m[0] * o, q[1] + g * m[1] * o]); } if (P.length > 4) bs += lens(I(P), 0.21 - 0.008 * k); }
         for (let k = 0; k < 60; k++) { const q = at(nA.slice(0, kF + 1), (k + 0.5) / 60), l = 16 + 22 * rnd(); bs += lens(I([[q[0] + 3, q[1] - 5], [q[0] + 0.38 * l + 3, q[1] - 0.5 * l - 5], [q[0] + 0.72 * l + 3, q[1] - 0.92 * l - 5]]), 0.13); } out.vbH = bs; }
 
+      // thimble, traced from a photo of a real one: forty ribs round a tapering wall, five ledges between them, short ribs in between at the
+      // foot, a plain lip, a rolled rim and a sunken top with a waffle grid so the needle can't slip. Points are the photo's own pixels
+      { const Z = 0.0605, I = (P) => P.map(([x, y]) => [80 + Z * (x - 625), 60 + Z * (y - 880)]), shp = (P) => poly(orient(I(P), 1)), D = Math.PI / 180;
+        const mix = (T, f, k) => { let i = 0; while (i < T.length - 2 && T[i + 1][0] < f) i++; const u = (f - T[i][0]) / (T[i + 1][0] - T[i][0]); return T[i][k] + (T[i + 1][k] - T[i][k]) * u; };
+        // the wall, by where it meets the eye in front: [front y, half width, half depth]
+        const W = [[296, 408, 138], [340, 432, 141], [500, 464, 150], [705, 497, 163], [905, 526, 178], [1100, 550, 194], [1130, 557, 196], [1160, 569, 199], [1190, 578, 201], [1330, 594, 212], [1670, 612, 235], [1760, 617, 250]];
+        const P = (a, f, o = 0) => { const rx = mix(W, f, 1) + o, ry = mix(W, f, 2) + o * 0.36; return [625 + rx * Math.sin(a * D), f - mix(W, f, 2) + ry * Math.cos(a * D)]; };
+        const E = (cx, cy, rx, ry, a0, a1, n = 48) => samp((t) => { const a = (a0 + (a1 - a0) * t) * D; return [cx + rx * Math.cos(a), cy + ry * Math.sin(a)]; }, 0, 1, n);
+        const side = (s) => samp((t) => P(90 * s, 296 + 1374 * t), 0, 1, 40);
+        const lipF = (f, r) => samp((t) => { const a = -90 + 180 * t; return [625 + r * Math.sin(a * D), f - 240 + 240 * Math.cos(a * D)]; }, 0, 1, 60);
+        out.tbD = shp([...cr([[217, 158], [228, 121], [251, 95], [280, 80], [311, 73]], 6), ...E(635, 152, 378, 149, 211, 329), ...cr([[959, 73], [989, 80], [1014, 95], [1032, 121], [1042, 160]], 6), ...side(1), [1244, 1440], [1244, 1500], ...lipF(1755, 618).reverse(), [7, 1500], [7, 1440], ...side(-1).reverse()]);
+        // how much shade a pane holds: light from the upper left, a bright streak right of the middle, the far right in shade
+        const shade = (a) => { const s = Math.sin(a * D); return Math.max(0.1, 0.2 + 0.42 * Math.max(0, s) + 0.24 * Math.max(0, -s - 0.72) * 3 - 0.2 * Math.exp(-Math.pow((a - 17) / 8, 2))); };
+        const strip = (a0, a1, f0, f1, e0 = 0, e1 = 0) => { const n = 14, L = samp((t) => P(a0, f0 + (f1 - f0) * t), 0, 1, n), R = samp((t) => { const f = f0 + (f1 - f0) * t, k = Math.min(1, e0 ? t / e0 : 1, e1 ? (1 - t) / e1 : 1); return P(a0 + (a1 - a0) * k, f); }, 0, 1, n); return shp(L.concat(R.reverse())); };
+        const F = [306, 500, 705, 905, 1115, 1330], ST = 9, HW = 1.35; let h = '', l = ''; seed = 1201;
+        for (let k = -10; k <= 9; k++) { const c = 3 + ST * k; if (c < -87 || c > 87) continue;
+          // the rib: a lit left edge, and its shade falling into the pane to the right
+          l += open(I(samp((t) => P(c - HW, 300 + 1366 * t), 0, 1, 40)));
+          h += strip(c + HW, c + HW + 0.5, 300, 1664);
+          for (let j = 0; j < 5; j++) { const f0 = F[j] + (j ? 8 : 0), f1 = F[j + 1] - 3, m = c + ST / 2, dark = j === 0 && (k === -2 || k === -1), v = shade(m) * (0.75 + 0.5 * rnd()) + (j === 0 ? 0.1 : 0), w = (ST - 2 * HW) * Math.min(0.92, dark ? 0.62 : v);
+            h += strip(c + HW, c + HW + w, f0, f1, 0.03, dark ? 0.4 : 0.55);
+            for (let q = 0; q < 3; q++) { const a = c + HW + w + (ST - 2 * HW - w) * (0.2 + 0.6 * rnd()), f = f0 + (f1 - f0) * 0.7 * rnd(); h += strip(a, a + 0.32, f, f + 40 + 60 * rnd(), 0.5, 0.5); } }
+          // the ledges, a short lip between one rib and the next
+          for (let j = 1; j <= 5; j++) { const A = samp((t) => P(c + HW + (ST - 2 * HW) * t, F[j]), 0, 1, 6); l += open(I(A)); h += shp(A.concat(samp((t) => P(c + ST - HW - (ST - 2 * HW) * t, F[j] + 11 - 6 * (1 - t)), 0, 1, 6))); }
+          // the short ribs at the foot, round at the top, and the dark grooves on either side
+          const m = c + ST / 2, w = 1.15, top = samp((t) => { const a = Math.PI * (1 - t); return P(m + w * Math.cos(a), 1362 - 16 * Math.sin(a)); }, 0, 1, 10);
+          l += open(I([P(m - w, 1662), ...top, P(m + w, 1662)]));
+          h += strip(m + w, m + w + 0.6 + 1.2 * shade(m), 1350, 1662, 0.08, 0.3) + strip(c + HW, c + HW + 0.6 + 1.2 * shade(m), 1345, 1662, 0.08, 0.3); }
+        out.tbH = h;
+        // the lip at the foot: the wall stands on it in a dark line
+        const gr = (o0, o1) => samp((t) => { const a = -88 + 176 * t; return [625 + 614 * Math.sin(a * D), 1670 + o0 - 235 + 235 * Math.cos(a * D)]; }, 0, 1, 60).concat(samp((t) => { const a = 88 - 176 * t; return [625 + 616 * Math.sin(a * D), 1670 + o1 * (0.6 + 0.4 * Math.sin(a * D)) - 235 + 235 * Math.cos(a * D)]; }, 0, 1, 60));
+        out.tbL = l; out.tbK = shp(gr(-4, 13)); let lp = ''; seed = 1207; for (let k = 0; k < 46; k++) { const a = 28 + 60 * k / 46, x = 625 + 616 * Math.sin(a * D), y = 1445 + 238 * Math.cos(a * D), g = 24 + 40 * rnd() * (k / 46 + 0.3); lp += lens(I([[x, y + 64], [x - 2, y + 64 - g / 2], [x - 5, y + 64 - g]]), 0.2); } out.tbM = lp;
+        out.tbF = shp(lipF(1684, 619).concat(lipF(1755, 618).reverse()));
+        // the rim, a rolled edge, and the top sunk inside it
+        out.tbR = shp(E(635, 152, 378, 149, 0, 360, 90).slice(0, -1)); const hole = E(630, 157, 343, 115, 0, 360, 90).slice(0, -1); out.tbO = shp(hole);
+        const crest = (a0, a1, rx, ry, w) => lens(I(E(633, 154, rx, ry, a0, a1, 40)), w);
+        out.tbS = crest(140, 222, 359, 131, 0.85) + crest(150, 206, 351, 123, 0.4) + crest(28, 82, 368, 141, 0.5) + crest(-42, 14, 366, 138, 0.5) + crest(96, 128, 370, 142, 0.3) + crest(246, 288, 366, 138, 0.2);
+        const floor = E(642, 178, 316, 86, 0, 360, 90).slice(0, -1); out.tbP = shp(floor);
+        // the inner wall in shade, deepest on the side towards the light
+        let iw = ''; seed = 1211; for (let k = 0; k < 120; k++) { const a = 150 + 205 * k / 120, w = Math.max(0.12, Math.cos((a - 205) * D)), p = [630 + 343 * Math.cos(a * D), 157 + 115 * Math.sin(a * D)], q = [642 + 316 * Math.cos(a * D), 178 + 86 * Math.sin(a * D)], u = (0.55 + 0.5 * rnd()) * (0.35 + 0.65 * w); iw += lens(I([p, [p[0] + (q[0] - p[0]) * u / 2, p[1] + (q[1] - p[1]) * u / 2], [p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u]]), 0.12 + 0.3 * w); } out.tbI = iw;
+        // the waffle: ridges crossing, each little square sunk between them with its shade on the side towards the light
+        let wf = '', ws = ''; const X = [92, 121, 150, 179, 208, 237, 266], g = (i, y) => 236 + 92 * i + (y - 100) * 0.84;
+        for (let j = 0; j < 6; j++) for (let i = 0; i < 9; i++) { const y0 = X[j] + 5, y1 = X[j + 1] - 5, sl = (x) => (640 - x) * 0.018, q = [[g(i, y0) + 11, y0], [g(i + 1, y0) - 11, y0], [g(i + 1, y1) - 11, y1], [g(i, y1) + 11, y1]].map(([x, y]) => [x, y + sl(x)]);
+          wf += open(I(q.concat([q[0]]))); ws += shp([q[0], q[1], [q[1][0] - 3, q[1][1] + 5], [q[0][0] + 16, q[0][1] + 7], [q[3][0] + 8, q[3][1] - 2], q[3]]); } out.tbW = wf; out.tbX = ws;
+        out.tbG = open(I(samp((t) => P(-13.4 + 0.2 * t, 316 + 990 * t), 0, 1, 24))); }
+
       // masking tape, as in the photo: a wide roll standing on its edge, the cardboard core its own ring, the loose end
       // lying flat on the table in front, torn off jagged; a faint crepe across the tape everywhere
       { const C0 = [48, 56], DX = 32, DY = -12, RX = 12.5, RY = 27, kC = 0.6, kH = 0.52, C1 = [C0[0] + DX, C0[1] + DY];
@@ -2337,12 +2367,12 @@ class Component extends DCLogic {
       return out;
     })());
     // ---------- shadows, as in a product photograph: a dark contact line where it touches, and its own footprint cast down and to the right, away from the light, fading as it goes ----------
-    const shadows = globalThis.__sigSh3 || (globalThis.__sigSh3 = (() => {
+    const shadows = globalThis.__sigSh4 || (globalThis.__sigSh4 = (() => {
       const hullS = (P) => { const p = P.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]), cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), lo = [], up = []; for (const q of p) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); } for (let i = p.length - 1; i >= 0; i--) { const q = p[i]; while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], q) <= 0) up.pop(); up.push(q); } return lo.slice(0, -1).concat(up.slice(0, -1)); };
       const E = (cx, cy, rx, ry) => ellP(cx, cy, rx, ry, 0, 0, 360, 64).slice(0, -1);
       const pair = (fp, dx, dy) => { const cx = fp.reduce((a, q) => a + q[0], 0) / fp.length, cy = fp.reduce((a, q) => a + q[1], 0) / fp.length, gr = (q, g) => { const vx = q[0] - cx, vy = q[1] - cy, l = Math.hypot(vx, vy) || 1; return [q[0] + vx / l * g, q[1] + vy / l * g * 0.6]; }; return { c: poly(fp.map((q) => { const r = gr(q, 1.1); return [r[0] + 0.5, r[1] + 0.9]; })), a: poly(hullS(fp.concat(fp.map((q) => { const r = gr(q, 2.5); return [r[0] + dx, r[1] + dy]; })))) }; };
       const ironFp = samp((t) => { const p = cb([19, 93], [42, 99.8], [108, 101.2], [135.5, 99], t); return [p[0], p[1] + 2.1]; }, 0, 1, 30).concat(samp((t) => { const p = cb([140, 87.6], [110, 84.4], [44, 85.6], [19.5, 88.8], t); return [p[0], p[1] + 2.1]; }, 0, 1, 30));
-      const o = { iron: pair(ironFp, 12, 4), spool: pair(E(80, 97, 30, 7.8), 12, 4), button: pair(E(80, 58.5, 46, 25), 10, 5), thimble: pair(E(80, 92, 23, 6.4), 11, 4), bobbin: pair(E(80, 75, 35, 13), 10, 4.5), weight: pair(E(0, 0, 34, 12.5), 9, 3.5), tape: pair(E(72, 59, 30, 11), 9, 4), measure: pair(E(58, 53.5, 25, 9.2), 7, 3) };
+      const o = { iron: pair(ironFp, 12, 4), spool: pair(E(80, 97, 30, 7.8), 12, 4), button: pair(E(80, 58.5, 46, 25), 10, 5), thimble: pair(E(80, 97.6, 37, 15), 11, 4), bobbin: pair(E(80, 75, 35, 13), 10, 4.5), weight: pair(E(0, 0, 34, 12.5), 9, 3.5), tape: pair(E(72, 59, 30, 11), 9, 4), measure: pair(E(58, 53.5, 25, 9.2), 7, 3) };
       const r = {}; Object.keys(o).forEach((k) => { r[k + 'ShC'] = o[k].c; r[k + 'ShA'] = o[k].a; }); return r;
     })());
 
