@@ -17,8 +17,7 @@ function clothHover() {
     li: { b: [-46, 40, -24, 26], L: 1.5, W: .7, E: 3.2, lam: 13, sp: 1.05 },
     wa: { b: [-44, 38, -20, 22], L: 1.6, W: .35, E: 1.8, lam: 15, sp: .8, paint: true },
     le: { b: [-42, 38, -23, 23], L: 1, W: .2, E: 1.6, lam: 28, sp: .5 },
-    kb: { b: null, L: 1.6, W: .8, E: 0, lam: 10, sp: 1 },
-    ra: { b: null, L: 1.4, W: .7, E: 0, lam: 10, sp: .9 },
+    ra: { b: null, L: .7, W: .35, E: 0, lam: 14, sp: .6 },   // the hank lies still and only breathes; the roll of bias binding is wound tight and does not move
   };
   const still = () => window.__clothStill || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   const PLANE = 'matrix(1.25 0 0.475 -0.6875 80 62)';
