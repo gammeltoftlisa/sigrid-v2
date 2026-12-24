@@ -253,29 +253,32 @@ def chalk_scene(YL=28.5):
     inner = f'<g transform="translate(80 64) scale(1.3) translate({f(-cam.p(2, yl)[0])} {f(-cam.p(2, yl)[1] + 8)})">{inner}</g>'
     SC.append(figure('Skräddarkrita som drar en linje längs en linjal', 'Krita längs linjal', 'Linjalen ligger still på tyget. Kritan står på tyget med sin tunna kant tätt mot linjalens kant och dras längs den hela vägen. Bakom den ligger ett kornigt kritstreck på tyget, tätast där kanten tryckte.', inner, k1 + rv + fade, 4.8))
 
-# ---------- seam gauge: the slider set at the seam allowance, a mark at its end, then on along the edge
+# ---------- seam gauge: its long side along the cloth's edge, a mark in the step at 1.5 cm, then on along the edge
 def gauge_scene():
     key = 'u7'; D = 8.4; T = lambda x: x / D
-    edge = 98; sa = 13.5
-    gg = place(tool(src, 'Sömmätare', key + 'g'), (0, 0), (26.6, 74.9), .5, -72)
+    edge = 98; cm = 8.4; sa = 1.5 * cm
+    # origin: the corner of its 1.5 cm end that lies on the cloth's edge; the plate runs left from there
+    gg = place(tool(src, 'Sömmätare', key + 'g'), (0, 0), (150.68, 56.12), cm / 12.6, 24)
     o = Old(56, .85)
-    pen = place(tool(src, 'Markeringspenna', key + 'p'), (0, 0), (15.92, 111.56), .52 * o.a, -70)
-    xs = [34, 60, 86, 112]; m_ = edge - sa + .3
-    gf, pf, dots, st = [(0, -20, edge, 0)], [(0, 150, m_, 40)], '', ''
+    pen = place(tool(src, 'Markeringspenna', key + 'p'), (0, 0), (15.92, 111.56), .52 * o.a, -16)
+    xs = [128, 100, 72, 44]; m_ = edge - sa - .7; w = 2.6     # marks from right to left, so the plate never covers them
+    gf, pf, dots, st = [(0, -30, edge, 0)], [(0, 190, m_, 40)], '', ''
     t = .5
     for i, x in enumerate(xs):
-        gf += [(t, x - 22 if i == 0 else xs[i - 1], edge, 0), (t + .6, x, edge, 0)]
-        pf += [(t + .6, x + 4, m_, 12), (t + 1.0, x + .4, m_, 0), (t + 1.25, x + .4, m_, 0), (t + 1.55, x + 6, m_, 12)]
-        st += kf(f'{key}d{i}', [(0, 'opacity:0'), (T(t + 1.05), 'opacity:0'), (T(t + 1.2), 'opacity:1'), (T(D - .4), 'opacity:1'), (1, 'opacity:0')])
-        dots += f'<g style="animation:{key}d{i} {D}s linear infinite"><path d="M{f(x - 2.2)} {f(edge - sa)} H{f(x + 2.2)}" style="fill:none;stroke:#1C2026;stroke-opacity:.5;stroke-width:1.6;stroke-linecap:round"/></g>'
+        e = x + 4.4
+        gf += [(t, e - 30 if i == 0 else xs[i - 1] + 4.4, edge, 0), (t + .6, e, edge, 0)]
+        pf += [(t + .6, x + 8, m_, 12), (t + .95, x + w, m_, 0), (t + 1.25, x - w, m_, 0), (t + 1.55, x + 2, m_, 12)]
+        st += kf(f'{key}d{i}', [(0, f'transform:translate({f(x + w)}px,0) scaleX(0)'), (T(t + .95), f'transform:translate({f(x + w)}px,0) scaleX(0)'), (T(t + 1.25), f'transform:translate({f(x + w)}px,0) scaleX(1)'), (1, f'transform:translate({f(x + w)}px,0) scaleX(1)')])
+        dots += f'<path class="a" d="M0 {f(m_ - .7)} H{f(-2 * w)} V{f(m_ + .7)} H0 Z" style="fill:#1C2026;fill-opacity:.5;animation:{key}d{i} {D}s linear infinite"/>'
         t += 1.7
-    gf += [(t + .4, xs[-1] + 6, edge, 0), (t + 1.2, 180, edge, 0), (D, 180, edge, 0)]
-    pf += [(t + 1.0, 170, m_, 40), (D, 170, m_, 40)]
-    pf = [pf[0]] + pf[1:]
+    st += kf(key + 'F', [(0, 'opacity:1'), (T(D - .5), 'opacity:1'), (T(D - .1), 'opacity:0'), (1, 'opacity:0')])
+    dots = f'<g style="animation:{key}F {D}s linear infinite">{dots}</g>'
+    gf += [(t + .4, xs[-1] - 2, edge, 0), (t + 1.2, -30, edge, 0), (D, -30, edge, 0)]
+    pf += [(t + 1.0, 190, m_, 40), (D, 190, m_, 40)]
     g1, k1 = mover(key + 'G', gf, D, gg, 'cubic-bezier(.45,0,.55,1)')
     g2, k2 = mover(key + 'P', o.frames(pf), D, pen, 'cubic-bezier(.45,0,.55,1)')
     inner = o.g(cloth(poly([(8, 14), (152, 14), (152, edge), (8, edge)])) + dots + lit(g1)) + cast(g2, o.p(0, m_)[1]) + g2
-    SC.append(figure('Sömmätare längs tygkanten och markeringspenna som sätter märken', 'Mäta sömsmån', 'Sömmätarens skjutmarkör står på 1,5 cm. Måttet läggs med änden mot kanten, och pennan sätter ett märke vid markören. Sedan flyttas måttet längs kanten. Märkena blir en linje lika långt in hela vägen.', inner, k1 + k2 + st, round(t, 2)))
+    SC.append(figure('Sömmätare längs tygkanten och markeringspenna som sätter märken', 'Mäta sömsmån', 'Sömmätarens långsida läggs mot tygkanten. Dess ände är 1,5 cm bred, så steget visar precis 1,5 cm in. Där drar pennan ett märke, och måttet flyttas vidare längs kanten. Märkena blir en linje lika långt in hela vägen.', inner, k1 + k2 + st, round(t, 2)))
 
 # ---------- pressing: the iron glides over the cloth, and the creases are gone where it has been
 def iron_scene():
