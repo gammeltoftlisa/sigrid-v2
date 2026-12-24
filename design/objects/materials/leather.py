@@ -23,17 +23,19 @@ for i in range(len(OUT)):
     a,b=OUT[i],OUT[(i+1)%len(OUT)]
     edge+=pts([P(*a,H(*a)),P(*b,H(*b)),P(*b,H(*b)-T),P(*a,H(*a)-T)])+' '
 TS=26
-cells=vc(TS,380,.95,9,.74)
+cells=vc(TS,380,.95,9,.9)
 # the undulation as height: broad soft bands in plane space
 bands=''
 for k in range(-6,7):
     c=k*9*math.pi/1.0
 waves=''.join(f'<path d="M{f(-60)} {f(y0)} L60 {f(y0-.45*120)}" />' for y0 in [])
-defs=SH.format(p='le')+f'''<filter id="leDb" x="0" y="0" width="1" height="1"><feGaussianBlur stdDeviation=".16"/></filter>
-<pattern id="leP" width="{TS}" height="{TS}" patternUnits="userSpaceOnUse"><path d="{"".join(cells)}" fill="#000" stroke="#000" stroke-width=".25" stroke-linejoin="round"/></pattern>
+defs=SH.format(p='le')+f'''<filter id="leDb" x="0" y="0" width="1" height="1"><feGaussianBlur stdDeviation=".1"/></filter>
+<radialGradient id="leDm" cx=".42" cy=".4" r=".62"><stop offset="0" stop-color="#000" stop-opacity="1"/><stop offset=".55" stop-color="#000" stop-opacity=".8"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<pattern id="leP" width="{TS}" height="{TS}" patternUnits="userSpaceOnUse">{"".join(f'<path d="{c}" fill="url(#leDm)"/>' for c in cells)}</pattern>
+<filter id="leK" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".09 .22" numOctaves="3" seed="23"/><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.6 1.45"/><feGaussianBlur stdDeviation=".25"/></filter>
 <filter id="leW" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".028 .045" numOctaves="2" seed="4"/><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  .9 0 0 0 -.15"/></filter>
 <filter id="leV" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".5 .35" numOctaves="2" seed="17"/><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  .14 0 0 0 -.02"/></filter>
-'''+light('leL',ss=1.9,blur=.12,amb=.34,kd=1.0,el=52,spec=(34,.3,12))+f'''
+'''+light("leL",ss=1.7,blur=.1,amb=.5,kd=.85,el=52,spec=(30,.34,8))+f'''
 <linearGradient id="leG" x1="0" y1="0" x2="1" y2=".35"><stop offset=".25" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".55"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset=".8" stop-color="#e9ecee" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
 <clipPath id="leC"><path d="{topD}"/></clipPath>
 <linearGradient id="leE" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3e6e9"/><stop offset="1" stop-color="#cdd2d6"/></linearGradient>
@@ -42,8 +44,9 @@ body=shadow('le',foot)+f'''<path d="{edge}" fill="url(#leE)" stroke="url(#leE)" 
 <g clip-path="url(#leC)"><g filter="url(#leL)"><g transform="{M(T)}">
 <rect x="-60" y="-40" width="120" height="80" fill="#000" fill-opacity=".22"/>
 <rect x="-60" y="-40" width="120" height="80" filter="url(#leW)"/>
-<rect x="-60" y="-40" width="120" height="80" fill="url(#leP)" opacity=".24" filter="url(#leDb)"/>
-<rect x="-60" y="-40" width="120" height="80" fill="url(#leP)" opacity=".1" filter="url(#leDb)" transform="rotate(31) translate(7 3)"/>
+<rect x="-60" y="-40" width="120" height="80" fill="url(#leP)" opacity=".2" filter="url(#leDb)"/>
+<rect x="-60" y="-40" width="120" height="80" fill="url(#leP)" opacity=".07" filter="url(#leDb)" transform="rotate(31) translate(7 3)"/><rect x="-60" y="-40" width="120" height="80" fill="url(#leP)" opacity=".09" filter="url(#leDb)" transform="scale(1.7) rotate(-12)"/>
+
 <rect x="-60" y="-40" width="120" height="80" filter="url(#leV)"/></g></g></g>
 <path d="{topD}" fill="url(#leG)"/><path d="{topD}" fill="none" stroke="#fff" stroke-width=".35" opacity=".75"/>'''
 open('leather.svg','w').write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120"><defs>{defs}</defs><rect width="160" height="120" fill="#fff"/>{body}</svg>')

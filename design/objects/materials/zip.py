@@ -9,8 +9,10 @@ def P(x,y,h=0):
 random.seed(3)
 XA,XB,XS=-35,32,-8
 TW=8.0; HT=.35
-def gap(x): return 0 if x>=XS else ((XS-x)/(XS-XA))**1.5*14
-def cy(x,s): return s*(gap(x)/2+(.75 if x<XS else 0))
+def gap(x): return 0 if x>=XS else ((XS-x)/(XS-XA))**1.9*13
+def _ramp(x):
+    t=min(1,max(0,(XS-x)/9)); return t*t*(3-2*t)
+def cy(x,s): return s*(gap(x)/2+.75*_ramp(x))
 def Pp(L,h): return [P(x,y,h) for x,y in L]
 xs=[XA+(XB-XA)*i/140 for i in range(141)]
 def tape(s): return [(x,cy(x,s)) for x in xs]+[(x,cy(x,s)+s*TW) for x in xs][::-1]
