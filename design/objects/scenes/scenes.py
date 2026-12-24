@@ -565,12 +565,13 @@ def rotary_scene():
 
 # ---------- clips: pushed onto the edge of two layers one after another, the flat base sliding under the cloth (which rides up
 # over it) and the jaw lying on top; the fabric's edge stops in the throat by the hinge
-def clip_scene(BT=64.2):   # BT: the top of the base plate in the tile; the cloth covers the base up to it
+def clip_scene(BT=66.2):   # BT: the top of the base plate in the tile; the cloth lies over the whole of it, in the mouth
     key = 'ue'; D = 8.0; T = lambda x: x / D
     cam = Cam(66, 86); Xe, X1, Y0, Y1 = -34, 70, -36, 78
-    sc = .42; throat, bottom, slit, tipx = (63.05, 73.55), 73.55, 69.05, 116.9
+    sc = .35; throat, bottom, tipx = (84.5, 73.55), 73.55, 116.9
     hs = (bottom - BT) * sc; reach = (tipx - throat[0]) * sc
-    m = tool(src, 'Tygclips', key)
+    # the tile shows it from its tip; turned to face the cloth, and leant so that its base lies flat along the table
+    m = '<g transform="matrix(-1 .2648 0 1 168.69 -36.91)">' + tool(src, 'Tygclip', key) + '</g>'
     lay = (tcloth(cam, poly([(Xe, Y0), (X1, Y0), (X1, Y1), (Xe, Y1)]), t=.6)
            + tcloth(cam, poly([(Xe + .5, Y0 + .6), (X1 - .6, Y0 + .6), (X1 - .6, Y1 - .6), (Xe + .5, Y1 - .6)]), t=.6, h=.6, lift=.5))
     seam = f'<path d="{poly([(Xe + 15, Y0 + 3), (Xe + 15, Y1 - 3)], False)}" transform="{cam.table(1.2)}" style="{CHALK}"/>'
@@ -580,7 +581,9 @@ def clip_scene(BT=64.2):   # BT: the top of the base plate in the tile; the clot
         top = [(0, -H), (x1 * .5, -H), (x1, -H)] + [(x1 + 4.5 * u, -H * (1 - u * u * (3 - 2 * u))) for u in (.33, .66, 1)]
         dr = lambda q: 1.2 * (-q[1]) + .01
         foot = [(q[0] - KX * dr(q), KY * dr(q)) for q in top]
-        return poly(top + foot[::-1]), poly(top[:4], False)
+        # over the base's whole width, to its far side
+        w = min(1, x1 / reach) * sc if s_ > -90 else 0; far = [(q[0] + 22 * w, q[1] - 19.4 * w) for q in top]
+        return poly(far + foot[::-1]), poly(top[:4], False)
     g, st = '', ''
     for i, yk in enumerate((62, 26, -10)):
         t0 = .5 + i * 1.7; k = f'{key}c{i}'
@@ -588,7 +591,7 @@ def clip_scene(BT=64.2):   # BT: the top of the base plate in the tile; the clot
         at = lambda dx, dh: tr(x0 + dx, y0_ - dh)
         # in the air it is squeezed open, set down at the edge and slid on open, then let go: the jaw closes onto the cloth.
         # Taking it off: squeezed open again, slid off, let go in the air
-        OPN, HLD = -16, -3; r0 = D - 1.9 + i * .2
+        OPN, HLD = 15, 3; r0 = D - 1.9 + i * .2
         fr = [(0, -80, 16, 0), (t0, -80, 16, 0), (t0 + .3, -50, 12, OPN), (t0 + .7, -18, 0, OPN), (t0 + 1.2, 0, 0, OPN), (t0 + 1.45, 0, 0, HLD),
               (r0, 0, 0, HLD), (r0 + .25, 0, 0, OPN), (r0 + .7, -18, 0, OPN), (r0 + 1.0, -50, 12, OPN), (r0 + 1.3, -80, 16, 0), (D, -80, 16, 0)]
         st += kf(k, [(tt / D, at(dx, dh)) for tt, dx, dh, _ in fr])
