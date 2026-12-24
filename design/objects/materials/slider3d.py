@@ -51,32 +51,39 @@ def lug(XS,W):
         secs.append([W(u,v,z) for v,z in superarc(1.05*max(.05,e),ht0-.3,ht0+.9*max(.05,e**.6),m=14,ex=1.8)])
     return loft(secs)
 def tab(XS,W):
-    # a thin plate hinged on the lug, tilting down, rounded at its far end, with a slot
-    S=40; Vn=12; th=.42
+    # a moulded pull: rounded rim all round, a shallow sunk panel, a raised bead round the slot
+    S=60; Vn=24; th=.75
     def c(s): return (XS+5.0+s*13.0, 3.7-2.85*min(1,(s*1.3))**1.1)
     def hw(s):
         w=2.0+1.1*s**1.5
         if s>.86: w*=math.sqrt(max(0,1-((s-.86)/.15)**2))
         return max(w,.05)
-    def inslot(s,v): return .6<s<.9 and abs(v)<1.0*(1-((s-.75)/.16)**8)**.5
-    F=[]; top=lambda s,f:(c(s)[0],f*hw(s),c(s)[1]+.22*(1-f*f)**.6); bot=lambda s,f:(c(s)[0],f*hw(s),c(s)[1]-th)
-    ss=[min(1.01,i/S*1.01) for i in range(S+1)]
+    SC,SR,SV=.74,.13,.95   # slot centre, half length (in s), half width
+    def sd(s,v):  # distance-ish to slot edge, <1 inside
+        return math.sqrt(((s-SC)/SR)**2+(v/SV)**2)
+    def z(s,f):
+        v=f*hw(s); e=abs(f)
+        endf=min(1,(1.01-s)/.06) if s>.95 else 1
+        prof=max(0,1-e**3)**.5*min(1,endf)**.5          # rounded rim
+        rec=.16*max(0,1-(e/.62)**6)*max(0,1-((s-.36)/.22)**6)   # sunk panel
+        d=sd(s,v); bead=.12*math.exp(-((d-1.35)/.3)**2)  # bead round the slot
+        return c(s)[1]+th*prof-rec+bead
+    def inslot(s,v): return sd(s,v)<1
+    F=[]; ss=[min(1.01,i/S*1.01) for i in range(S+1)]
+    P3=lambda s,f:W(c(s)[0],f*hw(s),z(s,f))
     for i in range(S):
         for j in range(Vn):
             f0=-1+2*j/Vn; f1=-1+2*(j+1)/Vn; s0,s1=ss[i],ss[i+1]
             if inslot((s0+s1)/2,(f0+f1)/2*hw((s0+s1)/2)): continue
-            F.append([W(*top(s0,f0)),W(*top(s0,f1)),W(*top(s1,f1)),W(*top(s1,f0))])
-    for f in (-1,1):
-        for i in range(S):
-            s0,s1=ss[i],ss[i+1]; F.append([W(*top(s0,f)),W(*top(s1,f)),W(*bot(s1,f)),W(*bot(s0,f))])
-    # slot walls
-    sl=[(s,0) for s in []]
+            F.append([P3(s0,f0),P3(s0,f1),P3(s1,f1),P3(s1,f0)])
     ring=[]
-    for k in range(25):
-        a=2*math.pi*k/24; s=.75+.15*math.cos(a); v=.98*math.sin(a)*1
-        ring.append((s,v))
-    for k in range(24):
+    for k in range(33):
+        t=2*math.pi*k/32; ring.append((SC+SR*math.cos(t),SV*math.sin(t)))
+    for k in range(32):
         (s0,v0),(s1,v1)=ring[k],ring[k+1]
-        F.append([W(c(s0)[0],v0,c(s0)[1]),W(c(s1)[0],v1,c(s1)[1]),W(c(s1)[0],v1,c(s1)[1]-th),W(c(s0)[0],v0,c(s0)[1]-th)])
+        zz=lambda s,v:z(s,v/hw(s))
+        F.append([W(c(s0)[0],v0,zz(s0,v0)),W(c(s1)[0],v1,zz(s1,v1)),W(c(s1)[0],v1,c(s1)[1]-.05),W(c(s0)[0],v0,c(s0)[1]-.05)])
     shadowP=[W(c(s)[0],hw(s),.35) for s in ss]+[W(c(s)[0],-hw(s),.35) for s in ss[::-1]]
-    return F,shadowP
+    top=[W(c(a)[0],v*1.04,z(a,v*1.04/hw(a))) for a,v in ring]
+    low=[W(c(a)[0]+.25,v*.9,c(a)[1]-.05) for a,v in ring]
+    return F,shadowP,top,low

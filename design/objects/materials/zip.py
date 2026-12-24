@@ -69,10 +69,11 @@ import slider3d as S3
 def W(x,y,h):
     k=1.5; return (k*(x*math.cos(TH)-y*math.sin(TH))+1,k*(x*math.sin(TH)+y*math.cos(TH))+1,k*h)
 proj=lambda p: base.P(*p)
-TF,tshP=S3.tab(XS,W)
+TF,tshP,slT,slL=S3.tab(XS,W)
 SL3=S3.faces_svg(S3.body(XS,W),proj,f)+S3.faces_svg(S3.lug(XS,W),proj,f)
 TAB3=S3.faces_svg(TF,proj,f)
 tsh3=pts([proj(p) for p in tshP])
+slotT=smooth([proj(p) for p in slT[:-1]]); slotL=smooth([proj(p) for p in slL[:-1]])
 defs=SH.format(p='zp')+light('zpL',ss=1.4,blur=.12,amb=.33,kd=1.12,el=55)+light('zpM',ss=4,blur=.5,amb=.34,kd=1.0,el=52,spec=(38,.45,16))+noise('zpN',3.6,1.6,1,4,0,.022)+f'''
 <clipPath id="zpC"><path d="{tsil}"/></clipPath>
 <filter id="zpB" x="-.05" y="-.2" width="1.1" height="1.4"><feGaussianBlur stdDeviation=".3"/></filter>
@@ -96,5 +97,5 @@ body=shadow('zp',foot)+f'''<path d="{tside}" fill="url(#zpS)"/>
 <path d="{under}" fill="none" stroke="#aeb5bb" stroke-width=".45" opacity=".45" filter="url(#zpR)"/>
 <path d="{smooth(Pp(SO,0))}" fill="#1c2026" opacity=".28" filter="url(#zpD)" transform="translate(1.2 1)"/>
 {SL3}
-<path d="{tsh3}" fill="#1c2026" opacity=".22" filter="url(#zpD)" transform="translate(.8 1.2)"/>{TAB3}'''
+<path d="{tsh3}" fill="#1c2026" opacity=".22" filter="url(#zpD)" transform="translate(.8 1.2)"/>{TAB3}<path d="{slotT}" fill="#b9c0c6"/><path d="{slotL}" fill="#eceef0"/><path d="{slotT}" fill="none" stroke="#fff" stroke-width=".18" opacity=".8"/>'''
 open('zip.svg','w').write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120"><defs>{defs}</defs><rect width="160" height="120" fill="#fff"/>{body}</svg>')
