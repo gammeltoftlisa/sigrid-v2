@@ -20,7 +20,6 @@ function clothHover() {
     wa: { ...swatch, L: 1.6, W: .35, E: 1.8, lam: 15, sp: .8 },
     le: { ...swatch, L: 1.8, W: .8, E: 3, lam: 22, sp: .7 },
     in: { ...swatch, L: 1.4, W: .5, E: 2.4, lam: 20, sp: .85 },
-    ra: { b: null, L: .7, W: .35, E: 0, lam: 14, sp: .6 },   // the hank lies still and only breathes; the roll of bias binding is wound tight and does not move
   };
   // calm: every cloth moves in longer, slower waves than its numbers above, a little lower at the edges
   for (const k in KIND) KIND[k] = { ...KIND[k], lam: KIND[k].lam * 1.5, sp: KIND[k].sp * .62, E: KIND[k].E * .85 };

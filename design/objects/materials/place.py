@@ -19,6 +19,11 @@ K={'cotton':('ct','Vit bomull','En utplattad bit vit bomull','Bomull','Tunn, mat
 'back':('hb','Efterstygn sydda','Efterstygn sydda för hand','Efterstygn','Ett starkt handstygn. Varje stygn går tillbaka till det förra, så linjen blir nästan obruten, som en maskinsöm.'),
 'blind':('hs','Blindstygn i','Blindstygn längs en vikt fåll','Blindstygn','Små stygn löper längs den vikta kanten. Med jämna mellanrum går ett stygn ut och fångar några få trådar i tyget, så på rätsidan syns sömmen knappt.'),
 'overcast':('hk','Kastsöm för hand','Kastsöm för hand över tygets kant','Kastsöm','Sneda handstygn som går över kanten, ett i taget, så att den inte fransar sig. Tråden ligger kvar där nästa stygn ska sys.')}
+SOLID={'zip':('Ett vitt spiralblixtlås, öppet i ena änden','Ett vitt osynligt blixtlås, öppet i ena änden','Blixtlås','Ett osynligt blixtlås: två vävda band som möts i en tunn linje, med tänderna gömda på baksidan. Ovanför löparen går banden isär, och den droppformade dragaren ligger mot den stängda delen.'),
+'bias':('Vitt kantband på en rulle, med änden utlagd','Vitt kantband på en rulle, med änden utlagd','Kantband','Ett band av tyg klippt på snedden, med båda långsidorna vikta in mot mitten. Därför böjer det sig mjukt runt kurvor. I den öppna änden ser man hur kanterna är vikta.'),
+'elastic':('Vit flätad resår, en lös bit i en ögla','Vit resår på en rulle, med änden utlagd','Resår','Ett platt, vävt band som töjer sig på längden och drar ihop sig igen. Ytan är tät och lite kornig, och bandet är mjukt nog att lägga sig i öglor.'),
+'cord':('Vit tvinnad snodd','Vit snodd med sykant på en spole','Snodd','En rund, vävd snodd med en platt sykant längs ena sidan. Sykanten sys in i sömmen mellan två tyger, så att bara den runda snodden syns.'),
+'velcro':('Kardborreband där krokdelen dras loss från öglesidan','Kardborreband där krokdelen dras loss från öglesidan','Kardborreband','Två vävda band. Det övre har små styva krokar i rader på undersidan, det undre ett mjukt ludd av öglor. Krokarna fastnar i öglorna när delarna trycks ihop. Man syr i den släta kanten längs sidorna.')}
 RENAME={'baste':'Maskintråckling'}
 # pieces that aren't the plain rectangle: their outline in the plane, for the shadow
 SHAPE={'gather':((-38,-35),(46,-35),(24,5),(12.5,35),(-40.5,35),(-36,5)),
@@ -42,5 +47,12 @@ for k,(i,old,new,title,text) in K.items():
 '''
     s=s[:b]+svg+s[e:]
     c=s.index('font-size: 19px">',b)+17; d=s.index('</span>',c); assert s[c:d] in (title,RENAME.get(k)),s[c:d]; s=s[:c]+title+s[d:]; d=c+len(title)
+    c=s.index('font-size: 13px',d); c=s.index('>',c)+1; d=s.index('</span>',c); s=s[:c]+text+s[d:]
+for k,(old,new,title,text) in SOLID.items():
+    if only and k not in only: continue
+    m=re.search(r'aria-label="(%s|%s)"'%(re.escape(old),re.escape(new)),s); s=s[:m.start()]+f'aria-label="{new}"'+s[m.end():]
+    b=s.index('>',m.start())+1; e=s.index('</svg>',b); u=base64.b64encode(open(f'{D}/{k}.webp','rb').read()).decode()
+    s=s[:b]+f'\n<image href="data:image/webp;base64,{u}" x="0" y="0" width="160" height="120"/>\n'+s[e:]
+    c=s.index('font-size: 19px">',b)+17; d=s.index('</span>',c); assert s[c:d]==title,s[c:d]
     c=s.index('font-size: 13px',d); c=s.index('>',c)+1; d=s.index('</span>',c); s=s[:c]+text+s[d:]
 open(p,'w',encoding='utf-8').write(s)

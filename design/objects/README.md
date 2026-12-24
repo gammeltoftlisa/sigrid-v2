@@ -21,3 +21,8 @@ Cotton, lining, wadding, leather and interfacing are flat swatches rendered thre
 
 The thirteen seams are sewn into the same cotton (`stitches.mjs`), all at one scale and all with the one `thread()` in `swatch.mjs`:
 change the thread there and it changes in every seam. `node swatch.mjs straight out.webp`, then `python3 place.py <dir> straight`.
+
+Notions that stand up from the table (zip, bias binding, elastic, piping cord, hook and loop tape) are small 3D models with their
+yarns, loops and hooks as real relief: `solid.mjs`. `node solid.mjs velcro out.webp`, then `python3 place.py <dir> velcro`.
+
+No numbers on anything that measures (ruler, seam gauge, tape measure): only the marks.
