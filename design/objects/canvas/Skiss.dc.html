@@ -244,10 +244,14 @@ body{margin:0;background:#F7F8F8}button:focus-visible{outline:2px solid #1C2026;
 <figcaption style="padding: 0 8px; display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Fraunces', serif; font-size: 19px">Hake och hyska</span><span style="font-size: 13px; color: #62686F">En hake och en hyska av rund metalltråd, här ihophakade. Båda har två öppna ringar att sy fast dem med. Haken går ut under hyskans raka tvärtråd och viker sig tillbaka över den. När plagget drar isär dem tar tråden stopp i vecket, och så hålls kanterna ihop.</span></figcaption>
 </figure>
 <figure style="margin: 0; background: #fff; border-radius: 20px; padding: 8px 8px 16px; box-shadow: 0 0 32px rgba(28,32,38,.06); display: flex; flex-direction: column; gap: 12px">
-<div style="border-radius: 12px; overflow: hidden; background: #fff"><svg viewBox="0 0 160 120" role="img" aria-label="Kardborreband, två remsor" style="display: block; width: 100%; height: auto">
-<defs><clipPath id="cvk"><path d="{{vkD}}" /></clipPath><clipPath id="cvl"><path d="{{vlD}}" /></clipPath></defs><path class="shA" d="{{vkD}}" transform="translate(2.6 4.4)" /><path class="shC" d="{{vkD}}" transform="translate(.5 .8)" /><path class="sw" d="{{vkD}}" transform="translate(.4 .5)" /><path class="st" d="{{vkD}}" /><path class="fi" d="{{vkD}}" /><g clip-path="url(#cvk)"><path class="h" d="{{vkH}}" /></g><path class="h" d="{{vkSw}}" /><path class="hl" d="{{vkG}}" /><path class="ln" d="{{vkL}}" style="opacity: .6; stroke-width: .3" /><path class="ln" d="{{vkE}}" style="opacity: .45; stroke-width: .3" /><path class="shA" d="{{vlD}}" transform="translate(2.6 4.4)" /><path class="shC" d="{{vlD}}" transform="translate(.5 .8)" /><path class="sw" d="{{vlD}}" transform="translate(.4 .5)" /><path class="st" d="{{vlD}}" /><path class="fi" d="{{vlD}}" /><g clip-path="url(#cvl)"><path class="h" d="{{vlH}}" /></g><path class="h" d="{{vlSw}}" /><path class="hl" d="{{vlG}}" /><path class="ln" d="{{vlL}}" style="opacity: .45; stroke-width: .25" /><path class="ln" d="{{vlE}}" style="opacity: .45; stroke-width: .3" />
+<div style="border-radius: 12px; overflow: hidden; background: #fff"><svg viewBox="0 0 160 120" role="img" aria-label="Kardborreband där krokdelen dras loss från öglesidan" style="display: block; width: 100%; height: auto">
+<defs><clipPath id="cvl"><path d="{{vlD}}" /></clipPath><clipPath id="cvk"><path d="{{vkD}}" /></clipPath><clipPath id="cvb"><path d="{{vbD}}" /></clipPath></defs>
+<path class="shA" d="{{vlD}}{{vkD}}{{vbD}}" transform="translate(2.6 4.4)" /><path class="shC" d="{{vlD}}{{vkD}}{{vbD}}" transform="translate(.5 .8)" />
+<path class="sw" d="{{vlD}}" transform="translate(.4 .5)" /><path class="st" d="{{vlD}}" /><path class="fi" d="{{vlD}}" /><g clip-path="url(#cvl)"><path class="h" d="{{vlH}}" /><path class="h" d="{{vlS}}" /></g>
+<path class="sw" d="{{vkD}}" transform="translate(.4 .5)" /><path class="st" d="{{vkD}}" /><path class="fi" d="{{vkD}}" /><g clip-path="url(#cvk)"><path class="h" d="{{vkH}}" /><path class="h" d="{{vkS}}" /></g><path class="h" d="{{vkF}}" />
+<path class="sw" d="{{vbD}}" transform="translate(.4 .5)" /><path class="st" d="{{vbD}}" /><path class="fi" d="{{vbD}}" /><g clip-path="url(#cvb)"><path class="h" d="{{vbH}}" /></g><path class="ln" d="{{vkL}}" />
 </svg></div>
-<figcaption style="padding: 0 8px; display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Fraunces', serif; font-size: 19px">Kardborreband</span><span style="font-size: 13px; color: #62686F">Vitt kardborreband i två platta remsor: krokdelen, tät av små stela krokar som står upp i rader och vänder åt olika håll, och den mjuka öglesidan med små trassliga öglor, som ligger ovanpå och lättar i ena änden. Längs båda kanterna löper en slät vävd stadkant.</span></figcaption>
+<figcaption style="padding: 0 8px; display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Fraunces', serif; font-size: 19px">Kardborreband</span><span style="font-size: 13px; color: #62686F">Vitt kardborreband i två delar. Krokdelen dras loss och kröker sig uppåt: slät på baksidan, med små stela krokar i rader på insidan. Under ligger öglesidan med sitt mjuka ludd. Krokarna fastnar i öglorna när man trycker ihop delarna. Man syr i den släta vävda kanten längs sidorna.</span></figcaption>
 </figure>
 
 
@@ -1901,7 +1905,7 @@ class Component extends DCLogic {
         hwD: hw.d, hwH: hw.h, hwSw: hw.sw, hwK0, hwKV, armTop, guide, spBody, spTop, spPin, spW, spM0, spMV, smT1_0, smT1V, smT2, smT3_0, smT3V };
     })());
     // ---------- more tools: thread snips, bodkin, seam gauge, point turner, clip, snap, marker ----------
-    const more = globalThis.__sigMore36 || (globalThis.__sigMore36 = (() => {
+    const more = globalThis.__sigMore37 || (globalThis.__sigMore37 = (() => {
       const LVm = [[0.7, 0.08, 0.34], [1.3, 0.22, 0.32], [1.9, 0.32, 0.3], [2.6, 0.4, 0.28], [3.3, 0.48, 0.26]];
       const sdB = (p, c, hx, hy, r) => { const dx = Math.abs(p[0] - c[0]) - hx + r, dy = Math.abs(p[1] - c[1]) - hy + r; return Math.hypot(Math.max(dx, 0), Math.max(dy, 0)) + Math.min(Math.max(dx, dy), 0) - r; };
       // a form drawn along its own length, then laid on the table at an angle
@@ -2082,20 +2086,43 @@ class Component extends DCLogic {
         // the bill's shade on the bar, and on the wires where they pass under the bar
         seed = 733; out.heS = samp((t) => { const x = 611 + 54 * t, y = 126, h = 22 + 16 * rnd() + 12 * t; return [x, y, h]; }, 0, 1, 11).map(([x, y, h]) => lens(I(samp((t) => [x + 1.5 * t, y + h * t], 0, 1, 6)), 0.3)).join('');
         out.hvS = samp((t) => [664, 364 + 46 * t, 16 + 12 * rnd()], 0, 1, 7).map(([x, y, h]) => lens(I(samp((t) => [x + h * t, y + 1.5 * t], 0, 1, 6)), 0.26)).join(''); }
-      // hook and loop tape: two white strips, the loop side lying over the hook side and lifting off it at one end;
-      // the hook side's tiny hooks in rows, the loop side's soft fuzz, a woven selvedge along each edge
-      { const A = lay(74, 66, -14, 1), B = lay(86, 52, -6, 1);
-        const SA = (p) => sdB(p, [0, 0], 50, 7.2, 0.8), SB = (p) => sdPoly(p, [[-50, -7.2], [30, -7.2], [50, -9.6], [50, 4.6], [30, 7.2], [-50, 7.2]]);
-        put('vk', inkPiece(A.F(SA), bx(A, -51, 51, -8, 8), 991, [[0.5, 0.3, 0.24]], 0.32)); put('vl', inkPiece(B.F(SB), bx(B, -51, 51, -10, 8), 993, [[0.5, 0.3, 0.24]], 0.32));
-        // the hook side, as in the photo: a dense field of tiny stiff hooks standing up, each a little J, rows facing opposite ways
-        seed = 994; let h = ''; let row = 0; for (let y = -4.4; y <= 4.45; y += 1.1, row++) for (let x = -47.5 + (row % 2) * 0.7; x <= 47.5; x += 1.4) { const q = A.W([x + rnd() * 0.4 - 0.2, y + rnd() * 0.3 - 0.15]), s_ = row % 2 ? 1 : -1, k = 0.85 + rnd() * 0.3; h += `M${f(q[0])} ${f(q[1] + 0.35 * k)}l0 ${f(-0.75 * k)}q0 ${f(-0.45 * k)} ${f(s_ * 0.42 * k)} ${f(-0.45 * k)}q${f(s_ * 0.4 * k)} 0 ${f(s_ * 0.4 * k)} ${f(0.4 * k)}`; } out.vkL = h;
-        // a plain woven selvedge along each edge: a line where the hooks stop, and the weave as fine marks across
-        const selv = (L, x0, x1, yy, edge) => { let e = ''; yy.forEach((y) => { e += ln(L, [[x0, y], [x1, y]]); for (let x = x0 + 0.3; x < x1; x += 0.75) e += ln(L, [[x, y + Math.sign(y) * 0.45], [x + 0.25, y + Math.sign(y) * 1.4]]); }); return e; };
-        out.vkE = selv(A, -49, 49, [-5.3, 5.3]);
-        // the loop side: soft little loops of yarn, close and tangled, a faint fuzz between
-        seed = 995; let d = ''; for (let k = 0; k < 1100; k++) { const x = -48 + rnd() * 96, y = -4.6 + rnd() * 9.2; if (x > 30 && y < -4.6 + (x - 30) * -0.1) continue; const q = B.W([x, y]), r = 0.3 + rnd() * 0.25, an = rnd() * 6.28; if (rnd() < 0.7) d += `M${f(q[0] + Math.cos(an) * r)} ${f(q[1] + Math.sin(an) * r * 0.8)}a${f(r)} ${f(r * 0.8)} 0 1 1 ${f(-Math.cos(an) * r * 0.3)} ${f(-Math.sin(an) * r * 0.3 + 0.1)}`; else d += `M${f(q[0])} ${f(q[1])}l${f(rnd() * 0.7 - 0.35)} ${f(rnd() * 0.5 - 0.25)}`; } out.vlL = d;
-        out.vlE = ln(B, [[-49, -5.4], [30, -5.4], [49, -7.7]]) + ln(B, [[-49, 5.4], [30, 5.4], [49, 2.9]]);
-        for (let x = -48.7; x < 30; x += 0.75) out.vlE += ln(B, [[x, -5.85], [x + 0.25, -6.8]]) + ln(B, [[x, 5.85], [x + 0.25, 6.8]]); }
+      // hook and loop tape, traced from a photo: the loop strip lies flat, the hook strip peels off it and curls up and over, so its smooth
+      // back, its rows of hooks and the fluffy loops are all seen at once. Points are the photo's own pixels
+      { const Z = 0.0815, I = (P) => P.map(([x, y]) => [80 + Z * (x - 532), 60 + Z * (y - 679)]), sm = (P, n = 10) => cr(P, n), shp = (P) => poly(orient(I(P), 1)), at = (P, t) => { const u = Math.max(0, Math.min(0.9999, t)) * (P.length - 1), i = Math.floor(u), k = u - i; return [P[i][0] + (P[i + 1][0] - P[i][0]) * k, P[i][1] + (P[i + 1][1] - P[i][1]) * k]; };
+        const even = (P, n) => { const l = [0]; for (let i = 1; i < P.length; i++) l.push(l[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1])); const r = []; let j = 0; for (let k = 0; k <= n; k++) { const d = l[l.length - 1] * k / n; while (j < l.length - 2 && l[j + 1] < d) j++; const u = (d - l[j]) / ((l[j + 1] - l[j]) || 1); r.push([P[j][0] + (P[j + 1][0] - P[j][0]) * u, P[j][1] + (P[j + 1][1] - P[j][1]) * u]); } return r; };
+        // the loop strip
+        const lo = even(sm([[-148, 432], [0, 566], [170, 722], [310, 850], [500, 1030], [660, 1183], [848, 1355]]), 80), hi = even([[216, 232], [728, 710], [960, 922], [1212, 1155]], 80);
+        out.vlD = shp(lo.concat(hi.slice().reverse()));
+        // the hook strip's near edge, from the cut end up through the curl; its far edge behind
+        const nr = [[-146, 356], [0, 490], [100, 588], [200, 672], [300, 738], [370, 770], [430, 778], [474, 760], [503, 712], [518, 640], [525, 560], [527, 470], [521, 330], [504, 205], [473, 97]], nA = sm(nr), kF = 10 * 6, kT = 10 * 11, back = nA.slice(0, kT + 1).concat([[522, 502], [400, 392], [300, 302], [212, 222]]);
+        out.vbD = shp(back);
+        const N = even(nA.slice(kF).reverse(), 60), F = even(sm([[936, 3], [958, 130], [970, 260], [964, 385], [935, 520], [880, 625], [806, 688], [728, 710]]), 60), G = (s, t) => { const a = at(N, t), b = at(F, t); return [a[0] + (b[0] - a[0]) * s, a[1] + (b[1] - a[1]) * s + 20 * Math.sin(Math.PI * Math.pow(s, 0.75)) * Math.pow(t, 6)]; };
+        out.vkD = shp(N.concat(samp((u) => G(u, 1), 0.04, 0.96, 20), F.slice().reverse()));
+        // the folded edge has a thickness, and so have the cut ends
+        out.vkL = open(I(even(sm([[452, 779], [492, 757], [517, 710], [530, 640], [536, 560], [537, 470], [531, 330], [514, 205], [484, 95]]), 60))) + open(I([[476, 106], [937, 12]])) + open(I([[841, 1348], [1204, 1148]])) + open(I([[-134, 367], [220, 231]]));
+        // the hook side: a plain woven edge, then the hooks in rows, each a small stiff J; closer together as the tape turns away
+        seed = 994; let hk = '', wv = '', hs = '';
+        for (let r = 0; r < 58; r++) { const t = (r + 0.5) / 58; for (let c = 0; c < 6; c++) { const s = 0.035 + 0.023 * c, a = G(s, t); wv += lens(I([a, [a[0] + 5, a[1] - 3], [a[0] + 9, a[1] - 3]]), 0.06 + 0.05 * rnd()); } for (let c = 0; c < 3; c++) { const a = G(0.945 + 0.02 * c, t); wv += lens(I([a, [a[0] + 4, a[1] - 2], [a[0] + 8, a[1] - 2]]), 0.07); } }
+        for (let r = 0; r < 25; r++) for (let c = 0; c < 18; c++) { const t = 0.05 + 0.9 * Math.pow(r / 24, 0.92), q = G(0.2 + 0.72 * (c + 0.25 * (r % 2) + 0.35 * (rnd() - 0.5)) / 17.4, t + 0.008 * (rnd() - 0.5)), e = r % 2 ? 1 : -1, k = 11 + 5 * rnd();
+          hk += lens(I(samp((u) => [q[0] + e * k * (0.5 - 0.62 * Math.cos(Math.PI * 1.15 * u)), q[1] - k * 0.95 * Math.sin(Math.PI * 1.15 * u)], 0, 1, 9)), 0.15 + 0.06 * rnd()); if (rnd() < 0.6) hs += lens(I([[q[0] - 2, q[1] + 3], [q[0] + 5, q[1] + 5], [q[0] + 13, q[1] + 4]]), 0.12 + 0.12 * t); }
+        out.vkH = hk + wv + hs;
+        // the shade inside the curl, along the tape's own bend
+        seed = 996; let sh = ''; for (let k = 0; k < 17; k++) { const s = 0.02 + 0.17 * k / 17, t1 = 0.99, t0 = 0.86 - 0.42 * Math.pow(1 - k / 17, 1.4) * (0.7 + 0.5 * rnd()); sh += lens(I(samp((u) => G(s, t0 + (t1 - t0) * u), 0, 1, 14)), 0.15 - 0.004 * k); }
+        for (let k = 0; k < 40; k++) { const s = 0.17 + 0.8 * k / 40, t0 = 0.93 - 0.09 * rnd(); sh += lens(I(samp((u) => G(s, t0 + (0.995 - t0) * u), 0, 1, 8)), 0.17); } out.vkS = sh;
+        // where the strips part, the hooks stand out from the fold and let go of the loops
+        seed = 997; const ct = even(samp((u) => G(u, 1), 0, 1, 24).concat([[770, 700], [806, 687], [858, 648]]), 60); let fr = ''; for (let k = 0; k < 62; k++) { const q = at(ct, (k + rnd() * 0.6) / 62), l = (13 + 11 * rnd()) * (k > 44 ? 0.8 : 1), e = rnd() < 0.5 ? -1 : 1; fr += lens(I(samp((u) => [q[0] + e * 8 * Math.sin(Math.PI * 0.9 * u) + 4 * u, q[1] - 6 + l * Math.sin(Math.PI * 0.62 * u)], 0, 1, 8)), 0.2); } out.vkF = fr;
+        // the loops: a soft tangle, thicker in the shadow under the curl
+        const Q = (s, t) => { const a = at(lo, t), b = at(hi, t); return [a[0] + (b[0] - a[0]) * s, a[1] + (b[1] - a[1]) * s]; };
+        seed = 995; let fz = ''; for (let k = 0; k < 2700; k++) { const s = 0.17 + 0.815 * ((k * 0.618034 + 0.04 * rnd()) % 1), t = 0.2 + 0.785 * ((k + rnd()) / 2700), q = Q(s, t), r = 5 + 7 * rnd(), a0 = rnd() * 6.283, sw = 1.6 + 2.2 * rnd(), d = Math.max(0, 1 - (t - 0.42) / 0.4); if (rnd() > 0.72 + 0.28 * d) continue; fz += lens(I(samp((u) => [q[0] + r * Math.cos(a0 + sw * u) * 1.15, q[1] + r * 0.75 * Math.sin(a0 + sw * u)], 0, 1, 8)), 0.06 + 0.06 * rnd() + 0.05 * d); } 
+        // its woven edge: slanted ribs along the near side
+        for (let k = 0; k < 150; k++) { const t = (k + 0.5) / 150; for (let c = 0; c < 3; c++) { const a = Q(0.028 + 0.042 * c, t), b = Q(0.058 + 0.042 * c, t + 0.004); fz += lens(I([a, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 1], b]), 0.085); } }
+        out.vlH = fz;
+        seed = 998; let us = ''; for (let k = 0; k < 46; k++) { const q = at(ct, (k + 0.5) / 46 * 0.72), l = 26 + 74 * rnd() * (1 - 0.5 * k / 46); us += lens(I(samp((u) => [q[0] + 0.72 * l * u, q[1] - 6 + 0.7 * l * u], 0, 1, 8)), 0.2); }
+        // and along the near side, where the hook strip still lies over it
+        for (let k = 0; k < 90; k++) { const q = at(nA.slice(0, kF + 1), (k + 0.5) / 90), l = 12 + 16 * rnd(); us += lens(I(samp((u) => [q[0] - 2 + 3 * u, q[1] - 2 + l * u], 0, 1, 6)), 0.17); } out.vlS = us;
+        // the smooth back: almost bare, a soft shade where it turns over into the curl
+        seed = 999; let bs = ''; for (let k = 0; k < 17; k++) { const o = 6 + 6.6 * k, i0 = 62 + k * 0.5 + 5 * rnd(), i1 = kT - 4 - 26 * (k / 17) - 8 * rnd(), n = normals(nA), P = []; for (let i = Math.round(i0); i <= i1; i++) { const q = nA[i], m = n[i], g = (m[0] * (300 - q[0]) + m[1] * (450 - q[1])) > 0 ? 1 : -1; P.push([q[0] + g * m[0] * o, q[1] + g * m[1] * o]); } if (P.length > 4) bs += lens(I(P), 0.21 - 0.008 * k); }
+        for (let k = 0; k < 60; k++) { const q = at(nA.slice(0, kF + 1), (k + 0.5) / 60), l = 16 + 22 * rnd(); bs += lens(I([[q[0] + 3, q[1] - 5], [q[0] + 0.38 * l + 3, q[1] - 0.5 * l - 5], [q[0] + 0.72 * l + 3, q[1] - 0.92 * l - 5]]), 0.13); } out.vbH = bs; }
 
       // masking tape, as in the photo: a wide roll standing on its edge, the cardboard core its own ring, the loose end
       // lying flat on the table in front, torn off jagged; a faint crepe across the tape everywhere
