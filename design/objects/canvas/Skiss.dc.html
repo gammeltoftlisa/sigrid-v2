@@ -90,9 +90,9 @@ body{margin:0;background:#F7F8F8}button:focus-visible{outline:2px solid #1C2026;
 </figure>
 <figure style="margin: 0; background: #fff; border-radius: 20px; padding: 8px 8px 16px; box-shadow: 0 0 32px rgba(28,32,38,.06); display: flex; flex-direction: column; gap: 12px">
 <div style="border-radius: 12px; overflow: hidden; background: #fff"><svg viewBox="0 0 160 120" role="img" aria-label="Trådsax" style="display: block; width: 100%; height: auto">
-<defs><clipPath id="csn"><path d="{{snD}}" /></clipPath></defs><path class="shA" d="{{snD}}" transform="translate(2.6 4.4)" /><path class="shC" d="{{snD}}" transform="translate(.5 .8)" /><path class="sw" d="{{snD}}" transform="translate(.4 .5)" /><path class="st" d="{{snD}}" /><path class="fi" d="{{snD}}" /><g clip-path="url(#csn)"><path class="h" d="{{snH}}" /></g><path class="h" d="{{snSw}}" /><path class="hl" d="{{snG}}" /><path class="ln" d="{{snL}}" style="opacity: .7" /><path class="st" d="{{snR}}" style="stroke-width: 1.2" /><path class="fi" d="{{snR}}" />
+<defs><clipPath id="csb"><path d="{{sbD}}" /></clipPath><clipPath id="csc"><path d="{{scD}}" /></clipPath><clipPath id="csn"><path d="{{snD}}" /></clipPath></defs><path class="shA" d="{{snD}}" transform="translate(2.6 4.4)" /><path class="shA" d="{{sbD}}" transform="translate(2.6 4.4)" /><path class="shA" d="{{scD}}" transform="translate(2.6 4.4)" /><path class="shC" d="{{sbD}}" transform="translate(.5 .8)" /><path class="st" d="{{sbD}}" /><path class="fi" d="{{sbD}}" /><g clip-path="url(#csb)"><path class="h" d="{{sbH}}" /></g><path class="h" d="{{sbSw}}" /><path class="hl" d="{{sbG}}" /><path class="ln" d="{{sbL}}" style="opacity: .6" /><path class="shC" d="{{scD}}" transform="translate(.5 .8)" /><path class="st" d="{{scD}}" /><path class="fi" d="{{scD}}" /><g clip-path="url(#csc)"><path class="h" d="{{scH}}" /></g><path class="h" d="{{scSw}}" /><path class="hl" d="{{scG}}" /><path class="ln" d="{{scL}}" style="opacity: .6" /><path class="shC" d="{{snD}}" transform="translate(.5 .8)" /><path class="st" d="{{snD}}" /><path class="fi" d="{{snD}}" /><g clip-path="url(#csn)"><path class="h" d="{{snH}}" /></g><path class="h" d="{{snSw}}" /><path class="hl" d="{{snG}}" /><path class="ln" d="{{snL}}" style="opacity: .55" /><path class="st" d="{{snR}}" style="stroke-width: 1.2" /><path class="fi" d="{{snR}}" />
 </svg></div>
-<figcaption style="padding: 0 8px; display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Fraunces', serif; font-size: 19px">Trådsax</span><span style="font-size: 13px; color: #62686F">Liten fjädersax för att klippa trådändar vid maskinen. Två platta stålarmar som hålls isär av en fjäderögla bakom; man klämmer ihop dem och de korta bladen möts i spetsen. Armarna har fina räfflor att hålla i.</span></figcaption>
+<figcaption style="padding: 0 8px; display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Fraunces', serif; font-size: 19px">Trådsax</span><span style="font-size: 13px; color: #62686F">Liten fjädersax för att klippa trådändar vid maskinen. Ett platt metallband böjt till ett långt U med en nit i den runda änden och ett fönster mellan armarna. Fram sitter två korta, breda blad, nitade med två nitar var; man klämmer ihop armarna och bladen möts.</span></figcaption>
 </figure>
 
 
@@ -1659,7 +1659,7 @@ class Component extends DCLogic {
         hwD: hw.d, hwH: hw.h, hwSw: hw.sw, hwK0, hwKV, armTop, guide, spBody, spTop, spPin, spW, spM0, spMV, smT1_0, smT1V, smT2, smT3_0, smT3V };
     })());
     // ---------- more tools: thread snips, bodkin, seam gauge, point turner, clip, snap, marker ----------
-    const more = globalThis.__sigMore18 || (globalThis.__sigMore4 = (() => {
+    const more = globalThis.__sigMore22 || (globalThis.__sigMore22 = (() => {
       const LVm = [[0.7, 0.08, 0.34], [1.3, 0.22, 0.32], [1.9, 0.32, 0.3], [2.6, 0.4, 0.28], [3.3, 0.48, 0.26]];
       const sdB = (p, c, hx, hy, r) => { const dx = Math.abs(p[0] - c[0]) - hx + r, dy = Math.abs(p[1] - c[1]) - hy + r; return Math.hypot(Math.max(dx, 0), Math.max(dy, 0)) + Math.min(Math.max(dx, dy), 0) - r; };
       // a form drawn along its own length, then laid on the table at an angle
@@ -1676,16 +1676,28 @@ class Component extends DCLogic {
       const seg2 = (a, b) => samp((t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], 0, 1, 6);
       const put = (k, pc) => { out[k + 'D'] = pc.d; out[k + 'H'] = pc.h; out[k + 'Sw'] = pc.sw; out[k + 'G'] = pc.g; };
 
-      // thread snips: two flat steel arms joined by a spring loop at the back, short blades that meet at the tip
-      { const L = lay(80, 60, -32, 1.1, 36);
-        const arm = (s) => (p) => smin(sdCone(p, [-2, s * 8.4], [50, s * 4.6], 3.3, 3.1), sdPoly(p, s > 0 ? [[48, 1.2], [48, 8.4], [82, 0.6], [82, 0.2]] : [[48, -8.4], [48, -1.2], [82, -0.2], [82, -0.6]]), 3);
-        const loop = (p) => smax(Math.abs(Math.hypot(p[0] + 3, p[1]) - 8.4) - 1.7, p[0] + 3, 1);
-        const Fl = (p) => smin(smin(arm(1)(p), arm(-1)(p), 0.6), loop(p), 2.4);
-        put('sn', piece(L.F(Fl), [26, 134, 14, 112], 901));
-        // the grip: fine ridges across both arms, the bevel along each blade, the rivet where they meet
-        let l = ''; for (let x = 10; x <= 40; x += 2.2) for (const s of [1, -1]) { const y = s * (8.4 - 3.8 * (x + 2) / 52); l += ln(L, [[x, y - 1.7], [x + 0.5, y + 1.7]]); }
-        for (const s of [1, -1]) l += ln(L, samp((t) => [51 + 28 * t, s * (3.4 - 2.9 * t)], 0, 1, 10));
-        out.snL = l; out.snR = ''; }
+      // thread snips, as in the photo: one flat metal band bent into a long U, a rivet in the round back, the two arms
+      // with a long window between them and a small stop tab halfway; at the front each arm ends in a square plate, and
+      // a short broad blade is riveted under each plate with two rivets; the blades open in a V, their bevels catching light
+      { const L = lay(80, 60, -32, 1.08, 4);
+        const arm = (s) => sdPoly(s > 0 ? [[-39, 6.2], [-39, 9], [10, 9.6], [10, 6.8]] : [[-39, -9], [-39, -6.2], [10, -6.8], [10, -9.6]], [0, 0]);
+        const armP = (s) => (p) => sdPoly(p, s > 0 ? [[-39, 5.2], [-39, 9], [9, 9.6], [9, 5.6]] : [[-39, -9], [-39, -5.2], [9, -5.6], [9, -9.6]]);
+        const loop = (p) => smax(Math.abs(Math.hypot(p[0] + 39, p[1]) - 7.1) - 1.9, p[0] + 39, 0.6);
+        const plate = (s) => (p) => sdB(p, [14, s * 5.4], 5, 4.2, 1.1);
+        const tab = (p) => sdB(p, [-12, -2.8], 1.7, 2.6, 0.6);
+        const Fl = (p) => smin(smin(smin(armP(1)(p), armP(-1)(p), 0.2), smin(plate(1)(p), plate(-1)(p), 0.2), 1.2), smin(loop(p), tab(p), 0.8), 0.8);
+        const blade = (P) => (p) => sdPoly(p, P);
+        const BU = [[14, -2], [14, 9.6], [24, 10.6], [35, 9.8], [45, 7.2], [54, 3.6], [42, 1.2], [28, -0.8]];
+        const BL = [[14, 2], [28, 0.2], [41, -2.1], [51, -4.4], [45, -7.6], [35, -9.8], [24, -10.6], [14, -9.6]];
+        const steel = [[0.5, 0.3, 0.24]];
+        put('sb', inkPiece(L.F(blade(BL)), bx(L, 12, 53, -12, 3), 903, steel, 0.32));
+        put('sc', inkPiece(L.F(blade(BU)), bx(L, 12, 56, -3, 12), 905, steel, 0.32));
+        put('sn', inkPiece(L.F(Fl), bx(L, -50, 21, -11, 11), 901, [[0.6, 0.12, 0.32], [1.4, 0.3, 0.3]], 0.4));
+        // the bevel along each cutting edge, the band's doubled edge round the back, the window's inner edge
+        out.sbL = ln(L, [[26, -1], [38, -3], [47, -4.7]]); out.scL = ln(L, [[23, 1.1], [36, 2.7], [48, 3.9]]);
+        out.snL = open(samp((t) => { const a = Math.PI / 2 + Math.PI * t; return L.W([-39 + 8.2 * Math.cos(a), 8.2 * Math.sin(a)]); }, 0, 1, 24))
+          + ln(L, [[-39, 8.2], [7, 8.8]]) + ln(L, [[-39, -8.2], [7, -8.8]]);
+        out.snR = [[-46.1, 0, 0.9], [11.8, 6.8, 1], [16.4, 4.2, 1], [11.8, -6.8, 1], [16.4, -4.2, 1]].map(([x, y, r]) => poly(ring(...L.W([x, y]), r * 1.1, r * 1.1, 0))).join(''); }
 
       // bodkin: a flat strip with a long eye at one end and a small ball at the other
       { const L = lay(96, 50, -22, 1.02);
