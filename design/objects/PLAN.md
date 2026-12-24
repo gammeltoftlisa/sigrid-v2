@@ -22,27 +22,9 @@ Missing objects that sewing patterns ask for:
 - [x] Pressdyna (tailor's ham)
 - [x] Tyglim (fabric glue)
 
-## 2. Objects in use: how each looks while it works on cloth
+## 2–3. Objects in use
 
-One tile per action, built from the same drawings, on the same white cloth, following one set of rules (`GUIDE.md`):
-
-- [x] Klippa med sax: the blades close along a chalk line, the cut opens behind them
-- [x] Klippa med zigzagsax: the toothed edge appears behind the blades
-- [x] Nåla: pins go in one after another across two layers, at right angles to the edge
-- [x] Klämma med tygclips: clips slide onto the edge of two layers
-- [x] Sy på maskin: the foot stays, the cloth feeds back a stitch at a time, the seam comes out behind the foot
-- [x] Rita med krita och linjal
-- [x] Mäta sömsmån med sömmätare
-- [x] Pressa med strykjärn: the iron passes, the crease is pressed flat behind it
-- [x] Sprätta med sprättkniv: the hook lifts and cuts stitches one by one
-- [x] Trä resår med trädnål genom en kanal
-- [x] Vända ett hörn med vändpinne
-- [x] Sy förstygn för hand
-- [x] Skära med rullkniv längs linjalen
-
-## 3. The rules
-
-- [x] `GUIDE.md`: the rules for showing tools at work in the guide's films, written from what the tiles settle.
+Removed on 2026-12-25 and started over from scratch: the plan for every film is in `FILMS.md`.
 
 ## 4. Like the photo (2026-12-24)
 

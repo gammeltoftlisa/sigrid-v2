@@ -1,0 +1,850 @@
+# Videorna i syguiden: planen
+
+Skriven 2026-12-25. Alla tidigare klipp ("Föremålen i bruk") är borttagna och inget av dem återanvänds.
+Föremålen, materialen och stygnen i `canvas/Skiss.dc.html` är grunden: samma utseende, nu i rörelse.
+
+**Målet:** någon som aldrig har sytt ser klippet en gång, utan ljud och text, och kan göra samma sak efteråt.
+
+Innehåll: 1 Vad ett klipp är · 2 Bilden · 3 Rörelsen · 4 Tekniken · 5 Byggstenar · 6 Så görs varje klipp ·
+7 Godkänt eller inte · 8 Ordning · 9 Alla 147 klipp
+
+---
+
+## 1. Vad ett klipp är
+
+**Ett klipp visar en sak.** Den skrivs som en mening innan något ritas: "Nålen är nere när tyget vrids." Går det inte
+att säga i en mening blir det två klipp. I listan nedan heter den meningen *Poängen*.
+
+**Fyra delar, alltid i samma ordning:**
+
+| Del | Tid | Vad man ser |
+| --- | --- | --- |
+| Före | 0,8 s | Allt ligger stilla. Man hinner se vad som finns. |
+| Första gången | 2–4 s | Rörelsen, hel och långsam. Här lär man sig. |
+| Resten | 1–4 s | Samma rörelse längs hela sträckan, snabbare. Finns bara om arbetet upprepas. |
+| Efter | 1,8 s | Verktyget lämnar bilden. Resultatet ligger stilla, helt synligt. |
+
+Sedan mjuk övergång (0,4 s) tillbaka till Före. Längd 5–10 s, aldrig över 12. Undantag: jämförelserna (del 16).
+
+**Inga ord, siffror eller händer i bilden.** Klippets namn står under. Händer skymmer just det man ska se, så tyget och
+verktyget rör sig själva, men precis som om en hand höll dem: tyget lyfts i en kant eller ett hörn, aldrig i mitten.
+
+**Pilar bara när rörelsen inte syns av sig själv** (trådriktning, töjning). En tunn bläckpil, högst en i taget.
+
+## 2. Bilden
+
+**Format:** 4:3, samma i alla klipp. Ritas för 340 px bredd (mobil) och ska vara skarp i 1280 px.
+
+**Tre avstånd, inget däremellan.** Klippet väljer ett, och får gå in ett steg en enda gång.
+
+| Avstånd | Bilden visar | Till |
+| --- | --- | --- |
+| **Bord** | 45 cm | Hela delar: vika, lägga ut, vända |
+| **Arbete** | 14 cm | Verktyg mot tyg: klippa, nåla, sy, pressa |
+| **Nära** | 4 cm | Stygn, tråd, nål, blixtlåsets tänder |
+
+**Kameran** ser bordet snett framifrån, samma vinkel som föremålen är ritade i. Den vrids aldrig. Den följer arbetet i
+sidled när sträckan är längre än bilden, och då mjukt.
+
+**Genomskärning.** När poängen sitter mellan lagren (fransk söm, blindstygn, kantband) lyfts främre kanten så att
+lagren syns från sidan, med lite luft emellan. Samma sätt varje gång.
+
+**Räta och aviga syns alltid.** Allt är vitt, så skillnaden måste ritas:
+- *Rätan:* vit, vävens trådar syns tydligt.
+- *Avigan:* en ton gråare (ungefär 12 %) och mattare.
+- *Foder:* slätt med mjuk glans. *Vadd:* tjock och luddig. *Mellanlägg:* tunt, med limprickar på ena sidan.
+
+**Tygets kant syns.** Tunn bläcklinje och skugga under. Två lager ligger 3 mm förskjutna när båda ska synas.
+
+**Bläck är verktyg, realism är material.** Verktygen är våra bläckteckningar. Tyg, band och tråd är de realistiska
+materialen. Den skillnaden gör att man direkt ser vad som arbetar och vad som bearbetas.
+
+**Tråden är mörk** och lika tjock i alla klipp på samma avstånd. Det som ännu inte är sytt syns som svag kritlinje.
+
+**Plats i bilden:** arbetspunkten ligger i mitten, högst en tredjedel från centrum. Verktyget tar 30–50 % av bredden och
+beskärs aldrig så att dess arbetande del försvinner. Högst ett verktyg och tre saker som rör sig samtidigt.
+
+**Bakgrund:** ingen. Klippet ligger rakt på sidan, utan ruta, matta eller rutnät. Fungerar i ljust och mörkt läge.
+
+## 3. Rörelsen
+
+**Verkligheten först.** Före varje klipp: titta på hur det görs på riktigt (minst två källor) och skriv ner ordningen.
+Är något oklart ritas det inte förrän det är klarlagt.
+
+- **Orsak före verkan.** Tyget delas bakom bladen, aldrig framför. Sömmen kommer ut bakom foten.
+- **Tyg är tyg.** Det böjs i en båge, har tjocklek, släpar efter lite och lägger sig sist i kanterna. Det viks aldrig
+  som papper och töjs aldrig om det inte är stretch. Ytan är lika stor hela tiden.
+- **Verktyg är hårda.** De böjs aldrig. Deras spets följer linjen exakt, och de vrids i svängar.
+- **Tråd har längd.** Det som sys in tas från tråden som är kvar. Den sträcks, faller och ligger; den växer aldrig.
+- **Tyngd.** Strykjärnet landar och trycker. En nål går lätt in och lite trögare genom flera lager.
+
+**Tempo.** En hand accelererar och bromsar: `cubic-bezier(.45,0,.55,1)`. Jämn fart för det som är jämnt: maskinen,
+rullkniven. Tyg som släpps lägger sig med `cubic-bezier(.22,1,.36,1)`. Ingen studs. 0,2 s paus mellan två moment, så
+att ögat hinner med. Bara ett moment i taget.
+
+**Riktning.** Arbetet går från vänster till höger eller från oss och bort, som i verkligheten. Maskinsömmar går alltid
+bort från oss: foten står still och tyget matas.
+
+**Verktyget är med hela vägen.** Det glider in från sin sida, arbetar och går ut samma väg. Det dyker aldrig upp eller
+försvinner i luften.
+
+**Minskad rörelse:** visar Efter som stillbild. Paus går alltid att trycka på.
+
+## 4. Tekniken
+
+**Problemet:** våra tygbilder är renderade tråd för tråd och tar 13 s styck. Ett klipp har ungefär 240 bilder, alltså
+nästan en timme per försök. Det går inte att finslipa så. Och en platt SVG kan inte vika sig trovärdigt.
+
+**Lösningen: en liten filmstudio, `films/`**, där allt mäts i millimeter.
+
+1. **Tyget är en riktig yta** (ett nät) med tjocklek, räta och aviga. Vikning, rullning och lyft räknas ut så att ytan
+   aldrig ändrar storlek. Grafikkortet ritar den med samma väv, ljus och skugga som våra swatchar. Mål: under 0,2 s per bild.
+2. **Verktygen är våra teckningar**, ställda i samma rum. Varje verktyg behåller en vinkel genom klippet, så strecken
+   ligger still på det och inte flimrar. Behövs en ny vinkel ritas den en gång, efter det riktiga föremålet. Delar som
+   rör sig (saxens två halvor, nålen, foten) är egna delar.
+3. **Söm, krita och klipp är data på tyget**, så att de följer med när det viks.
+4. **Ett klipp är en ren funktion av tiden:** samma sekund ger alltid samma bild. Därför kan vilken bild som helst granskas.
+5. **Ut kommer film:** 1280 × 960, 30 bilder/s, utan ljud, under 1 MB. Genomskinlig bakgrund till appen (WebM för
+   Chrome och Firefox, HEVC för Safari) och MP4 till artefakten, uppladdad som egen fil så att ritytan inte blir för tung.
+
+```
+films/
+  engine/     rum, kamera, tyg, ljus, tråd, verktyg, export
+  tools/      ett verktyg per fil, taget från Skiss
+  blocks/     byggstenarna i del 5
+  clips/      ett klipp per fil: 041-raksom.mjs
+  check.mjs   kontrollerna i del 7
+```
+
+**Vad som avgörs i provet (del 8), inte nu:** att tyget på grafikkortet verkligen ser lika bra ut som swatcharna, och att
+filmen spelar som den ska i artefakten. Håller inte tyget måttet förenklas inte bilden, då byts tekniken.
+
+**Skiljer sig från `DESIGN.md` i dag:** avigan är en ton gråare i stället för vit, och delarna har inga namnlappar i
+bilden. `DESIGN.md` ändras när provet är godkänt.
+
+Appen har redan en enklare film per steg (`components/sewing/stage`). Den rörs inte förrän de nya klippen är godkända.
+
+## 5. Byggstenar
+
+Varje byggsten görs färdig och godkänd en gång och används sedan överallt. Det är så 147 klipp kan hålla samma nivå.
+
+| Kod | Byggsten | Används till |
+| --- | --- | --- |
+| **T1** | Tyg ligger, lyfts i en kant, läggs ner | nästan alla |
+| **T2** | Vika längs en linje, med rundad vikning och tjocklek | fållar, band, slejfar |
+| **T3** | Dela tyget längs en linje, bitarna glider isär | allt klipp |
+| **T4** | Vända ut och in | påsar, hörn, foder, krage |
+| **T5** | Rynka och hålla in: tyget samlas på en tråd | rynkor, ärmkulle |
+| **T6** | Töja och släppa | stretch, resår |
+| **T7** | Böja runt: rör, kurvor, tyg över en form | ärm, hals, pressdyna |
+| **S1** | Maskinsöm: nål, fot och matning i takt | alla maskinsömmar |
+| **S2** | Handstygn: nålen in, ut, tråden dras | alla handstygn |
+| **S3** | Tråd som faller, löper, sträcks och knyts | trädning, fästa |
+| **V1** | Sax: öppna, fram, stäng | klippa |
+| **V2** | Nål och clips: in i kanten, ut igen | fästa |
+| **V3** | Strykjärn: landa, tryck, lyft | pressa |
+| **V4** | Krita eller penna längs en linje | markera |
+| **V5** | Spets inuti tyg: vändpinne, trädnål | hörn, kanaler |
+| **V6** | Sprättkniv: under, skär | sprätta, knapphål |
+| **M1** | Symaskinen i delar: trådväg, spole, ratt, fotspak | del 3 |
+| **P1** | Mönsterpapper: styvare än tyg, tejpas och klipps | del 1–2 |
+
+**Föremål som saknas** och ritas efter foto innan sina klipp: kontrollruta på utskrift, dubbelhäftande tejp, pressduk,
+knapp med ögla, spolhus i maskinen, trådguider och trådhävarm, provdocka. Till klipp i del 13 behövs dessutom enkla
+plaggdelar: framstycke, bakstycke, ärm, krage, linning, ficka, manschett.
+
+## 6. Så görs varje klipp
+
+1. **Verkligheten.** Titta på hur det görs. Skriv ordningen i 3–6 rader överst i klippets fil, med källorna.
+2. **Poängen** i en mening, och vilken bild som visar den bäst.
+3. **Fyra stillbilder:** före, mitt i, nästan klart, efter. Går det inte att förstå på dem hjälper ingen rörelse. Gör om.
+4. **Rörelsen grovt**, utan finish. Rätt ordning och tempo.
+5. **Finishen:** tyngd, tygets eftersläp, tråd, skuggor.
+6. **Granskning** enligt del 7. Rätta och granska igen tills allt stämmer.
+7. **In i artefakten** under "Föremål och videor", med namn och en kort mening. Commit.
+
+## 7. Godkänt eller inte
+
+**Mäts av `check.mjs`:**
+- Arbetspunkten följer linjen inom 0,3 mm.
+- Tygets yta ändras mindre än 1 % (utom stretch).
+- Inget går igenom något annat.
+- Inget hoppar mellan två bilder. Början och slut går ihop.
+- Verktyget tar 30–50 % av bredden och arbetspunkten ligger nära mitten.
+- Rätt längd, filstorlek under 1 MB.
+
+**Bedöms med ögat, på ett kontaktark med 12 bilder i mobilstorlek:**
+- [ ] Utan namnet: går det att säga vad som händer, i vilken ordning?
+- [ ] Syns poängen utan att leta?
+- [ ] Syns det vilken sida som är rätan?
+- [ ] Rör det sig som på riktigt, jämfört med källorna?
+- [ ] Ser verktyg, tyg och tråd ut som i våra föremål?
+- [ ] Finns något som kan tas bort? Ta bort det.
+- [ ] Ser det lika bra ut i mörkt läge?
+
+Ett nej räcker för att göra om. Den här granskningen gör jag själv och jag är partisk mot mitt eget arbete, så de första
+klippen behöver också dina ögon.
+
+## 8. Ordning
+
+**Steg 1: provet, tre klipp.** De prövar varsin svår sak. Sedan stannar jag och du tittar.
+- **32** Lägga räta mot räta: tygets rörelse, räta och aviga (T1)
+- **18** Klippa med sax: verktyg mot tyg som delas (T3, V1)
+- **41** Raksöm: maskin, tråd och matning (S1)
+
+**Steg 2: grunden.** Resten av de klipp som återkommer i nästan allt: 34, 40, 42, 61, 70, 73, 74, 97. Därefter finns de
+flesta byggstenarna.
+
+**Steg 3: toalettväskan**, vårt första riktiga mönster: 5–8, 13, 16, 35, 47, 66, 85–88, 102, 104, 105, 129.
+
+**Steg 4: resten av teknikerna:** del 1–12, 14 och 15 i den ordning byggstenarna räcker.
+
+**Steg 5: plaggdelar (del 13) och jämförelser (del 16).** Sist, för att de bygger på allt annat.
+
+Ett klipp i taget, färdigt och incheckat innan nästa börjar.
+
+---
+
+## 9. Alla 147 klipp
+
+Varje rad: **nummer, namn** · avstånd · längd · byggstenar. Sedan vad som händer, och *Poängen*: det enda man måste se.
+"RR" = rätorna mot varandra. "Sömsmån" är 1,5 cm om inget annat sägs.
+
+
+## Del 1. Förbereda tyg och mönster
+
+**1. Pressa tyget slätt före klippning** · Arbete · 7 s · T1, V3  
+Skrynkligt tyg. Järnet landar, lyfts, landar bredvid. Vecken är borta där det har varit.  
+*Poängen:* Järnet lyfts och sätts ner, det dras inte.
+
+**2. Hitta rätsida och avigsida** · Bord · 6 s · T1, T2  
+Tyget ligger med rätan upp. Ett hörn viks över och visar avigan bredvid.  
+*Poängen:* De två sidorna bredvid varandra: tydlig väv mot matt.
+
+**3. Hitta trådriktning och stadkant** · Bord · 7 s · T1  
+Tyget med sin täta stadkant. Väven framträder, en pil växer längs stadkanten.  
+*Poängen:* Trådriktningen går längs stadkanten.
+
+**4. Känna åt vilket håll tyget töjer sig** · Arbete · 8 s · T6  
+Tyget dras först på längden: nästan ingenting. Sedan på tvären: det ger efter och går tillbaka.  
+*Poängen:* Samma drag, olika mycket töjning.
+
+**5. Skriva ut mönstret och mäta kontrollrutan** · Arbete · 7 s · P1  
+Ett utskrivet ark. Linjalen läggs mot rutan, och rutans kanter möter exakt två streck.  
+*Poängen:* Rutan stämmer mot linjalen innan man klipper.
+
+**6. Klippa och tejpa ihop mönstersidorna** · Bord · 9 s · P1, V1  
+Två ark. Ena kanten klipps, läggs på den andras linje, markeringarna möts, tejpen läggs på.  
+*Poängen:* Markeringarna möts innan tejpen sätts.
+
+**7. Klippa ut mönsterdelarna i rätt storlek** · Arbete · 8 s · P1, V1  
+Tre storlekslinjer i olika streck. Din linje blir kraftigare, saxen följer den.  
+*Poängen:* Man följer en och samma linje hela vägen.
+
+**8. Vika tyget dubbelt, räta mot räta** · Bord · 6 s · T1, T2  
+Rätan upp. Ena sidan lyfts och läggs över, stadkanterna möts. Nu syns avigan.  
+*Poängen:* Rätan hamnar inuti, stadkant mot stadkant.
+
+**9. Lägga ut delarna efter trådriktningen** · Bord · 9 s · P1, V4  
+En mönsterdel ligger lite snett. Avståndet från pilen till stadkanten mäts i båda ändar, delen vrids tills de är lika.  
+*Poängen:* Lika långt till stadkanten i båda ändar.
+
+**10. Lägga en del mot tygvikningen** · Bord · 8 s · T2, P1, V1  
+Halv mönsterdel läggs exakt mot vikningen, klipps runt utom där, vecklas ut till en hel del.  
+*Poängen:* Vikningen klipps aldrig; delen blir hel.
+
+**11. Passa in rutor eller ränder** · Bord · 9 s · T1, P1  
+Randigt tyg i två lager. Övre delen skjuts tills ränderna möts i sömlinjen, sedan öppnas sömmen.  
+*Poängen:* Ränderna möts i sömlinjen, inte i kanten.
+
+
+## Del 2. Mäta, markera och klippa
+
+**12. Mäta kroppen: byst, midja, höft** · Bord · 10 s · T7  
+Provdocka. Måttbandet läggs runt på tre ställen, ett i taget, vågrätt hela vägen runt.  
+*Poängen:* Bandet är vågrätt även bak, och ligger utan att strama.
+
+**13. Mäta och rita en rak linje med linjal** · Arbete · 7 s · V4  
+Två små märken sätts, linjalen läggs mot båda, kritan dras längs kanten.  
+*Poängen:* Två märken först, sedan linjen mellan dem.
+
+**14. Mäta sömsmån med sömmätare** · Arbete · 8 s · V4  
+Skjutmåttet mot tygkanten, ett märke, flyttas, ett till. Märkena bildar en linje.  
+*Poängen:* Samma avstånd från kanten varje gång.
+
+**15. Nåla fast mönstret, eller hålla det med tyngder** · Bord · 8 s · P1, V2  
+Nålar går i hörnen, innanför linjen. Sedan samma del med tyngder i stället.  
+*Poängen:* Papperet ligger platt, nålarna innanför linjen.
+
+**16. Rita runt mönstret med krita eller penna** · Arbete · 7 s · P1, V4  
+Kritan följer papperskanten runt ett hörn. Papperet lyfts bort, linjen är kvar.  
+*Poängen:* Linjen ligger tätt mot papperet.
+
+**17. Föra över hack, prickar och insnittslinjer** · Arbete · 10 s · P1, V4, V1  
+Ett litet klipp i kanten vid hacket. En nål genom pricken, papperet lyfts, ett kritmärke där nålen står.  
+*Poängen:* Märket hamnar på exakt samma ställe i tyget.
+
+**18. Klippa med sax längs en linje** · Arbete · 8 s · T3, V1  
+Nedre bladet glider in under tyget. Öppna, fram, stäng. Tyget delas bakom bladen, avklippet glider undan.  
+*Poängen:* Långa klipp längs linjen, nedre bladet mot bordet.
+
+**19. Klippa kurvor och hörn** · Arbete · 9 s · T3, V1  
+I kurvan vrids tyget, inte saxen. Vid hörnet stannar spetsen exakt i hörnet, saxen går in från andra hållet.  
+*Poängen:* Tyget vrids mot saxen; spetsen stannar i hörnet.
+
+**20. Skära med rullkniv och linjal** · Arbete · 7 s · T3  
+Linjalen ligger på delen. Bladet rullar längs kanten bort från oss. Remsan glider undan.  
+*Poängen:* Bladet ligger tätt mot linjalen och går bort från kroppen.
+
+**21. Klippa genom två lager** · Arbete · 8 s · T3, V1, V2  
+Två nålade lager klipps ihop. Avklippet bort, lagren glider isär: två lika delar.  
+*Poängen:* Ett klipp ger två lika delar.
+
+**22. Klippa med zigzagsax** · Nära · 7 s · T3, V1  
+Saxen klipper, nästa klipp börjar i sista taggen. Kanten blir en jämn tandrad.  
+*Poängen:* Taggarna passas in i varandra.
+
+
+## Del 3. Ställa i ordning maskinen
+
+**23. Byta nål** · Nära · 9 s · M1  
+Skruven lossas, gamla nålen dras ner. Den nya förs upp med platta sidan bakåt tills det tar stopp, skruven dras åt.  
+*Poängen:* Platta sidan bakåt, hela vägen upp.
+
+**24. Spola undertråd** · Arbete · 9 s · M1, S3  
+Tråden går runt spolaren och in i spolens hål. Spolen skjuts åt sidan, snurrar och fylls jämnt.  
+*Poängen:* Tråden går via den lilla spännaren, spolen fylls jämnt.
+
+**25. Sätta i spolen** · Nära · 9 s · M1, S3  
+Spolen sänks ner med tråden åt rätt håll, tråden dras i skåran och under fjädern, luckan stängs.  
+*Poängen:* Trådens håll på spolen, och att den dras in i skåran.
+
+**26. Trä övertråden** · Arbete · 11 s · M1, S3  
+Foten är uppe. Tråden löper punkt för punkt: guide, ner, runt, upp till hävarmen, ner, genom nålen framifrån.  
+*Poängen:* Vägen i rätt ordning, en punkt i taget, med foten uppe.
+
+**27. Dra upp undertråden** · Nära · 8 s · M1, S3  
+Övertråden hålls, nålen går ner och upp. En ögla följer med upp, dras ut, båda trådarna läggs bakåt.  
+*Poängen:* Undertråden kommer upp som en ögla.
+
+**28. Byta pressarfot** · Nära · 7 s · M1  
+Foten höjs, spaken trycks in, foten faller. Den nya läggs under, hållaren sänks och klickar fast.  
+*Poängen:* Pinnen på foten ska ligga mitt under skåran.
+
+**29. Välja stygn, längd och bredd** · Arbete · 9 s · M1, S1  
+Ratten vrids. Under foten växer sömmen: korta stygn, långa, sedan smal och bred sicksack.  
+*Poängen:* Vad varje ratt gör med sömmen.
+
+**30. Provsy och rätta trådspänningen** · Nära · 10 s · M1, S1  
+En provsöm med öglor. Ratten vrids lite, nästa söm är jämn på båda sidor.  
+*Poängen:* Trådarna möts mitt i tyget.
+
+**31. Trä en tvillingnål** · Nära · 9 s · M1, S3  
+Två trådar löper från två rullar, delar sig vid spännaren och går i var sitt öga.  
+*Poängen:* En tråd per nål, utan att de tvinnas.
+
+
+## Del 4. Sätta ihop delarna
+
+**32. Lägga två delar räta mot räta** · Bord · 6 s · T1  
+Två delar med rätan upp. Den ena lyfts i kanten, vänds och läggs på den andra. Kanterna möts.  
+*Poängen:* Rätorna hamnar mot varandra, så avigan syns utåt.
+
+**33. Lägga två delar aviga mot aviga** · Bord · 6 s · T1  
+Samma rörelse som 32, men första delen ligger med avigan upp. Till sist syns rätan utåt.  
+*Poängen:* Samma vändning, motsatt resultat.
+
+**34. Nåla längs en kant och ta ut nålarna medan man syr** · Arbete · 10 s · V2, S1  
+Nålar går i tvärs mot kanten, en i taget. Vid maskinen dras varje nål ut strax före foten.  
+*Poängen:* Nålen är tvärs mot kanten och ute innan foten når den.
+
+**35. Fästa med tygclips** · Arbete · 7 s · V2  
+Clipset öppnas, skjuts in över båda lagren med platta sidan under, och stängs. Två till.  
+*Poängen:* Platta sidan mot bordet, båda lagren inne i klämman.
+
+**36. Fästa med tyglim eller dubbelhäftande tejp** · Arbete · 8 s · T1  
+En tunn limsträng inom sömsmånen, lagret läggs på och trycks. Sedan samma sak med tejp.  
+*Poängen:* Limmet ligger i sömsmånen, inte där nålen går.
+
+**37. Tråckla ihop två lager** · Arbete · 9 s · S2  
+Nålen tar flera långa stygn åt gången och tråden dras igenom. Lagren sitter ihop.  
+*Poängen:* Långa, lösa stygn bredvid sömlinjen.
+
+**38. Passa ihop hack mot hack** · Arbete · 7 s · T1, V2  
+Två delar med hack. Den övre skjuts tills hacken möts, en nål sätts just där. Sedan nästa par.  
+*Poängen:* Hacken först, resten av kanten sedan.
+
+**39. Nåla en rund kant mot en rak** · Arbete · 10 s · T7, V2, V1  
+Rak kant får små klipp och böjs längs den runda. Nålar: mitten, ändarna, sedan emellan.  
+*Poängen:* Klippen öppnar sig så att den raka kanten kan böjas.
+
+
+## Del 5. Sy på maskin
+
+**40. Börja och fästa en söm** · Nära · 9 s · S1  
+Tre stygn framåt, tre bakåt i samma spår, sedan framåt. Samma sak i slutet.  
+*Poängen:* Stygnen går bakåt i samma spår.
+
+**41. Sy en raksöm längs sömlinjen** · Arbete · 8 s · S1  
+Foten sänks. Nålen går ner och upp, tyget matas när den är uppe. Kanten följer linjen på plåten.  
+*Poängen:* Titta på kanten mot linjen, inte på nålen.
+
+**42. Svänga runt ett hörn med nålen nere** · Arbete · 9 s · S1  
+Sömmen når hörnet, nålen stannar nere, foten upp, tyget vrids, foten ner, vidare.  
+*Poängen:* Nålen är kvar i tyget när det vrids.
+
+**43. Sy en kurva** · Arbete · 8 s · S1, T7  
+Tyget styrs mjukt medan det matas, kanten möter linjen precis vid foten. Sömmen blir en jämn båge.  
+*Poängen:* Tyget vrids lite hela tiden, aldrig i ryck.
+
+**44. Sy sicksack över en kant** · Nära · 7 s · S1  
+Nålen går ner i tyget, sedan precis utanför kanten. Tråden lägger sig om den.  
+*Poängen:* Vartannat stygn går precis utanför kanten.
+
+**45. Sy med overlockfot** · Nära · 7 s · S1  
+Tygkanten ligger mot fotens styrkant. Stygnen läggs över stiftet och omsluter kanten.  
+*Poängen:* Kanten mot styrningen.
+
+**46. Sy stretchtyg** · Arbete · 9 s · S1, T6  
+Smal sicksack sys utan att tyget dras. Sedan töjs sömmen: den följer med och går tillbaka.  
+*Poängen:* Sömmen töjer sig med tyget.
+
+**47. Kantsticka från rätsidan** · Nära · 8 s · S1, V3  
+Pressad söm, rätan upp. Fotens kant följer sömmen, en jämn stickning läggs bredvid.  
+*Poängen:* Samma avstånd till sömmen hela vägen.
+
+**48. Sticka i sömsmånen så att fodret håller sig inåt** · Nära · 10 s · S1, T2  
+Sömsmånen viks mot fodret. En söm genom fodret och sömsmånen. Fodret viks in och kanten rullar lite inåt.  
+*Poängen:* Sömmen går genom foder och sömsmån, inte yttertyget.
+
+**49. Sy med tvillingnål** · Nära · 8 s · S1, T1  
+Två nålar ger två raka rader på rätan. Hörnet lyfts: en sicksack på avigan.  
+*Poängen:* Två rader ovanpå, en sicksack under.
+
+**50. Sy över en tjock söm** · Nära · 9 s · S1  
+Foten lutar när den når kanten. En bit hopvikt tyg läggs bakom, foten blir plan, sömmen går jämnt över.  
+*Poängen:* Foten ska vara plan.
+
+**51. Sy läder eller tjockt tyg** · Nära · 9 s · S1, V2  
+Clips i stället för nålar, långa stygn. I slutet knyts trådarna i stället för att backa.  
+*Poängen:* Långa stygn, inga nålhål utanför sömmen.
+
+**52. Sy fram- och baksida ihop till ett rör** · Bord · 10 s · S1, T7  
+Två delar RR. Ena sidan sys, sedan den andra. Röret öppnas och blir runt.  
+*Poängen:* Två sidsömmar gör två platta delar till ett rör.
+
+
+## Del 6. Sy för hand
+
+**53. Trä nålen och knyta knut** · Nära · 10 s · S3  
+Tråden snedklipps, går genom ögat. Änden läggs runt spetsen tre varv, varven dras ner till en knut.  
+*Poängen:* Knuten görs runt nålen.
+
+**54. Förstygn** · Nära · 8 s · S2  
+Nålen går in och ut, in och ut, tråden dras igenom. Jämna streck.  
+*Poängen:* Lika långt över som under.
+
+**55. Efterstygn** · Nära · 9 s · S2  
+Nålen kommer upp ett stygn fram, går ner i slutet av förra, upp fram igen. Raden blir hel.  
+*Poängen:* Bakåt ovanpå, framåt under.
+
+**56. Kastsöm** · Nära · 8 s · S2  
+Nålen går in bakifrån, tråden lägger sig om kanten, nästa stygn bredvid.  
+*Poängen:* Tråden går om kanten, lika snett varje gång.
+
+**57. Blindstygn i en fåll** · Nära · 10 s · S2, T2  
+Fållen viks undan. Nålen tar en enda tråd i yttertyget, sedan ett stygn i fållen. Rätan visas: nästan inget syns.  
+*Poängen:* Bara en tråd tas i yttertyget.
+
+**58. Osynlig söm som stänger en öppning** · Nära · 10 s · S2  
+Nålen löper inne i ena vikningen, rakt över, in i den andra. Tråden dras och öppningen sluter sig.  
+*Poängen:* Stygnen går rakt över och försvinner när tråden dras.
+
+**59. Fästa tråden** · Nära · 8 s · S2, S3  
+Ett litet stygn, nålen genom öglan, dras åt, en gång till. Nålen gömmer änden mellan lagren, tråden klipps.  
+*Poängen:* Nålen går genom sin egen ögla.
+
+**60. Använda fingerborg** · Nära · 6 s · S2  
+Fingerborgen trycker på nålens öga, nålen går genom flera lager.  
+*Poängen:* Trycket kommer bakifrån, rakt på ögat.
+
+
+## Del 7. Sömsmån och kanter
+
+**61. Pressa isär en sömsmån** · Arbete · 8 s · T2, V3  
+Sömsmånerna står upp. Järnets spets öppnar dem åt var sitt håll, landar och lyfts. Vänds: rätan är slät.  
+*Poängen:* En sömsmån åt varje håll.
+
+**62. Pressa sömsmånen åt ett håll** · Arbete · 7 s · T2, V3  
+Båda sömsmånerna läggs åt samma håll och pressas.  
+*Poängen:* Båda åt samma håll.
+
+**63. Klippa ner sömsmånen i steg** · Nära · 9 s · T3, V1  
+Första lagret klipps smalt, nästa lite bredare. Från sidan syns en trappa.  
+*Poängen:* Lagren slutar på olika ställen, så kanten blir tunn.
+
+**64. Klippa hack i en inåtgående kurva** · Arbete · 8 s · T3, V1, T4  
+Raka hack in mot sömmen. Delen vänds, hacken öppnar sig och kurvan ligger slätt.  
+*Poängen:* Hacken stannar just före sömmen.
+
+**65. Klippa kilar i en utåtgående kurva** · Arbete · 8 s · T3, V1, T4  
+Små kilar klipps bort. Delen vänds, kanterna möts där kilarna satt.  
+*Poängen:* Kilarna tar bort tyg som annars blir klumpar.
+
+**66. Snedklippa ett hörn** · Nära · 8 s · T3, V1, T4  
+Hörnet klipps av snett nära sömmen, sidorna lite snett. Vänds: skarpt hörn.  
+*Poängen:* Nära sömmen, aldrig genom den.
+
+**67. Fransk söm** · Nära · 12 s · S1, T2, T3  
+Aviga mot aviga, smal söm, klipps ner, viks RR och pressas, andra sömmen. Från sidan: kanten är innesluten.  
+*Poängen:* Den råa kanten hamnar inuti.
+
+**68. Fälld söm, som på jeans** · Nära · 12 s · S1, T2, T3  
+Söm. Ena sömsmånen klipps smal, den breda viks runt den, läggs platt och sticks ner.  
+*Poängen:* Den breda viks runt den smala.
+
+
+## Del 8. Vika, pressa och vända
+
+**69. Vika en enkel fåll** · Arbete · 7 s · T2, V3  
+Kanten är sicksackad. Den viks upp till linjen, pressas.  
+*Poängen:* En vikning, kanten möter linjen.
+
+**70. Vika en dubbel fåll** · Arbete · 9 s · T2, V3  
+En smal vikning, press. En till, press. Från sidan: den råa kanten är borta.  
+*Poängen:* Två vikningar gömmer kanten.
+
+**71. Vika ett hörn snyggt (geringshörn)** · Nära · 11 s · T2, T3, V3  
+Båda fållarna pressas och öppnas. Hörnet viks in snett, klipps, sidorna viks tillbaka och möts i en diagonal.  
+*Poängen:* Diagonalen går från hörn till hörn.
+
+**72. Vika och pressa ett band eller en slejf** · Arbete · 10 s · T2, V3, S1  
+Mitten pressas, öppnas. Kanterna viks in till mitten, allt viks ihop, kanten sticks.  
+*Poängen:* Kanterna in till mitten, sedan dubbelt.
+
+**73. Vända ut och in genom en öppning** · Bord · 9 s · T4  
+En sydd påse med avigan ut och en öppning. Hörnet dras ut genom öppningen, resten följer, den plattas till.  
+*Poängen:* Allt kommer ut genom en liten öppning.
+
+**74. Peta ut hörnen med vändpinne** · Nära · 7 s · T4, V5  
+Ett trubbigt hörn. Vändpinnen syns som en rygg under tyget, trycker mjukt, hörnet blir skarpt.  
+*Poängen:* Trubbigt blir skarpt, med lätt tryck.
+
+**75. Vända en smal rem** · Arbete · 9 s · T4, V5  
+En säkerhetsnål fästs i änden, förs in i röret och drar remmen med sig ut och in.  
+*Poängen:* Änden dras genom sig själv.
+
+**76. Pressa en kurva över pressdyna** · Arbete · 8 s · T7, V3  
+Den böjda sömmen läggs över dynan, järnet följer formen. Tyget behåller sin rundning.  
+*Poängen:* Kurvan pressas över något runt.
+
+**77. Pressa med pressduk** · Arbete · 7 s · T1, V3  
+En tunn duk läggs på, järnet landar, duken lyfts. Tyget är slätt under.  
+*Poängen:* Duken ligger mellan järnet och tyget.
+
+**78. Skillnaden mellan att pressa och att stryka** · Arbete · 9 s · V3, T6  
+Till vänster dras järnet och tyget skjuts snett. Till höger lyfts och landar det och tyget ligger rakt.  
+*Poängen:* Upp och ner, inte fram och tillbaka.
+
+
+## Del 9. Forma plagget
+
+**79. Sy ett insnitt** · Arbete · 11 s · T2, S1, V3  
+Linjerna läggs mot varandra, sömmen går från kanten ut till spetsen. Öppnas: tyget bildar en kupa.  
+*Poängen:* Sömmen smalnar av till ingenting i spetsen.
+
+**80. Sy ett insnitt med två spetsar** · Arbete · 11 s · T2, S1  
+Viks på mitten, sys från mitten mot ena spetsen, sedan mot andra. Ett litet hack i mitten.  
+*Poängen:* Från mitten och utåt, två gånger.
+
+**81. Rynka: två trådar, dra ihop och fördela** · Arbete · 11 s · S1, T5  
+Två rader långa stygn. Undertrådarna dras, tyget samlas, rynkorna jämnas ut mot en kortare kant.  
+*Poängen:* Två trådar dras, sedan fördelas rynkorna jämnt.
+
+**82. Hålla in en ärmkulle** · Arbete · 11 s · T5, T7, V2  
+Tråden dras lite så att kullen blir rund, utan rynkor. Den nålas mot det kortare ärmhålet.  
+*Poängen:* Rundning, inte rynkor.
+
+**83. Lägga och sy veck** · Arbete · 10 s · T2, V2, S1  
+Första linjen viks till andra, ett veck läggs. Två till. En söm håller dem i överkanten.  
+*Poängen:* Linje möter linje, alla åt samma håll.
+
+**84. Prinsessöm: två olika kurvor mot varandra** · Arbete · 12 s · T7, V1, V2, S1  
+Den ena kurvan får hack och böjs mot den andra. Nålas från hacken, sys, öppnas: en kupig form.  
+*Poängen:* Kanterna möts fast kurvorna är motsatta.
+
+**85. Botten på en väska (boxhörn)** · Bord · 10 s · T7, S1, T4  
+Hörnet plattas så att sidsöm möter bottensöm, sys tvärs över, klipps, vänds: väskan har en botten.  
+*Poängen:* Söm mot söm, sedan rakt över.
+
+
+## Del 10. Mellanlägg, foder och vadd
+
+**86. Stryka på mellanlägg** · Arbete · 9 s · T1, V3  
+Limsidan läggs mot avigan. Järnet landar, står, lyfts, landar bredvid. Hörnet lyfts: de sitter ihop.  
+*Poängen:* Limprickarna mot avigan, järnet står still.
+
+**87. Lägga ihop yttertyg, vadd och foder** · Bord · 8 s · T1  
+Foder med avigan upp, vadd, yttertyg med rätan upp, ett i taget. Kanten visar tre lager.  
+*Poängen:* Ordningen på lagren.
+
+**88. Quilta genom lagren** · Arbete · 10 s · S1  
+Första sömmen i mitten, nästa bredvid, utåt. Ytan blir kuddar mellan sömmarna.  
+*Poängen:* Från mitten och utåt.
+
+**89. Sy ett foder och vända det rätt** · Bord · 11 s · T1, S1, T4  
+Yttertyg och foder RR, sys runt med en öppning, vänds ut genom den, pressas.  
+*Poängen:* En öppning lämnas att vända genom.
+
+**90. Sätta foder i en väska eller jacka** · Bord · 12 s · T4, S1  
+Väskan med rätan ut förs ner i fodret med avigan ut. Kanten sys runt, allt vänds genom hålet i fodret.  
+*Poängen:* Rätorna möts när den ena sitter i den andra.
+
+
+## Del 11. Kantband, resår och snodd
+
+**91. Vika och pressa ett kantband** · Nära · 10 s · T2, V3  
+En snedskuren remsa. Mitten pressas, kanterna in mot mitten, viks igen.  
+*Poängen:* Fyra lager, råa kanter inuti.
+
+**92. Sy kantband längs en rak kant** · Nära · 12 s · T2, S1  
+Bandet öppnas, läggs RR mot kanten, sys i vecket. Viks runt kanten och sticks från rätan.  
+*Poängen:* Första sömmen går i bandets veck.
+
+**93. Sy kantband runt en kurva** · Nära · 10 s · T2, T6, S1  
+Bandet ger efter och formas längs kurvan, sys, viks runt. Det ligger slätt.  
+*Poängen:* Snedskuret band kan böjas.
+
+**94. Sy kantband runt ett hörn** · Nära · 12 s · T2, S1  
+Sömmen slutar en sömsmån före hörnet. Bandet viks rakt upp, sedan ner längs nästa sida. Ett diagonalt hörn.  
+*Poängen:* Upp, ner, och ny söm från kanten.
+
+**95. Skarva kantband** · Nära · 10 s · T2, S1, T3  
+Två ändar läggs i rät vinkel RR, sys diagonalt, klipps, öppnas: skarven är sned.  
+*Poängen:* Rät vinkel och sned söm ger ett rakt band.
+
+**96. Sy en kanal** · Arbete · 9 s · T2, V3, S1  
+En smal vikning, en bredare, söm längs nedre kanten med en öppning kvar.  
+*Poängen:* Lämna en öppning.
+
+**97. Dra resår genom kanalen med trädnål eller säkerhetsnål** · Arbete · 10 s · V5, T5  
+Nålen sitter i resåren, går in i öppningen, syns som en rygg, kommer ut. Tyget samlas bakom.  
+*Poängen:* Tyget skjuts över nålen, lite i taget; andra änden är fäst.
+
+**98. Sy ihop resårens ändar** · Nära · 8 s · S1  
+Ändarna läggs om varandra utan att vridas, sys i en ruta. Kanalens öppning stängs.  
+*Poängen:* Omlott och utan vridning.
+
+**99. Sy fast resår direkt, utsträckt** · Arbete · 10 s · T6, S1, V2  
+Resår och tyg nålas i fyra punkter. Resåren sträcks mellan dem medan den sys. Släpps: tyget rynkas jämnt.  
+*Poängen:* Resåren sträcks, inte tyget.
+
+**100. Dra en snodd genom en kanal** · Arbete · 9 s · V5, T5  
+Snodden förs genom kanalen, kommer ut i andra hålet. Båda ändar dras och öppningen sluts.  
+*Poängen:* In i det ena hålet, ut i det andra.
+
+**101. Göra och sätta i passpoal** · Nära · 12 s · T2, S1  
+Band viks om snodden, sys tätt intill. Läggs mellan två lager RR, sys. Vänds: en rund kant.  
+*Poängen:* Sömmen går tätt intill snodden.
+
+
+## Del 12. Knäppningar
+
+**102. Sy i ett synligt blixtlås** · Arbete · 11 s · S1, V2, T2  
+Blixtlåset läggs RR mot kanten, sys med blixtlåsfot. Viks upp, andra sidan likadant.  
+*Poängen:* Rätan mot rätan, foten bredvid tänderna.
+
+**103. Sy i ett osynligt blixtlås** · Nära · 12 s · S1, T2  
+Tänderna rullas upp och går i fotens spår, sömmen går tätt intill. Stängs: bara en söm syns.  
+*Poängen:* Tänderna rullas undan så att sömmen går under dem.
+
+**104. Sy i ett blixtlås i en väska, mellan två lager** · Arbete · 11 s · T1, S1, T2  
+Yttertyg med rätan upp, blixtlåset med rätan ner, foder med rätan ner. Sys, viks isär, kantsticks.  
+*Poängen:* Blixtlåset ligger som i en smörgås.
+
+**105. Byta sida om draget när man syr förbi det** · Nära · 9 s · S1  
+Sömmen närmar sig draget. Nålen ner, foten upp, draget dras förbi, foten ner, vidare.  
+*Poängen:* Nålen är nere när draget flyttas.
+
+**106. Korta ett blixtlås** · Nära · 8 s · S2, T3, V1  
+Flera stygn över tänderna på nya längden, sedan klipps det en bit nedanför.  
+*Poängen:* Stoppet sys först, klipps sedan.
+
+**107. Markera och sy ett knapphål** · Nära · 12 s · V4, S1  
+Längden märks efter knappen. Vänster rad, tvärstygn, höger rad, tvärstygn.  
+*Poängen:* Fyra delar runt en mittlinje.
+
+**108. Öppna knapphålet med sprättkniv** · Nära · 7 s · V6, V2  
+En nål sätts tvärs i änden. Sprättkniven går in vid andra änden och skär fram till nålen.  
+*Poängen:* Nålen hindrar kniven från att gå för långt.
+
+**109. Sy i en knapp med hål** · Nära · 11 s · S2, S3  
+Upp och ner genom hålen med en nål under knappen. Den tas bort, tråden lindas under, fästs.  
+*Poängen:* Lite luft under knappen ger plats för tyget.
+
+**110. Sy i en knapp med ögla** · Nära · 9 s · S2  
+Nålen går genom tyget och öglan, några gånger, tätt. Fästs under.  
+*Poängen:* Öglan ligger längs knapphålet.
+
+**111. Sy fast hake och hyska** · Nära · 10 s · S2  
+Haken nära kanten, stygn i öglorna och under kroken. Hyskan mitt emot. De knäpps.  
+*Poängen:* Haken innanför kanten, hyskan mitt emot.
+
+**112. Sätta i en tryckknapp** · Nära · 11 s · S2  
+Kuldelen sys i varje hål. Kulan märker andra sidan, hålldelen sys där. Klick.  
+*Poängen:* Delarna möts exakt.
+
+**113. Sy fast kardborreband** · Arbete · 9 s · S1  
+Mjuka sidan sys runt i en fyrkant, hårda på den andra delen. Trycks ihop, dras isär.  
+*Poängen:* Mjuka sidan mot kroppen, söm runt om.
+
+**114. Sy en knappögla** · Nära · 10 s · S2  
+Några lösa trådar läggs som en båge efter knappens storlek, täta stygn runt dem. Knappen går igenom.  
+*Poängen:* Bågen mäts mot knappen.
+
+
+## Del 13. Plaggets delar
+
+**115. Sy axelsöm och sidsöm** · Bord · 10 s · T1, S1, T7  
+Fram och bak RR. Axlarna sys, sedan sidorna. Vänds: ett plagg.  
+*Poängen:* Axlar först, sidor sedan.
+
+**116. Sy en halsringning med infodring** · Arbete · 12 s · T1, S1, V1, T4  
+Infodringen RR mot halsen, sys, får hack, viks in, sticks i sömsmånen. Ren kant.  
+*Poängen:* Infodringen viks in och försvinner.
+
+**117. Sy på en mudd i halsen** · Arbete · 12 s · T6, V2, S1  
+Mudden viks dubbel till en ring, fästs i fyra punkter, sträcks lika mellan dem och sys.  
+*Poängen:* Mudden är kortare och sträcks jämnt.
+
+**118. Sy en krage och sätta fast den** · Bord · 12 s · S1, T3, T4, V2  
+Kragens två delar sys, hörnen klipps, vänds. Den nålas från mitt bak och sys mot halsen.  
+*Poängen:* Mitt bak först, sedan utåt.
+
+**119. Sätta i en ärm i ett ärmhål** · Bord · 12 s · T7, T5, V2, S1  
+Ärmen med rätan ut in i plagget med avigan ut. Sömmar och hack möts, nålas, sys runt. Vänds.  
+*Poängen:* Ärmen ligger inuti, räta mot räta.
+
+**120. Sy en ärm platt, före sidsömmen** · Bord · 11 s · T7, V2, S1  
+Plagget ligger öppet. Ärmkullen nålas mot ärmhålet, sys. Sedan ärm och sida i en enda söm.  
+*Poängen:* En lång söm från ärm till fåll.
+
+**121. Sy en manschett och en ärmsprund** · Arbete · 12 s · T2, S1, T4  
+Öppningen kantas, vecken läggs, manschetten sys på, viks över och sticks.  
+*Poängen:* Manschetten omsluter ärmens kant.
+
+**122. Sy en linning** · Arbete · 12 s · S1, T2, V3  
+Linningen RR mot midjan, sys, viks upp och över, sticks från rätan.  
+*Poängen:* Linningen viks över kanten och gömmer den.
+
+**123. Sy en påsydd ficka** · Arbete · 11 s · T2, V3, S1  
+Överkanten fållas, sidorna pressas in, fickan läggs på märkena, sys på tre sidor.  
+*Poängen:* Tre sidor sys; hörnen förstärks.
+
+**124. Sy en ficka i sidsömmen** · Bord · 12 s · S1, T1, T7  
+En fickdel RR på varje sida, viks ut. Delarna läggs ihop och sys i ett: sida, runt fickan, sida.  
+*Poängen:* En söm går runt fickan i stället för rakt ner.
+
+**125. Sy en snedficka** · Bord · 12 s · S1, T4, T1  
+Fickpåsen sys mot den sneda kanten, viks in, sticks. Bakre delen läggs under och påsen sys.  
+*Poängen:* Den sneda kanten blir öppningen.
+
+**126. Sy en gylf** · Arbete · 12 s · S1, T2, V2  
+Två klipp: först höger sida mot blixtlåset, sedan vänster som läggs över och sticks i en båge.  
+*Poängen:* Vänster sida täcker blixtlåset.
+
+**127. Sy en gren** · Bord · 11 s · T4, T7, S1  
+Ena benet med rätan ut in i det andra med avigan ut. Grensömmen sys runt i en båge, två gånger.  
+*Poängen:* Ett ben i det andra, en enda böjd söm.
+
+**128. Sy hällor** · Arbete · 9 s · T2, S1, T3  
+En lång remsa viks, sticks, klipps i lika bitar, sätts fast i linningen upp- och nertill.  
+*Poängen:* En remsa blir alla hällor.
+
+**129. Sy handtag och axelband och fästa dem med kryss** · Nära · 10 s · T2, S1  
+Bandets ände viks in, läggs på. En fyrkant sys, sedan ett kryss, utan att lyfta nålen.  
+*Poängen:* Fyrkant och kryss i en följd.
+
+**130. Sy en slits** · Arbete · 11 s · S1, T2, V3  
+Sidsömmen slutar vid märket, sömsmånerna pressas isär hela vägen, sticks runt öppningen.  
+*Poängen:* Sömmen stannar och fästs vid märket.
+
+
+## Del 14. Fålla och avsluta
+
+**131. Markera och jämna fållen** · Bord · 9 s · V4, T3, V1  
+Plagget hänger på dockan. Samma höjd från golvet märks runt om, linjen klipps jämn.  
+*Poängen:* Måttet tas från golvet, inte från midjan.
+
+**132. Fålla med raksöm** · Arbete · 8 s · S1  
+Vikt och pressad fåll, avigan upp. Sömmen går nära inre vikningen. Rätan visas.  
+*Poängen:* Nära den inre kanten.
+
+**133. Fålla med blindsömsfot** · Nära · 11 s · S1, T2  
+Fållen viks tillbaka så att en kant sticker ut. Raka stygn i den, vart femte tar en tråd i vikningen. Vecklas ut.  
+*Poängen:* Bara vart femte stygn når yttertyget.
+
+**134. Rullfåll med rullfållsfot** · Nära · 9 s · S1, T2  
+Kanten förs in i fotens snäcka, rullas två varv och sys i samma stund.  
+*Poängen:* Foten rullar kanten åt dig.
+
+**135. Fålla stretch** · Nära · 9 s · S1, T6  
+En vikning, tvillingnål från rätan. Töjs: sömmen håller och går tillbaka.  
+*Poängen:* Fållen töjer sig utan att brista.
+
+**136. Klippa trådar och slutpressa** · Arbete · 8 s · V1, V3  
+Trådändar klipps tätt, järnet landar längs sömmarna. Det färdiga ligger slätt.  
+*Poängen:* Trådarna bort, sedan sista pressningen.
+
+
+## Del 15. Rätta till
+
+**137. Sprätta upp en söm** · Nära · 10 s · V6, T1  
+Spetsen under vart fjärde stygn, skär. Tyget öppnas, tråden på andra sidan dras ut i ett stycke.  
+*Poängen:* Skär några få stygn, dra sedan ut tråden.
+
+**138. Laga en söm som gått upp** · Nära · 9 s · S1, V2  
+En öppning i sömmen. Nålas, ny söm börjar en bit före och slutar en bit efter.  
+*Poängen:* Den nya sömmen går över den gamla i båda ändar.
+
+**139. Ta in eller släppa ut en sidsöm** · Arbete · 11 s · V4, S1, V6  
+Ny linje innanför, söm längs den, gamla sprättas. Sedan tvärtom: linjen utanför.  
+*Poängen:* Sy den nya innan den gamla sprättas när man tar in.
+
+**140. Prova plagget och nåla om** · Bord · 9 s · V2, T7  
+Plagget på dockan är för vitt. En fåra nålas i sidan, lika mycket på båda sidor.  
+*Poängen:* Lika mycket på varje sida.
+
+**141. Rätta trådtrassel och hoppstygn** · Nära · 11 s · M1, S3  
+Ett trassel under tyget. Tråden klipps, foten upp, tråden träs om, ny nål. Ny söm: jämn.  
+*Poängen:* Börja med att trä om med foten uppe.
+
+
+## Del 16. Så ska det se ut
+
+Två lägen av samma sak: först fel, sedan rätt, på exakt samma plats i bilden. Felet löses upp i det rätta, två gånger.
+
+**142. Bra och dålig trådspänning** · Nära · 6 s · S1  
+Genomskärning: undertråden dras upp som prickar. Sedan möts trådarna mitt i tyget.  
+*Poängen:* Var trådarna möts.
+
+**143. Jämn och ojämn rynkning** · Arbete · 6 s · T5  
+Rynkor i klumpar flyter ut till jämna.  
+*Poängen:* Lika avstånd.
+
+**144. Pressad och opressad söm** · Arbete · 6 s · T2  
+En bucklig söm lägger sig platt.  
+*Poängen:* Samma söm, bara pressad.
+
+**145. Hörn med och utan bortklippt sömsmån** · Nära · 7 s · T4  
+Ett klumpigt hörn. Genomskärning visar tyget inuti, det tas bort, hörnet blir skarpt.  
+*Poängen:* Klumpen är tyget inuti.
+
+**146. Slätt och buckligt blixtlås** · Arbete · 6 s · T6  
+Vågigt band runt blixtlåset lägger sig slätt.  
+*Poängen:* Tyget drogs när det syddes.
+
+**147. Insnitt som slutar mjukt och insnitt som bubblar** · Arbete · 7 s · T7  
+En bubbla i spetsen. Sömlinjen visas sluta för tvärt, den dras ut i en smal spets, bubblan försvinner.  
+*Poängen:* Sista biten löper nästan längs vikningen.
+
