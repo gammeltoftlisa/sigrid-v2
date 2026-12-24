@@ -26,3 +26,6 @@ Notions that stand up from the table (zip, bias binding, elastic, piping cord, h
 yarns, loops and hooks as real relief: `solid.mjs`. `node solid.mjs velcro out.webp`, then `python3 place.py <dir> velcro`.
 
 No numbers on anything that measures (ruler, seam gauge, tape measure): only the marks.
+
+Presser feet at the needle (`feet/`): each foot is modelled in millimetres and traced to ink by `feet.mjs <kind> out.json`;
+`place.py <dir> <kinds>` puts them in the canvas. Machine, plate and needle animation are shared, only the foot differs.
