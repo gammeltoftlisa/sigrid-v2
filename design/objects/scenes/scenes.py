@@ -2,116 +2,206 @@
 # Rules are in ../GUIDE.md. Run: python3 scenes.py
 import sys; sys.path.insert(0, __file__.rsplit('/', 1)[0])
 from lib import *
-src = open(SKISS).read()
+import os
+src = open(os.environ.get('SCENES_SRC', SKISS)).read()
+ONLY = [k for k in os.environ.get('SCENES_ONLY', '').split(',') if k]
 SC = []
 
+def want(k): return not ONLY or k in ONLY
+
 def scissors_scene(key, tool, name, desc, label, teeth=False):
+    # seen from the front, as in a photo: the scissors stand upright, the lower blade slides along the table and lifts the
+    # cloth over its edge, the upper blade comes down on top. The cut opens behind the point where the edges cross.
     D = 8.0; T = lambda s: s / D
+    cam = Cam(70, 74); y0 = 0; X0, X1, Y0, Y1 = -54, 62, -44, 46
+    kA, kB = ('pkSA', 'pkSB') if teeth else ('sA', 'sB')
+    V = values(kA, kB); PA, PB = pts_of(V[kA]), pts_of(V[kB])
     m = noshadow(reid(tile(src, tool), '_' + key))
     m = re.sub(r'<path d="\{\{gl0\}\}".*?</path>', '', m, flags=re.S)
-    mk = f'<mask id="{key}Lo" maskUnits="userSpaceOnUse" x="-200" y="-200" width="600" height="600"><rect x="-200" y="-200" width="600" height="600" fill="#fff"/><g transform="rotate(-58 76 64)"><rect x="79" y="-100" width="200" height="300" fill="#000"/></g></mask>'
-    m = re.sub(r'(<g class="a" style="animation: cutB 4.2s infinite[^"]*")', r'\1 mask="url(#' + key + 'Lo)"', m)
-    m = mk + m
     m = m.replace('animation: cutB 4.2s infinite', f'animation: {key}B {D}s linear infinite').replace('animation: cutA 4.2s infinite', f'animation: {key}A {D}s linear infinite')
-    O = (76, 64); ang = math.radians(-58); u = (math.cos(ang), math.sin(ang)); nrm = (-u[1], u[0])
-    sc = 0.5; R = 22; step = 16
-    S = (52, 110); L = (110 - 20) / -u[1]; E = (S[0] + u[0] * L, S[1] + u[1] * L)
-    at = lambda d: (S[0] + u[0] * d, S[1] + u[1] * d)
-    n = math.ceil(L / step)
-    mv, bA, bB, cut = [], [], [], []
-    t = 0.4; d0 = -R
-    mv += [(0, tr(*at(d0))), (T(t), tr(*at(d0)))]; bA += [(0, 'transform:rotate(-9deg)')]; bB += [(0, 'transform:rotate(9deg)')]; cut += [(0, 'stroke-dashoffset:100'), (T(t), 'stroke-dashoffset:100')]
-    reach = 0
+    O = (76, 64); sc = .6; ROT = 74; RB = .6; OPEN = -18; SHUT = -1
+    # measured from the drawing, relative to the pivot: the lower blade's top edge, the tip, where the edges cross at an angle
+    pb = xform(PB, O, RB, (0, 0), ROT, sc)
+    def col(pts, x, f_): c = [q[1] for q in pts if abs(q[0] - x) < .6]; return f_(c) if c else None
+    tipx = max(q[0] for q in pb) - .8
+    rings = max(q[1] for ang in (OPEN, SHUT) for q in xform(PA, O, ang, (0, 0), ROT, sc) + pb if q[0] < -4)
+    E = max(rings, max(q[1] for q in pb if q[0] > 4)) + .4          # the table, below the pivot
+    def cross(ang):
+        pa = xform(PA, O, ang, (0, 0), ROT, sc)
+        for i in range(30, 400):
+            x = i / 10; tb, ba = col(pb, x, min), col(pa, x, max)
+            if tb is None or ba is None or ba < tb - (1.1 if teeth else .15): return x
+    edgeB = lambda x: min(E, col(pb, min(max(x, 3), tipx), min))
+    ys = cam.p(0, y0)[1]; xl = cam.p(X0, y0)[0]; xr = cam.p(X1, y0)[0]; py = ys - E
+    # the cloth over the lower blade: its cut front edge falling back to the table behind the crossing, the ridge over the
+    # blade's edge, down past the tip; then the same line brought forward to where the cloth meets the table again
+    def tent(ang):
+        xc = cross(ang); top = []
+        for i in range(7): u = i / 6; top.append((xc - 10 * (1 - u), E - (E - edgeB(xc)) * u * u * (3 - 2 * u)))
+        for i in range(1, 9): x = xc + (tipx - xc) * i / 8; top.append((x, edgeB(x)))
+        hT = E - edgeB(tipx)
+        for i in range(1, 5): u = i / 4; top.append((tipx + (2.6 * hT + 3) * u, edgeB(tipx) + hT * u * u * (3 - 2 * u)))
+        dr = lambda q: 1.1 * (E - q[1]) + .01
+        foot = [(q[0] - KX * dr(q), E + KY * dr(q)) for q in top]
+        return top, foot
+    def tent_d(ang):
+        top, foot = tent(ang); return poly(top + foot[::-1])
+    def ridge_d(ang):
+        top, _ = tent(ang); return poly(top[6:-3], False)
+    def edge_d(ang):
+        top, _ = tent(ang); return poly(top[:7], False)
+    step = cross(SHUT) - cross(OPEN) - 2
+    px0 = xl - cross(OPEN) - 2; n = 1
+    while px0 + step * (n - 1) + cross(SHUT) < xr + 1: n += 1
+    D = round(.3 + n * .78 + 3.0, 1)
+    m = re.sub(r'animation: (\w+) 8\.0s', lambda g: f'animation: {g.group(1)} {D}s', m)
+    mv = [(0, tr(px0 - 40, py)), (T(.3), tr(px0 - 40, py))]; bA = [(0, f'transform:rotate({OPEN}deg)')]
+    td = [(0, f'd:path("{tent_d(OPEN)}")')]; rd = [(0, f'd:path("{ridge_d(OPEN)}")')]; ce = [(0, f'd:path("{edge_d(OPEN)}")')]; cut = [(0, tr(xl, 0))]
+    t = .3; cutx = xl
     for k in range(n):
-        p = -R + k * step
-        mv += [(T(t + .32), tr(*at(p)))]; bA += [(T(t), 'transform:rotate(-9deg)'), (T(t + .32), 'transform:rotate(-9deg)')]; bB += [(T(t), 'transform:rotate(9deg)'), (T(t + .32), 'transform:rotate(9deg)')]
-        cut += [(T(t + .32), f'stroke-dashoffset:{f(100 * (1 - reach / L))}')]
-        reach = min(L, p + R)
-        t += .32; bA += [(T(t + .34), 'transform:rotate(-.4deg)')]; bB += [(T(t + .34), 'transform:rotate(.4deg)')]; mv += [(T(t + .34), tr(*at(p)))]
-        cut += [(T(t + .34), f'stroke-dashoffset:{f(100 * (1 - reach / L))}')]; t += .34
+        p_ = px0 + k * step
+        # open while sliding forward, until the end of the cut sits deep between the blades
+        for tt, ang in ((t, SHUT if k else OPEN), (t + .3, OPEN), (t + .42, OPEN)):
+            bA.append((T(tt), f'transform:rotate({ang}deg)')); td.append((T(tt), f'd:path("{tent_d(ang)}")')); rd.append((T(tt), f'd:path("{ridge_d(ang)}")')); ce.append((T(tt), f'd:path("{edge_d(ang)}")'))
+        mv += [(T(t + .42), tr(p_, py))]; cut += [(T(t + .42), tr(cutx, 0))]
+        t += .42
+        # close: the cut runs forward with the crossing point, never to the very tips
+        for j in range(1, 4):
+            ang = OPEN + (SHUT - OPEN) * j / 3; tt = t + .36 * j / 3
+            bA.append((T(tt), f'transform:rotate({f(ang)}deg)')); td.append((T(tt), f'd:path("{tent_d(ang)}")')); rd.append((T(tt), f'd:path("{ridge_d(ang)}")')); ce.append((T(tt), f'd:path("{edge_d(ang)}")'))
+            cut.append((T(tt), tr(min(xr + 1, p_ + cross(ang)), 0)))
+        mv += [(T(t + .36), tr(p_, py))]; cutx = min(xr + 1, p_ + cross(SHUT))
+        t += .36
     tc = t
-    # the scissors open and glide back to where they start; the cut-off piece slides away, rests, and comes back
-    bA += [(T(tc + .3), 'transform:rotate(-9deg)'), (1, 'transform:rotate(-9deg)')]; bB += [(T(tc + .3), 'transform:rotate(9deg)'), (1, 'transform:rotate(9deg)')]
-    mv += [(T(tc + .3), tr(*at(-R + (n - 1) * step - 6))), (T(tc + 1.4), tr(*at(d0))), (1, tr(*at(d0)))]
-    cut += [(T(D - .06), 'stroke-dashoffset:0'), (T(D - .05), 'stroke-dashoffset:100'), (1, 'stroke-dashoffset:100')]
-    off = (nrm[0] * 8, nrm[1] * 8)
-    oc = [(0, tr(0, 0)), (T(tc + .4), tr(0, 0)), (T(tc + 1.4), tr(*off)), (T(D - 1.1), tr(*off)), (T(D - .1), tr(0, 0)), (1, tr(0, 0))]
+    # done: the scissors open a little and lift away; the cut-off piece slides off
+    bA += [(T(tc + .3), 'transform:rotate(-8deg)'), (T(D - .4), 'transform:rotate(-8deg)'), (1, f'transform:rotate({OPEN}deg)')]
+    td += [(T(tc + .3), f'd:path("{tent_d(-8)}")'), (T(D - .4), f'd:path("{tent_d(-8)}")'), (1, f'd:path("{tent_d(OPEN)}")')]
+    rd += [(T(tc + .3), f'd:path("{ridge_d(-8)}")'), (T(D - .4), f'd:path("{ridge_d(-8)}")'), (1, f'd:path("{ridge_d(OPEN)}")')]
+    ce += [(T(tc + .3), f'd:path("{edge_d(-8)}")'), (T(D - .4), f'd:path("{edge_d(-8)}")'), (1, f'd:path("{edge_d(OPEN)}")')]
+    lift = [(0, 'opacity:1'), (T(tc + .05), 'opacity:1'), (T(tc + .25), 'opacity:0'), (T(D - .05), 'opacity:0'), (1, 'opacity:1')]
+    mv += [(T(tc + .5), tr(px0 + (n - 1) * step + 14, py - 16)), (T(tc + 1.1), tr(xr + 80, py - 30)), (T(D - .9001), tr(xr + 80, py - 30)), (T(D - .9), tr(px0 - 40, py)), (1, tr(px0 - 40, py))]
+    cut += [(T(D - .06), tr(xr + 2, 0)), (T(D - .05), tr(xl, 0)), (1, tr(xl, 0))]
+    off = 7
+    oc = [(0, tr(0, 0)), (T(tc + .6), tr(0, 0)), (T(tc + 1.6), tr(KX * off, -KY * off)), (T(D - 1.0), tr(KX * off, -KY * off)), (T(D - .2), tr(0, 0)), (1, tr(0, 0))]
     swap = [(0, 'visibility:visible'), (T(tc), 'visibility:visible'), (T(tc + .01), 'visibility:hidden'), (T(D - .05), 'visibility:hidden'), (T(D - .04), 'visibility:visible')]
     swap2 = [(0, 'visibility:hidden'), (T(tc), 'visibility:hidden'), (T(tc + .01), 'visibility:visible'), (T(D - .05), 'visibility:visible'), (T(D - .04), 'visibility:hidden')]
-    # the edge the blades leave: straight, or toothed for pinking shears
     def edge(a, b):
-        if not teeth: return [a, b]
-        o = []; Lb = math.hypot(b[0] - a[0], b[1] - a[1]); k = int(Lb / 2.6)
-        for i in range(k + 1):
-            q = lerp(a, b, i / k); h = 0.9 if i % 2 else -0.9
-            o.append((q[0] + nrm[0] * h, q[1] + nrm[1] * h))
+        # the cut edge in table coords: straight, or the pinking shears' teeth
+        if not teeth: return [(a, y0), (b, y0)]
+        o = []; k = int((b - a) / 2.4)
+        for i in range(k + 1): o.append((a + (b - a) * i / k, y0 + (.9 if i % 2 else -.9)))
         return o
-    ed = edge(S, E)
-    left = [(14, 20), E] + ed[::-1][1:-1] + [S, (14, 110)]
-    right = [E, (146, 20), (146, 110), S] + ed[1:-1]
-    chalk = f'<path d="{poly([S, E], False)}" style="{CHALK}"/>'
-    cutl = f'<path d="{poly(ed, False)}" pathLength="100" style="{CUT};stroke-dasharray:100 100;animation:{key}C {D}s linear infinite"/>'
-    tool_g = lit(f'<g class="a" style="animation:{key}M {D}s linear infinite">{place(m, (0, 0), O, sc)}</g>')
-    inner = (f'<g style="animation:{key}W {D}s step-end infinite">{cloth(poly([(14,20),(146,20),(146,110),(14,110)]))}{chalk}{cutl}</g>'
-             f'<g style="animation:{key}V {D}s step-end infinite">{cloth(poly(left))}<g class="a" style="animation:{key}O {D}s linear infinite">{cloth(poly(right), 1.3)}</g></g>' + tool_g)
-    style = kf(key + 'M', mv) + kf(key + 'A', bA) + kf(key + 'B', bB) + kf(key + 'C', cut) + kf(key + 'O', oc) + kf(key + 'W', swap) + kf(key + 'V', swap2)
-    SC.append(figure(label, name, desc, inner, style, round(tc + 2, 2)))
+    ed = edge(X0, X1)
+    whole = poly([(X0, Y0), (X1, Y0), (X1, Y1), (X0, Y1)])
+    front_p = poly([(X0, Y0), (X1, Y0)] + ed[::-1]); back_p = poly(ed + [(X1, Y1), (X0, Y1)])
+    chalk = f'<path d="{poly([(X0 + 1, y0), (X1 - 1, y0)], False)}" transform="{cam.table()}" style="{CHALK}"/>'
+    cutl = (f'<path d="{poly(ed, False)}" transform="{cam.table()}" style="fill:none;stroke:#1C2026;stroke-opacity:.6;stroke-width:.9;stroke-linejoin:round"/>'
+            f'<path d="{poly(ed, False)}" transform="{cam.table(-.45)}" style="fill:none;stroke:#fff;stroke-width:.7;stroke-linejoin:round"/>')
+    clip = f'<clipPath id="{key}k"><rect class="a" x="-300" y="0" width="300" height="120" style="animation:{key}C {D}s linear infinite"/></clipPath>'
+    cl = [cam.p(X0, Y0), cam.p(X1, Y0), cam.p(X1, Y1), cam.p(X0, Y1)]
+    onc = f'<clipPath id="{key}c"><path d="{poly(cl)}"/></clipPath>'
+    sciss = place(m, (0, 0), O, sc, ROT)
+    tentg = (f'<g clip-path="url(#{key}c)"><g style="animation:{key}L {D}s linear infinite"><g class="a" style="animation:{key}M {D}s linear infinite">'
+             f'<path class="{key}t" d="{tent_d(OPEN)}" style="fill:#fff"/><path class="{key}t" d="{tent_d(OPEN)}" style="fill:#fff;filter:url(#tcN)"/>'
+             f'<path class="{key}t" d="{tent_d(OPEN)}" style="fill:url(#ttent)"/>'
+             f'<path class="{key}r" d="{ridge_d(OPEN)}" style="{CHALK}"/>'
+             f'<path class="{key}e" d="{edge_d(OPEN)}" style="fill:none;stroke:#1C2026;stroke-opacity:.45;stroke-width:.7;stroke-linecap:round"/></g></g></g>')
+    toolg = (cast(f'<g class="a" style="animation:{key}M {D}s linear infinite">{sciss}</g>', ys)
+             + f'<g class="a" style="animation:{key}M {D}s linear infinite">{sciss}</g>')
+    inner = (f'<defs>{clip}{onc}</defs>'
+             f'<g style="animation:{key}W {D}s step-end infinite">{tcloth(cam, whole)}{chalk}<g clip-path="url(#{key}k)">{cutl}</g></g>'
+             f'<g style="animation:{key}V {D}s step-end infinite">{tcloth(cam, front_p)}<g class="a" style="animation:{key}O {D}s cubic-bezier(.45,0,.55,1) infinite">{tcloth(cam, back_p, lift=1.2)}</g></g>'
+             + toolg + tentg)
+    style = (kf(key + 'M', mv) + kf(key + 'A', bA) + kf(key + 'B', [(0, f'transform:rotate({RB}deg)'), (1, f'transform:rotate({RB}deg)')]) + kf(key + 'C', cut)
+             + kf(key + 'O', oc) + kf(key + 'W', swap) + kf(key + 'V', swap2) + kf(key + 'T', td) + kf(key + 'R', rd) + kf(key + 'E', ce) + kf(key + 'L', lift)
+             + f'.{key}t{{animation:{key}T {D}s linear infinite}}.{key}r{{animation:{key}R {D}s linear infinite}}.{key}e{{animation:{key}E {D}s linear infinite}}')
+    SC.append(figure(label, name, desc, inner, style, round(tc + 1.8, 2)))
 
-scissors_scene('u1', 'Sax', 'Klippa med sax', 'Saxen klipper längs kritlinjen, ett klipp i taget: bladen öppnas, saxen skjuts fram och bladen sluts. Snittet följer bakom dem. När linjen är klippt glider den avklippta biten undan, och båda kanterna är raka.', 'Sax som klipper längs en kritlinje')
-scissors_scene('u2', 'Zigzagsax', 'Klippa med zigzagsax', 'Zigzagsaxen klipper på samma sätt, klipp för klipp längs linjen. Kanten den lämnar är tandad på båda bitarna, och den fransar sig inte.', 'Zigzagsax som klipper en tandad kant', teeth=True)
+if want('u1'): scissors_scene('u1', 'Sax', 'Klippa med sax', 'Det undre bladet glider längs bordet under tyget och det övre kommer ner ovanpå. Saxen öppnas, skjuts fram tills tyget sitter långt in mellan bladen, och sluts nästan ända ut. Snittet öppnar sig bakom saxen. När linjen är klippt lyfts saxen bort och den avklippta biten glider undan.', 'Sax som klipper upprätt längs en kritlinje')
+if want('u2'): scissors_scene('u2', 'Zigzagsax', 'Klippa med zigzagsax', 'Zigzagsaxen klipper på samma sätt, klipp för klipp med det undre bladet under tyget. Kanten den lämnar är tandad på båda bitarna, och den fransar sig inte.', 'Zigzagsax som klipper en tandad kant', teeth=True)
 
 
-# ---------- pinning: two layers, the pins go in one after another, straight across the edge, heads over the edge
+# ---------- pinning: two layers edge to edge; each pin goes in across the edge, its tip down through both layers, along under
+# them and up again, then pushed on until its head lies just outside the edge. Seen from the front, the pins side-on.
+def pin_draw(Lp=40):
+    # a dressmaker's pin from the side, tip at (0, 0) pointing right: a fine steel shaft and a round glass head
+    return (f'<path d="M{-Lp} 0 L-3 0 L0 .05" style="fill:none;stroke:#1C2026;stroke-width:1.05;stroke-linecap:round"/>'
+            f'<path d="M{-Lp + 3} -.15 L-6 -.12" style="fill:none;stroke:#fff;stroke-width:.35;stroke-opacity:.8"/>'
+            f'<circle cx="{-Lp - 2}" cy="0" r="2.7" style="fill:#fff;stroke:#1C2026;stroke-width:1.15"/>'
+            f'<path d="M{-Lp + .2} -.6 A2.3 2.3 0 0 1 {-Lp - 3.6} 1.9 A2.9 2.9 0 0 0 {-Lp + .2} -.6 Z" style="fill:#1C2026;opacity:.55"/>'
+            f'<path d="M{-Lp - 3.3} -.9 A1.6 1.6 0 0 1 {-Lp - 2.1} -1.8" style="fill:none;stroke:#1C2026;stroke-opacity:.45;stroke-width:.45;stroke-linecap:round"/>'
+            f'<path d="M{-Lp - .5} 1.2 A2 2 0 0 1 {-Lp - 2.2} 2.1" style="fill:none;stroke:#1C2026;stroke-opacity:.5;stroke-width:.5;stroke-linecap:round"/>')
 def pin_scene():
     key = 'u3'; D = 9.0; T = lambda x: x / D
-    pin = tool(src, 'Knappnål', key)
-    tip, deg, sc = (127.6, 91.1), 33.1, 0.45
-    edge = 30; xs = [40, 80, 120]; A, B, end = 42, 53, 76   # the tip goes under at A, up at B, ends at `end`
-    lay = cloth(poly([(14, edge + .8), (146, edge + .8), (146, 110), (14, 110)])) + cloth(poly([(14.6, edge), (145.4, edge), (145.4, 108.6), (14.6, 108.6)]), .5)
-    seam = f'<path d="M20 {(A + B) / 2} H140" style="{CHALK}"/>'
+    cam = Cam(66, 86); Xe, X1, Y0, Y1 = -34, 70, -36, 78; Lp = 40
+    lay = (tcloth(cam, poly([(Xe, Y0), (X1, Y0), (X1, Y1), (Xe, Y1)]), t=.6)
+           + tcloth(cam, poly([(Xe + .5, Y0 + .6), (X1 - .6, Y0 + .6), (X1 - .6, Y1 - .6), (Xe + .5, Y1 - .6)]), t=.6, h=.6, lift=.5))
+    seam = f'<path d="{poly([(Xe + 15, Y0 + 3), (Xe + 15, Y1 - 3)], False)}" transform="{cam.table(1.2)}" style="{CHALK}"/>'
+    A, B = 7, 19; F = Lp - 4                      # holes and where the tip ends, measured from the edge along x
     g, st = '', ''
-    for i, x in enumerate(xs):
-        t0 = .6 + i * 1.9
-        k = f'{key}p{i}'
-        mv = [(0, tr(x, A - 64)), (T(t0), tr(x, A - 64)), (T(t0 + .55), tr(x, A)), (T(t0 + .75), tr(x, A)), (T(t0 + 1.45), tr(x, end)),
-              (T(D - 1.3 + i * .12), tr(x, end)), (T(D - .7 + i * .12), tr(x, A - 64)), (1, tr(x, A - 64))]
-        st += kf(k, mv)
-        # the pin's middle is under the cloth between A and B: a mask fixed to the cloth
-        g += (f'<mask id="{k}m" maskUnits="userSpaceOnUse" x="0" y="0" width="160" height="120"><rect width="160" height="120" fill="#fff"/><rect x="{x - 6}" y="{A}" width="12" height="{B - A}" fill="#000"/></mask>'
-              f'<g mask="url(#{k}m)" filter="url(#tsh)"><g class="a" style="animation:{k} {D}s cubic-bezier(.45,0,.55,1) infinite">{place(reid(pin, str(i)), (0, 0), tip, sc, 90 - deg)}</g></g>')
-        # where it went in and came out the cloth dimples a little
-        st += kf(k + 'd', [(0, 'opacity:0'), (T(t0 + .6), 'opacity:0'), (T(t0 + .8), 'opacity:1'), (T(D - .7 + i * .12), 'opacity:1'), (T(D - .5 + i * .12), 'opacity:0'), (1, 'opacity:0')])
-        g = (f'<g style="animation:{k}d {D}s linear infinite">' + ''.join(f'<ellipse cx="{x}" cy="{y}" rx="1.6" ry=".7" style="fill:#1C2026;opacity:.12;filter:url(#tcC)"/>' for y in (A, B)) + '</g>') + g
-    SC.append(figure('Knappnålar som sticks genom två lager tyg', 'Nåla', 'Två lager ligger kant mot kant. Nålarna sticks in en i taget, rakt över sömmen med huvudet utanför kanten: in genom båda lagren, under och upp igen. Så kan maskinen sy fram till varje nål och dra ut den.', lay + seam + g, st, round(D - 1.5, 2)))
-pin_scene()
+    for i, yk in enumerate((62, 26, -10)):
+        t0 = .5 + i * 1.75; k = f'{key}p{i}'
+        ex, ey = cam.p(Xe, yk, 1.2)                # the edge on the top layer at this pin's depth
+        P = lambda dx, dh, ang: f'transform:translate({f(ex + dx)}px,{f(ey - dh)}px) rotate({f(ang)}deg)'
+        fw = [(t0 - .45, A - 16, 10, 26), (t0, A - 9, 5.5, 26), (t0 + .35, A, 0, 26), (t0 + .6, A + 3, -1.4, 20), (t0 + .95, B, .2, 0), (t0 + 1.5, F, .2, 0)]
+        r0 = D - 2.3 + i * .55
+        back = [(r0, F, .2, 0), (r0 + .3, B, .2, 0), (r0 + .45, A + 3, -1.4, 20), (r0 + .6, A, 0, 26), (r0 + .85, A - 16, 10, 26)]
+        far = (A - 70, 40, 26)
+        fr = [(0,) + far, (t0 - .9,) + far] + fw + back + [(r0 + 1.3,) + far, (D,) + far]
+        st += kf(k, [(tt / D, P(dx, dh, an)) for tt, dx, dh, an in fr])
+        # under the cloth: below its surface past the edge, and between the two holes once the pin lies in them
+        st += kf(k + 'u', [(0, 'opacity:0'), (T(t0 + .7), 'opacity:0'), (T(t0 + .95), 'opacity:1'), (T(r0 + .3), 'opacity:1'), (T(r0 + .4), 'opacity:0'), (1, 'opacity:0')])
+        st += kf(k + 'd', [(0, 'opacity:0'), (T(t0 + .35), 'opacity:0'), (T(t0 + .45), 'opacity:1'), (T(r0 + .7), 'opacity:1'), (T(r0 + .85), 'opacity:0'), (1, 'opacity:0')])
+        ax, bx = ex + A, ex + B
+        mk = (f'<mask id="{k}m" maskUnits="userSpaceOnUse" x="-50" y="-50" width="260" height="220"><rect x="-50" y="-50" width="260" height="220" fill="#fff"/>'
+              f'<rect x="{f(ex)}" y="{f(ey + .1)}" width="160" height="60" fill="#000"/>'
+              f'<rect x="{f(ax)}" y="{f(ey - 3)}" width="{B - A}" height="4" fill="#000" style="animation:{k}u {D}s linear infinite"/></mask>')
+        pin = f'<g class="a" style="animation:{k} {D}s cubic-bezier(.45,0,.55,1) infinite">{pin_draw(Lp)}</g>'
+        # where it went in and came out the top layer dimples; between the holes the cloth lies over the pin as a fine ridge
+        marks = (f'<g style="animation:{k}d {D}s linear infinite"><ellipse cx="{f(ax)}" cy="{f(ey + .3)}" rx="1.5" ry=".6" style="fill:#1C2026;opacity:.16;filter:url(#tcC)"/></g>'
+                 f'<g style="animation:{k}u {D}s linear infinite"><ellipse cx="{f(bx)}" cy="{f(ey + .3)}" rx="1.5" ry=".6" style="fill:#1C2026;opacity:.16;filter:url(#tcC)"/>'
+                 f'<path d="M{f(ax + 1)} {f(ey + .5)} H{f(bx - 1)}" style="fill:none;stroke:#1C2026;stroke-opacity:.12;stroke-width:1.4;stroke-linecap:round;filter:url(#tcC)"/>'
+                 f'<path d="M{f(ax + 1)} {f(ey - .4)} H{f(bx - 1)}" style="fill:none;stroke:#fff;stroke-width:.7;stroke-linecap:round"/></g>')
+        g += f'<defs>{mk}</defs>' + marks + f'<g mask="url(#{k}m)">{cast(pin, ey + 1.2)}{pin}</g>'
+    SC.append(figure('Knappnålar som sticks genom två lager tyg', 'Nåla', 'Två lager ligger kant mot kant. Nålen sticks ner genom båda lagren en bit in från kanten, glider under dem och kommer upp igen, rakt över sömmen. Sedan skjuts den in tills huvudet ligger strax utanför kanten. Så kan maskinen sy fram till varje nål och dra ut den.', lay + seam + g, st, round(D - 2.6, 2)))
 
-# ---------- sewing: the cloth feeds back under the foot one stitch at a time while the needle goes up and down; the seam comes out behind the foot
+if want('u3'): pin_scene()
+
+# ---------- sewing: two layers under the foot, their edge on the plate's 1.5 cm line; the needle goes down and up, and while it
+# is up the feed dogs carry the cloth one stitch back. The seam comes out behind the foot, a stitch at a time.
+class FootCam:
+    # the presser foot tile's own view: X across, D towards you, H up
+    def table(s, h=0): return f'matrix(1 0 .42 .5 80 {f(74 - h)})'
 def machine_scene():
-    key = 'u5'; cyc = 1.6; N = 7; D = cyc * (N + 1); T = lambda x: x / D; s = 4.0
+    key = 'u5'; cyc = 1.5; N = 8; D = cyc * (N + 1); T = lambda x: x / D; s_ = 3.2
     m = tile(src, 'Pressarfot och nål')
     m = m.replace('animation: needleUD 1.6s cubic-bezier(.45,0,.55,1) infinite', f'animation: {key}N {D}s linear infinite')
     m = reid(m, key)
-    M = 'matrix(1 0 .42 .5 80 75.2)'   # the needle plate's plane: (X across, D towards you)
-    cl = (cloth(poly([(-70, -200), (8.6, -200), (8.6, 120), (-70, 120)]), .4))
-    lower = f'<path d="M9.3 -200 V120" style="fill:none;stroke:#1C2026;stroke-opacity:.18;stroke-width:.8"/>'
-    stitches = ''.join(f'<path d="M-1 {f(-k * s - .7)} V{f(-k * s - s + .7)}" style="{THREAD}"/>' for k in range(-N - 1, 40))
-    feed, needle = [(0, 'transform:translate(0px,0px)')], [(0, 'transform:translateY(0px)')]
+    fc = FootCam(); H = -1.5
+    layers = (tcloth(fc, poly([(-160, -260), (15.5, -260), (15.5, 260), (-160, 260)]), t=.5, h=H - .5, lift=.5)
+              + tcloth(fc, poly([(-160, -260), (15, -260), (15, 260), (-160, 260)]), t=.5, h=H, lift=.4))
+    stitches = ''.join(f'<path d="M0 {f(-k * s_ + 1.5)} V{f(-k * s_ - s_ + 2.5)}" style="{THREAD};stroke-width:1.1"/>' for k in range(-N - 2, 80))
+    needle = [(0, 'transform:translateY(0px)')]; at = [(0, 0)]
     for k in range(N):
         a = k * cyc
         needle += [(T(a + cyc * .5), 'transform:translateY(12px)'), (T(a + cyc), 'transform:translateY(0px)')]
-        feed += [(T(a + cyc * .72), f'transform:translate(0px,{f(-k * s)}px)'), (T(a + cyc), f'transform:translate(0px,{f(-(k + 1) * s)}px)')]
-    feed += [(T(D - .25), f'transform:translate(0px,{f(-N * s)}px)'), (1, 'transform:translate(0px,0px)')]; needle += [(1, 'transform:translateY(0px)')]
-    fade = [(0, 'opacity:1'), (T(D - .45), 'opacity:1'), (T(D - .1), 'opacity:0'), (1, 'opacity:1')]
-    st = kf(key + 'F', feed) + kf(key + 'N', needle) + kf(key + 'S', fade)
-    # the stitches only exist where the needle has been: behind it (D < 0)
-    work = (f'<g transform="{M}"><defs><clipPath id="{key}bk"><rect x="-200" y="-400" width="400" height="400"/></clipPath></defs>'
-            f'<g class="a" style="animation:{key}F {D}s cubic-bezier(.4,0,.6,1) infinite">{cl}{lower}</g>'
-            f'<g clip-path="url(#{key}bk)"><g class="a" style="animation:{key}F {D}s cubic-bezier(.4,0,.6,1) infinite">{stitches}</g></g></g>')
-    anchor = '<path class="shA" d="{{pfShA}}"'
-    assert m.count(anchor) == 1
-    m = m.replace(anchor, work + anchor)
-    SC.append(figure('Tyg som matas under pressarfoten medan nålen syr', 'Sy på maskin', 'Nålen går ner genom tyget och upp igen, och mellan två stygn för matarna tyget ett stygn bakåt. Kanten följer foten. Sömmen kommer ut bakom foten, ett stygn i taget.', m, st, round(D - .3, 2)))
-machine_scene()
+        # the needle is out of the cloth from about 3/4 of the way up: only then does the cloth move
+        at += [(T(a + cyc * .74), -k * s_), (T(a + cyc), -(k + 1) * s_)]
+    at += [(T(D - cyc * .6), -N * s_), (T(D - .01), -N * s_), (1, 0)]
+    needle += [(1, 'transform:translateY(0px)')]
+    # the same feed in the plate's plane (stitches) and on screen (the cloth, whose pieces carry their own matrix)
+    st = (kf(key + 'F', [(t, tr(.42 * d, .5 * d)) for t, d in at]) + kf(key + 'G', [(t, tr(0, d)) for t, d in at]) + kf(key + 'N', needle))
+    # stitches exist only where the needle has been: from the needle hole (D = 2) back
+    work = (f'<defs><clipPath id="{key}bk"><rect x="-200" y="-400" width="400" height="402"/></clipPath></defs>'
+            f'<g class="a" style="animation:{key}F {D}s cubic-bezier(.4,0,.6,1) infinite">{layers}</g>'
+            f'<g transform="{fc.table(H)}"><g clip-path="url(#{key}bk)"><g class="a" style="animation:{key}G {D}s cubic-bezier(.4,0,.6,1) infinite">{stitches}</g></g></g>')
+    # the cloth goes on the plate and over the feed dogs, under the foot
+    pat = re.compile(r'(style="opacity: \.55" />\s*<path[^>]*/>\s*<path[^>]*/>\s*<path[^>]*/>)')
+    assert len(pat.findall(m)) == 1
+    m = pat.sub(lambda g: g.group(1) + work, m)
+    SC.append(figure('Två lager tyg som matas under pressarfoten medan nålen syr', 'Sy på maskin', 'Tyget ligger under pressarfoten med kanten mot linjen för 1,5 cm på stygnplåten. Nålen går ner genom båda lagren och upp igen, och medan den är uppe för matarna tyget ett stygn bakåt. Sömmen kommer ut bakom foten, ett stygn i taget, lika långt från kanten hela vägen.', m, st, round(D - .3, 2)))
+
+if want('u5'): machine_scene()
 
 
 def mover(key, frames, dur, inner, ease='linear'):
@@ -123,41 +213,84 @@ def stitch_line(x0, x1, y, L=3.2, g=1.3, style=None):
     while x + L <= x1 + .01: o += f'M{f(x)} {f(y)} H{f(x + L)} '; x += L + g
     return f'<path d="{o}" style="{style or THREAD}"/>'
 
-# ---------- chalk along a ruler
+# ---------- chalk along a ruler: the ruler lies flat on the cloth; the chalk stands on its thin edge against the ruler's
+# front edge, leaning back as it is drawn along, and the line comes out behind it
+def chalk_draw():
+    # tailor's chalk seen face-on, standing on one edge, contact point at (0, 0): a flat triangle with bevelled edges,
+    # its thickness running back to the right
+    tri = [(-21, 0), (3, 0), (-9, -20)]
+    ang = math.radians(-14)
+    R = lambda q: (q[0] * math.cos(ang) - q[1] * math.sin(ang), q[0] * math.sin(ang) + q[1] * math.cos(ang))
+    fr = [R(q) for q in tri]; dx, dy = 2.6, -2.0
+    bk = [(x + dx, y + dy) for x, y in fr]
+    def rnd(P, r=2.2):
+        # a triangle with its corners rounded
+        o = []
+        for i in range(3):
+            a, b, c = P[i - 1], P[i], P[(i + 1) % 3]
+            u = unit(b, a)[0]; v = unit(b, c)[0]
+            o.append(('L', (b[0] + u[0] * r, b[1] + u[1] * r))); o.append(('Q', b, (b[0] + v[0] * r, b[1] + v[1] * r)))
+        d = f'M{f(o[0][1][0])} {f(o[0][1][1])}'
+        for op in o[1:] + o[:1]:
+            d += f' L{f(op[1][0])} {f(op[1][1])}' if op[0] == 'L' else f' Q{f(op[1][0])} {f(op[1][1])} {f(op[2][0])} {f(op[2][1])}'
+        return d + ' Z'
+    hull = rnd(fr) + ' ' + rnd(bk)
+    inset = [lerp(q, ((fr[0][0] + fr[1][0] + fr[2][0]) / 3, (fr[0][1] + fr[1][1] + fr[2][1]) / 3), .17) for q in fr]
+    # the side faces between front and back
+    side = ''.join(f'M{f(fr[i][0])} {f(fr[i][1])} L{f(fr[(i + 1) % 3][0])} {f(fr[(i + 1) % 3][1])} L{f(bk[(i + 1) % 3][0])} {f(bk[(i + 1) % 3][1])} L{f(bk[i][0])} {f(bk[i][1])} Z ' for i in (0, 1, 2))
+    import random; rr = random.Random(3); grain = ''
+    for _ in range(60):
+        u, v = rr.random(), rr.random()
+        if u + v > 1: u, v = 1 - u, 1 - v
+        x = inset[0][0] + (inset[1][0] - inset[0][0]) * u + (inset[2][0] - inset[0][0]) * v; y = inset[0][1] + (inset[1][1] - inset[0][1]) * u + (inset[2][1] - inset[0][1]) * v
+        grain += f'M{f(x)} {f(y)} h.01 '
+    shade = ''.join(f'<path d="M{f(lerp(fr[1], fr[2], t)[0] - 1.2)} {f(lerp(fr[1], fr[2], t)[1] - .2)} l{f(-1.8 + t)} {f(.4)}" style="fill:none;stroke:#1C2026;stroke-opacity:.45;stroke-width:.6;stroke-linecap:round"/>' for t in (.15, .3, .45, .6, .75))
+    return (f'<path d="{side}" style="fill:#fff;stroke:#1C2026;stroke-width:.7;stroke-linejoin:round"/>'
+            f'<path d="{hull}" style="fill:none;stroke:#1C2026;stroke-width:1.2;stroke-linejoin:round"/>'
+            f'<path d="{rnd(fr)}" style="fill:#fff;stroke:#1C2026;stroke-width:1.1;stroke-linejoin:round"/>'
+            f'<path d="{poly(inset)}" style="fill:none;stroke:#1C2026;stroke-opacity:.35;stroke-width:.6;stroke-linejoin:round"/>'
+            f'<path d="{grain}" style="fill:none;stroke:#1C2026;stroke-opacity:.3;stroke-width:.8;stroke-linecap:round"/>' + shade)
 def chalk_scene():
     key = 'u6'; D = 7.0; T = lambda x: x / D
-    ruler = place(tool(src, 'Linjal', key + 'r'), (24, 68.2), (13.2, 70), .82, 10.3)
-    ch = place(tool(src, 'Skräddarkrita', key + 'c'), (0, 0), (95.0, 69.4), .5)
-    y = 62.2; x0, x1 = 132, 34
-    g, k1 = mover(key + 'M', [(0, x0 + 30, y - 14, 0), (.6, x0 + 30, y - 14, 0), (1.3, x0, y, 0), (4.4, x1, y, 0), (5.0, x1 - 6, y - 10, 0), (6.4, x0 + 30, y - 14, 0), (D, x0 + 30, y - 14, 0)], D, ch, 'cubic-bezier(.45,0,.55,1)')
-    # the line shows where the chalk has been
-    rv = kf(key + 'R', [(0, tr(x0, 0)), (T(1.3), tr(x0, 0)), (T(4.4), tr(x1, 0)), (1, tr(x1, 0))])
-    fade = kf(key + 'F', [(0, 'opacity:0'), (T(1.25), 'opacity:0'), (T(1.3), 'opacity:1'), (T(D - .4), 'opacity:1'), (1, 'opacity:0')])
-    line = (f'<defs><clipPath id="{key}k"><rect class="a" x="0" y="0" width="200" height="120" style="animation:{key}R {D}s cubic-bezier(.45,0,.55,1) infinite"/></clipPath></defs>'
-            f'<g clip-path="url(#{key}k)" style="animation:{key}F {D}s linear infinite"><path d="M{x1} {y} H{x0}" style="{CHALK}"/></g>')
-    inner = cloth(poly([(10, 18), (150, 18), (150, 106), (10, 106)])) + lit(ruler) + line + lit(g)
-    SC.append(figure('Skräddarkrita som drar en linje längs en linjal', 'Krita längs linjal', 'Linjalen ligger still på tyget. Kritans kant följer linjalens kant hela vägen, och linjen kommer fram precis där kritan har varit.', inner, k1 + rv + fade, 4.6))
+    cam = Cam(74, 82); X0, X1, Y0, Y1 = -56, 62, -40, 50
+    yr = 8                                             # the ruler's front edge, along x
+    rl = tool(src, 'Linjal', key + 'r')
+    ruler = f'<g transform="{cam.flat(.2)}">{place(rl, (-50, yr), (13.2, 70), .82, 10.3)}</g>'
+    x0, x1 = -42, 46; ys = cam.p(0, yr - 9.6)[1]
+    sx = lambda x: cam.p(x, yr - 9.6)[0]
+    ch = chalk_draw()
+    g = f'<g class="a" style="animation:{key}M {D}s cubic-bezier(.45,0,.55,1) infinite">{ch}</g>'
+    fr = [(0, sx(x0) - 30, ys - 16), (.5, sx(x0) - 30, ys - 16), (1.2, sx(x0), ys), (4.6, sx(x1), ys), (5.1, sx(x1) + 8, ys - 12), (6.3, sx(x0) - 30, ys - 16), (D, sx(x0) - 30, ys - 16)]
+    k1 = kf(key + 'M', [(t / D, tr(x, y)) for t, x, y in fr])
+    rv = kf(key + 'R', [(0, tr(sx(x0), 0)), (T(1.2), tr(sx(x0), 0)), (T(4.6), tr(sx(x1), 0)), (1, tr(sx(x1), 0))])
+    fade = kf(key + 'F', [(0, 'opacity:0'), (T(1.15), 'opacity:0'), (T(1.2), 'opacity:1'), (T(D - .4), 'opacity:1'), (1, 'opacity:0')])
+    line = (f'<defs><clipPath id="{key}k"><rect class="a" x="-200" y="0" width="200" height="120" style="animation:{key}R {D}s cubic-bezier(.45,0,.55,1) infinite"/></clipPath></defs>'
+            f'<g clip-path="url(#{key}k)" style="animation:{key}F {D}s linear infinite"><path d="{poly([(x0, yr - 9.6), (x1, yr - 9.6)], False)}" transform="{cam.table()}" style="{CHALK}"/></g>')
+    inner = (tcloth(cam, poly([(X0, Y0), (X1, Y0), (X1, Y1), (X0, Y1)])) + lit(ruler) + line + cast(g, ys) + g)
+    SC.append(figure('Skräddarkrita som drar en linje längs en linjal', 'Krita längs linjal', 'Linjalen ligger still på tyget. Kritan hålls på sin tunna kant, lutad bakåt, och dras längs linjalens kant hela vägen. Linjen kommer fram precis där kritan har varit.', inner, k1 + rv + fade, 4.8))
 
 # ---------- seam gauge: the slider set at the seam allowance, a mark at its end, then on along the edge
 def gauge_scene():
     key = 'u7'; D = 8.4; T = lambda x: x / D
     edge = 98; sa = 13.5
     gg = place(tool(src, 'Sömmätare', key + 'g'), (0, 0), (26.6, 74.9), .5, -72)
-    pen = place(tool(src, 'Markeringspenna', key + 'p'), (0, 0), (131.1, 35.4), .42, -112)
-    xs = [34, 60, 86, 112]
-    gf, pf, dots, st = [(0, -20, edge, 0)], [(0, -10, edge - sa - 20, 0)], '', ''
+    o = Old(56, .85)
+    pen = place(tool(src, 'Markeringspenna', key + 'p'), (0, 0), (131.1, 35.4), .42 * o.a, 118)
+    xs = [34, 60, 86, 112]; m_ = edge - sa + .3
+    gf, pf, dots, st = [(0, -20, edge, 0)], [(0, 150, m_, 40)], '', ''
     t = .5
     for i, x in enumerate(xs):
         gf += [(t, x - 22 if i == 0 else xs[i - 1], edge, 0), (t + .6, x, edge, 0)]
-        pf += [(t + .6, x + 10, edge - sa - 14, 0), (t + 1.0, x + .4, edge - sa + .3, 0), (t + 1.25, x + .4, edge - sa + .3, 0), (t + 1.55, x + 10, edge - sa - 12, 0)]
+        pf += [(t + .6, x + 4, m_, 12), (t + 1.0, x + .4, m_, 0), (t + 1.25, x + .4, m_, 0), (t + 1.55, x + 6, m_, 12)]
         st += kf(f'{key}d{i}', [(0, 'opacity:0'), (T(t + 1.05), 'opacity:0'), (T(t + 1.2), 'opacity:1'), (T(D - .4), 'opacity:1'), (1, 'opacity:0')])
         dots += f'<g style="animation:{key}d{i} {D}s linear infinite"><path d="M{f(x - 2.2)} {f(edge - sa)} H{f(x + 2.2)}" style="fill:none;stroke:#1C2026;stroke-opacity:.5;stroke-width:1.6;stroke-linecap:round"/></g>'
         t += 1.7
     gf += [(t + .4, xs[-1] + 6, edge, 0), (t + 1.2, 180, edge, 0), (D, 180, edge, 0)]
-    pf += [(t + 1.0, 190, edge - sa - 30, 0), (D, 190, edge - sa - 30, 0)]
+    pf += [(t + 1.0, 170, m_, 40), (D, 170, m_, 40)]
+    pf = [pf[0]] + pf[1:]
     g1, k1 = mover(key + 'G', gf, D, gg, 'cubic-bezier(.45,0,.55,1)')
-    g2, k2 = mover(key + 'P', pf, D, pen, 'cubic-bezier(.45,0,.55,1)')
-    inner = cloth(poly([(8, 14), (152, 14), (152, edge), (8, edge)])) + dots + lit(g1) + lit(g2)
+    g2, k2 = mover(key + 'P', o.frames(pf), D, pen, 'cubic-bezier(.45,0,.55,1)')
+    inner = o.g(cloth(poly([(8, 14), (152, 14), (152, edge), (8, edge)])) + dots + lit(g1)) + cast(g2, o.p(0, m_)[1]) + g2
     SC.append(figure('Sömmätare längs tygkanten och markeringspenna som sätter märken', 'Mäta sömsmån', 'Sömmätarens skjutmarkör står på 1,5 cm. Måttet läggs med änden mot kanten, och pennan sätter ett märke vid markören. Sedan flyttas måttet längs kanten. Märkena blir en linje lika långt in hela vägen.', inner, k1 + k2 + st, round(t, 2)))
 
 # ---------- pressing: the iron glides over the cloth, and the creases are gone where it has been
@@ -167,7 +300,8 @@ def iron_scene():
     m = m.replace('animation: ironGo 6s cubic-bezier(.45,0,.55,1) infinite; ', '').replace('animation: ironSh 6s cubic-bezier(.45,0,.55,1) infinite', '')
     m = re.sub(r'<path class="hl" d="\{\{glI\}\}".*?</path>', '', m, flags=re.S)
     m = reid(noshadow(m), key)
-    iron = place(m, (0, 0), (16.8, 100.5), .62)   # the iron's point on the cloth
+    o = Old(81)
+    iron = place(m, (0, 0), (16.8, 100.5), .48 * o.a)   # the iron's point on the cloth
     band = [(10, 50), (150, 50), (160, 112), (0, 112)]
     cr = ''
     import random; R = random.Random(5)
@@ -178,19 +312,21 @@ def iron_scene():
                f'<path d="{c}" transform="translate(.7 .2)" style="fill:none;stroke:#1C2026;stroke-opacity:.07;stroke-width:1.6;stroke-linecap:round;filter:url(#tcC)"/>'
                f'<path d="{c}" style="fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;filter:url(#tcC)"/>')
     x0, x1 = 110, 4
-    g, k1 = mover(key + 'M', [(0, x0, 0, 0), (.6, x0, 0, 0), (3.8, x1, 0, 0), (5.0, x1, 0, 0), (6.6, x0, 0, 0), (D, x0, 0, 0)], D,
-                  f'<g transform="translate(0 100)">{iron}</g>', 'cubic-bezier(.45,0,.55,1)')
+    yb = 81
+    g, k1 = mover(key + 'M', o.frames([(0, x0, yb, 0), (.6, x0, yb, 0), (3.8, x1, yb, 0), (5.0, x1, yb, 0), (6.6, x0, yb, 0), (D, x0, yb, 0)]), D,
+                  iron, 'cubic-bezier(.45,0,.55,1)')
     # the creases are pressed out from the iron's point on: a mask that only grows while it goes forward
     mk = kf(key + 'K', [(0, tr(x0 + 2, 0)), (T(.6), tr(x0 + 2, 0)), (T(3.8), tr(x1 + 2, 0)), (1, tr(x1 + 2, 0))])
     back = kf(key + 'B', [(0, 'opacity:1'), (T(D - .5), 'opacity:0'), (1, 'opacity:1')])
     inner = (cloth(poly(band), .4) + f'<mask id="{key}m" maskUnits="userSpaceOnUse" x="0" y="0" width="160" height="120"><rect width="160" height="120" fill="#fff"/>'
-             f'<rect class="a" x="0" y="0" width="200" height="120" fill="#000" style="animation:{key}K {D}s cubic-bezier(.45,0,.55,1) infinite"/></mask>'
-             f'<g mask="url(#{key}m)">{cr}</g><g style="animation:{key}B {D}s linear infinite"><g mask="url(#{key}m2)"></g></g>' + lit(g))
-    # where the creases come back for the next pass
-    inner = inner.replace(f'<g style="animation:{key}B {D}s linear infinite"><g mask="url(#{key}m2)"></g></g>', '')
-    SC.append(figure('Strykjärn som glider över tyget och pressar bort vecken', 'Pressa', 'Strykjärnet glider långsamt fram med spetsen först. Där det har varit ligger tyget slätt, och vecken framför spetsen finns kvar tills järnet når dem.', inner, k1 + mk, 4.9))
+             f'<rect class="a" x="0" y="{yb - 15}" width="200" height="30" fill="#000" style="animation:{key}K {D}s cubic-bezier(.45,0,.55,1) infinite"/></mask>'
+             f'<g mask="url(#{key}m)">{cr}</g>')
+    inner = o.g(inner) + cast(g, o.p(0, yb)[1]) + g
+    SC.append(figure('Strykjärn som glider över tyget och pressar bort vecken', 'Pressa', 'Strykjärnet står på sin sula och glider långsamt fram med spetsen först. Där sulan har varit ligger tyget slätt. Vecken framför spetsen, och utanför sulans bredd, finns kvar.', inner, k1 + mk, 4.9))
 
-chalk_scene(); gauge_scene(); iron_scene()
+if want('u6'): chalk_scene()
+if want('u7'): gauge_scene()
+if want('u8'): iron_scene()
 
 # ---------- unpicking: the seam ripper's long point slides under the stitches and cuts them one by one
 def rip_scene():
@@ -214,6 +350,7 @@ def rip_scene():
              f'<defs><clipPath id="{key}a"><rect class="a" x="0" y="0" width="200" height="120" style="animation:{key}K {D}s cubic-bezier(.45,0,.55,1) infinite"/></clipPath>'
              f'<clipPath id="{key}b"><rect class="a" x="-200" y="0" width="200" height="120" style="animation:{key}K {D}s cubic-bezier(.45,0,.55,1) infinite"/></clipPath></defs>'
              f'<g clip-path="url(#{key}a)">{seam}</g><g clip-path="url(#{key}b)">{ends}</g>' + lit(g))
+    inner = Old(64).g(inner)
     SC.append(figure('Sprättkniv som skär upp en söm stygn för stygn', 'Sprätta upp en söm', 'Den långa spetsen glider in under stygnen längs sömmen, och eggen i klykan skär av dem ett i taget. Bakom den finns bara korta trådändar kvar.', inner, k1 + mv, 4.6))
 
 # ---------- threading elastic through a casing: the bodkin goes in at one end, shows as a bump under the cloth, and comes out at the other
@@ -238,9 +375,11 @@ def bodkin_scene():
     bump = (f'<filter id="{key}bf" x="-.2" y="-1" width="1.4" height="3"><feGaussianBlur in="SourceAlpha" stdDeviation="1.6"/><feOffset dx=".8" dy="1.4" result="b"/><feFlood flood-color="#1C2026" flood-opacity=".16"/><feComposite in2="b" operator="in"/></filter>')
     inner = (cloth(poly([(xa, y - 6.5), (xb, y - 6.5), (xb, 104), (xa, 104)])) + inside + under + bump
              + f'<g style="animation:{key}R {D}s linear infinite"><g mask="url(#{key}un)" filter="url(#{key}bf)">{g}</g><g mask="url(#{key}in)">{lit(g)}</g></g>' + casing)
+    inner = Old(72).g(inner)
     SC.append(figure('Trädnål som drar resår genom en kanal i tyget', 'Trä resår', 'Kanalen är tygets överkant, vikt ner och sydd fast, öppen i båda sidorna. Trädnålen går in i öppningen med resåren fäst i ögat. Inne i kanalen syns den som en bula som skjuts fram under tyget, och vid andra änden kommer den ut med resåren efter sig.', inner, k1 + reset, 6.4))
 
-rip_scene(); bodkin_scene()
+if want('u9'): rip_scene()
+if want('ua'): bodkin_scene()
 
 
 # ---------- turning a corner: the point turner inside the turned piece pushes the blunt corner out sharp
@@ -268,8 +407,9 @@ def corner_scene():
     bump = f'<filter id="{key}bf" x="-.5" y="-.5" width="2" height="2"><feGaussianBlur in="SourceAlpha" stdDeviation="2"/><feOffset dx=".9" dy="1.5" result="b"/><feFlood flood-color="#1C2026" flood-opacity=".12"/><feComposite in2="b" operator="in"/></filter>'
     ins = f'<mask id="{key}i" maskUnits="userSpaceOnUse" x="0" y="0" width="160" height="120"><rect x="0" y="0" width="160" height="{Y1}" fill="#fff"/></mask>'
     out = f'<mask id="{key}o" maskUnits="userSpaceOnUse" x="0" y="0" width="160" height="120"><rect x="0" y="{Y1}" width="160" height="60" fill="#fff"/></mask>'
-    inner = bump + ins + out + c + f'<g mask="url(#{key}i)" filter="url(#{key}bf)">{g}</g>' + seam + mouth + f'<g mask="url(#{key}o)">{lit(g)}</g>'
+    inner = bump + ins + out + c + f'<g mask="url(#{key}i)" filter="url(#{key}bf)">{g}</g>' + mouth + f'<g mask="url(#{key}o)">{lit(g)}</g>'
     st = k1 + dk + sm + f'.{key}p{{animation:{key}P {D}s cubic-bezier(.45,0,.55,1) infinite}}.{key}s{{animation:{key}S {D}s cubic-bezier(.45,0,.55,1) infinite}}'
+    inner = Old(46, 1.6, 74).g(inner)
     SC.append(figure('Vändpinne som trycker ut ett hörn inifrån', 'Vända hörn', 'Biten är sydd runt tre sidor och vänd rätt ut genom öppningen, och hörnet är trubbigt. Vändpinnen förs in genom öppningen och syns som en bula under tyget. Spetsen trycker försiktigt ut hörnet tills det blir spetsigt.', inner, st, 4.0))
 
 # ---------- backstitch by hand: in behind, under, up ahead; every stitch meets the last
@@ -313,9 +453,11 @@ def backstitch_scene():
              f'<mask id="{key}m" maskUnits="userSpaceOnUse" x="0" y="0" width="160" height="120"><rect width="160" height="120" fill="#fff"/><rect class="a" x="0" y="{y - 6}" width="{2 * L}" height="12" fill="#000" style="animation:{key}K {D}s step-end infinite"/></mask>'
              f'<g mask="url(#{key}m)">{lit(g)}</g>')
     st = k1 + thk + mkf + sts + f'.{key}th{{animation:{key}T {D}s linear infinite}}'
+    inner = Old(62).g(inner)
     SC.append(figure('Handsömnadsnål som syr förstygn längs en linje', 'Förstygn för hand', 'Nålen går ner bakom tråden, där förra stygnet slutade, under tyget och upp ett stygn framför. Tråden dras igenom, och stygnen ligger kant i kant som en maskinsöm.', inner, st, round(D - .5, 2)))
 
-corner_scene(); backstitch_scene()
+if want('ub'): corner_scene()
+if want('uc'): backstitch_scene()
 
 
 # ---------- rotary cutter along a ruler: the blade rolls along the ruler's edge, the cut follows, the strip comes away
@@ -327,8 +469,8 @@ def rotary_scene():
     m = m.replace('animation: rcGo 6s cubic-bezier(.45,0,.55,1) infinite', '').replace('animation: rcSpin 6s cubic-bezier(.45,0,.55,1) infinite', f'animation: {key}W {D}s cubic-bezier(.45,0,.55,1) infinite')
     m = re.sub(r'<path class="hl" d="\{\{rcGl\}\}".*?</path>', '', m, flags=re.S)
     m = reid(noshadow(m), key)
-    rc = place(m, (0, 0), (52, 93), .62)
-    yc = 92   # the cut, along the ruler's front edge
+    yc = 92; o = Old(yc - 18)
+    rc = place(m, (0, 0), (52, 93), .62 * o.a)   # the cut, along the ruler's front edge
     ruler = (f'<path d="M6 {yc - 7.5} H154 V{yc - 1.6} H6 Z" style="fill:#fff;stroke:#1C2026;stroke-width:1.1"/>'
              f'<path d="M6 {yc - 1.6} H154 V{yc} H6 Z" style="fill:#fff;stroke:#1C2026;stroke-width:1.1"/>'
              + ''.join(f'<path d="M{x} {yc - 7.5} v{2.2 if (x - 10) % 10 else 3.6}" style="fill:none;stroke:#1C2026;stroke-opacity:.55;stroke-width:.7"/>' for x in range(10, 152, 2))
@@ -336,32 +478,59 @@ def rotary_scene():
     back = cloth(poly([(8, 46), (152, 46), (160, yc), (0, yc)]), .4)
     strip = cloth(poly([(0, yc), (160, yc), (160, 110), (0, 110)]), .4)
     x0, x1 = 146, 14
-    g, k1 = mover(key + 'M', [(0, x0 + 40, yc, 0), (.4, x0 + 40, yc, 0), (1.1, x0, yc, 0), (4.4, x1, yc, 0), (5.0, x1 - 40, yc, 0), (D, x1 - 40, yc, 0)], D, rc, 'cubic-bezier(.45,0,.55,1)')
+    g, k1 = mover(key + 'M', o.frames([(0, x0 + 30, yc, 30), (.4, x0 + 30, yc, 30), (1.1, x0, yc, 0), (4.4, x1, yc, 0), (5.0, x1 - 30, yc, 30), (D, x1 - 30, yc, 30)]), D, rc, 'cubic-bezier(.45,0,.55,1)')
     spin = kf(key + 'W', [(0, 'transform:rotate(0deg)'), (T(1.1), 'transform:rotate(0deg)'), (T(4.4), f'transform:rotate({f(-(x0 - x1) / (19.5 * .62) * 180 / math.pi)}deg)'), (1, f'transform:rotate({f(-(x0 - x1) / (19.5 * .62) * 180 / math.pi)}deg)')])
     cutk = kf(key + 'C', [(0, tr(x0, 0)), (T(1.1), tr(x0, 0)), (T(4.4), tr(x1, 0)), (1, tr(x1, 0))])
     slide = kf(key + 'S', [(0, tr(0, 0)), (T(4.9), tr(0, 0)), (T(5.8), tr(0, 3.2)), (T(D - .5), tr(0, 3.2)), (T(D - .05), tr(0, 0)), (1, tr(0, 0))])
     cut = (f'<defs><clipPath id="{key}k"><rect class="a" x="0" y="0" width="200" height="120" style="animation:{key}C {D}s cubic-bezier(.45,0,.55,1) infinite"/></clipPath></defs>'
            f'<g clip-path="url(#{key}k)"><path d="M0 {yc + .2} H160" style="{CUT}"/></g>')
-    inner = back + f'<g class="a" style="animation:{key}S {D}s cubic-bezier(.45,0,.55,1) infinite">{strip}{cut}</g>' + lit(ruler) + lit(g)
-    SC.append(figure('Rullkniv som skär längs en linjal', 'Rullkniv längs linjal', 'Linjalen hålls still på tyget. Rullkniven rullar längs linjalens kant med bladet tätt intill, och snittet följer bakom bladet. Remsan framför snittet är fri och glider undan.', inner, k1 + spin + cutk + slide, 5.9))
+    inner = o.g(back + f'<g class="a" style="animation:{key}S {D}s cubic-bezier(.45,0,.55,1) infinite">{strip}{cut}</g>' + lit(ruler)) + cast(g, o.p(0, yc)[1]) + g
+    SC.append(figure('Rullkniv som skär längs en linjal', 'Rullkniv längs linjal', 'Linjalen hålls still på tyget. Rullkniven står upprätt med bladet tätt mot linjalens kant och rullar längs den, och snittet följer bakom bladet. Remsan framför snittet är fri och glider undan.', inner, k1 + spin + cutk + slide, 5.9))
 
-# ---------- clips: slid onto the edge of two layers, one after another
+# ---------- clips: pushed onto the edge of two layers one after another, the flat base sliding under the cloth (which rides up
+# over it) and the jaw lying on top; the fabric's edge stops in the throat by the hinge
 def clip_scene():
-    key = 'ue'; D = 7.6; T = lambda x: x / D
-    cl = place(tool(src, 'Tygclips', key), (0, 0), (90, 60), .5, 90)   # the jaw's opening at (0, 0), facing down
-    edge = 40
-    lay = cloth(poly([(12, edge + .9), (148, edge + .9), (148, 108), (12, 108)])) + cloth(poly([(12.7, edge), (147.3, edge), (147.3, 106.6), (12.7, 106.6)]), .5)
-    seam = f'<path d="M18 {edge + 12} H142" style="{CHALK}"/>'
-    xs = [36, 80, 124]; g = ''; st = ''
-    for i, x in enumerate(xs):
+    key = 'ue'; D = 8.0; T = lambda x: x / D
+    cam = Cam(66, 86); Xe, X1, Y0, Y1 = -34, 70, -36, 78
+    sc = .42; throat, bottom, slit, tipx = (48.5, 75.05), 75.05, 68.6, 116
+    hs = (bottom - slit) * sc; reach = (tipx - throat[0]) * sc
+    m = tool(src, 'Tygclips', key)
+    lay = (tcloth(cam, poly([(Xe, Y0), (X1, Y0), (X1, Y1), (Xe, Y1)]), t=.6)
+           + tcloth(cam, poly([(Xe + .5, Y0 + .6), (X1 - .6, Y0 + .6), (X1 - .6, Y1 - .6), (Xe + .5, Y1 - .6)]), t=.6, h=.6, lift=.5))
+    seam = f'<path d="{poly([(Xe + 15, Y0 + 3), (Xe + 15, Y1 - 3)], False)}" transform="{cam.table(1.2)}" style="{CHALK}"/>'
+    def tent(s_):
+        # the cloth lifted over the clip's base, from the edge to the base's end, then down to the table
+        x1 = max(0.01, reach + s_); H = hs if s_ > -90 else 0.01
+        top = [(0, -H), (x1 * .5, -H), (x1, -H)] + [(x1 + 4.5 * u, -H * (1 - u * u * (3 - 2 * u))) for u in (.33, .66, 1)]
+        dr = lambda q: 1.2 * (-q[1]) + .01
+        foot = [(q[0] - KX * dr(q), KY * dr(q)) for q in top]
+        return poly(top + foot[::-1]), poly(top[:4], False)
+    g, st = '', ''
+    for i, yk in enumerate((62, 26, -10)):
         t0 = .5 + i * 1.7; k = f'{key}c{i}'
-        gi, ki = mover(k, [(0, x, edge - 70, 0), (t0, x, edge - 70, 0), (t0 + .7, x, edge - 9, 0), (t0 + 1.05, x, edge + 2, 0), (D - 1.2 + i * .1, x, edge + 2, 0), (D - .5 + i * .1, x, edge - 70, 0), (D, x, edge - 70, 0)], D, reid(cl, str(i)), 'cubic-bezier(.45,0,.55,1)')
-        g += lit(gi); st += ki
-    SC.append(figure('Tygclips som sätts på kanten av två lager tyg', 'Tygclips', 'Två lager ligger kant mot kant. Clipsen skjuts på kanten en i taget, med den platta sidan under och käften över tyget. De håller lagren utan att göra hål, och tas av när maskinen kommer fram.', lay + seam + g, st, round(D - 1.4, 2)))
+        x0, y0_ = cam.p(Xe, yk, 1.2)
+        at = lambda dx, dh: tr(x0 + dx, y0_ - dh)
+        fr = [(0, -28, 14), (t0, -28, 14), (t0 + .45, -18, 0), (t0 + 1.0, 0, 0), (D - 1.6 + i * .2, 0, 0), (D - 1.1 + i * .2, -18, 0), (D - .7 + i * .2, -28, 14), (D, -28, 14)]
+        st += kf(k, [(tt / D, at(dx, dh)) for tt, dx, dh in fr])
+        st += kf(k + 't', [(tt / D, f'd:path("{tent(dx if dh == 0 else -99)[0]}")') for tt, dx, dh in fr])
+        st += kf(k + 'l', [(tt / D, f'd:path("{tent(dx if dh == 0 else -99)[1]}")') for tt, dx, dh in fr])
+        st += f'.{k}t{{animation:{k}t {D}s cubic-bezier(.45,0,.55,1) infinite}}.{k}l{{animation:{k}l {D}s cubic-bezier(.45,0,.55,1) infinite}}'
+        clip_ = place(reid(m, str(i)), (0, 0), (throat[0], bottom), sc)
+        mvg = lambda inner: f'<g class="a" style="animation:{k} {D}s cubic-bezier(.45,0,.55,1) infinite">{inner}</g>'
+        t_d, l_d = tent(-99)
+        g += (cast(mvg(clip_), y0_) + mvg(clip_) +
+              f'<g transform="translate({f(x0)} {f(y0_)})"><path class="{k}t" d="{t_d}" style="fill:#fff"/><path class="{k}t" d="{t_d}" style="fill:#fff;filter:url(#tcN)"/><path class="{k}t" d="{t_d}" style="fill:url(#ttent)"/>'
+              f'<path class="{k}l" d="{l_d}" style="fill:none;stroke:#1C2026;stroke-opacity:.18;stroke-width:.6"/></g>')
+    SC.append(figure('Tygclips som skjuts på kanten av två lager tyg', 'Tygclips', 'Två lager ligger kant mot kant. Clipsen skjuts på kanten en i taget: den platta foten glider in under tyget, som lyfts lite över den, och käften ligger ovanpå. Tygkanten tar stopp inne vid fjädern. Clipsen håller lagren utan hål och tas av när maskinen kommer fram.', lay + seam + g, st, round(D - 2.2, 2)))
 
-rotary_scene(); clip_scene()
+if want('ud'): rotary_scene()
+if want('ue'): clip_scene()
 
 out = '\n'.join(SC)
+if os.environ.get('SCENES_OUT'):
+    style = re.search(r'<style>(.*?)</style>', src, re.S).group(1)
+    open(os.environ['SCENES_OUT'], 'w').write(f'<html><head><style>{style}</style></head><body style="margin:0;padding:16px;background:#F7F8F8;width:1360px"><div class="k" style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px"><svg width="0" height="0" style="position:absolute"><defs>{DEFS}</defs></svg>{out}</div></body></html>')
+    print(len(SC), 'preview'); raise SystemExit
 a = src.index('<!-- scenes -->') if '<!-- scenes -->' in src else None
 sec = ('<!-- scenes --><section style="display: flex; flex-direction: column; gap: 24px"><h2 style="margin: 0; font-family: \'Fraunces\', serif; font-weight: 400; font-size: clamp(1.625rem, 2.6vw, 2.25rem); line-height: 1.1">Föremålen <em style="font-style: italic; font-variation-settings: \'WONK\' 1, \'SOFT\' 100">i bruk</em></h2>'
        f'<div class="k" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px"><svg width="0" height="0" style="position: absolute" aria-hidden="true"><defs>{DEFS}</defs></svg>\n{out}</div></section><!-- /scenes -->')

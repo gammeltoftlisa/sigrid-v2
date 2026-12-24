@@ -6,10 +6,16 @@ DESIGN.md's "Guide films" and the drawing rules for the objects themselves; wher
 
 ## The picture
 
-- **Cloth seen from above**, lying flat on a white table: white, a soft matt mottle (`tcN`), a soft shadow under it
-  where it lies (`cloth()` in `scenes/lib.py`). Two layers show as two edges a hair apart, the top one a touch smaller.
-- **Things that work on the table plane in perspective** (the iron, the rotary cutter, the machine foot) keep their
-  own drawing's view; the cloth is laid in that same plane (a band receding to the back, or the needle plate's plane).
+- **One camera for every scene**, like a product photo: the table from the front and a little above (`Cam` in
+  `scenes/lib.py`; x across, y away, h up; screen = x + .38y, −.55y − h). Cloth lies in the table plane (`tcloth()`;
+  older top-down drawings are laid in it whole with `Old`). A vertical plane along x faces you undistorted, so tools that
+  stand on the table keep their own drawing upright in it: scissors, clips and pins seen side-on, the iron on its sole,
+  the rotary cutter's blade along the ruler, the pen held over the gauge, chalk on its edge. The machine scene uses the
+  presser foot's own view (`FootCam`), with the cloth on the needle plate under the foot.
+- **Things do what they do in real life.** The lower scissor blade slides under the cloth and lifts it (a tent over the
+  blade), the cut opens behind the crossing point; a clip's flat base slides under the edge and the cloth rides over it;
+  a pin goes down through both layers, along under, and up again; a turned corner's seam sits on its edge, unseen.
+- **Upright tools throw a cast shadow** on the table (`cast()`, filter `tcast`); flat ones keep `lit()`.
 - **One light**, from the top left. A tool's shadow is drawn by the scene, never by the tool (`lit()`, filter `tsh`),
   so it stays down and to the right however the tool turns.
 - **Tools at one size.** A tool is drawn at about half its object tile, its line weight unchanged. Something too thin

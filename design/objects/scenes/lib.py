@@ -14,7 +14,7 @@ def place(m, at, origin, scale=1, rot=0):
     return f'<g transform="translate({f(at[0])} {f(at[1])}) rotate({f(rot)}) scale({f(scale)}) translate({f(-origin[0])} {f(-origin[1])})">{m}</g>'
 def kf(name, stops):
     # stops: (fraction 0..1, css transform or declarations)
-    body = ''.join(f'{f(t*100)}%{{{v}}}' for t, v in stops)
+    body = ''.join(f"{f'{t*100:.3f}'.rstrip('0').rstrip('.')}%{{{v}}}" for t, v in stops)
     return f'@keyframes {name}{{{body}}}'
 def tr(x, y, r=0): return f'transform:translate({f(x)}px,{f(y)}px)' + (f' rotate({f(r)}deg)' if r else '')
 # cloth: a flat white piece with the matt mottle of cotton and a soft shadow where it lies on the table
@@ -26,7 +26,9 @@ DEFS_SH = ('<filter id="tsh" x="-.3" y="-.3" width="1.6" height="1.6" color-inte
            '<feGaussianBlur in="SourceAlpha" stdDeviation=".35" result="c"/><feOffset in="c" dx=".45" dy=".75" result="c2"/><feComponentTransfer in="c2" result="c3"><feFuncA type="linear" slope=".3"/></feComponentTransfer>'
            '<feMerge><feMergeNode in="a3"/><feMergeNode in="c3"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
            '<filter id="tsh2" x="-.3" y="-.3" width="1.6" height="1.6" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="2.4" result="a"/><feOffset in="a" dx="4.5" dy="7" result="a2"/><feComponentTransfer in="a2" result="a3"><feFuncA type="linear" slope=".12"/></feComponentTransfer><feMerge><feMergeNode in="a3"/><feMergeNode in="SourceGraphic"/></feMerge></filter>')
-DEFS = ('<filter id="tcN" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".7 .6" numOctaves="2" seed="7" result="n"/>'
+DEFS = ('<filter id="tcast" x="-.3" y="-.3" width="1.6" height="1.6" color-interpolation-filters="sRGB"><feFlood flood-color="#1C2026" flood-opacity=".15"/><feComposite in2="SourceAlpha" operator="in"/><feGaussianBlur stdDeviation="1.1"/></filter>'
+        '<linearGradient id="ttent" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#1C2026" stop-opacity="0"/><stop offset="1" stop-color="#1C2026" stop-opacity=".07"/></linearGradient>'
+        '<filter id="tcN" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".7 .6" numOctaves="2" seed="7" result="n"/>'
         '<feDiffuseLighting in="n" surfaceScale=".28" diffuseConstant="1" lighting-color="#fff" result="l"><feDistantLight azimuth="225" elevation="58"/></feDiffuseLighting>'
         '<feComponentTransfer in="l" result="m"><feFuncR type="linear" slope=".1" intercept=".9"/><feFuncG type="linear" slope=".1" intercept=".9"/><feFuncB type="linear" slope=".1" intercept=".905"/></feComponentTransfer>'
         '<feComposite in="m" in2="SourceAlpha" operator="in"/></filter>'
@@ -70,3 +72,51 @@ def unit(a, b):
 def at_axis(tip, tail, P, deg):
     # where to put a tool so that its point `tip` (in tile coords) lands on scene point P, heading `deg`
     return P
+
+# ---------- the table, seen as in a product photo: from the front, a little above, light from the top left
+# x runs across, y away from you, h up. A vertical plane along x faces you undistorted, so tools that stand on the
+# table (scissors, iron, rotary cutter, clips, pins seen side-on) keep their own drawing; flat things lie in TABLE.
+KX, KY = .38, .55
+class Cam:
+    def __init__(s, ox=80, oy=70): s.ox, s.oy = ox, oy
+    def p(s, x, y, h=0): return (s.ox + x + KX * y, s.oy - KY * y - h)
+    def table(s, h=0): return f'matrix(1 0 {KX} {-KY} {f(s.ox)} {f(s.oy - h)})'
+    def flat(s, h=0):
+        # a drawing made from above (its y down = towards you) laid on the table
+        return f'matrix(1 0 {-KX} {KY} {f(s.ox)} {f(s.oy - h)})'
+    def front(s, y, h=0):
+        x, yy = s.p(0, y, h); return f'translate({f(x)} {f(yy)})'
+class Old:
+    # a scene drawn from above (x across, y down = towards you, in a 160 x 120 box) laid on the table in the camera's view,
+    # scaled by a about (80, yc); p() gives where a point of it, h above the table, lands on screen
+    def __init__(s, yc, a=.95, ox=80, oy=62): s.yc, s.a, s.ox, s.oy = yc, a, ox, oy
+    def m(s):
+        a = s.a; return f'matrix({f(a)} 0 {f(-KX * a)} {f(KY * a)} {f(s.ox - 80 * a + KX * a * s.yc)} {f(s.oy - KY * a * s.yc)})'
+    def g(s, inner): return f'<g transform="{s.m()}">{inner}</g>'
+    def p(s, x, y, h=0): return (s.ox + s.a * (x - 80) - KX * s.a * (y - s.yc), s.oy + KY * s.a * (y - s.yc) - h)
+    def frames(s, fr, y_of=None):
+        # mover frames (t, x, y, r) in the old drawing, h in place of r for height, to screen frames
+        return [(t, *s.p(x, y, h), 0) for t, x, y, h in fr]
+def tcloth(cam, d, t=.7, h=0, lift=1.0, layer_edge=True):
+    # a piece of cloth lying on the table, its outline `d` in table coords: soft shadow, its cut edge's thickness `t`, the matt top
+    tb = cam.table(h); te = cam.table(h - t)
+    return (f'<g transform="translate({f(1.6 * lift)} {f(1.4 * lift)})"><path d="{d}" transform="{te}" style="fill:#1C2026;opacity:.1;filter:url(#tcS)"/></g>'
+            f'<path d="{d}" transform="{te}" style="fill:#1C2026;opacity:.2;filter:url(#tcC)"/>'
+            + (f'<path d="{d}" transform="{te}" style="fill:#EDEEEE"/>' if layer_edge else '') +
+            f'<path d="{d}" transform="{tb}" style="fill:#fff"/><path d="{d}" transform="{tb}" style="fill:#fff;filter:url(#tcN)"/>')
+def values(*keys):
+    # the canvas's rendered path data for these keys
+    import subprocess, json
+    return json.loads(subprocess.check_output(['node', __file__.rsplit('/', 1)[0] + '/values.mjs', ','.join(keys)]))
+def pts_of(d): return [(float(a), float(b)) for a, b in re.findall(r'(-?[\d.]+)[ ,](-?[\d.]+)', d)]
+def xform(pts, O, rh, at, rot, sc):
+    # a point of a tile half turned by rh about O, then placed like place(): at + R(rot) * sc * (q - O)
+    a, b = math.radians(rh), math.radians(rot); o = []
+    for x, y in pts:
+        x -= O[0]; y -= O[1]; x, y = x * math.cos(a) - y * math.sin(a), x * math.sin(a) + y * math.cos(a)
+        x *= sc; y *= sc; o.append((at[0] + x * math.cos(b) - y * math.sin(b), at[1] + x * math.sin(b) + y * math.cos(b)))
+    return o
+
+def cast(inner, ys, a=.17, b=.33):
+    # the shadow an upright tool throws on the table: each point at height h above the table line ys lands (a h, b h) away
+    return f'<g transform="matrix(1 0 {-a} {-b} {f(a * ys)} {f((1 + b) * ys)})" filter="url(#tcast)">{inner}</g>'
