@@ -430,11 +430,10 @@ def rip_scene():
 # ---------- threading elastic through a casing: the bodkin goes in at one end, shows as a bump under the cloth, and comes out at the other
 def bodkin_scene():
     key = 'ua'; D = 8.0; T = lambda x: x / D
-    m = tile(src, 'Trädnål')
-    m = re.sub(r'<(path|g)[^>]*\{\{e[ab][A-Za-z]*\}\}[^>]*/>', '', m)
-    m = re.sub(r'<g clip-path="url\(#ce[ab]\)"><path[^>]*/></g>', '', m)
-    m = re.sub(r'<clipPath id="ce[ab]"><path[^>]*/></clipPath>', '', m)
-    bk = place(reid(noshadow(m), key), (0, 0), (49.7, 68.5), .5, 22)   # the eye end at (0, 0), pointing right
+    # the clamp from the tile, its ring at rest: the jaws hold the elastic and the closed end leads
+    m = tile(src, 'Trädnål'); m = m[:m.index('</defs>') + 7] + m[m.index('<g data-part="clamp">'):]
+    m = re.sub(r'<path class="hl"[^>]*pathLength.*?</path>', '', m).replace('class="a" ', '').replace('style="animation: bkRing 7s cubic-bezier(.45,0,.55,1) infinite"', '')
+    bk = place(reid(noshadow(m), key), (0, 0), (43.5, 26.6), .45, -16.7)   # the jaws at (0, 0), pointing right
     y = 52; xa, xb = 28, 132
     el = (f'<path d="M-200 {f(-1.6)} H1 V1.6 H-200 Z" style="fill:#fff;stroke:#1C2026;stroke-width:1.1"/>'
           + ''.join(f'<path d="M-200 {f(v)} H0" style="fill:none;stroke:#1C2026;stroke-opacity:.28;stroke-width:.6"/>' for v in (-.8, 0, .8)))
@@ -450,7 +449,7 @@ def bodkin_scene():
     inner = (cloth(poly([(xa, y - 6.5), (xb, y - 6.5), (xb, 104), (xa, 104)])) + inside + under + bump
              + f'<g style="animation:{key}R {D}s linear infinite"><g mask="url(#{key}un)" filter="url(#{key}bf)">{g}</g><g mask="url(#{key}in)">{lit(g)}</g></g>' + casing)
     inner = Old(72).g(inner)
-    SC.append(figure('Trädnål som drar resår genom en kanal i tyget', 'Trä resår', 'Kanalen är tygets överkant, vikt ner och sydd fast, öppen i båda sidorna. Trädnålen går in i öppningen med resåren fäst i ögat. Inne i kanalen syns den som en bula som skjuts fram under tyget, och vid andra änden kommer den ut med resåren efter sig.', inner, k1 + reset, 6.4))
+    SC.append(figure('Trädnål som drar resår genom en kanal i tyget', 'Trä resår', 'Kanalen är tygets överkant, vikt ner och sydd fast, öppen i båda sidorna. Trädnålen går in i öppningen med resåren fastklämd i käkarna, låst av ringen. Inne i kanalen syns den som en bula som skjuts fram under tyget, och vid andra änden kommer den ut med resåren efter sig.', inner, k1 + reset, 6.4))
 
 if want('u9'): rip_scene()
 if want('ua'): bodkin_scene()
