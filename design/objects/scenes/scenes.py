@@ -492,7 +492,7 @@ def rotary_scene():
 def clip_scene():
     key = 'ue'; D = 8.0; T = lambda x: x / D
     cam = Cam(66, 86); Xe, X1, Y0, Y1 = -34, 70, -36, 78
-    sc = .42; throat, bottom, slit, tipx = (48.5, 75.05), 75.05, 68.6, 116
+    sc = .42; throat, bottom, slit, tipx = (63.05, 73.55), 73.55, 69.05, 116.9
     hs = (bottom - slit) * sc; reach = (tipx - throat[0]) * sc
     m = tool(src, 'Tygclips', key)
     lay = (tcloth(cam, poly([(Xe, Y0), (X1, Y0), (X1, Y1), (Xe, Y1)]), t=.6)
@@ -510,18 +510,23 @@ def clip_scene():
         t0 = .5 + i * 1.7; k = f'{key}c{i}'
         x0, y0_ = cam.p(Xe, yk, 1.2)
         at = lambda dx, dh: tr(x0 + dx, y0_ - dh)
-        fr = [(0, -28, 14), (t0, -28, 14), (t0 + .45, -18, 0), (t0 + 1.0, 0, 0), (D - 1.6 + i * .2, 0, 0), (D - 1.1 + i * .2, -18, 0), (D - .7 + i * .2, -28, 14), (D, -28, 14)]
-        st += kf(k, [(tt / D, at(dx, dh)) for tt, dx, dh in fr])
-        st += kf(k + 't', [(tt / D, f'd:path("{tent(dx if dh == 0 else -99)[0]}")') for tt, dx, dh in fr])
-        st += kf(k + 'l', [(tt / D, f'd:path("{tent(dx if dh == 0 else -99)[1]}")') for tt, dx, dh in fr])
+        # in the air it is squeezed open, set down at the edge and slid on open, then let go: the jaw closes onto the cloth.
+        # Taking it off: squeezed open again, slid off, let go in the air
+        OPN, HLD = -16, -3; r0 = D - 1.9 + i * .2
+        fr = [(0, -80, 16, 0), (t0, -80, 16, 0), (t0 + .3, -50, 12, OPN), (t0 + .7, -18, 0, OPN), (t0 + 1.2, 0, 0, OPN), (t0 + 1.45, 0, 0, HLD),
+              (r0, 0, 0, HLD), (r0 + .25, 0, 0, OPN), (r0 + .7, -18, 0, OPN), (r0 + 1.0, -50, 12, OPN), (r0 + 1.3, -80, 16, 0), (D, -80, 16, 0)]
+        st += kf(k, [(tt / D, at(dx, dh)) for tt, dx, dh, _ in fr])
+        st += kf(k + 'r', [(tt / D, f'transform:rotate({a_}deg)') for tt, dx, dh, a_ in fr])
+        st += kf(k + 't', [(tt / D, f'd:path("{tent(dx if dh == 0 else -99)[0]}")') for tt, dx, dh, _ in fr])
+        st += kf(k + 'l', [(tt / D, f'd:path("{tent(dx if dh == 0 else -99)[1]}")') for tt, dx, dh, _ in fr])
         st += f'.{k}t{{animation:{k}t {D}s cubic-bezier(.45,0,.55,1) infinite}}.{k}l{{animation:{k}l {D}s cubic-bezier(.45,0,.55,1) infinite}}'
-        clip_ = place(reid(m, str(i)), (0, 0), (throat[0], bottom), sc)
+        clip_ = place(reid(m, str(i)).replace('class="clR"', f'class="a" style="animation:{k}r {D}s cubic-bezier(.45,0,.55,1) infinite"'), (0, 0), (throat[0], bottom), sc)
         mvg = lambda inner: f'<g class="a" style="animation:{k} {D}s cubic-bezier(.45,0,.55,1) infinite">{inner}</g>'
         t_d, l_d = tent(-99)
         g += (cast(mvg(clip_), y0_) + mvg(clip_) +
               f'<g transform="translate({f(x0)} {f(y0_)})"><path class="{k}t" d="{t_d}" style="fill:#fff"/><path class="{k}t" d="{t_d}" style="fill:#fff;filter:url(#tcN)"/><path class="{k}t" d="{t_d}" style="fill:url(#ttent)"/>'
               f'<path class="{k}l" d="{l_d}" style="fill:none;stroke:#1C2026;stroke-opacity:.18;stroke-width:.6"/></g>')
-    SC.append(figure('Tygclips som skjuts på kanten av två lager tyg', 'Tygclips', 'Två lager ligger kant mot kant. Clipsen skjuts på kanten en i taget: den platta foten glider in under tyget, som lyfts lite över den, och käften ligger ovanpå. Tygkanten tar stopp inne vid fjädern. Clipsen håller lagren utan hål och tas av när maskinen kommer fram.', lay + seam + g, st, round(D - 2.2, 2)))
+    SC.append(figure('Tygclips som skjuts på kanten av två lager tyg', 'Tygclips', 'Två lager ligger kant mot kant. Man trycker på clipsens bakdel så att käften öppnar sig, och skjuter den på kanten: den platta foten glider in under tyget och käften hamnar ovanpå. Tygkanten tar stopp vid gångjärnet. När man släpper stänger fjädern käften om lagren. Clipsen håller utan hål och öppnas igen för att tas av.', lay + seam + g, st, round(D - 2.2, 2)))
 
 if want('ud'): rotary_scene()
 if want('ue'): clip_scene()
