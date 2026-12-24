@@ -14,8 +14,8 @@ function clothHover() {
   // the five flat swatches (materials/swatch.mjs) lie square to us and are deeper: q is how much their sides slant
   const swatch = { ...cotton, b: [-46, 46, -51, 51], q: .22 };
   const KIND = {
-    ct: swatch, ms: cotton, mh: cotton, mc: cotton, ml: cotton, mp: { ...cotton, E: 2 },
-    sz: cotton, st: cotton, so: { ...cotton, E: 2 }, se: cotton, sk: { ...cotton, E: 1.8 }, sb: cotton, sr: { ...cotton, E: 2.2 }, sq: cotton, hb: cotton, hs: { ...cotton, E: 1.8 }, hk: cotton,
+    ct: swatch, ms: swatch, mh: swatch, mc: cotton, ml: cotton, mp: { ...cotton, E: 2 },
+    sz: swatch, st: swatch, so: { ...swatch, E: 2 }, se: swatch, sk: { ...swatch, E: 1.8 }, sb: swatch, sr: { ...swatch, E: 2.2 }, sq: swatch, hb: swatch, hs: { ...swatch, E: 1.8 }, hk: swatch,
     li: { ...swatch, L: 1.5, W: .7, E: 3.2, lam: 13, sp: 1.05 },
     wa: { ...swatch, L: 1.6, W: .35, E: 1.8, lam: 15, sp: .8 },
     le: { ...swatch, L: 1.8, W: .8, E: 3, lam: 22, sp: .7 },

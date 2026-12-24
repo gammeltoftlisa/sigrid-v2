@@ -18,3 +18,6 @@ along an edge that lies against another part: it turns into a dashed line.
 
 Cotton, lining, wadding, leather and interfacing are flat swatches rendered thread by thread and fibre by fibre: in `materials/`,
 `./all.sh <dir>` renders them (`swatch.mjs`, one recipe per material), then `python3 place.py <dir>` puts them in their tiles.
+
+The thirteen seams are sewn into the same cotton (`stitches.mjs`), all at one scale and all with the one `thread()` in `swatch.mjs`:
+change the thread there and it changes in every seam. `node swatch.mjs straight out.webp`, then `python3 place.py <dir> straight`.
