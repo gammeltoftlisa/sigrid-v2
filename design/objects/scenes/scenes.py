@@ -225,41 +225,10 @@ def stitch_line(x0, x1, y, L=3.2, g=1.3, style=None):
 
 # ---------- chalk along a ruler: the ruler lies flat on the cloth; the chalk stands on its thin edge against the ruler's
 # front edge, leaning back as it is drawn along, and the line comes out behind it
-def chalk_draw():
-    # tailor's chalk seen face-on, standing on one edge, contact point at (0, 0): a flat triangle with bevelled edges,
-    # its thickness running back to the right
-    tri = [(-21, 0), (3, 0), (-9, -20)]
-    ang = math.radians(16)
-    R = lambda q: (q[0] * math.cos(ang) - q[1] * math.sin(ang), q[0] * math.sin(ang) + q[1] * math.cos(ang))
-    fr = [R(q) for q in tri]; dx, dy = 2.6, -2.0
-    bk = [(x + dx, y + dy) for x, y in fr]
-    def rnd(P, r=2.2):
-        # a triangle with its corners rounded
-        o = []
-        for i in range(3):
-            a, b, c = P[i - 1], P[i], P[(i + 1) % 3]
-            u = unit(b, a)[0]; v = unit(b, c)[0]
-            o.append(('L', (b[0] + u[0] * r, b[1] + u[1] * r))); o.append(('Q', b, (b[0] + v[0] * r, b[1] + v[1] * r)))
-        d = f'M{f(o[0][1][0])} {f(o[0][1][1])}'
-        for op in o[1:] + o[:1]:
-            d += f' L{f(op[1][0])} {f(op[1][1])}' if op[0] == 'L' else f' Q{f(op[1][0])} {f(op[1][1])} {f(op[2][0])} {f(op[2][1])}'
-        return d + ' Z'
-    hull = rnd(fr) + ' ' + rnd(bk)
-    inset = [lerp(q, ((fr[0][0] + fr[1][0] + fr[2][0]) / 3, (fr[0][1] + fr[1][1] + fr[2][1]) / 3), .17) for q in fr]
-    # the side faces between front and back
-    side = ''.join(f'M{f(fr[i][0])} {f(fr[i][1])} L{f(fr[(i + 1) % 3][0])} {f(fr[(i + 1) % 3][1])} L{f(bk[(i + 1) % 3][0])} {f(bk[(i + 1) % 3][1])} L{f(bk[i][0])} {f(bk[i][1])} Z ' for i in (0, 1, 2))
-    import random; rr = random.Random(3); grain = ''
-    for _ in range(60):
-        u, v = rr.random(), rr.random()
-        if u + v > 1: u, v = 1 - u, 1 - v
-        x = inset[0][0] + (inset[1][0] - inset[0][0]) * u + (inset[2][0] - inset[0][0]) * v; y = inset[0][1] + (inset[1][1] - inset[0][1]) * u + (inset[2][1] - inset[0][1]) * v
-        grain += f'M{f(x)} {f(y)} h.01 '
-    shade = ''.join(f'<path d="M{f(lerp(fr[1], fr[2], t)[0] - 1.2)} {f(lerp(fr[1], fr[2], t)[1] - .2)} l{f(-1.8 + t)} {f(.4)}" style="fill:none;stroke:#1C2026;stroke-opacity:.45;stroke-width:.6;stroke-linecap:round"/>' for t in (.15, .3, .45, .6, .75))
-    return (f'<path d="{side}" style="fill:#fff;stroke:#1C2026;stroke-width:.7;stroke-linejoin:round"/>'
-            f'<path d="{hull}" style="fill:none;stroke:#1C2026;stroke-width:1.2;stroke-linejoin:round"/>'
-            f'<path d="{rnd(fr)}" style="fill:#fff;stroke:#1C2026;stroke-width:1.1;stroke-linejoin:round"/>'
-            f'<path d="{poly(inset)}" style="fill:none;stroke:#1C2026;stroke-opacity:.35;stroke-width:.6;stroke-linejoin:round"/>'
-            f'<path d="{grain}" style="fill:none;stroke:#1C2026;stroke-opacity:.3;stroke-width:.8;stroke-linecap:round"/>' + shade)
+def chalk_draw(key, deg=0):
+    # the chalk from its tile, standing on its lower edge: the point that touches at (0, 0)
+    m = tile(src, 'Skräddarkrita'); m = m[m.index('<g data-part="chalk">'):]; m = m[:m.rindex('</g>')]
+    return place(reid(m, key), (0, 0), (64.7, 104), .3, deg)
 def chalk_scene(YL=28.5):
     key = 'u6'; D = 7.0; T = lambda x: x / D
     cam = Cam(74, 82); X0, X1, Y0, Y1 = -56, 62, -40, 50
@@ -269,8 +238,8 @@ def chalk_scene(YL=28.5):
     yl = yr - YL            # the line on the cloth, just in front of the ruler's front edge
     x0, x1 = -42, 46; ys = cam.p(0, yl)[1]
     sx = lambda x: cam.p(x, yl)[0]
-    ch = chalk_draw()
-    g = f'<g class="a" style="animation:{key}M {D}s cubic-bezier(.45,0,.55,1) infinite"><g transform="scale(.62)">{ch}</g></g>'
+    ch = chalk_draw(key, 5)
+    g = f'<g class="a" style="animation:{key}M {D}s cubic-bezier(.45,0,.55,1) infinite">{ch}</g>'
     fr = [(0, sx(x0) - 30, ys - 16), (.5, sx(x0) - 30, ys - 16), (1.2, sx(x0), ys), (4.6, sx(x1), ys), (5.1, sx(x1) + 8, ys - 12), (6.3, sx(x0) - 30, ys - 16), (D, sx(x0) - 30, ys - 16)]
     k1 = kf(key + 'M', [(t / D, tr(x, y)) for t, x, y in fr])
     rv = kf(key + 'R', [(0, tr(sx(x0), 0)), (T(1.2), tr(sx(x0), 0)), (T(4.6), tr(sx(x1), 0)), (1, tr(sx(x1), 0))])
