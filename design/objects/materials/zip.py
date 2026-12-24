@@ -65,6 +65,14 @@ slot=[tab_pt(u,v) for u,v in ((.62,-1),(.88,-1.1),(.93,0),(.88,1.1),(.62,1),(.58
 mouth=pts([P(XS-3.9,-2.2,.5),P(XS-3.9,2.2,.5),P(XS-3.9,2.2,1.4),P(XS-3.9,-2.2,1.4)])
 under=' '.join(smooth(Pp([(x,cy(x,s)+s*.8) for x in xs if x<XS-2.5][::4],HT),False) for s in (1,-1))
 tsh=smooth([tab_pt(u,v,-1.4) for u,v in tabO]+[tab_pt(u,-v,-1.4) for u,v in tabO[::-1]])
+import slider3d as S3
+def W(x,y,h):
+    k=1.5; return (k*(x*math.cos(TH)-y*math.sin(TH))+1,k*(x*math.sin(TH)+y*math.cos(TH))+1,k*h)
+proj=lambda p: base.P(*p)
+TF,tshP=S3.tab(XS,W)
+SL3=S3.faces_svg(S3.body(XS,W),proj,f)+S3.faces_svg(S3.lug(XS,W),proj,f)
+TAB3=S3.faces_svg(TF,proj,f)
+tsh3=pts([proj(p) for p in tshP])
 defs=SH.format(p='zp')+light('zpL',ss=1.4,blur=.12,amb=.33,kd=1.12,el=55)+light('zpM',ss=4,blur=.5,amb=.34,kd=1.0,el=52,spec=(38,.45,16))+noise('zpN',3.6,1.6,1,4,0,.022)+f'''
 <clipPath id="zpC"><path d="{tsil}"/></clipPath>
 <filter id="zpB" x="-.05" y="-.2" width="1.1" height="1.4"><feGaussianBlur stdDeviation=".3"/></filter>
@@ -87,13 +95,6 @@ body=shadow('zp',foot)+f'''<path d="{tside}" fill="url(#zpS)"/>
 <rect width="160" height="120" filter="url(#zpN)"/></g></g>
 <path d="{under}" fill="none" stroke="#aeb5bb" stroke-width=".45" opacity=".45" filter="url(#zpR)"/>
 <path d="{smooth(Pp(SO,0))}" fill="#1c2026" opacity=".28" filter="url(#zpD)" transform="translate(1.2 1)"/>
-<path d="{sfl}" fill="#d2d7db"/><path d="{swall}" fill="url(#zpW)"/>
-<path d="{mouth}" fill="#9ea6ad" opacity=".6" filter="url(#zpR)"/><path d="{stop}" fill="url(#zpG)"/><path d="{stop}" fill="url(#zpRG)"/><path d="{stop}" fill="none" stroke="#fff" stroke-width=".35" opacity=".7" filter="url(#zpR)"/>
-<path d="{hump}" fill="url(#zpG2)" filter="url(#zpR)"/><path d="{hl}" fill="#fff" opacity=".75" filter="url(#zpH)"/>
-<path d="{lug}" fill="url(#zpG2)" stroke="#c3c9ce" stroke-width=".15"/>
-<path d="{tsh}" fill="#1c2026" opacity=".2" filter="url(#zpD)"/>
-<path d="{smooth(tabB)}" fill="#c4cacf"/>
-<path d="{smooth(tabT)}" fill="url(#zpG3)" stroke="#d0d5d9" stroke-width=".12"/>
-<path d="{pts(tabT[:25])}" fill="none" stroke="#fff" stroke-width=".4" opacity=".9" filter="url(#zpR)"/>
-<path d="{smooth(slot)}" fill="#e3e6e9" stroke="#b9bfc5" stroke-width=".2"/><path d="{pts(slot[:3],False)}" fill="none" stroke="#9aa2a9" stroke-width=".35" opacity=".5" filter="url(#zpR)"/>'''
+{SL3}
+<path d="{tsh3}" fill="#1c2026" opacity=".22" filter="url(#zpD)" transform="translate(.8 1.2)"/>{TAB3}'''
 open('zip.svg','w').write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120"><defs>{defs}</defs><rect width="160" height="120" fill="#fff"/>{body}</svg>')
