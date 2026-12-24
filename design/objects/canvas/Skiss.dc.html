@@ -33,7 +33,8 @@ body{margin:0;background:#F7F8F8}button:focus-visible{outline:2px solid #1C2026;
 @keyframes haze{0%{transform:translate(0,0) scale(.6);opacity:0}14%{opacity:.07}60%,100%{transform:translate(-5px,-14px) scale(1.6);opacity:0}}
 @keyframes pinRoll{0%,100%{transform:translate(0,0)}50%{transform:translate(-1.6px,2.4px)}}
 @keyframes pinSh{0%,100%{transform:translateX(0)}50%{transform:translateX(-1.6px)}}
-@keyframes legOpen{0%,12%{transform:rotate(0)}34%,62%{transform:rotate(9deg)}84%,100%{transform:rotate(0)}}
+@keyframes legOpen{0%,10%{transform:rotate(0)}20%,24%{transform:rotate(-7.8deg)}44%,58%{transform:rotate(27deg)}76%,80%{transform:rotate(-7.8deg)}90%,100%{transform:rotate(0)}}
+@keyframes flapOver{0%,22%{opacity:1}22.001%,78%{opacity:0}78.001%,100%{opacity:1}}
 @keyframes needleSway{0%,100%{transform:rotate(0)}50%{transform:rotate(-2deg)}}
 @keyframes rulerSlide{0%,100%{transform:translate(0,0)}50%{transform:translate(-2.8px,.6px)}}
 @keyframes rcSpin{0%,12%{transform:rotate(0)}58%,68%{transform:rotate(-88deg)}90%,100%{transform:rotate(0)}}
@@ -146,16 +147,16 @@ body{margin:0;background:#F7F8F8}button:focus-visible{outline:2px solid #1C2026;
 </figure>
 <figure style="margin: 0; background: #fff; border-radius: 20px; padding: 8px 8px 16px; box-shadow: 0 0 32px rgba(28,32,38,.06); display: flex; flex-direction: column; gap: 12px">
 <div style="border-radius: 12px; overflow: hidden; background: #fff"><svg viewBox="0 0 160 120" role="img" aria-label="Säkerhetsnål som öppnas och stängs" style="display: block; width: 100%; height: auto">
-<defs><clipPath id="cSpT"><path d="{{spT}}" /></clipPath><clipPath id="cSpL"><path d="{{spL}}" /></clipPath></defs>
-<path class="shA" d="{{spT}}" transform="translate(1.4 2.4)" /><path class="shC" d="{{spT}}" transform="translate(.4 .7)" />
-<g class="a" style="animation: legOpen 6s cubic-bezier(.45,0,.55,1) infinite; transform-origin: {{coilO}}"><path class="shA" d="{{spL}}" transform="translate(1.4 2.4)" /><path class="shC" d="{{spL}}" transform="translate(.4 .7)" />
-<path class="sw" d="{{spL}}" transform="translate(.4 .5)" /><path class="st" d="{{spL}}" /><path class="fi" d="{{spL}}" /><g clip-path="url(#cSpL)"><path class="h" d="{{spLH}}" /></g><path class="h" d="{{spLSw}}" />
-<path class="hl" d="{{legGl}}" pathLength="100" stroke-dasharray="0 100" style="stroke-width: .7"><animate attributeName="stroke-dasharray" values="0 100;0 100;16 84;0 100;0 100" keyTimes="0;.2;.4;.6;1" dur="6s" repeatCount="indefinite" /><animate attributeName="stroke-dashoffset" values="0;0;-42;-90;-90" keyTimes="0;.2;.4;.6;1" dur="6s" repeatCount="indefinite" /></path>
+<defs><clipPath id="cSf"><path d="{{sfD}}" /></clipPath><clipPath id="cSl"><path d="{{slD}}" /></clipPath><clipPath id="cSh"><path d="{{shD}}" clip-rule="evenodd" /></clipPath><clipPath id="cShF"><path d="{{shF}}" /></clipPath><clipPath id="cSfC"><path d="{{sfC}}" /></clipPath></defs>
+<path class="shA" d="{{sfD}}" transform="translate(1.6 2.6)" /><path class="shA" d="{{shD}}" transform="translate(2 3)" /><path class="shC" d="{{sfD}}" transform="translate(.4 .7)" /><path class="shC" d="{{shD}}" transform="translate(.5 .9)" />
+<g class="a" style="animation: legOpen 7s cubic-bezier(.45,0,.4,1) infinite; transform-origin: {{coilO}}"><path class="shA" d="{{slD}}" transform="translate(1.6 2.6)" /><path class="shC" d="{{slD}}" transform="translate(.4 .7)" /></g>
+<path class="sw" d="{{sfD}}" transform="translate(.3 .4)" style="stroke-width: 2.4" /><path class="st" d="{{sfD}}" /><path class="fi" d="{{sfD}}" /><g clip-path="url(#cSf)"><path class="h" d="{{sfH}}" /><path class="h" d="{{sfL}}" /></g><path class="h" d="{{sfSw}}" /><path class="sw" d="{{shD}}" transform="translate(.4 .5)" /><path class="st" d="{{shD}}" /><path class="fi" d="{{shD}}" /><g clip-path="url(#cSh)"><path class="h" d="{{shH}}" /><path class="h" d="{{shL}}" /></g><path class="h" d="{{shSw}}" />
+<g class="a" style="animation: legOpen 7s cubic-bezier(.45,0,.4,1) infinite; transform-origin: {{coilO}}"><path class="sw" d="{{slD}}" transform="translate(.3 .4)" style="stroke-width: 2.4" /><path class="st" d="{{slD}}" /><path class="fi" d="{{slD}}" /><g clip-path="url(#cSl)"><path class="h" d="{{slH}}" /></g><path class="h" d="{{slSw}}" />
 </g>
-<path class="sw" d="{{spT}}" transform="translate(.4 .5)" /><path class="st" d="{{spT}}" /><path class="fi" d="{{spT}}" /><g clip-path="url(#cSpT)"><path class="h" d="{{spTH}}" /><path class="h" d="{{hoodH}}" /></g><path class="ln" d="{{hoodL}}" /><path class="h" d="{{spTSw}}" /><path class="hl" d="{{spTG}}" />
-<path class="hl" d="{{topGl}}" pathLength="100" stroke-dasharray="0 100" style="stroke-width: .7"><animate attributeName="stroke-dasharray" values="0 100;0 100;16 84;0 100;0 100" keyTimes="0;.2;.4;.6;1" dur="6s" repeatCount="indefinite" /><animate attributeName="stroke-dashoffset" values="0;0;-42;-90;-90" keyTimes="0;.2;.4;.6;1" dur="6s" repeatCount="indefinite" /></path>
+<g clip-path="url(#cSfC)"><path class="sw" d="{{sfD}}" transform="translate(.3 .4)" style="stroke-width: 2.4" /><path class="st" d="{{sfD}}" /><path class="fi" d="{{sfD}}" /><g clip-path="url(#cSf)"><path class="h" d="{{sfH}}" /><path class="h" d="{{sfL}}" /></g><path class="h" d="{{sfSw}}" /></g>
+<g class="a" style="animation: flapOver 7s linear infinite"><g clip-path="url(#cShF)"><path class="sw" d="{{shD}}" transform="translate(.4 .5)" /><path class="st" d="{{shD}}" /><path class="fi" d="{{shD}}" /><g clip-path="url(#cSh)"><path class="h" d="{{shH}}" /><path class="h" d="{{shL}}" /></g><path class="h" d="{{shSw}}" /></g></g>
 </svg></div>
-<figcaption style="padding: 0 8px; display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Fraunces', serif; font-size: 19px">Säkerhetsnål</span><span style="font-size: 13px; color: #62686F">Tunn, blank tråd som går ett och ett halvt varv runt i spiralen, två ben och huven: en plåt som är vikt runt änden, rund baktill, med en sned öppning framtill där spetsen går in. Det spetsiga benet fjädrar lugnt ut ur huven och tillbaka in igen.</span></figcaption>
+<figcaption style="padding: 0 8px; display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Fraunces', serif; font-size: 19px">Säkerhetsnål</span><span style="font-size: 13px; color: #62686F">En lätt bågad tråd som går ett varv runt i spiralen, och ett huvud av vikt plåt med en rundad flik som döljer spetsen. För att öppna trycker man in det spetsiga benet tills det går fritt från fliken, och släpper ut det. Det stängs på samma väg, in under fliken igen.</span></figcaption>
 </figure>
 <figure style="margin: 0; background: #fff; border-radius: 20px; padding: 8px 8px 16px; box-shadow: 0 0 32px rgba(28,32,38,.06); display: flex; flex-direction: column; gap: 12px">
 <div style="border-radius: 12px; overflow: hidden; background: #fff"><svg viewBox="0 0 160 120" role="img" aria-label="Trädnål" style="display: block; width: 100%; height: auto">
@@ -1421,7 +1422,7 @@ class Component extends DCLogic {
     const shaftShade = (a, b, r1, r2, t0, t1, w) => { const ux = b[0] - a[0], uy = b[1] - a[1], L = Math.hypot(ux, uy), nx = -uy / L, ny = ux / L, sgn = -(nx * LT[0] + ny * LT[1]) > 0 ? 1 : -1; return lens(samp((t) => { const r = r1 + (r2 - r1) * t; return [a[0] + ux * t + nx * sgn * r * 0.45, a[1] + uy * t + ny * sgn * r * 0.45]; }, t0, t1, 24), w); };
     const shaftGlint = (a, b, r1, r2, t0, t1) => { const ux = b[0] - a[0], uy = b[1] - a[1], L = Math.hypot(ux, uy), nx = -uy / L, ny = ux / L, sgn = -(nx * LT[0] + ny * LT[1]) > 0 ? -1 : 1; return open(samp((t) => { const r = r1 + (r2 - r1) * t; return [a[0] + ux * t + nx * sgn * r * 0.35, a[1] + uy * t + ny * sgn * r * 0.35]; }, t0, t1, 24)); };
     const threadPen = (p, sd, w) => { let dd = '', i = 0; seed = sd; while (i < p.length - 3) { const n = 9 + Math.floor(rnd() * 8), j = Math.min(p.length - 1, i + n); dd += lens(p.slice(i, j + 1), w); i = j - (rnd() < 0.28 ? -1 : 2); } const N = normals(p); return dd + lens(p.slice(3, Math.floor(p.length * 0.6)).map((q, m) => [q[0] - N[m + 3][0] * 0.7, q[1] - N[m + 3][1] * 0.7]), 0.12); };
-    const needles = globalThis.__sigNeedles8 || (globalThis.__sigNeedles8 = (() => {
+    const needles = globalThis.__sigNeedles9 || (globalThis.__sigNeedles9 = (() => {
       // the pin: a small glass ball on a long, even, hair-fine shaft that tapers only at its very end
       const PH = [40, 34], PT = [132, 94], PL = Math.hypot(PT[0] - PH[0], PT[1] - PH[1]), pu = [(PT[0] - PH[0]) / PL, (PT[1] - PH[1]) / PL];
       const PS0 = [PH[0] + pu[0] * 4.2, PH[1] + pu[1] * 4.2], PS1 = [PH[0] + pu[0] * PL * 0.9, PH[1] + pu[1] * PL * 0.9], PR = 5.2, SR = 0.56;
@@ -1431,24 +1432,6 @@ class Component extends DCLogic {
       pin.l = open(ellP(PH[0], PH[1], 4.3, 4.3, 0, 195, 255, 10));
       pin.hl = open(ellP(PH[0] - 1.8, PH[1] - 1.9, 1.5, 1.05, -35, 150, 290, 8));
       pin.glint = shaftGlint(PS0, PS1, SR, SR, 0, 1);
-      // the safety pin, built flat and tilted: coil, two legs, the hood that takes the point
-      const SA = -14 * Math.PI / 180, SC = [86, 60], toP = (q) => [SC[0] + q[0] * Math.cos(SA) - q[1] * Math.sin(SA), SC[1] + q[0] * Math.sin(SA) + q[1] * Math.cos(SA)], fromP = (p) => { const x = p[0] - SC[0], y = p[1] - SC[1]; return [x * Math.cos(SA) + y * Math.sin(SA), -x * Math.sin(SA) + y * Math.cos(SA)]; };
-      const sdBox = (p, c, hx, hy, r) => { const dx = Math.abs(p[0] - c[0]) - hx + r, dy = Math.abs(p[1] - c[1]) - hy + r; return Math.hypot(Math.max(dx, 0), Math.max(dy, 0)) + Math.min(Math.max(dx, dy), 0) - r; };
-      const CO = [-46, 0], WR = 1.0;
-      const topF = (p) => { const q = fromP(p); let d = Math.abs(sdCircle(q, CO, 6.4)) - WR; d = Math.min(d, Math.abs(sdCircle(q, [CO[0] - 1.6, CO[1] + 1.1], 5.6)) - WR); d = smin(d, sdCone(q, [CO[0] + 1.2, -6.3], [36, -5.6], WR, WR), 1); return smin(d, smin(sdBox(q, [39.2, -2.8], 5.8, 6.4, 1), sdBox(q, [46, -2.8], 7.2, 6.4, 6), 0.4), 0.8); };
-      const legF = (p) => { const q = fromP(p); return smin(sdCone(q, [CO[0] + 1.2, 6.3], [26, 0.6], WR, WR * 0.92), sdCone(q, [26, 0.6], [41, -1.6], WR * 0.92, 0.04), 0.6); };
-      const sTop = inkPiece(topF, [22, 150, 28, 92], 73, [[0.7, 0.2, 0.26], [1.6, 0.42, 0.24], [2.6, 0.52, 0.22], [3.6, 0.62, 0.2]], 0.28);
-      const sLeg = inkPiece(legF, [22, 150, 28, 92], 79, [[0.6, 0.35, 0.22]], 0.28);
-      sLeg.h += shaftShade(toP([CO[0] + 2, 6.8]), toP([39, -1.4]), WR, 0.05, 0.04, 0.9, 0.16);
-      sTop.h += shaftShade(toP([CO[0] + 2, -6.8]), toP([35, -5.2]), WR, WR, 0.04, 1, 0.16);
-      // the hood: a plate folded round the end, its rounded back on the right; the fold runs along it and round the back,
-      // and at its open front a slanted slot where the point goes in, dark inside
-      const hoodE = (x, y) => toP([x, y]);
-      let hoodL = open(samp((t) => t < 0.6 ? hoodE(34.2 + t / 0.6 * 12.8, -5.4) : (() => { const a = -Math.PI / 2 + (t - 0.6) / 0.4 * Math.PI * 0.62; return hoodE(47 + 4.4 * Math.cos(a), -1 + 4.4 * Math.sin(a)); })(), 0, 1, 26));
-      hoodL += open([hoodE(33.8, 2.6), hoodE(39, -2.8), hoodE(33.8, -2.8)]);
-      let hoodH = ''; for (let k = 0; k < 7; k++) { const y = -2.6 + k * 0.7, x1 = 34.4 + (y + 2.6) * (4.4 / 3.5) * 0.98; hoodH += lens([hoodE(34.4, y), hoodE(Math.max(34.2, 38.8 - (y + 2.8) * 0.95), y)], 0.32); }
-      seed = 83; for (let x = 36.5; x < 47; x += 0.8) if (rnd() < 0.3 + 0.6 * (x - 36) / 11) { const a = toP([x, 3]); hoodH += lens(samp((t) => [a[0] + t * 0.3, a[1] - t * 1.4 * (0.5 + 0.5 * rnd())], 0, 1, 6), 0.14 + 0.08 * (x - 35) / 12); }
-      const legGlint = open(samp((t) => toP([CO[0] + 4 + t * 70, 6 - t * 5.4]), 0, 1, 20)), topGlint = open(samp((t) => toP([CO[0] + 4 + t * 76, -7.4 + t * 1.6]), 0, 1, 20));
       // the hand needle: a long taper, a slotted eye, the thread through it
       const NT = [22, 94], NE = [126, 34], nu = [(NE[0] - NT[0]) / Math.hypot(NE[0] - NT[0], NE[1] - NT[1]), (NE[1] - NT[1]) / Math.hypot(NE[0] - NT[0], NE[1] - NT[1])];
       const NB = [NE[0] - nu[0] * 2.2, NE[1] - nu[1] * 2.2], EC = [NE[0] - nu[0] * 7.4, NE[1] - nu[1] * 7.4], eAng = Math.atan2(nu[1], nu[0]) * 180 / Math.PI;
@@ -1459,7 +1442,7 @@ class Component extends DCLogic {
       const back = threadPen(samp((t) => cb(EC, [130, 40], [134, 48], [133, 58], t), 0, 1, 26), 97, 0.34);
       const frontAt = (k) => (t) => t < 0.5 ? cb(EC, [114, 22 + k * 0.3], [100, 26 + k * 0.6], [99, 44 + k], t * 2) : cb([99, 44 + k], [98, 62 + k], [112, 76 + k * 0.6], [138, 82 + k * 0.4], t * 2 - 1);
       const tf = []; for (let m = 0; m <= 12; m++) tf.push(threadPen(samp(frontAt(2.2 * Math.sin(m / 12 * Math.PI * 2)), 0, 1, 70), 101, 0.34));
-      return { pin, sTop, sLeg, hoodL, hoodH, legGlint, topGlint, need, back, th0: tf[0], thF: tf.join(';'), CO: toP(CO) };
+      return { pin, need, back, th0: tf[0], thF: tf.join(';') };
     })());
 
     // ---------- round things: button, thimble, bobbin. Built like the spool: ellipses, rim marks that thicken into the shade, a slow turn ----------
@@ -1863,7 +1846,7 @@ class Component extends DCLogic {
         hwD: hw.d, hwH: hw.h, hwSw: hw.sw, hwK0, hwKV, armTop, guide, spBody, spTop, spPin, spW, spM0, spMV, smT1_0, smT1V, smT2, smT3_0, smT3V };
     })());
     // ---------- more tools: thread snips, bodkin, seam gauge, point turner, clip, snap, marker ----------
-    const more = globalThis.__sigMore30 || (globalThis.__sigMore30 = (() => {
+    const more = globalThis.__sigMore31 || (globalThis.__sigMore31 = (() => {
       const LVm = [[0.7, 0.08, 0.34], [1.3, 0.22, 0.32], [1.9, 0.32, 0.3], [2.6, 0.4, 0.28], [3.3, 0.48, 0.26]];
       const sdB = (p, c, hx, hy, r) => { const dx = Math.abs(p[0] - c[0]) - hx + r, dy = Math.abs(p[1] - c[1]) - hy + r; return Math.hypot(Math.max(dx, 0), Math.max(dy, 0)) + Math.min(Math.max(dx, dy), 0) - r; };
       // a form drawn along its own length, then laid on the table at an angle
@@ -2084,6 +2067,42 @@ class Component extends DCLogic {
         out.mm2ShA = poly(samp((t) => [cx + 3 + (Rout + 3) * Math.cos(t), cy + 2 + (Rout + 3) * K * Math.sin(t)], 0, 6.283, 64));
         out.mm2ShC = poly(samp((t) => [cx + 0.6 + (Rout + 0.6) * Math.cos(t), cy + 0.6 + (Rout + 0.6) * K * Math.sin(t)], 0, 6.283, 64)); }
 
+      // safety pin, traced from a photo of a real one: the bowed wire that turns once round into the spring, and the head, a plate
+      // folded into a wide rounded flap that hides the point, a wedge-shaped tongue opposite it and the window between them.
+      // Points are photo pixels, with the pin standing; it is laid down with its head to the right
+      { const Z = 0.39, A = 76 * Math.PI / 180, ca = Math.cos(A), sa = Math.sin(A), c0 = [188, 253], s0 = [80, 53];
+        const M = (q) => { const x = (q[0] - c0[0]) * Z, y = (q[1] - c0[1]) * Z; return [s0[0] + x * ca - y * sa, s0[1] + x * sa + y * ca]; };
+        const I = (p) => { const x = (p[0] - s0[0]) / Z, y = (p[1] - s0[1]) / Z; return [c0[0] + x * ca + y * sa, c0[1] - x * sa + y * ca]; };
+        const box = (x0, x1, y0, y1) => { const q = [[x0, y0], [x1, y0], [x0, y1], [x1, y1]].map(M), X = q.map((p) => p[0]), Y = q.map((p) => p[1]); return [Math.min(...X) - 4, Math.max(...X) + 4, Math.min(...Y) - 4, Math.max(...Y) + 4]; };
+        const wire = (q, P, r) => { let d = 1e9; for (let i = 0; i < P.length - 1; i++) d = Math.min(d, sdCone(q, P[i], P[i + 1], r(i), r(i + 1))); return d; };
+        const CC = [190, 381], CR = 18.4, R = 3.1;
+        // the fixed wire: from the head, bowed, round the spring
+        const fx = cr([[160, 150], [160, 200], [161, 250], [163.5, 310], [167, 350], [170, 368], [171.6, 381]], 4), fxF = (p) => { const q = I(p); return Math.min(wire(q, fx, () => R), Math.abs(sdCircle(q, CC, CR)) - R) * Z; };
+        put('sf', inkPiece(fxF, box(150, 215, 145, 405), 73, [[0.5, 0.3, 0.2]], 0.26));
+        // the sprung leg, with its point
+        const lg = cr([[208, 379], [212, 362], [214.5, 330], [217, 270], [217.6, 215], [217.2, 182]], 4), n = lg.length - 1;
+        const lgF = (p) => { const q = I(p); return Math.min(wire(q, lg, (i) => (i < 3 ? 2.4 + i * 0.23 : R)), sdCone(q, [217.2, 182], [216.4, 141], R, 0.02)) * Z; };
+        put('sl', inkPiece(lgF, box(204, 222, 140, 385), 79, [[0.5, 0.3, 0.2]], 0.26));
+        // the head
+        const uniq = (P) => P.filter((q, i) => { const o = P[(i + P.length - 1) % P.length]; return Math.hypot(q[0] - o[0], q[1] - o[1]) > 0.05; });
+        const hd = uniq(cr([[155, 169], [155, 148], [155.4, 127], [158, 116], [163, 109], [171, 104], [183, 102], [195, 103.4], [206, 107.5], [214, 112], [218.6, 118], [220, 126], [220.4, 150], [221.6, 173.6]], 4).concat([[221.6, 173.6]], cr([[221.6, 174], [213, 173], [205, 169.4], [199, 164], [195.4, 157.5], [192, 150.6]], 4), [[191, 150], [168, 160], [156, 169.4]]));
+        const wn = uniq(cr([[173, 123], [179, 117.4], [188, 115.2], [198, 115.4], [197.4, 125], [196.2, 135], [194, 143], [190, 142.2], [182, 139], [174.5, 134.6], [171.4, 130], [173, 123]], 4));
+        const hdF = (p) => { const q = I(p); return Math.max(sdPoly(q, hd), -sdPoly(q, wn)) * Z; };
+        put('sh', inkPiece(hdF, box(153, 224, 100, 177), 83, [[0.6, 0.1, 0.26], [1.2, 0.3, 0.24], [1.9, 0.45, 0.21], [2.7, 0.58, 0.19]], 0.45));
+        // its folds, in pointed pen strokes; on side sd a few finer ones follow, each shorter than the last
+        const pen = (P, w, k = 0, sd = 1, gap = 0.55) => { const q = cr(P, 8).map(M), N = normals(q), m = q.length - 1; let o = lens(q, w); for (let j = 1; j <= k; j++) { const a = Math.floor(m * 0.09 * j), b = Math.ceil(m * (1 - 0.08 * j)); if (b - a > 4) o += lens(q.slice(a, b + 1).map((z, t) => [z[0] + N[a + t][0] * gap * j * sd, z[1] + N[a + t][1] * gap * j * sd]), w * (0.9 - 0.14 * j)); } return o; };
+        // where the plate turns over the end it is dark inside, above the window
+        let ho = ''; for (let k = 0; k <= 5; k++) { const t = k / 5, mix = (a, b) => a + (b - a) * t; ho += lens(cr([[mix(161.5, 172), mix(121, 122.4)], [mix(166, 175.6), mix(112.5, 118.6)], [mix(176, 181), mix(107.4, 115.4)], [mix(188, 189.6), mix(108.2, 113.6)], [mix(199.5, 198.6), mix(114, 114.2)]], 8).map(M), 0.42 - 0.03 * k); }
+        ho += pen([[199.6, 112.6], [198.2, 125], [196.8, 136], [194, 145], [191.8, 151]], 0.24) + pen([[206.5, 109], [209.6, 119], [210, 138], [209.4, 154], [207, 169]], 0.24, 2, sa > 0 ? -1 : 1)
+          + pen([[164.4, 164], [164.2, 152], [163.8, 141], [162.4, 130], [161.6, 121]], 0.24, 1, 1) + pen([[164.2, 141.4], [168, 140.6], [172, 140.9]], 0.16) + pen([[169, 145], [168.4, 150], [168.8, 156]], 0.2);
+        out.shL = ho;
+        // the flap alone, drawn once more over the point while the pin is closed
+        out.shF = poly([[201, 106], [195.4, 116], [194.4, 126], [193.4, 135], [191, 144], [190.6, 151], [193, 158], [197, 165.6], [204, 171.6], [212, 176], [226, 178], [226, 106]].map(M));
+        // the fixed wire lies over the spring's turn, and the spring over the sprung leg
+        out.sfL = lens(samp((t) => M([170.6 + 2.6 * t + 3 * t * t, 354 + 34 * t]), 0, 1, 24), 0.24) + lens(samp((t) => { const a = Math.PI * (1.04 + 0.62 * t); return M([CC[0] + (CR + 1) * Math.cos(a), CC[1] + (CR + 1) * Math.sin(a)]); }, 0, 1, 24), 0.18);
+        out.sfC = poly(ring(...M(CC), 23.4 * Z, 23.4 * Z, 0));
+        const o = M(CC); out.coilO = o[0].toFixed(2) + 'px ' + o[1].toFixed(2) + 'px'; }
+
       // tailor's ham, traced from a photo of a real one: the silhouette, the seam between the checked wool on top and the smooth
       // cotton underneath, and the check itself, whose lines wrap round the form. Points are photo pixels
       { const M = (q) => [15.5 + 0.11 * q[0], -7.6 + 0.11 * q[1]], C = (P, n = 8) => cr(P, n).map(M);
@@ -2154,7 +2173,6 @@ class Component extends DCLogic {
       shell: iron.d, heelF: poly(heelPts), plateTop, plateSide, hS: iron.h, hHe: iron.hh, lS: iron.l, hFl: iron.floorH, hP: iron.hp, gS: iron.g, swS: iron.sw, glI: iron.glint, dTop: iron.dTop, dSide: iron.dSide, hD: iron.dh, dPtr: iron.dPtr,
       body: bodyD, tBand, bBand, tTop, bTop, holeO, holeBev, thread, thrA: FA.d, thrAf: FA.fill, thrB: FB.d, lt0, ltF, hTB0: fTB.first, hTBF: fTB.all, hBB0: fBB.first, hBBF: fBB.all, hTT0: fTT.first, hTTF: fTT.all, hBT0: fBT.first, hBTF: fBT.all, w1, w2, w3, lTT, gT,
       pinD: needles.pin.d, pinH: needles.pin.h, pinSw: needles.pin.sw, pinG: needles.pin.g, pinL: needles.pin.l, pinHl: needles.pin.hl, pinGl: needles.pin.glint,
-      spT: needles.sTop.d, spTH: needles.sTop.h, spTSw: needles.sTop.sw, spTG: needles.sTop.g, spL: needles.sLeg.d, spLH: needles.sLeg.h, spLSw: needles.sLeg.sw, hoodL: needles.hoodL, hoodH: needles.hoodH, legGl: needles.legGlint, topGl: needles.topGlint, coilO: needles.CO[0].toFixed(2) + 'px ' + needles.CO[1].toFixed(2) + 'px',
       ndD: needles.need.d, ndH: needles.need.h, ndSw: needles.need.sw, ndG: needles.need.g, ndGl: needles.need.glint, thBack: needles.back, th0: needles.th0, thF: needles.thF,
       ...round,
       ...flat,
