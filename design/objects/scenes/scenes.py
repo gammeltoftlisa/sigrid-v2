@@ -412,49 +412,81 @@ def corner_scene():
     inner = Old(46, 1.6, 74).g(inner)
     SC.append(figure('Vändpinne som trycker ut ett hörn inifrån', 'Vända hörn', 'Biten är sydd runt tre sidor och vänd rätt ut genom öppningen, och hörnet är trubbigt. Vändpinnen förs in genom öppningen och syns som en bula under tyget. Spetsen trycker försiktigt ut hörnet tills det blir spetsigt.', inner, st, 4.0))
 
-# ---------- backstitch by hand: in behind, under, up ahead; every stitch meets the last
+# ---------- backstitch by hand, seen side-on: the needle turns tip down over the end of the last stitch, goes in, slides
+# just under the cloth (which lies over it as a fine ridge) and comes up one stitch ahead of the thread; it is pulled
+# through and up, the thread lays the new stitch back to where it went in, and the needle turns over for the next one
+def hand_needle(Ln=30):
+    body = f'M0 0 L-8 -.7 L{-Ln + 3} -.95 Q{-Ln} -1 {-Ln} 0 Q{-Ln} 1 {-Ln + 3} .95 L-8 .7 Z'
+    return (f'<path d="{body}" style="fill:#fff;stroke:#1C2026;stroke-width:1;stroke-linejoin:round"/>'
+            f'<path d="M{-Ln + 1.6} 0 H{-Ln + 5.6}" style="fill:none;stroke:#1C2026;stroke-width:.9;stroke-linecap:round"/>'
+            f'<path d="M-8 -.12 H{-Ln + 7}" style="fill:none;stroke:#1C2026;stroke-opacity:.22;stroke-width:.5"/>')
 def backstitch_scene():
-    key = 'uc'; N = 4; cyc = 1.9; D = cyc * N + 1.4; T = lambda x: x / D
-    m = tile(src, 'Handsömnadsnål')
-    m = re.sub(r'<path class="h" d="\{\{th(Back|0)\}\}"[^>]*>(<animate[^>]*/>)?(</path>)?', '', m)
-    m = re.sub(r'<path class="hl" d="\{\{ndGl\}\}".*?</path>', '', m, flags=re.S)
-    m = re.sub(r'animation:[^;"]*;?\s*', '', m)
-    Ln = 44
-    # a fine needle: tip at (0, 0), eye at the far end
-    body = f'M0 0 L-9 -.55 L{-Ln + 3} -.75 Q{-Ln} -.8 {-Ln} 0 Q{-Ln} .8 {-Ln + 3} .75 L-9 .55 Z'
-    nd = (f'<path d="{body}" style="fill:#fff;stroke:#1C2026;stroke-width:1.1;stroke-linejoin:round"/>'
-          f'<path d="M{-Ln + 1.6} 0 H{-Ln + 5.4}" style="fill:none;stroke:#1C2026;stroke-width:.9;stroke-linecap:round"/>'
-          f'<path d="M-10 -.15 H{-Ln + 8}" style="fill:none;stroke:#1C2026;stroke-opacity:.25;stroke-width:.6"/>')
-    y = 60; L = 11; x0 = 46; h = lambda k: x0 + k * L
-    nf, th, mk, sts = [], [], [], ''
-    eye = lambda tipx: tipx - Ln
+    key = 'uc'; N = 4; cyc = 2.3; D = cyc * N + 1.2; T = lambda x: x / D
+    cam = Cam(70, 80); Ln = 40; L = 12; ys = 12
+    lay = tcloth(cam, poly([(-62, -30), (66, -30), (66, 52), (-62, 52)]))
+    ex0, ey = cam.p(0, ys)                            # x = 0 on the stitch line, on screen
+    sx = lambda x: ex0 + x
+    A0 = -22
+    ease = lambda u: u * u * (3 - 2 * u)
+    # key states of the needle: (t, tip x along the line, height of the tip, angle; + tip down)
+    K = [(0, A0 - L - 10, 26, 24)]
+    under, sts, holes = [], [], []
     t = .3
-    nf.append((0, h(0) - 30, y - 10, 0)); th.append((0, h(1), h(1)))
-    for i in range(1, N + 1):
-        a, b, c = h(i - 1), h(i), h(i + 1)
-        s0 = t; s1 = s0 + .35; s2 = s1 + .45; s3 = s2 + .6; s4 = s3 + .5
-        nf += [(s0, a - 4, y - 3, 0), (s1, a, y, 0), (s2, c + 3, y, 0), (s3, c + Ln + 8, y, 0), (s4, b - 4, y - 3, 0)]
-        # thread: from where it last came up (b) to the eye, until the eye goes in at a; then from c to the eye
-        v = (s3 - s2) / ((c + Ln + 8) - (c + 3))
-        te_in = s2 + (a + Ln - (c + 3)) * v; te_out = s2 + (c + Ln - (c + 3)) * v
-        th += [(s0, b, eye(a - 4)), (s1, b, eye(a)), (s2, b, eye(c + 3)), (te_in, b, a), (te_in + .001, c, c), (te_out, c, c), (s3, c, eye(c + Ln + 8)), (s4, c, eye(b - 4))]
-        mk.append((s0, a))
-        sts += kf(f'{key}t{i}', [(0, 'opacity:0'), (T(te_in), 'opacity:0'), (T(te_in + .01), 'opacity:1'), (T(D - .4), 'opacity:1'), (1, 'opacity:0')])
-        t = s4
-    nf += [(D - .4, h(0) - 30, y - 10, 0), (D, h(0) - 30, y - 10, 0)]
-    th += [(D - .4, h(1), eye(h(0) - 30)), (D, h(1), h(1))]
-    g, k1 = mover(key + 'M', nf, D, nd)
-    thk = kf(key + 'T', [(tt / D, f'd:path("M{f(p)} {y} Q{f((p + q) / 2)} {f(y + min(7, abs(q - p) * .16))} {f(q)} {y}")') for tt, p, q in th])
-    # where the needle is under the cloth: from the hole behind to the hole ahead
-    mkf = kf(key + 'K', [(0, tr(h(0), 0))] + sum([[(T(tt - .05), tr(mk[j - 1][1] if j else h(0), 0)), (T(tt), tr(x, 0))] for j, (tt, x) in enumerate(mk)], []) + [(1, tr(mk[-1][1], 0))])
-    stitches = ''.join(f'<g style="animation:{key}t{i} {D}s linear infinite"><path d="M{f(h(i - 1) + .4)} {y} H{f(h(i) - .4)}" style="{THREAD}"/></g>' for i in range(1, N + 1))
-    inner = (cloth(poly([(10, 26), (150, 26), (150, 100), (10, 100)])) + f'<path d="M{h(0)} {y} H{h(N + 1)}" style="{CHALK};stroke-opacity:.14"/>' + stitches +
-             f'<path class="{key}th" d="M0 0" style="{THREAD}"/>' +
-             f'<mask id="{key}m" maskUnits="userSpaceOnUse" x="0" y="0" width="160" height="120"><rect width="160" height="120" fill="#fff"/><rect class="a" x="0" y="{y - 6}" width="{2 * L}" height="12" fill="#000" style="animation:{key}K {D}s step-end infinite"/></mask>'
-             f'<g mask="url(#{key}m)">{lit(g)}</g>')
-    st = k1 + thk + mkf + sts + f'.{key}th{{animation:{key}T {D}s linear infinite}}'
-    inner = Old(62).g(inner)
-    SC.append(figure('Handsömnadsnål som syr förstygn längs en linje', 'Förstygn för hand', 'Nålen går ner bakom tråden, där förra stygnet slutade, under tyget och upp ett stygn framför. Tråden dras igenom, och stygnen ligger kant i kant som en maskinsöm.', inner, st, round(D - .5, 2)))
+    for i in range(N):
+        A = A0 + i * L; B = A - L; C = A + L
+        e_at_B = None
+        K += [(t, B - 6, 6, 24), (t + .35, B, 0, 24), (t + .62, B + 3.2, -1.5, 14), (t + 1.0, C, .25, 0), (t + 1.1, C + 3, .25, 0)]
+        tb = t + 1.1 + (B + Ln - (C + 3)) / (Ln - 3) * .45   # the eye reaches B on its way under
+        K += [(tb, B + Ln, .25, 0), (t + 1.55, C + Ln, .25, 0), (t + 1.85, C + Ln + 5, 9, -22)]
+        under.append((t + .95, t + 1.55, B, C)); sts.append((tb, B, A)); holes.append((t + .35, t + 1.55, B, C))
+        t += cyc
+    K += [(t, A0 - L - 10, 26, 24), (D, A0 - L - 10, 26, 24)]
+    # between key states the needle turns over and moves on smoothly; sample it so the thread can follow its eye
+    S = []
+    for (t1, x1, h1, a1), (t2, x2, h2, a2) in zip(K, K[1:]):
+        n = 1 if (a1 == a2 and h1 == h2) else 6
+        for j in range(n):
+            u = ease(j / n); S.append((t1 + (t2 - t1) * j / n, x1 + (x2 - x1) * u, h1 + (h2 - h1) * u, a1 + (a2 - a1) * u))
+    S.append(K[-1])
+    tip = lambda x, h: (sx(x), ey - h)
+    def eye(x, h, a):
+        X, Y = tip(x, h); r = math.radians(a); return (X - Ln * math.cos(r), Y - Ln * math.sin(r))
+    nk = kf(key + 'M', [(tt / D, f'transform:translate({f(tip(x, h)[0])}px,{f(tip(x, h)[1])}px) rotate({f(a)}deg)') for tt, x, h, a in S])
+    # the thread: from where it last came up to the eye; once the eye is under, only the new stitch shows, until it comes up ahead
+    def exit_at(tt):
+        e = A0
+        for (t1, t2, B, C) in under:
+            if tt >= t2 - 1e-6: e = C
+        return e
+    def thr(tt, x, h, a):
+        for (t1, t2, B, C) in under:
+            tb = [q[0] for q in sts if q[1] == B][0]
+            if tb + 1e-6 < tt < t2 - 1e-6:
+                P = (sx(C), ey); return f'M{f(P[0])} {f(P[1])} Q{f(P[0])} {f(P[1])} {f(P[0])} {f(P[1])}'
+        P = (sx(exit_at(tt)), ey); E = eye(x, h, a); d = math.hypot(E[0] - P[0], E[1] - P[1])
+        sag = max(0, 7 - d * .18)
+        return f'M{f(P[0])} {f(P[1])} Q{f((P[0] + E[0]) / 2)} {f(min(ey - .3, (P[1] + E[1]) / 2 + sag))} {f(E[0])} {f(E[1])}'
+    tk = kf(key + 'T', [(tt / D, f'd:path("{thr(tt, x, h, a)}")') for tt, x, h, a in S])
+    st = nk + tk + f'.{key}th{{animation:{key}T {D}s linear infinite}}'
+    # under the surface: below the stitch line on screen, and between the two holes while the needle lies under the cloth
+    mk = (f'<mask id="{key}m" maskUnits="userSpaceOnUse" x="-50" y="-50" width="260" height="220"><rect x="-50" y="-50" width="260" height="220" fill="#fff"/>'
+          f'<rect x="-50" y="{f(ey + .15)}" width="260" height="80" fill="#000"/>')
+    marks, stitches = '', ''
+    for i, ((t1, t2, B, C), (tb, Bs, As), (h1, h2, _, _)) in enumerate(zip(under, sts, holes)):
+        o = f'{key}u{i}'; on = lambda a_, b_: kf(o if a_ == t1 else o + 'h', [(0, 'opacity:0'), (T(a_), 'opacity:0'), (T(a_ + .02), 'opacity:1'), (T(b_), 'opacity:1'), (T(b_ + .02), 'opacity:0'), (1, 'opacity:0')])
+        st += on(t1, t2) + on(h1, h2)
+        mk += f'<rect x="{f(sx(B) + .8)}" y="{f(ey - 3)}" width="{f(C - B - 1.6)}" height="4" fill="#000" style="animation:{o} {D}s linear infinite"/>'
+        marks += (f'<g style="animation:{o}h {D}s linear infinite">' + ''.join(f'<ellipse cx="{f(sx(x))}" cy="{f(ey + .3)}" rx="1.3" ry=".5" style="fill:#1C2026;opacity:.18;filter:url(#tcC)"/>' for x in (B, C)) + '</g>'
+                  f'<g style="animation:{o} {D}s linear infinite"><path d="M{f(sx(B) + 1)} {f(ey + .5)} H{f(sx(C) - 1)}" style="fill:none;stroke:#1C2026;stroke-opacity:.12;stroke-width:1.4;stroke-linecap:round;filter:url(#tcC)"/>'
+                  f'<path d="M{f(sx(B) + 1)} {f(ey - .45)} H{f(sx(C) - 1)}" style="fill:none;stroke:#fff;stroke-width:.7;stroke-linecap:round"/></g>')
+        st += kf(f'{key}s{i}', [(0, 'opacity:0'), (T(tb), 'opacity:0'), (T(tb + .01), 'opacity:1'), (T(D - .5), 'opacity:1'), (T(D - .3), 'opacity:0'), (1, 'opacity:0')])
+        stitches += f'<g style="animation:{key}s{i} {D}s linear infinite"><path d="M{f(sx(Bs) + .3)} {f(ey)} H{f(sx(As) - .3)}" style="{THREAD}"/></g>'
+    mk += '</mask>'
+    # the thread already comes up at the start of the line
+    guide = f'<path d="{poly([(A0 - L - 4, ys), (A0 + N * L + 6, ys)], False)}" transform="{cam.table()}" style="{CHALK};stroke-opacity:.12"/>'
+    nd = f'<g class="a" style="animation:{key}M {D}s linear infinite">{hand_needle(Ln)}</g>'
+    inner = (lay + guide + marks + stitches + f'<defs>{mk}</defs><g mask="url(#{key}m)"><path class="{key}th" d="M0 0" style="{THREAD}"/>{cast(nd, ey)}{nd}</g>')
+    SC.append(figure('Handsömnadsnål som syr förstygn längs en linje', 'Förstygn för hand', 'Tråden kommer upp på linjen. Nålen vänds med spetsen ner och sticks ner där förra stygnet slutade, glider in under tyget och kommer upp ett stygn framför tråden. Den dras igenom och upp, tråden lägger stygnet bakåt, och nålen vänds för nästa. Stygnen ligger kant i kant som en maskinsöm.', inner, st, round(D - .6, 2)))
 
 if want('ub'): corner_scene()
 if want('uc'): backstitch_scene()
