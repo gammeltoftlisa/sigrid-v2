@@ -5,6 +5,7 @@ from lib import *
 import os
 src = open(os.environ.get('SCENES_SRC', SKISS)).read()
 ONLY = [k for k in os.environ.get('SCENES_ONLY', '').split(',') if k]
+if ONLY and not os.environ.get('SCENES_OUT'): raise SystemExit('SCENES_ONLY needs SCENES_OUT: writing a few scenes to the canvas would delete all the others')
 SC = []
 
 def want(k): return not ONLY or k in ONLY
@@ -315,10 +316,10 @@ def iron_scene():
     key = 'u8'; D = 7.6; T = lambda x: x / D
     m = tile(src, 'Strykjärn')
     m = m.replace('animation: ironGo 6s cubic-bezier(.45,0,.55,1) infinite; ', '').replace('animation: ironSh 6s cubic-bezier(.45,0,.55,1) infinite', '')
-    m = re.sub(r'<path class="hl" d="\{\{glI\}\}".*?</path>', '', m, flags=re.S)
+    m = re.sub(r'<path class="hl" d="\{\{icS\}\}".*?</path>', '', m, flags=re.S)
     m = reid(noshadow(m), key)
     cam = Cam(76, 70); X0, X1, Y0, Y1 = -60, 56, -26, 24; yb, W = 0, 24
-    iron = place(m, (0, 0), (16.8, 100.5), .45)                     # the sole's point on the table
+    iron = place(m, (0, 0), (20.2, 98), .45)                     # the sole's point on the table
     sm = lambda u: 0 if u <= 0 else 1 if u >= 1 else u * u * (3 - 2 * u)
     # the iron: (t, point x, height)
     K = [(0, 120, 26), (.7, 60, 0), (4.5, -64, 0), (5.3, -70, 40), (5.31, 140, 40), (D, 120, 26)]
@@ -344,7 +345,7 @@ def iron_scene():
             for j in range(NY):
                 y = ya + (yz - ya) * j / (NY - 1); u = j / (NY - 1)
                 x = c + sl * y + 3.4 * math.sin(y / 7 + ph)
-                inY = sm((W / 2 - abs(y - yb)) / 2)
+                inY = sm((W / 2 - abs(y - yb + 5)) / 2)    # the sole runs back from its point, so its strip lies a little behind it
                 if down: run[fi][j] = max(run[fi][j], inY * sm((x - xt) / 3 + .5))
                 bunch = inY * down * sm(1 - (xt - x) / 8) * (1 if x < xt else 0)
                 amp = A * math.sin(math.pi * u) ** .5 * (1 - run[fi][j]) * (1 + .6 * bunch)
@@ -363,7 +364,12 @@ def iron_scene():
     mv = [(T(t), tr(*cam.p(at(t)[0], yb, at(t)[1]))) for t in ts]
     style += kf(key + 'M', mv)
     ig = f'<g class="a" style="animation:{key}M {D}s linear infinite">{iron}</g>'
-    inner = tcloth(cam, poly([(X0, Y0), (X1, Y0), (X1, Y1), (X0, Y1)])) + g + cast(ig, cam.p(0, yb)[1]) + ig
+    # only the sole touches the cloth, so only the sole throws a shadow: close under it and to the right, staying on the table when it lifts
+    style += kf(key + 'S', [(T(t), tr(*cam.p(at(t)[0], yb, 0)) + f';opacity:{f(1 - .7 * sm(at(t)[1] / 26))}') for t in ts])
+    sole = place('<path d="{{idD}}" style="fill:#1C2026"/>', (0, 0), (20.2, 98), .45)
+    shd = (f'<g class="a" style="animation:{key}S {D}s linear infinite"><g transform="translate(1.6 2.6)" style="opacity:.16;filter:url(#tcS)">{sole}</g>'
+           f'<g transform="translate(.5 .8)" style="opacity:.3;filter:url(#tcC)">{sole}</g></g>')
+    inner = tcloth(cam, poly([(X0, Y0), (X1, Y0), (X1, Y1), (X0, Y1)])) + g + shd + ig
     SC.append(figure('Strykjärn som glider över skrynkligt tyg och pressar det slätt', 'Pressa', 'Tyget ligger skrynkligt. Strykjärnet ställs ner på sin sula och glider långsamt fram med spetsen först. Framför spetsen trycks vecken ihop och skjuts lite framåt, under sulan blir de platta, och bakom ligger tyget slätt. Vecken utanför sulans bredd finns kvar.', inner, style, 4.9))
 
 if want('u6'): chalk_scene()
