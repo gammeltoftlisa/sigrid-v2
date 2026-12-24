@@ -10,3 +10,8 @@ its realistic white materials and the marks on cloth (`materials/`). Run `python
 (proportions, sizes, where each part sits, its angle on the table) are measured from the photo and copied exactly; the
 shape is never invented. Only the rendering is Sigrid's: a white object, the ink outline, stroke shading, light from the
 top left. Before showing it, our render is checked side by side with the photo.
+
+**No even lines inside an object.** Edges and seams inside the outline are pen strokes (`lens`, class `h`): pointed at both
+ends, swelling in the middle, half-width 0.17 to 0.26, clipped to their part. Where the edge turns from the light, two or
+three finer strokes follow it, each shorter than the last. Never a uniform `ln` traced along a photo's edges. No white glints
+along an edge that lies against another part: it turns into a dashed line.
