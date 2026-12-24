@@ -156,7 +156,7 @@ body{margin:0;background:#F7F8F8}button:focus-visible{outline:2px solid #1C2026;
 <path class="sw" d="{{spT}}" transform="translate(.4 .5)" /><path class="st" d="{{spT}}" /><path class="fi" d="{{spT}}" /><g clip-path="url(#cSpT)"><path class="h" d="{{spTH}}" /><path class="h" d="{{hoodH}}" /></g><path class="ln" d="{{hoodL}}" /><path class="h" d="{{spTSw}}" /><path class="hl" d="{{spTG}}" />
 <path class="hl" d="{{topGl}}" pathLength="100" stroke-dasharray="0 100" style="stroke-width: .7"><animate attributeName="stroke-dasharray" values="0 100;0 100;16 84;0 100;0 100" keyTimes="0;.2;.4;.6;1" dur="6s" repeatCount="indefinite" /><animate attributeName="stroke-dashoffset" values="0;0;-42;-90;-90" keyTimes="0;.2;.4;.6;1" dur="6s" repeatCount="indefinite" /></path>
 </svg></div>
-<figcaption style="padding: 0 8px; display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Fraunces', serif; font-size: 19px">Säkerhetsnål</span><span style="font-size: 13px; color: #62686F">Spiralen, två ben och huven som tar emot spetsen. Det spetsiga benet fjädrar lugnt ut ur huven och tillbaka in igen; huven har en vikt kant och kantstreck på skuggsidan.</span></figcaption>
+<figcaption style="padding: 0 8px; display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Fraunces', serif; font-size: 19px">Säkerhetsnål</span><span style="font-size: 13px; color: #62686F">Tunn, blank tråd som går ett och ett halvt varv runt i spiralen, två ben och huven: en plåt som är vikt runt änden, rund baktill, med en sned öppning framtill där spetsen går in. Det spetsiga benet fjädrar lugnt ut ur huven och tillbaka in igen.</span></figcaption>
 </figure>
 <figure style="margin: 0; background: #fff; border-radius: 20px; padding: 8px 8px 16px; box-shadow: 0 0 32px rgba(28,32,38,.06); display: flex; flex-direction: column; gap: 12px">
 <div style="border-radius: 12px; overflow: hidden; background: #fff"><svg viewBox="0 0 160 120" role="img" aria-label="Trädnål" style="display: block; width: 100%; height: auto">
@@ -1425,7 +1425,7 @@ class Component extends DCLogic {
     const shaftShade = (a, b, r1, r2, t0, t1, w) => { const ux = b[0] - a[0], uy = b[1] - a[1], L = Math.hypot(ux, uy), nx = -uy / L, ny = ux / L, sgn = -(nx * LT[0] + ny * LT[1]) > 0 ? 1 : -1; return lens(samp((t) => { const r = r1 + (r2 - r1) * t; return [a[0] + ux * t + nx * sgn * r * 0.45, a[1] + uy * t + ny * sgn * r * 0.45]; }, t0, t1, 24), w); };
     const shaftGlint = (a, b, r1, r2, t0, t1) => { const ux = b[0] - a[0], uy = b[1] - a[1], L = Math.hypot(ux, uy), nx = -uy / L, ny = ux / L, sgn = -(nx * LT[0] + ny * LT[1]) > 0 ? -1 : 1; return open(samp((t) => { const r = r1 + (r2 - r1) * t; return [a[0] + ux * t + nx * sgn * r * 0.35, a[1] + uy * t + ny * sgn * r * 0.35]; }, t0, t1, 24)); };
     const threadPen = (p, sd, w) => { let dd = '', i = 0; seed = sd; while (i < p.length - 3) { const n = 9 + Math.floor(rnd() * 8), j = Math.min(p.length - 1, i + n); dd += lens(p.slice(i, j + 1), w); i = j - (rnd() < 0.28 ? -1 : 2); } const N = normals(p); return dd + lens(p.slice(3, Math.floor(p.length * 0.6)).map((q, m) => [q[0] - N[m + 3][0] * 0.7, q[1] - N[m + 3][1] * 0.7]), 0.12); };
-    const needles = globalThis.__sigNeedles5 || (globalThis.__sigNeedles5 = (() => {
+    const needles = globalThis.__sigNeedles8 || (globalThis.__sigNeedles8 = (() => {
       // the pin: a small glass ball on a long, even, hair-fine shaft that tapers only at its very end
       const PH = [40, 34], PT = [132, 94], PL = Math.hypot(PT[0] - PH[0], PT[1] - PH[1]), pu = [(PT[0] - PH[0]) / PL, (PT[1] - PH[1]) / PL];
       const PS0 = [PH[0] + pu[0] * 4.2, PH[1] + pu[1] * 4.2], PS1 = [PH[0] + pu[0] * PL * 0.9, PH[1] + pu[1] * PL * 0.9], PR = 5.2, SR = 0.56;
@@ -1438,16 +1438,20 @@ class Component extends DCLogic {
       // the safety pin, built flat and tilted: coil, two legs, the hood that takes the point
       const SA = -14 * Math.PI / 180, SC = [86, 60], toP = (q) => [SC[0] + q[0] * Math.cos(SA) - q[1] * Math.sin(SA), SC[1] + q[0] * Math.sin(SA) + q[1] * Math.cos(SA)], fromP = (p) => { const x = p[0] - SC[0], y = p[1] - SC[1]; return [x * Math.cos(SA) + y * Math.sin(SA), -x * Math.sin(SA) + y * Math.cos(SA)]; };
       const sdBox = (p, c, hx, hy, r) => { const dx = Math.abs(p[0] - c[0]) - hx + r, dy = Math.abs(p[1] - c[1]) - hy + r; return Math.hypot(Math.max(dx, 0), Math.max(dy, 0)) + Math.min(Math.max(dx, dy), 0) - r; };
-      const CO = [-46, 0], WR = 1.2;
-      const topF = (p) => { const q = fromP(p); let d = Math.abs(sdCircle(q, CO, 7)) - WR; d = Math.min(d, Math.abs(sdCircle(q, [CO[0] - 1.8, CO[1] + 1.2], 6.3)) - WR); d = smin(d, sdCone(q, [CO[0] + 1.2, -6.9], [36, -5.2], WR, WR), 1); return smin(d, sdBox(q, [44, -3.6], 9.5, 6.2, 5.2), 1.2); };
-      const legF = (p) => { const q = fromP(p); return smin(sdCone(q, [CO[0] + 1.2, 6.9], [26, 0.6], WR, WR * 0.92), sdCone(q, [26, 0.6], [41, -1.6], WR * 0.92, 0.04), 0.6); };
-      const sTop = inkPiece(topF, [22, 150, 28, 92], 73, [[0.8, 0.12, 0.34], [1.6, 0.42, 0.28], [2.6, 0.52, 0.24], [3.6, 0.62, 0.22]], 0.42);
-      const sLeg = inkPiece(legF, [22, 150, 28, 92], 79, [[0.7, 0.3, 0.28]], 0.42);
+      const CO = [-46, 0], WR = 1.0;
+      const topF = (p) => { const q = fromP(p); let d = Math.abs(sdCircle(q, CO, 6.4)) - WR; d = Math.min(d, Math.abs(sdCircle(q, [CO[0] - 1.6, CO[1] + 1.1], 5.6)) - WR); d = smin(d, sdCone(q, [CO[0] + 1.2, -6.3], [36, -5.6], WR, WR), 1); return smin(d, smin(sdBox(q, [39.2, -2.8], 5.8, 6.4, 1), sdBox(q, [46, -2.8], 7.2, 6.4, 6), 0.4), 0.8); };
+      const legF = (p) => { const q = fromP(p); return smin(sdCone(q, [CO[0] + 1.2, 6.3], [26, 0.6], WR, WR * 0.92), sdCone(q, [26, 0.6], [41, -1.6], WR * 0.92, 0.04), 0.6); };
+      const sTop = inkPiece(topF, [22, 150, 28, 92], 73, [[0.7, 0.2, 0.26], [1.6, 0.42, 0.24], [2.6, 0.52, 0.22], [3.6, 0.62, 0.2]], 0.28);
+      const sLeg = inkPiece(legF, [22, 150, 28, 92], 79, [[0.6, 0.35, 0.22]], 0.28);
       sLeg.h += shaftShade(toP([CO[0] + 2, 6.8]), toP([39, -1.4]), WR, 0.05, 0.04, 0.9, 0.16);
       sTop.h += shaftShade(toP([CO[0] + 2, -6.8]), toP([35, -5.2]), WR, WR, 0.04, 1, 0.16);
-      // the hood: a fold line along its front, a slot where the point goes in, rim marks along its lower edge
-      let hoodL = open(samp((t) => toP([35.5 + t * 16.5, -3.8 + Math.sin(t * Math.PI) * 0.4]), 0, 1, 12)), hoodH = lens(samp((t) => toP([35.2 + t * 3.4, -1.4 + t * 0.4]), 0, 1, 8), 0.4);
-      seed = 83; for (let x = 36.5; x < 52; x += 0.9) if (rnd() < 0.35 + 0.6 * (x - 36) / 16) { const a = toP([x, 2.4]); hoodH += lens(samp((t) => [a[0] + t * 0.4, a[1] - t * 1.6 * (0.5 + 0.5 * rnd())], 0, 1, 6), 0.16 + 0.08 * (x - 35) / 16); }
+      // the hood: a plate folded round the end, its rounded back on the right; the fold runs along it and round the back,
+      // and at its open front a slanted slot where the point goes in, dark inside
+      const hoodE = (x, y) => toP([x, y]);
+      let hoodL = open(samp((t) => t < 0.6 ? hoodE(34.2 + t / 0.6 * 12.8, -5.4) : (() => { const a = -Math.PI / 2 + (t - 0.6) / 0.4 * Math.PI * 0.62; return hoodE(47 + 4.4 * Math.cos(a), -1 + 4.4 * Math.sin(a)); })(), 0, 1, 26));
+      hoodL += open([hoodE(33.8, 2.6), hoodE(39, -2.8), hoodE(33.8, -2.8)]);
+      let hoodH = ''; for (let k = 0; k < 7; k++) { const y = -2.6 + k * 0.7, x1 = 34.4 + (y + 2.6) * (4.4 / 3.5) * 0.98; hoodH += lens([hoodE(34.4, y), hoodE(Math.max(34.2, 38.8 - (y + 2.8) * 0.95), y)], 0.32); }
+      seed = 83; for (let x = 36.5; x < 47; x += 0.8) if (rnd() < 0.3 + 0.6 * (x - 36) / 11) { const a = toP([x, 3]); hoodH += lens(samp((t) => [a[0] + t * 0.3, a[1] - t * 1.4 * (0.5 + 0.5 * rnd())], 0, 1, 6), 0.14 + 0.08 * (x - 35) / 12); }
       const legGlint = open(samp((t) => toP([CO[0] + 4 + t * 70, 6 - t * 5.4]), 0, 1, 20)), topGlint = open(samp((t) => toP([CO[0] + 4 + t * 76, -7.4 + t * 1.6]), 0, 1, 20));
       // the hand needle: a long taper, a slotted eye, the thread through it
       const NT = [22, 94], NE = [126, 34], nu = [(NE[0] - NT[0]) / Math.hypot(NE[0] - NT[0], NE[1] - NT[1]), (NE[1] - NT[1]) / Math.hypot(NE[0] - NT[0], NE[1] - NT[1])];
