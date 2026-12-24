@@ -51,6 +51,8 @@ the artifact "Syföremål i verkligheten"). Same design: a white object, the 1.5
 shadow down and to the right; but shape, proportions and details come from the photo. One at a time: measure the
 photo, redraw, render beside the photo, adjust until it matches, then commit and update Skiss.
 
+All fifteen done on 2026-12-24 (commits 28aa8db … d3ea318). The reference page's drawings are now older than Skiss.
+
 1. Elastic: bright white, 8–12 soft raised ribs lengthwise with shade between, a much finer, fainter braid (one V per
    rib), thin (about 1 mm), soft rounded edges instead of teeth, cut ends with short yarns and rubber strands.
 2. Pin: a small glass ball head (about a tenth of the length) with a highlight, a long thin shank with a light line,
