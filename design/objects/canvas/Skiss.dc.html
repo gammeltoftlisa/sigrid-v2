@@ -160,9 +160,9 @@ body{margin:0;background:#F7F8F8}button:focus-visible{outline:2px solid #1C2026;
 </figure>
 <figure style="margin: 0; background: #fff; border-radius: 20px; padding: 8px 8px 16px; box-shadow: 0 0 32px rgba(28,32,38,.06); display: flex; flex-direction: column; gap: 12px">
 <div style="border-radius: 12px; overflow: hidden; background: #fff"><svg viewBox="0 0 160 120" role="img" aria-label="Trädnål" style="display: block; width: 100%; height: auto">
-<defs><clipPath id="cbk"><path d="{{bkD}}" /></clipPath><clipPath id="cea"><path d="{{eaD}}" /></clipPath><clipPath id="ceb"><path d="{{ebD}}" /></clipPath></defs><path class="shA" d="{{eaD}}" transform="translate(2.6 4.4)" /><path class="shC" d="{{eaD}}" transform="translate(.5 .8)" /><path class="sw" d="{{eaD}}" transform="translate(.4 .5)" /><path class="st" d="{{eaD}}" /><path class="fi" d="{{eaD}}" /><g clip-path="url(#cea)"><path class="h" d="{{eaH}}" /></g><path class="h" d="{{eaSw}}" /><path class="hl" d="{{eaG}}" /><path class="ln" d="{{eaL}}" style="opacity: .5" /><path class="shA" d="{{bkD}}" transform="translate(2.6 4.4)" /><path class="shC" d="{{bkD}}" transform="translate(.5 .8)" /><path class="sw" d="{{bkD}}" transform="translate(.4 .5)" /><path class="st" d="{{bkD}}" /><path class="fi" d="{{bkD}}" /><g clip-path="url(#cbk)"><path class="h" d="{{bkH}}" /></g><path class="h" d="{{bkSw}}" /><path class="hl" d="{{bkG}}" /><path class="hl" d="{{bkL}}" style="stroke-width: 1" /><path class="sw" d="{{ebD}}" transform="translate(.4 .5)" /><path class="st" d="{{ebD}}" style="stroke-width: 1.6" /><path class="fi" d="{{ebD}}" /><g clip-path="url(#ceb)"><path class="h" d="{{ebH}}" /></g><path class="h" d="{{ebSw}}" /><path class="hl" d="{{ebG}}" /><path class="ln" d="{{ebL}}" style="opacity: .5" />
-</svg></div>
-<figcaption style="padding: 0 8px; display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Fraunces', serif; font-size: 19px">Trädnål</span><span style="font-size: 13px; color: #62686F">Platt nål för att trä resår och snoddar genom en kanal: ett långt öga i ena änden där resåren träds in, en liten kula i den andra som glider fram utan att fastna i tyget. Här med en bit resår trädd genom ögat.</span></figcaption>
+<defs><clipPath id="cbk"><path d="{{bkD}}" /></clipPath><clipPath id="cea"><path d="{{eaD}}" /></clipPath><clipPath id="ceb"><path d="{{ebD}}" /></clipPath></defs><g transform="translate(-27.5 1) scale(1.12)"><path class="shA" d="{{bkD}}" transform="translate(2.6 4.4)" /><path class="shC" d="{{bkD}}" transform="translate(.5 .8)" /><path class="sw" d="{{bkD}}" transform="translate(.4 .5)" /><path class="st" d="{{bkD}}" /><path class="fi" d="{{bkD}}" /><g clip-path="url(#cbk)"><path class="h" d="{{bkH}}" /></g><path class="h" d="{{bkSw}}" /><path class="hl" d="{{bkG}}" /><path class="ln" d="{{bkL}}" style="opacity: .45" />
+</g></svg></div>
+<figcaption style="padding: 0 8px; display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Fraunces', serif; font-size: 19px">Trädnål</span><span style="font-size: 13px; color: #62686F">Platt nål för att trä resår och snoddar genom en kanal: en tunn metallremsa som är bredast vid den runda änden och smalnar jämnt av mot en rundad spets. Nära den breda änden sitter två korta hål och ett långt öga format som ett nyckelhål, där resåren träds in.</span></figcaption>
 </figure>
 
 <figure style="margin: 0; background: #fff; border-radius: 20px; padding: 8px 8px 16px; box-shadow: 0 0 32px rgba(28,32,38,.06); display: flex; flex-direction: column; gap: 12px">
@@ -1786,7 +1786,7 @@ class Component extends DCLogic {
         hwD: hw.d, hwH: hw.h, hwSw: hw.sw, hwK0, hwKV, armTop, guide, spBody, spTop, spPin, spW, spM0, spMV, smT1_0, smT1V, smT2, smT3_0, smT3V };
     })());
     // ---------- more tools: thread snips, bodkin, seam gauge, point turner, clip, snap, marker ----------
-    const more = globalThis.__sigMore5 || (globalThis.__sigMore4 = (() => {
+    const more = globalThis.__sigMore8 || (globalThis.__sigMore4 = (() => {
       const LVm = [[0.7, 0.08, 0.34], [1.3, 0.22, 0.32], [1.9, 0.32, 0.3], [2.6, 0.4, 0.28], [3.3, 0.48, 0.26]];
       const sdB = (p, c, hx, hy, r) => { const dx = Math.abs(p[0] - c[0]) - hx + r, dy = Math.abs(p[1] - c[1]) - hy + r; return Math.hypot(Math.max(dx, 0), Math.max(dy, 0)) + Math.min(Math.max(dx, dy), 0) - r; };
       // a form drawn along its own length, then laid on the table at an angle
@@ -1815,9 +1815,15 @@ class Component extends DCLogic {
 
       // bodkin: a flat strip with a long eye at one end and a small ball at the other
       { const L = lay(96, 50, -22, 1.02);
-        const Fl = (p) => smax(smin(smin(sdCone(p, [-46, 0], [42, 0], 2.4, 1.3), sdCircle(p, [-46, 0], 2.6), 1.5), sdCircle(p, [45, 0], 2.5), 2), -sdB(p, [-36, 0], 8, 0.7, 0.7), 0.4);
-        put('bk', piece(L.F(Fl), bx(L, -50, 49, -4, 4), 911));
-        out.bkL = ln(L, samp((t) => [-26 + 66 * t, 0.9 - 0.3 * t], 0, 1, 12));
+        // as in the photo: a flat brass strip, widest at the round end and narrowing evenly to a rounded tip; near the wide end
+        // two short slots and a long keyhole eye whose round end faces the tip
+        const bw = (x) => 3.7 - 2.5 * (x + 44) / 89;
+        const Fl = (p) => { let d = smin(smin(sdCone(p, [-44, 0], [45, 0], 3.7, 1.2), sdCircle(p, [-44, 0], 3.7), 0.6), sdCircle(p, [45, 0], 1.2), 0.4);
+          const cut = Math.min(sdB(p, [-43.4, 0], 1.4, 0.95, 0.9), sdB(p, [-39.2, 0], 1.4, 0.95, 0.9), sdB(p, [-30.4, 0], 5.6, 0.78, 0.78), sdCircle(p, [-24.4, 0], 1.55));
+          return smax(d, -cut, 0.25); };
+        put('bk', inkPiece(L.F(Fl), bx(L, -50, 49, -5, 5), 911, [[0.55, 0.3, 0.24]], 0.32));
+        // the strip's thin edge along its shaded side, and a long faint glint on the flat face
+        out.bkL = ln(L, samp((t) => { const x = -42 + 85 * t; return [x, bw(x) - 0.55]; }, 0, 1, 24));
         // the elastic, 3.4 wide: in through the eye, round the end of the strip, both layers trailing off together
         const W = 3.2, top = cr([[-33, 0], [-41, 0.1], [-53, 0.5], [-65, 2.6], [-75, 3.4], [-86, 2.2]], 10), und = cr([[-35, 0.2], [-43, 0.6], [-51, 2], [-62, 5.6], [-72, 8.6], [-82, 9.8]], 10);
         const wl = (S, k) => S.map(L.W);
