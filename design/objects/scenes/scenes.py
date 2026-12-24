@@ -259,7 +259,7 @@ def gauge_scene():
     edge = 98; sa = 13.5
     gg = place(tool(src, 'Sömmätare', key + 'g'), (0, 0), (26.6, 74.9), .5, -72)
     o = Old(56, .85)
-    pen = place(tool(src, 'Markeringspenna', key + 'p'), (0, 0), (131.1, 35.4), .42 * o.a, 118)
+    pen = place(tool(src, 'Markeringspenna', key + 'p'), (0, 0), (15.92, 111.56), .52 * o.a, -70)
     xs = [34, 60, 86, 112]; m_ = edge - sa + .3
     gf, pf, dots, st = [(0, -20, edge, 0)], [(0, 150, m_, 40)], '', ''
     t = .5
