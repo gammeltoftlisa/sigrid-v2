@@ -697,13 +697,13 @@ class Component extends DCLogic {
   const NS = 'http://www.w3.org/2000/svg';
   // b: the piece's edges in the plane (null for bands). L lift, W swell, E edge flutter, lam wavelength,
   // sp speed; paint: the material lights its own fibres, so only the displacement moves it.
-  const cotton = { b: [-46, 40, -24, 26], L: 1.6, W: .55, E: 2.6, lam: 11, sp: 1 };
+  const cotton = { b: [-46, 40, -24, 26], L: 1.6, W: .5, E: 2.8, lam: 12, sp: 1 };
   const KIND = {
     ct: cotton, ms: cotton, mh: cotton, mc: cotton, ml: cotton, mp: { ...cotton, E: 2 },
     sz: cotton, st: cotton, so: { ...cotton, E: 2 }, se: cotton, sk: { ...cotton, E: 1.8 }, sb: cotton, sr: { ...cotton, E: 2.2 }, sq: cotton, hb: cotton, hs: { ...cotton, E: 1.8 }, hk: cotton,
     li: { b: [-46, 40, -24, 26], L: 1.5, W: .7, E: 3.2, lam: 13, sp: 1.05 },
     wa: { b: [-44, 38, -20, 22], L: 1.6, W: .35, E: 1.8, lam: 15, sp: .8, paint: true },
-    le: { b: [-42, 38, -23, 23], L: 1, W: .15, E: 1.5, lam: 26, sp: .55 },
+    le: { b: [-42, 38, -23, 23], L: 1, W: .2, E: 1.6, lam: 28, sp: .5 },
     kb: { b: null, L: 1.6, W: .8, E: 0, lam: 10, sp: 1 },
     ra: { b: null, L: 1.4, W: .7, E: 0, lam: 10, sp: .9 },
   };
@@ -769,18 +769,23 @@ class Component extends DCLogic {
   }
   // how far the cloth lifts above its rest, at a point of the plane
   function height(st, x, y) {
-    const c = st.c, t = st.t, dx = x - st.x, dy = y - st.y, d2 = dx * dx + dy * dy, d = Math.sqrt(d2);
-    const R = 12, w = 2 * Math.PI;
-    let h = c.L * Math.exp(-d2 / (R * R)) * (1 + .15 * Math.sin(t * w * .45 * c.sp));
-    h += c.W * (1 + .8 * st.sp) * Math.exp(-d / (R * 1.7)) * (.5 + .5 * Math.sin(d * w / c.lam - t * w * .55 * c.sp));
+    // No lift round the pointer: the cloth flutters. Its free edges ripple up and down in waves that run along
+    // them (corners, freest, most), and a long, slow swell crosses the whole piece, as if air moved under it.
+    // The pointer only wakes it and makes the side it is on, and a quick move, flutter a little more.
+    const c = st.c, t = st.t, w = 2 * Math.PI, sp = c.sp, boost = 1 + .7 * st.sp;
+    const dx = x - st.x, dy = y - st.y, near = .6 + .4 * Math.exp(-(dx * dx + dy * dy) / 2025);
+    const wave = (s, ph) => (.5 + .5 * Math.sin(s * w / c.lam - t * w * 1.05 * sp + ph)) * (.65 + .35 * Math.sin(s * w / (c.lam * 2.3) + t * w * .5 * sp + ph * 1.7));
+    let h = c.W * .6 * boost * (.5 + .5 * Math.sin((x * .8 + y * .5) * w / (c.lam * 3.4) - t * w * .3 * sp));
     if (c.b && c.E) {
       const [X0, X1, Y0, Y1] = c.b;
-      const de = Math.min(x - X0, X1 - x, y - Y0, Y1 - y);
-      if (de > -3) {
-        const edge = Math.exp(-Math.pow(Math.max(0, de) / 6, 2)) * Math.exp(-d2 / (R * R * 7));
-        const s = x * .8 + y * 1.1;
-        h += c.E * (1 + .6 * st.sp) * edge * (.55 + .45 * Math.sin(s * w / (c.lam * .8) + t * w * 1.25 * c.sp) * Math.sin(t * w * .37 * c.sp + s * .05));
+      const ex = Math.min(x - X0, X1 - x), ey = Math.min(y - Y0, Y1 - y);
+      if (Math.min(ex, ey) > -3) {
+        const ax = Math.exp(-Math.pow(Math.max(0, ex) / 7, 2)), ay = Math.exp(-Math.pow(Math.max(0, ey) / 6, 2));
+        const side = x - X0 < X1 - x ? 0 : 2.1, end = y - Y0 < Y1 - y ? .9 : 3.4;
+        h += c.E * boost * near * (ay * wave(x, end) + ax * wave(y, side) * .85 + .5 * ax * ay * (.5 + .5 * Math.sin(t * w * .7 * sp + side + end)));
       }
+    } else {
+      h += c.L * .7 * boost * near * wave(x, 0);
     }
     return h;
   }
