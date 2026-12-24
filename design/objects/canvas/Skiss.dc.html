@@ -137,13 +137,13 @@ body{margin:0;background:#F7F8F8}button:focus-visible{outline:2px solid #1C2026;
 <figure style="margin: 0; background: #fff; border-radius: 20px; padding: 8px 8px 16px; box-shadow: 0 0 32px rgba(28,32,38,.06); display: flex; flex-direction: column; gap: 12px">
 <div style="border-radius: 12px; overflow: hidden; background: #fff"><svg viewBox="0 0 160 120" role="img" aria-label="Knappnål som rullar lugnt fram och tillbaka" style="display: block; width: 100%; height: auto">
 <defs><clipPath id="cPin"><path d="{{pinD}}" /></clipPath></defs>
-<g class="a" style="animation: pinSh 6s cubic-bezier(.45,0,.55,1) infinite"><path class="shA" d="{{pinD}}" transform="translate(2.6 4.2)" /><ellipse class="shC" cx="41.5" cy="43.6" rx="5.5" ry="1.6" /></g>
+<g class="a" style="animation: pinSh 6s cubic-bezier(.45,0,.55,1) infinite"><path class="shA" d="{{pinD}}" transform="translate(2.6 4.2)" /><ellipse class="shC" cx="41.2" cy="39.4" rx="3.4" ry="1.1" /></g>
 <g class="a" style="animation: pinRoll 6s cubic-bezier(.45,0,.55,1) infinite">
 <path class="sw" d="{{pinD}}" transform="translate(.4 .5)" /><path class="st" d="{{pinD}}" /><path class="fi" d="{{pinD}}" /><g clip-path="url(#cPin)"><path class="h" d="{{pinH}}" /></g><path class="ln" d="{{pinL}}" /><path class="h" d="{{pinSw}}" /><path class="hl" d="{{pinG}}" /><path class="hl" d="{{pinHl}}" style="stroke-width: 1.6" />
 <path class="hl" d="{{pinGl}}" pathLength="100" stroke-dasharray="0 100" style="stroke-width: .9"><animate attributeName="stroke-dasharray" values="0 100;0 100;16 84;0 100;0 100" keyTimes="0;.2;.4;.6;1" dur="6s" repeatCount="indefinite" /><animate attributeName="stroke-dashoffset" values="0;0;-42;-90;-90" keyTimes="0;.2;.4;.6;1" dur="6s" repeatCount="indefinite" /></path>
 </g>
 </svg></div>
-<figcaption style="padding: 0 8px; display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Fraunces', serif; font-size: 19px">Knappnål</span><span style="font-size: 13px; color: #62686F">Ett runt huvud på ett fint skaft. Huvudet skuggas som ett klot, mörkast nere till höger, med en liten ljusglimt uppe till vänster. Skaftet har en enda fin skuggrand och en glimt som löper längs det när nålen rullar.</span></figcaption>
+<figcaption style="padding: 0 8px; display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Fraunces', serif; font-size: 19px">Knappnål</span><span style="font-size: 13px; color: #62686F">Ett litet runt glashuvud, knappt en tiondel av nålens längd, på ett långt och jämnt hårfint skaft som smalnar av först längst ut till spetsen. Huvudet skuggas som ett klot med en liten ljusglimt uppe till vänster, och skaftet har en fin skuggrand och en glimt som löper längs det när nålen rullar.</span></figcaption>
 </figure>
 <figure style="margin: 0; background: #fff; border-radius: 20px; padding: 8px 8px 16px; box-shadow: 0 0 32px rgba(28,32,38,.06); display: flex; flex-direction: column; gap: 12px">
 <div style="border-radius: 12px; overflow: hidden; background: #fff"><svg viewBox="0 0 160 120" role="img" aria-label="Säkerhetsnål som öppnas och stängs" style="display: block; width: 100%; height: auto">
@@ -1425,15 +1425,16 @@ class Component extends DCLogic {
     const shaftShade = (a, b, r1, r2, t0, t1, w) => { const ux = b[0] - a[0], uy = b[1] - a[1], L = Math.hypot(ux, uy), nx = -uy / L, ny = ux / L, sgn = -(nx * LT[0] + ny * LT[1]) > 0 ? 1 : -1; return lens(samp((t) => { const r = r1 + (r2 - r1) * t; return [a[0] + ux * t + nx * sgn * r * 0.45, a[1] + uy * t + ny * sgn * r * 0.45]; }, t0, t1, 24), w); };
     const shaftGlint = (a, b, r1, r2, t0, t1) => { const ux = b[0] - a[0], uy = b[1] - a[1], L = Math.hypot(ux, uy), nx = -uy / L, ny = ux / L, sgn = -(nx * LT[0] + ny * LT[1]) > 0 ? -1 : 1; return open(samp((t) => { const r = r1 + (r2 - r1) * t; return [a[0] + ux * t + nx * sgn * r * 0.35, a[1] + uy * t + ny * sgn * r * 0.35]; }, t0, t1, 24)); };
     const threadPen = (p, sd, w) => { let dd = '', i = 0; seed = sd; while (i < p.length - 3) { const n = 9 + Math.floor(rnd() * 8), j = Math.min(p.length - 1, i + n); dd += lens(p.slice(i, j + 1), w); i = j - (rnd() < 0.28 ? -1 : 2); } const N = normals(p); return dd + lens(p.slice(3, Math.floor(p.length * 0.6)).map((q, m) => [q[0] - N[m + 3][0] * 0.7, q[1] - N[m + 3][1] * 0.7]), 0.12); };
-    const needles = globalThis.__sigNeedles4 || (globalThis.__sigNeedles4 = (() => {
-      // the pin: a round glass head on a fine shaft
-      const PH = [40, 34], PT = [132, 94];
-      const pinF = (p) => smin(sdCircle(p, PH, 10), sdCone(p, [PH[0] + 7, PH[1] + 4.6], PT, 1.15, 0.04), 1.8);
-      const pin = inkPiece(pinF, [26, 136, 20, 98], 71, [[0.7, 0.05, 0.34], [1.3, 0.2, 0.32], [1.9, 0.3, 0.3], [2.6, 0.38, 0.28], [3.3, 0.46, 0.26], [4, 0.54, 0.25], [4.8, 0.6, 0.24], [5.6, 0.67, 0.22], [6.4, 0.74, 0.22], [7.2, 0.8, 0.2]], 0.55);
-      pin.h += shaftShade([PH[0] + 8, PH[1] + 5], PT, 1.0, 0.05, 0.02, 0.85, 0.16);
-      pin.l = open(ellP(PH[0], PH[1], 8.5, 8.5, 0, 195, 255, 12));
-      pin.hl = open(ellP(PH[0] - 3.2, PH[1] - 3.4, 2.6, 1.9, -35, 150, 290, 10));
-      pin.glint = shaftGlint([PH[0] + 9, PH[1] + 6], PT, 1.0, 0.05, 0, 0.92);
+    const needles = globalThis.__sigNeedles5 || (globalThis.__sigNeedles5 = (() => {
+      // the pin: a small glass ball on a long, even, hair-fine shaft that tapers only at its very end
+      const PH = [40, 34], PT = [132, 94], PL = Math.hypot(PT[0] - PH[0], PT[1] - PH[1]), pu = [(PT[0] - PH[0]) / PL, (PT[1] - PH[1]) / PL];
+      const PS0 = [PH[0] + pu[0] * 4.2, PH[1] + pu[1] * 4.2], PS1 = [PH[0] + pu[0] * PL * 0.9, PH[1] + pu[1] * PL * 0.9], PR = 5.2, SR = 0.56;
+      const pinF = (p) => smin(sdCircle(p, PH, PR), Math.min(sdCone(p, PS0, PS1, SR, SR), sdCone(p, PS1, PT, SR, 0.04)), 0.5);
+      const pin = inkPiece(pinF, [26, 136, 20, 98], 71, [[0.45, 0.05, 0.3], [0.9, 0.2, 0.28], [1.4, 0.3, 0.26], [1.9, 0.38, 0.25], [2.4, 0.46, 0.24], [2.9, 0.54, 0.22], [3.4, 0.62, 0.21], [3.9, 0.7, 0.2], [4.4, 0.78, 0.19]], 0.5);
+      pin.h += shaftShade(PS0, PS1, SR, SR, 0.03, 1, 0.13);
+      pin.l = open(ellP(PH[0], PH[1], 4.3, 4.3, 0, 195, 255, 10));
+      pin.hl = open(ellP(PH[0] - 1.8, PH[1] - 1.9, 1.5, 1.05, -35, 150, 290, 8));
+      pin.glint = shaftGlint(PS0, PS1, SR, SR, 0, 1);
       // the safety pin, built flat and tilted: coil, two legs, the hood that takes the point
       const SA = -14 * Math.PI / 180, SC = [86, 60], toP = (q) => [SC[0] + q[0] * Math.cos(SA) - q[1] * Math.sin(SA), SC[1] + q[0] * Math.sin(SA) + q[1] * Math.cos(SA)], fromP = (p) => { const x = p[0] - SC[0], y = p[1] - SC[1]; return [x * Math.cos(SA) + y * Math.sin(SA), -x * Math.sin(SA) + y * Math.cos(SA)]; };
       const sdBox = (p, c, hx, hy, r) => { const dx = Math.abs(p[0] - c[0]) - hx + r, dy = Math.abs(p[1] - c[1]) - hy + r; return Math.hypot(Math.max(dx, 0), Math.max(dy, 0)) + Math.min(Math.max(dx, dy), 0) - r; };
