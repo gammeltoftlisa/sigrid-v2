@@ -337,10 +337,13 @@ body{margin:0;background:#F7F8F8}button:focus-visible{outline:2px solid #1C2026;
 <figcaption style="padding: 0 8px; display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Fraunces', serif; font-size: 19px">Tejp</span><span style="font-size: 13px; color: #62686F">En smal rulle som står på kant, lindad på ett papprör. Änden är dragen över framsidan, hänger fri en bit och lägger sig sedan platt på bordet, rakt avklippt. Tejpen är slät, och på rullens sida syns varven som tunna ringar.</span></figcaption>
 </figure>
 <figure style="margin: 0; background: #fff; border-radius: 20px; padding: 8px 8px 16px; box-shadow: 0 0 32px rgba(28,32,38,.06); display: flex; flex-direction: column; gap: 12px">
-<div style="border-radius: 12px; overflow: hidden; background: #fff"><svg viewBox="0 0 160 120" role="img" aria-label="Tyglim i en flaska" style="display: block; width: 100%; height: auto">
-<defs><clipPath id="cgb"><path d="{{gbD}}" /></clipPath><clipPath id="cgn"><path d="{{gnD}}" /></clipPath><clipPath id="cgc"><path d="{{gcD}}" /></clipPath></defs><path class="shA" d="{{gcD}}" transform="translate(2.6 4.4)" /><path class="shC" d="{{gcD}}" transform="translate(.5 .8)" /><path class="sw" d="{{gcD}}" transform="translate(.4 .5)" /><path class="st" d="{{gcD}}" /><path class="fi" d="{{gcD}}" /><g clip-path="url(#cgc)"><path class="h" d="{{gcH}}" /></g><path class="h" d="{{gcSw}}" /><path class="hl" d="{{gcG}}" /><path class="shA" d="{{gbD}}" transform="translate(2.6 4.4)" /><path class="shC" d="{{gbD}}" transform="translate(.5 .8)" /><path class="sw" d="{{gbD}}" transform="translate(.4 .5)" /><path class="st" d="{{gbD}}" /><path class="fi" d="{{gbD}}" /><g clip-path="url(#cgb)"><path class="h" d="{{gbH}}" /></g><path class="h" d="{{gbSw}}" /><path class="hl" d="{{gbG}}" /><path class="ln" d="{{gbL}}" style="opacity: .7" /><path class="ln" d="{{gbT}}" style="opacity: .6" /><path class="sw" d="{{gnD}}" transform="translate(.4 .5)" /><path class="st" d="{{gnD}}" /><path class="fi" d="{{gnD}}" /><g clip-path="url(#cgn)"><path class="h" d="{{gnH}}" /></g><path class="h" d="{{gnSw}}" /><path class="hl" d="{{gnG}}" />
+<div style="border-radius: 12px; overflow: hidden; background: #fff"><svg viewBox="0 0 160 120" role="img" aria-label="Tyglim i en tub" style="display: block; width: 100%; height: auto">
+<defs><clipPath id="cglB"><path d="{{glB}}" /></clipPath><clipPath id="cglS"><path d="{{glS}}" /></clipPath><clipPath id="cglC"><path d="{{glC}}" /></clipPath></defs><path class="shA" d="{{glA}}" transform="translate(2.4 4.2)" /><path class="shC" d="{{glA}}" transform="translate(.5 .8)" />
+<path class="sw" d="{{glS}}" transform="translate(.4 .5)" /><path class="st" d="{{glS}}" /><path class="fi" d="{{glS}}" /><g clip-path="url(#cglS)"><path class="h" d="{{glSH}}" /></g>
+<path class="sw" d="{{glB}}" transform="translate(.4 .5)" /><path class="st" d="{{glB}}" /><path class="fi" d="{{glB}}" /><g clip-path="url(#cglB)"><path class="h" d="{{glH}}" /><path class="h" d="{{glL}}" /></g>
+<path class="sw" d="{{glC}}" transform="translate(.4 .5)" /><path class="st" d="{{glC}}" /><path class="fi" d="{{glC}}" /><g clip-path="url(#cglC)"><path class="h" d="{{glCH}}" /></g>
 </svg></div>
-<figcaption style="padding: 0 8px; display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Fraunces', serif; font-size: 19px">Tyglim</span><span style="font-size: 13px; color: #62686F">En liten flaska textillim som man trycker ut en tunn sträng ur, för att fästa band och lappar innan man syr. Den spetsiga pipen står uppe, locket ligger bredvid.</span></figcaption>
+<figcaption style="padding: 0 8px; display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Fraunces', serif; font-size: 19px">Tyglim</span><span style="font-size: 13px; color: #62686F">En liten tub textillim med räfflad kork. Den är rund vid korken och trycks platt mot änden, där den är hopklämd i en bred kant. Man trycker ut en tunn sträng för att fästa band och lappar innan man syr.</span></figcaption>
 </figure>
 
 <figure style="margin: 0; background: #fff; border-radius: 20px; padding: 8px 8px 16px; box-shadow: 0 0 32px rgba(28,32,38,.06); display: flex; flex-direction: column; gap: 12px">
@@ -1850,7 +1853,7 @@ class Component extends DCLogic {
         hwD: hw.d, hwH: hw.h, hwSw: hw.sw, hwK0, hwKV, armTop, guide, spBody, spTop, spPin, spW, spM0, spMV, smT1_0, smT1V, smT2, smT3_0, smT3V };
     })());
     // ---------- more tools: thread snips, bodkin, seam gauge, point turner, clip, snap, marker ----------
-    const more = globalThis.__sigMore41 || (globalThis.__sigMore41 = (() => {
+    const more = globalThis.__sigMore42 || (globalThis.__sigMore42 = (() => {
       const LVm = [[0.7, 0.08, 0.34], [1.3, 0.22, 0.32], [1.9, 0.32, 0.3], [2.6, 0.4, 0.28], [3.3, 0.48, 0.26]];
       const sdB = (p, c, hx, hy, r) => { const dx = Math.abs(p[0] - c[0]) - hx + r, dy = Math.abs(p[1] - c[1]) - hy + r; return Math.hypot(Math.max(dx, 0), Math.max(dy, 0)) + Math.min(Math.max(dx, dy), 0) - r; };
       // a form drawn along its own length, then laid on the table at an angle
@@ -2380,13 +2383,37 @@ class Component extends DCLogic {
         for (let k = 0; k < 30; k++) { const i = 12 + Math.floor(rnd() * (seam.length - 24)), q = seam[i], L = 1.1 + rnd() * 2, dx = (q[0] - 78) * 0.012; u += lens([q, [q[0] - dx * L * 0.5, q[1] + L * 0.5], [q[0] - dx * L * 1.3, q[1] + L]], 0.12); }
         out.hmU = u; }
 
-      // fabric glue: a small squeeze bottle standing up, a rounded shoulder, a pointed nozzle with its cap beside it
-      { const Fb = (p) => smin(smin(sdB(p, [76, 72], 15, 24, 6), sdEll(p, [76, 47], 15, 4.6, 0), 0.5), sdCone(p, [76, 46], [76, 35], 5.4, 3.4), 3);
-        const Fn = (p) => smin(sdCone(p, [76, 36], [76, 20], 2.8, 0.5), sdB(p, [76, 36.5], 4.4, 1.6, 0.8), 0.6);
-        const Fc = (p) => smin(sdB(p, [112, 88], 6, 6, 2), sdEll(p, [112, 82], 6, 1.8, 0), 0.4);
-        put('gb', piece(Fb, [52, 100, 26, 102], 1011)); put('gn', piece(Fn, [64, 88, 14, 44], 1013)); put('gc', piece(Fc, [98, 126, 74, 100], 1015));
-        out.gbL = open(ellP(76, 60, 15, 4.4, 0, 0, 180, 24)) + open(ellP(76, 84, 15, 4.4, 0, 0, 180, 24)) + open(ellP(76, 95.4, 15, 3.6, 0, 10, 170, 20)) + open(ellP(112, 82, 6, 1.8, 0, 0, 360, 24));
-        out.gbT = poly([[70, 68], [82, 68], [82, 76], [70, 76]]); }
+      // fabric glue, traced from a photo of a real tube: round at the shoulder, pressed flat towards the crimped end, a ribbed cap on.
+      // Points are the photo's own pixels
+      { const Z = 0.142, P = ([x, y]) => [80 + Z * (x - 514), 58 + Z * (y - 236)], M = (Q) => Q.map(P), mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], sl = (Q, w) => lens(M(cr(Q, 8)), w);
+        // the round shoulder edge bows a little towards the cap; the tube's two sides; the crimp, wider than the tube before it
+        const shE = samp((t) => { const p = mix([199, 27], [157, 200], t), b = 5 * Math.sin(Math.PI * t); return [p[0] - b, p[1] - b * 0.24]; }, 0, 1, 24);
+        const top = cr([[199, 27], [330, 53.5], [520, 92], [714, 131], [860, 158], [940, 171], [963, 171], [972, 168], [980, 165]], 8), bot = cr([[916, 433], [909, 425], [891, 414], [840, 398], [714, 358.5], [520, 303], [330, 249], [157, 200]], 8);
+        out.glB = poly(orient(M(top.concat([[1022, 175], [959, 443]], bot, shE.slice().reverse())), 1));
+        out.glS = poly(orient(M([[153, 66], [170, 49], [189, 34.5], [199, 27], ...shE.slice(1), [152, 186], [146, 163], [140, 141]]), 1));
+        const capL = samp((t) => { const p = mix([19, 49], [6, 97], t), b = 2.5 * Math.sin(Math.PI * t); return [p[0] - b, p[1] - b * 0.2]; }, 0, 1, 12), capR = samp((t) => { const p = mix([155, 65], [140, 143], t), b = 4 * Math.sin(Math.PI * t); return [p[0] + b, p[1] + b * 0.2]; }, 0, 1, 16);
+        out.glC = poly(orient(M(capL.slice().reverse().concat(capR)), 1));
+        // the cap: ribs round it, close together at its sides, each with its own shaded flank, deeper on the lower side
+        let c = ''; for (let k = 1; k < 13; k++) { const u = 0.5 - 0.5 * Math.cos(Math.PI * k / 13), a = capL[0], a1 = capL[12], b = capR[0], b1 = capR[16], bow = Math.sin(Math.PI * u); const p = mix(a, a1, u), q = mix(b, b1, u); p[0] -= 2.5 * bow; q[0] += 4 * bow; c += lens(M([mix(p, q, 0.05), mix(p, q, 0.5), mix(p, q, 0.985)]), 0.12 + 0.26 * u * u); if (u > 0.55) { const v = Math.min(1, u + 0.02); c += lens(M([mix(mix(a, a1, v), mix(b, b1, v), 0.3), mix(mix(a, a1, v), mix(b, b1, v), 0.98)]), 0.16 * u); } }
+        out.glCH = c;
+        // the shoulder: a low cone, its moulded slits, shade below
+        let s = ''; seed = 1011; [[[162, 100], [168, 94], [179, 81]], [[172, 53], [179, 44], [188, 36]], [[150, 142], [153, 158], [157, 172]]].forEach((q, i) => { s += lens(M(cr(q, 6)), i === 1 ? 0.3 : 0.5); });
+        for (let k = 0; k < 15; k++) { const u = 0.5 + 0.48 * k / 15, a = mix([153, 66], [140, 141], u), b = mix([194, 28], [156, 198], u); s += lens(M([mix(a, b, 0.55 - 0.35 * rnd()), mix(a, b, 1)]), 0.1 + 0.12 * u); } out.glSH = s;
+        // the body: at a place u along and v across. Long strokes along the lower side; the surface dips towards the crimp in soft creases
+        const at = (u, v) => mix(mix([199, 27], [980, 165], u), mix([157, 200], [916, 433], u), v); let h = ''; seed = 1013;
+        for (let row = 0; row < 9; row++) { const r = row / 9, v = 0.972 - 0.2 * Math.pow(r, 1.25); let u = 0.012 + 0.05 * rnd(); while (u < 0.84) { const l = (0.09 + 0.13 * rnd()) * (1 - 0.55 * r), dip = (x) => v - 0.06 * Math.exp(-Math.pow((x - 0.88) / 0.1, 2)); h += lens(M(samp((t) => at(u + l * t, dip(u + l * t)), 0, 1, 10)), 0.21 - 0.12 * r); u += l * (0.8 + 0.25 * rnd()) + r * r * 0.16 * rnd(); } }
+        // the reflections' own edges, wavy, as the foil lies
+        h += sl([[212, 78], [330, 97], [470, 128], [600, 150], [714, 146], [779, 154], [859, 172], [930, 180], [964, 174]], 0.16) + sl([[560, 168], [640, 186], [714, 198], [811, 196], [880, 194], [930, 186], [972, 170]], 0.26) + sl([[300, 222], [420, 244], [560, 272], [714, 317], [815, 364], [879, 401], [905, 420], [914, 431]], 0.24);
+        // creases fanning out from both corners of the crimp
+        [[968, 176, 900, 214, 800, 226], [972, 178, 930, 220, 872, 250], [975, 181, 951, 224, 925, 262], [978, 180, 969, 212, 960, 240]].forEach(([a, b, c1, d, e, g], i) => { h += sl([[a, b], [c1, d], [e, g]], 0.3 - 0.04 * i); });
+        [[915, 424, 884, 384, 820, 340], [918, 421, 903, 372, 872, 322], [921, 419, 921, 372, 915, 330], [925, 418, 934, 384, 940, 352]].forEach(([a, b, c1, d, e, g], i) => { h += sl([[a, b], [c1, d], [e, g]], 0.3 - 0.04 * i); });
+        for (let k = 0; k < 34; k++) { const lo = k % 2, a0 = rnd(), l = 30 + 70 * rnd(), an = lo ? -(1.75 + 0.75 * a0) : 1.9 + 0.95 * a0, o = lo ? [921, 416] : [972, 182], r0 = 8 + 14 * rnd(); h += lens(M([[o[0] + r0 * Math.cos(an), o[1] + r0 * Math.sin(an)], [o[0] + (r0 + l) * Math.cos(an), o[1] + (r0 + l) * Math.sin(an)]]), 0.12); }
+        out.glH = h;
+        // the crimp: a pressed flat band, the fold it starts at, and its fine pressed lines
+        let l = lens(M(samp((t) => mix([981, 168], [918, 432], t), 0, 1, 12)), 0.26); for (let k = 1; k < 5; k++) l += lens(M([mix(mix([980, 165], [1022, 175], k / 5), mix([916, 433], [959, 443], k / 5), 0.015), mix(mix([980, 165], [1022, 175], k / 5), mix([916, 433], [959, 443], k / 5), 0.985)]), 0.15);
+        for (let k = 0; k < 40; k++) { const v = 0.62 + 0.37 * rnd(), a = mix([980, 165], [916, 433], v), b = mix([1022, 175], [959, 443], v); l += lens(M([mix(a, b, 0.02), mix(a, b, 0.3 + 0.5 * rnd())]), 0.1); }
+        out.glL = l + lens(M(shE.map(([x, y]) => [x + 5, y + 1.2])), 0.13);
+        out.glA = poly(orient(M([[10, 60], [150, 74], [199, 30], [975, 172], [1022, 178], [962, 446], [905, 432], [157, 204], [138, 150], [8, 104]]), 1)); }
       return out;
     })());
     // ---------- shadows, as in a product photograph: a dark contact line where it touches, and its own footprint cast down and to the right, away from the light, fading as it goes ----------
