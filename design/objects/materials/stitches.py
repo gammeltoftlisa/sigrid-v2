@@ -12,40 +12,45 @@ def lens(a,b,w,lift=0):
 
 class Thread:
     """Collects stitches (pairs of plane points) and draws them as lit thread."""
-    def __init__(s,p,w=.4,dh=.04,ply=2): s.p=p; s.w=w; s.dh=dh; s.ply=ply; s.st=''; s.sh=''; s.tw=''; s.holes=[]; s.tails=''; s.strands=''; s.strandTop=''
+    def __init__(s,p,w=.4,dh=.04,ply=2,gap=.2): s.gap=gap; s.p=p; s.w=w; s.dh=dh; s.ply=ply; s.st=''; s.sh=''; s.tw=''; s.hi=''; s.holes=[]; s.tails=''; s.strands=''; s.strandTop=''
     def stitch(s,x0,y0,x1,y1,hole=True,dh=None,w=None):
-        dh=s.dh if dh is None else dh; w=s.w if w is None else w
+        # a thread lies as an even round strand from hole to hole: one width all along, round where it goes in,
+        # lit along its top, its ply twisting across it, and its soft shadow just below
+        dh=s.dh if dh is None else dh; w=(s.w if w is None else w)*.8
         a=Q(x0,y0,dh); b=Q(x1,y1,dh)
-        # shorten a touch so the thread dips into each hole
-        dx,dy=b[0]-a[0],b[1]-a[1]; L=math.hypot(dx,dy) or 1; k=min(.2,L*.12)/L
-        a2=(a[0]+dx*k,a[1]+dy*k); b2=(b[0]-dx*k,b[1]-dy*k)
-        # the lens is drawn across the stitch, so its width is normal to it
-        nx,ny=-dy/L,dx/L
-        mx,my=(a2[0]+b2[0])/2,(a2[1]+b2[1])/2
-        s.st+=f'M{f(a2[0])} {f(a2[1])} Q{f(mx+nx*w)} {f(my+ny*w)} {f(b2[0])} {f(b2[1])} Q{f(mx-nx*w)} {f(my-ny*w)} {f(a2[0])} {f(a2[1])}Z'
-        o=(.16,.32); s.sh+=f'M{f(a2[0]+o[0])} {f(a2[1]+o[1])} Q{f(mx+nx*w*1.1+o[0])} {f(my+ny*w*1.1+o[1])} {f(b2[0]+o[0])} {f(b2[1]+o[1])} Q{f(mx-nx*w*1.1+o[0])} {f(my-ny*w*1.1+o[1])} {f(a2[0]+o[0])} {f(a2[1]+o[1])}Z'
-        n=max(1,int(L/1.1))
-        for i in range(n):
-            t=(i+.5)/n; c=(a2[0]+(b2[0]-a2[0])*t,a2[1]+(b2[1]-a2[1])*t)
-            # ply: short strokes across the thread, slanted like a twist
-            ux,uy=dx/L,dy/L; q=w*.75
-            s.tw+=f'M{f(c[0]-nx*q-ux*q*.6)} {f(c[1]-ny*q-uy*q*.6)} L{f(c[0]+nx*q+ux*q*.6)} {f(c[1]+ny*q+uy*q*.6)}'
+        dx,dy=b[0]-a[0],b[1]-a[1]; L=math.hypot(dx,dy) or 1; ux,uy=dx/L,dy/L
+        k=min(w*.5+s.gap,L*.3); a2=(a[0]+ux*k,a[1]+uy*k); b2=(b[0]-ux*k,b[1]-uy*k)
+        nx,ny=-uy,ux
+        if ny>0: nx,ny=-nx,-ny          # the side facing up, towards the light
+        ln=f'M{f(a2[0])} {f(a2[1])} L{f(b2[0])} {f(b2[1])}'
+        s.st+=f'<path d="{ln}" stroke="{INK}" stroke-width="{f(2*w)}"/>'
+        s.sh+=f'<path d="{ln}" stroke-width="{f(2.3*w)}" transform="translate(.12 .26)"/>'
+        q=w*.42
+        if L>w*1.6 and w>.2:
+            s.hi+=f'<path d="M{f(a2[0]+nx*q+ux*w*.3)} {f(a2[1]+ny*q+uy*w*.3)} L{f(b2[0]+nx*q-ux*w*.3)} {f(b2[1]+ny*q-uy*w*.3)}" stroke-width="{f(w*.5)}"/>'
+        if s.ply and L>w*3:
+            n=max(1,int(L/(w*2.4)))
+            for m in range(n):
+                t=(m+.5)/n; c=(a2[0]+(b2[0]-a2[0])*t,a2[1]+(b2[1]-a2[1])*t); r=w*.8
+                s.tw+=f'M{f(c[0]-nx*r-ux*r*.7)} {f(c[1]-ny*r-uy*r*.7)} L{f(c[0]+nx*r+ux*r*.7)} {f(c[1]+ny*r+uy*r*.7)}'
         if hole: s.holes+= [Q(x0,y0),Q(x1,y1)]
     def tail(s,x0,y0,pts_,w=.3):
         L=[Q(x0,y0)]+[Q(x,y,.06) for x,y in pts_]
         s.tails+=f'<path d="{smooth(L,False)}" fill="none" stroke="#1c2026" stroke-opacity=".12" stroke-width="{w*2}" filter="url(#{s.p}H)" transform="translate(.22 .38)"/><path d="{smooth(L,False)}" fill="none" stroke="{INK}" stroke-width="{w}" stroke-linecap="round"/>'
     def strand(s,x0,y0,x1,y1,w=.5,dh=.3,bow=.25):
+        w*=.8
         a=Q(x0,y0,dh); b=Q(x1,y1,dh); m=((a[0]+b[0])/2,(a[1]+b[1])/2-bow)
         d=f'M{f(a[0])} {f(a[1])} Q{f(m[0])} {f(m[1])} {f(b[0])} {f(b[1])}'
         s.strands+=f'<path d="{d}" stroke="#1c2026" stroke-opacity=".14" stroke-width="{w*1.2}" fill="none" transform="translate(.16 .32)" filter="url(#{s.p}Hs)"/>'
-        s.strandTop+=f'<path d="{d}" stroke="{INK}" stroke-width="{w}" stroke-linecap="round" fill="none"/><path d="{d}" stroke="{PLY}" stroke-width="{w*.22}" stroke-dasharray=".25 .45" stroke-linecap="round" fill="none" opacity=".55" transform="translate(-.06 -.1)"/>'
+        s.strandTop+=f'<path d="{d}" stroke="{INK}" stroke-width="{w}" stroke-linecap="round" fill="none"/><path d="{d}" stroke="{PLY}" stroke-width="{w*.25}" stroke-linecap="round" fill="none" opacity=".5" transform="translate(-.05 -.09)"/>'
     def defs(s):
         return f'<filter id="{s.p}H" x="-.5" y="-.5" width="2" height="2"><feGaussianBlur stdDeviation=".14"/></filter><filter id="{s.p}Hs" x="-.1" y="-.5" width="1.2" height="2"><feGaussianBlur stdDeviation=".22"/></filter>'
-    def draw(s,hr=.3):
+    def draw(s,hr=.3): return s._draw(hr).replace('<path ','<path style="vector-effect:none" ')
+    def _draw(s,hr=.3):
         dimp=''.join(f'<circle cx="{f(a)}" cy="{f(b)}" r="{hr}"/>' for a,b in s.holes)
         return f'''<g fill="#1c2026" opacity=".2" filter="url(#{s.p}H)">{dimp}</g>
-<path d="{s.sh}" fill="#1c2026" opacity=".16" filter="url(#{s.p}Hs)"/>{s.tails}
-{s.strands}<path d="{s.st}" fill="{INK}"/><path d="{s.tw}" fill="none" stroke="{PLY}" stroke-width=".1" stroke-linecap="round" opacity=".5"/>{s.strandTop}'''
+<g stroke="#1c2026" stroke-linecap="round" fill="none" opacity=".2" filter="url(#{s.p}Hs)">{s.sh}</g>{s.tails}
+{s.strands}<g stroke-linecap="round" fill="none">{s.st}</g><path d="{s.tw}" fill="none" stroke="#1c2026" stroke-width=".07" stroke-linecap="round" opacity=".45"/><g stroke="{PLY}" stroke-linecap="round" fill="none" opacity=".55">{s.hi}</g>{s.strandTop}'''
 
 def soft(p,sd=.6): return f'<filter id="{p}R" x="-.2" y="-.2" width="1.4" height="1.4"><feGaussianBlur stdDeviation="{sd}"/></filter>'
 def band(p,y0,y1,op,sd=.6,x0=-70,x1=60):
@@ -57,174 +62,176 @@ def cloth2(p,ridges='',front=True,seed=3):
 X0,X1,Y0,Y1=K.X0,K.X1,K.Y0,K.Y1
 FRONT=Y0
 
-# ---------- 1. zigzag over the raw edge
+# All sizes are real, in mm (the straight stitch is 2.8): what a machine or a careful hand actually sews.
+# The cloth is seen from low down at an angle, so a shape that runs up from the edge leans; stitches that swing
+# (zigzag, overcast, overlock) are drawn leaning back by the same amount so they read true, as in a photo.
+LEAN=.38
+def u(x,yr): return x-LEAN*yr
+# ---------- 1. zigzag over the raw edge: 4.5 mm wide, 1.2 mm between needle drops, the right swing just off the edge
 def zigzag():
     p='sz'; random.seed(31)
-    defs,under,lit,over=cloth2(p,ridges=band('sz',Y0,Y0+8.4,.06))
-    T=Thread(p,w=.5)
-    x=-34; top=True; Wd=8; SL=3
-    pts_=[]
-    while x<=30:
-        pts_.append((x, Y0+Wd if top else Y0-.25)); top=not top; x+=SL
-    for (a,b),(c,d) in zip(pts_,pts_[1:]):
-        T.stitch(a,b,c,d)
-    T.tail(*pts_[-1],[(pts_[-1][0]+2,pts_[-1][1]-1.6),(pts_[-1][0]+3.8,pts_[-1][1]-2.2),(pts_[-1][0]+5.6,pts_[-1][1]-1.8)],w=.5)
-    return p,defs+T.defs(),under+lit()+T.draw(.42)+over
-# ---------- 2. three-step zigzag: each swing three short stitches
+    defs,under,lit,over=cloth2(p,ridges=band('sz',Y0,Y0+4.8,.05))
+    T=Thread(p,w=.3,gap=0)
+    x=-30; top=True; Wd=4.5; SL=1.2; pts_=[]
+    while x<=24:
+        yr=Wd if top else -.25
+        pts_.append((u(x,yr), Y0+yr)); top=not top; x+=SL
+    for (a,b),(c,d) in zip(pts_,pts_[1:]): T.stitch(a,b,c,d)
+    e=pts_[-1]; T.tail(*e,[(e[0]+1.4,e[1]-1.2),(e[0]+2.8,e[1]-1.8),(e[0]+4.4,e[1]-1.6)],w=.3)
+    return p,defs+T.defs(),under+lit()+T.draw(.24)+over
+# ---------- 2. three-step zigzag: 5.5 mm wide, each swing four short stitches, so it lies flat and stretches
 def tristep():
     p='st'; random.seed(32)
-    defs,under,lit,over=cloth2(p,ridges=band('st',Y0,Y0+10.5,.05))
-    T=Thread(p,w=.45)
-    x=-34; top=True; Wd=9; SL=7.5
-    pts_=[]
-    while x<=30:
-        yA,yB=(Y0+.8,Y0+.8+Wd) if top else (Y0+.8+Wd,Y0+.8)
-        for i in range(3):
-            pts_.append((x+SL*i/3,yA+(yB-yA)*i/3))
-        top=not top; x+=SL
-    pts_.append((x,Y0+.8+(Wd if top else 0)))
+    defs,under,lit,over=cloth2(p,ridges=band('st',Y0,Y0+7.5,.04))
+    T=Thread(p,w=.27,gap=0)
+    x=-30; top=True; Wd=5.5; B=1.2; SW=3.2; n=4; pts_=[]
+    while x<=24:
+        yA,yB=(B,B+Wd) if top else (B+Wd,B)
+        for i in range(n):
+            yr=yA+(yB-yA)*i/n; pts_.append((u(x+SW*i/n,yr),Y0+yr))
+        top=not top; x+=SW
+    yr=B+(Wd if top else 0); pts_.append((u(x,yr),Y0+yr))
     for (a,b),(c,d) in zip(pts_,pts_[1:]): T.stitch(a,b,c,d)
-    return p,defs+T.defs(),under+lit()+T.draw(.38)+over
-# ---------- 3. overlock: four threads, the edge trimmed clean and wrapped in dense looper threads
+    return p,defs+T.defs(),under+lit()+T.draw(.2)+over
+# ---------- 3. overlock, four threads: two needle lines (5.7 and 3.6 mm in), the edge trimmed clean by the knife and
+# wrapped in looper threads, one every 1.6 mm, lying side by side; the thread chain left where it ran off
 def overlock():
     p='so'; random.seed(33)
-    defs,under,lit,over=cloth2(p,ridges=band('so',Y0-1,Y0+10,.1,.6),front=False)
-    T=Thread(p,w=.36,dh=.16)
-    N1,N2=Y0+8.6,Y0+6.4; x=-38; SL=1.05
-    while x<=34:
-        T.stitch(x,N1,x+SL,N1,w=.24); T.stitch(x,N2,x+SL,N2,w=.24)
-        # upper looper: from the needle line out over the edge, slanting
-        T.strand(x+.1,N1,x+5.6,Y0-.45,w=.82,bow=.35)
+    defs,under,lit,over=cloth2(p,ridges=band('so',Y0-.6,Y0+6.4,.08,.5),front=False)
+    T=Thread(p,w=.26,dh=.1,gap=0)
+    N1,N2=Y0+5.7,Y0+3.6; x=-34; SL=1.1
+    while x<=26:
+        T.stitch(u(x,5.7),N1,u(x+SL,5.7),N1,w=.2); T.stitch(u(x,3.6),N2,u(x+SL,3.6),N2,w=.2)
+        # upper looper: from the left needle out over the edge, leaning with the feed
+        T.strand(u(x+.15,5.7),N1,u(x+1.2,-.2),Y0-.2,w=.42,dh=.12,bow=.12)
         x+=SL
-    # the thread chain left when the overlocker runs off the cloth: four threads twisted together
-    random.seed(4); cx=x; cy=(Y0+N1)/2-1
+    random.seed(4); cx=u(x,2.6); cy=Y0+2.6
     ch=[(cx,cy)]
-    for i in range(9):
-        cx+=1.5; cy+=random.uniform(-.3,.2)-.15; ch.append((cx,cy))
-    for j,(dx,dy) in enumerate([(0,0),(.3,.4),(-.2,.7)]):
-        T.tail(ch[0][0],ch[0][1]+dy,[(a+dx,b+dy*(1-i/12)) for i,(a,b) in enumerate(ch[1:])],w=.4)
-    beads=''.join(f'<ellipse cx="{f(Q(-38+i*1.05+5.7,Y0-.5,.2)[0])}" cy="{f(Q(-38+i*1.05+5.7,Y0-.5,.2)[1]+.2)}" rx=".55" ry=".32"/>' for i in range(int((x+38)/1.05)))
-    return p,defs+T.defs(),under+lit()+T.draw(.34)+f'<g fill="#2a2e33">{beads}</g>'+over
-# ---------- 4. stretch stitch: each stitch sewn three times, so the line is fuller and stretches with the cloth
+    for i in range(8):
+        cx+=1.3; cy+=random.uniform(-.25,.15)-.08; ch.append((cx,cy))
+    for dx,dy in [(0,0),(.22,.28),(-.15,.5)]:
+        T.tail(ch[0][0],ch[0][1]+dy,[(a+dx,b+dy*(1-i/10)) for i,(a,b) in enumerate(ch[1:])],w=.28)
+    k=int((x+34)/SL)
+    beads=''.join(f'<ellipse cx="{f(Q(u(-34+i*SL+1.5,-.3),Y0-.3,.14)[0])}" cy="{f(Q(u(-34+i*SL+1.5,-.3),Y0-.3,.14)[1]+.12)}" rx=".42" ry=".22"/>' for i in range(k))
+    return p,defs+T.defs(),under+lit()+T.draw(.2)+over
+# ---------- 4. stretch stitch: each 2.5 mm stitch sewn three times over itself, so the line is a little fuller
 def stretch():
     p='se'; random.seed(34)
     defs,under,lit,over=cloth2(p)
-    T=Thread(p,w=.75)
-    x=-32; SL=4.4; Y=-3
-    while x+SL<=30:
-        for dy in (-.24,0,.24): T.stitch(x,Y+dy,x+SL,Y+dy,hole=dy==0,w=.38)
+    T=Thread(p,w=.42)
+    x=-28; SL=2.5; Y=-3
+    while x+SL<=26:
+        for dy in (-.1,0,.1): T.stitch(x,Y+dy,x+SL,Y+dy,hole=dy==0,w=.24)
         x+=SL
-    T.tail(x,Y,[(x+2,Y-.8),(x+4,Y-.6),(x+6,Y-1.4)],w=.6)
-    return p,defs+T.defs(),under+lit()+T.draw(.6)+over
-# ---------- 5. topstitch: a longer stitch close to a pressed, folded edge
+    T.tail(x,Y,[(x+1.6,Y-.6),(x+3.2,Y-.5),(x+4.8,Y-1.1)],w=.36)
+    return p,defs+T.defs(),under+lit()+T.draw(.3)+over
+# ---------- 5. topstitch: a 3.5 mm stitch, 5 mm from a pressed, folded edge, in slightly heavier thread
 def topstitch():
     p='sk'; random.seed(35)
-    hem=band('sk',Y0-2,Y0+14,.06,1.2)+f'<path d="M-70 {Y0+14} L60 {Y0+14}" stroke="#000" stroke-opacity=".05" stroke-width=".8" filter="url(#skR)"/>'
-    fold=band('sk',Y0-2,Y0+1.6,.14,.6)
+    hem=band('sk',Y0-2,Y0+12,.05,1.2)+f'<path d="M-70 {Y0+12} L60 {Y0+12}" stroke="#000" stroke-opacity=".05" stroke-width=".8" filter="url(#skR)"/>'
+    fold=band('sk',Y0-2,Y0+1.4,.12,.6)
     defs,under,lit,over=cloth2(p,ridges=hem+fold,front=False)
-    T=Thread(p,w=.66,dh=.12)
-    x=-36; SL=6; Y=Y0+5
-    while x+SL<=34: T.stitch(x,Y,x+SL,Y); x+=SL
-    T.tail(x,Y,[(x+2,Y+.7),(x+3.8,Y+1.8),(x+5.6,Y+2)],w=.55)
-    return p,defs+T.defs(),under+lit()+T.draw(.52)+over
-# ---------- 6. machine basting: the longest stitch, sewn loosely, its ends left long to pull out
+    T=Thread(p,w=.38,dh=.1)
+    x=-32; SL=3.5; Y=Y0+5
+    while x+SL<=28: T.stitch(x,Y,x+SL,Y); x+=SL
+    T.tail(x,Y,[(x+1.6,Y+.6),(x+3,Y+1.4),(x+4.6,Y+1.6)],w=.34)
+    return p,defs+T.defs(),under+lit()+T.draw(.3)+over
+# ---------- 6. machine basting: the longest stitch, 5 mm, sewn loosely, its ends left long to pull out
 def baste():
     p='sb'; random.seed(36)
     defs,under,lit,over=cloth2(p)
-    T=Thread(p,w=.5,dh=.1)
-    x=-26; SL=9; Y=0
-    T.tail(x,Y,[(x-2,Y+.8),(x-4,Y+.4),(x-6,Y+1.4),(x-7.4,Y+2.4)],w=.5)
-    while x+SL<=28: T.stitch(x,Y,x+SL,Y); x+=SL
-    T.tail(x,Y,[(x+2,Y-.7),(x+4,Y-.2),(x+5.6,Y-1.2),(x+7,Y-2.2)],w=.5)
-    return p,defs+T.defs(),under+lit()+T.draw(.42)+over
-# ---------- 7. gathering: two rows of long stitches, their threads pulled so the cloth falls into soft folds
+    T=Thread(p,w=.3,dh=.1)
+    x=-25; SL=5; Y=0
+    T.tail(x,Y,[(x-1.6,Y+.7),(x-3.2,Y+.4),(x-4.8,Y+1.2),(x-6,Y+2)],w=.3)
+    while x+SL<=25: T.stitch(x,Y,x+SL,Y); x+=SL
+    T.tail(x,Y,[(x+1.6,Y-.6),(x+3.2,Y-.2),(x+4.6,Y-1),(x+5.8,Y-1.8)],w=.3)
+    return p,defs+T.defs(),under+lit()+T.draw(.24)+over
+# ---------- 7. gathering: two rows of 4 mm stitches, 6 mm apart, their threads pulled so the cloth falls into soft folds
 def gather():
     p='sr'; random.seed(37)
     H0=K.H
-    per=3.6
+    per=3
     def HG(x,y):
-        a=1.3*(.75+.25*math.sin(x*.37+1))   # the folds, a little uneven
-        fall=1-.55*min(1,max(0,(14-y)/38))   # strongest at the stitching, softer towards the hem
+        a=1.1*(.75+.25*math.sin(x*.37+1))
+        fall=1-.55*min(1,max(0,(12-y)/36))
         return H0(x,y)+a*fall*(.5+.5*math.sin(2*math.pi*x/per+.9*math.sin(x*.23)+.5*math.sin(x*.61)))
     K.H=HG
     random.seed(5); xs_=[]; xx=-44
     while xx<44: xs_.append((xx,random.uniform(.45,1.4))); xx+=per*random.uniform(.55,1.45)
-    rid=''.join(f'<path d="M{f(x_)} 40 L{f(x_)} 18 Q{f(x_)} 0 {f(x_+(x_-0)*.12)} -40" stroke="#000" stroke-opacity="{.065*k:.3f}" stroke-width="{per*.5*k:.2f}" fill="none"/>' for x_,k in xs_)
+    rid=''.join(f'<path d="M{f(x_)} 40 L{f(x_)} 16 Q{f(x_)} 0 {f(x_+(x_-0)*.12)} -40" stroke="#000" stroke-opacity="{.06*k:.3f}" stroke-width="{per*.5*k:.2f}" fill="none"/>' for x_,k in xs_)
     rid=f'<g filter="url(#srR)">{rid}</g>'
     defs,under,lit,over=cloth2(p,ridges=rid)
-    defs=defs.replace('<filter id="srR" x="-.2" y="-.2" width="1.4" height="1.4"><feGaussianBlur stdDeviation=".6"/>','<filter id="srR" x="-.2" y="-.2" width="1.4" height="1.4"><feGaussianBlur stdDeviation="1"/>')
-    T=Thread(p,w=.48,dh=.14)
-    for Y in (16,11):
-        x=-40; SL=3
-        while x+SL<=36:
-            T.stitch(x,Y,x+SL,Y); x+=SL*1.7
-        T.tail(x-SL*.7,Y,[(x+1.5,Y+.4*(Y-13.5)),(x+3.5,Y+.9*(Y-13.5)),(x+6,Y+1.2*(Y-13.5)),(x+8,Y+1.6*(Y-13.5))],w=.45)
+    defs=defs.replace('<filter id="srR" x="-.2" y="-.2" width="1.4" height="1.4"><feGaussianBlur stdDeviation=".6"/>','<filter id="srR" x="-.2" y="-.2" width="1.4" height="1.4"><feGaussianBlur stdDeviation=".9"/>')
+    T=Thread(p,w=.26,dh=.14)
+    for Y in (15,9):
+        x=-36; SL=2.4
+        while x+SL<=30:
+            T.stitch(x,Y,x+SL,Y); x+=SL*1.65   # the cloth between two stitches is drawn up into the folds
+        T.tail(x-SL*.65,Y,[(x+1.4,Y+.35*(Y-12)),(x+3,Y+.7*(Y-12)),(x+4.8,Y+.9*(Y-12)),(x+6.4,Y+1.2*(Y-12))],w=.3)
     K.H=H0
-    body=under+lit()+T.draw(.4)+over
-    return p,defs+T.defs(),body
-# ---------- 8. buttonhole: two columns of dense satin stitch, a bar tack at each end, the slit cut between
+    return p,defs+T.defs(),under+lit()+T.draw(.24)+over
+# ---------- 8. buttonhole: 18 mm long, two columns of close satin stitch 1.8 mm wide, a bar tack at each end, the slit cut between
 def buttonhole():
     p='sq'; random.seed(38)
-    xa,xb,yc=-20,18,0; cw=3.2; g=.45
-    bead=band('sq',yc-g-cw,yc+g+cw,.25,.25,xa,xb)
+    xa,xb,yc=-9,9,0; cw=1.8; g=.22; bt=1.1
+    bead=band('sq',yc-g-cw,yc+g+cw,.22,.2,xa,xb)
     defs,under,lit,over=cloth2(p,ridges=bead)
-    T=Thread(p,w=.3,dh=.3,ply=0)
-    def satin(x0,x1,y0,y1,step=.3):
+    T=Thread(p,w=.17,dh=.22,ply=0,gap=0)
+    def satin(x0,x1,y0,y1,step=.2):
         x=x0
-        while x<x1: T.stitch(x,y0,x+step*.5,y1,hole=False); x+=step
-    satin(xa+2.2,xb-2.2,yc+g,yc+g+cw); satin(xa+2.2,xb-2.2,yc-g-cw,yc-g)
-    for xx in (xa,xb-2.2): satin(xx,xx+2.2,yc-g-cw-.3,yc+g+cw+.3,.26)
-    s1=Q(xa+2.6,yc,.05); s2=Q(xb-2.6,yc,.05)
-    slit=f'<path d="M{f(s1[0])} {f(s1[1])} L{f(s2[0])} {f(s2[1])}" stroke="#4a5058" stroke-width=".6" stroke-linecap="round"/><path d="M{f(s1[0])} {f(s1[1]-.25)} L{f(s2[0])} {f(s2[1]-.25)}" stroke="#fff" stroke-opacity=".6" stroke-width=".14"/>'
-    return p,defs+T.defs(),under+lit()+T.draw(.16)+slit+over
-# ---------- 9. backstitch by hand: each stitch goes back to meet the last, so the line is unbroken
+        while x<x1-.01: T.stitch(u(x,y0),y0,u(x+step*.4,y1),y1,hole=False); x+=step
+    satin(xa+bt,xb-bt,yc+g,yc+g+cw); satin(xa+bt,xb-bt,yc-g-cw,yc-g)
+    for xx in (xa,xb-bt): satin(xx,xx+bt,yc-g-cw-.15,yc+g+cw+.15,.17)
+    s1=Q(xa+bt+.25,yc,.05); s2=Q(xb-bt-.25,yc,.05)
+    slit=f'<path d="M{f(s1[0])} {f(s1[1])} L{f(s2[0])} {f(s2[1])}" stroke="#4a5058" stroke-width=".34" stroke-linecap="round"/><path d="M{f(s1[0])} {f(s1[1]-.14)} L{f(s2[0])} {f(s2[1]-.14)}" stroke="#fff" stroke-opacity=".6" stroke-width=".08"/>'
+    return p,defs+T.defs(),under+lit()+T.draw(.1)+slit+over
+# ---------- 9. backstitch by hand: 3.5 mm stitches, each going back to meet the last, so the line is unbroken
 def backstitch():
     p='hb'; random.seed(41)
     defs,under,lit,over=cloth2(p,seed=6)
-    T=Thread(p,w=.8,dh=.14)
-    x=-30; Y=-1
-    while x<26:
-        sl=random.uniform(4.4,5.1); yo=random.uniform(-.1,.1)
+    T=Thread(p,w=.42,dh=.12)
+    x=-27; Y=-1
+    while x<23:
+        sl=random.uniform(3.35,3.65); yo=random.uniform(-.05,.05)
         T.stitch(x,Y+yo,x+sl,Y+yo*.5); x+=sl
-    T.tail(x,Y,[(x+1.6,Y-.7),(x+3.4,Y-1.4),(x+5,Y-1)],w=.8)
-    kn=Q(-31,Y,.35)
-    knot=f'<ellipse cx="{f(kn[0])}" cy="{f(kn[1])}" rx="1.1" ry=".85" fill="{INK}"/>'
-    return p,defs+T.defs(),under+lit()+T.draw(.6)+knot+over
-# ---------- 10. slip stitch: a folded hem held by tiny stitches; the thread runs hidden inside the fold
+    T.tail(x,Y,[(x+1.4,Y-.6),(x+2.8,Y-1.1),(x+4.2,Y-.9)],w=.42)
+    kn=Q(-27.6,Y,.25)
+    knot=f'<ellipse cx="{f(kn[0])}" cy="{f(kn[1])}" rx=".62" ry=".48" fill="{INK}"/>'
+    return p,defs+T.defs(),under+lit()+T.draw(.34)+knot+over
+# ---------- 10. slip stitch, seen from inside: a folded hem held by tiny stitches 5 mm apart; the thread runs hidden in the fold
 def slipstitch():
     p='hs'; random.seed(42)
-    HE=Y0+13
-    hem=band('hs',Y0-2,HE,.06,1)+band('hs',HE-2,HE,.05,.8)
+    HE=Y0+11
+    hem=band('hs',Y0-2,HE,.05,1)+band('hs',HE-1.6,HE,.05,.7)
     defs,under,lit,over=cloth2(p,ridges=hem,front=False,seed=7)
-    T=Thread(p,w=.56,dh=.24)
-    x=-34
-    ghost=''
-    while x<30:
-        T.stitch(x,HE-.5,x+1.9,HE+1.7)              # out of the fold, slanting up to catch a thread of the cloth
-        T.stitch(x+1.9,HE+1.7,x+2.5,HE+1.75,w=.3)   # the tiny catch
-        a=Q(x+2.5,HE-.9); b=Q(x+8,HE-.9)            # then hidden inside the fold to the next
+    T=Thread(p,w=.3,dh=.2)
+    x=-30; ghost=''
+    while x<26:
+        T.stitch(u(x,-.3),HE-.3,u(x+.5,1.1),HE+1.1)          # out of the fold, across to catch a thread of the cloth
+        T.stitch(u(x+.5,1.1),HE+1.1,u(x+.85,1.1),HE+1.12,w=.18)
+        a=Q(x+.9,HE-.7); b=Q(x+5,HE-.7)                      # then hidden inside the fold to the next
         ghost+=f'M{f(a[0])} {f(a[1])} L{f(b[0])} {f(b[1])}'
-        x+=8
-    g=f'<path d="{ghost}" stroke="#1c2026" stroke-opacity=".08" stroke-width="1.1" filter="url(#hsH)"/>'
-    return p,defs+T.defs(),under+lit()+g+T.draw(.4)+over
-# ---------- 11. overcast by hand: slanting stitches over the raw edge to stop it fraying
+        x+=5
+    g=f'<path d="{ghost}" stroke="#1c2026" stroke-opacity=".07" stroke-width=".7" filter="url(#hsH)"/>'
+    return p,defs+T.defs(),under+lit()+g+T.draw(.24)+over
+# ---------- 11. overcast by hand: even stitches 3.5 mm apart and 3.5 mm deep, slanting over the raw edge
 def overcast():
     p='hk'; random.seed(43)
     defs,under,lit,over=cloth2(p,seed=8)
-    T=Thread(p,w=.7,dh=.16)
-    x=-32
-    while x<28:
-        d=random.uniform(6.2,6.9)
-        T.stitch(x,Y0+6.4+random.uniform(-.3,.3),x+6.2,Y0-.3)
+    T=Thread(p,w=.4,dh=.14)
+    x=-28; D=3.5
+    while x<22:
+        d=random.uniform(3.4,3.6)
+        T.stitch(u(x,D),Y0+D,u(x+2.6,-.3),Y0-.3)
         x+=d
-    T.tail(x-d+6.2,Y0-.3,[(x,Y0-1.8),(x+2,Y0-3),(x+4,Y0-3.2)],w=.7)
-    return p,defs+T.defs(),under+lit()+T.draw(.56)+over
+    e=(u(x-d+2.6,-.3),Y0-.3); T.tail(*e,[(e[0]+1.4,Y0-1.4),(e[0]+2.8,Y0-2.2),(e[0]+4.4,Y0-2.4)],w=.4)
+    return p,defs+T.defs(),under+lit()+T.draw(.32)+over
 
 ALL=[zigzag,tristep,overlock,stretch,topstitch,baste,gather,buttonhole,backstitch,slipstitch,overcast]
 # where the camera looks (plane point) for each, and how close
-FOCUS={'zigzag':(-4,Y0+10),'tristep':(-4,Y0+11),'overlock':(-2,Y0+10),'stretch':(-1,-3),'topstitch':(-3,Y0+11),
- 'baste':(0,0),'gather':(-4,8),'buttonhole':(-1,0),'backstitch':(-2,-1),'slipstitch':(-3,Y0+15),'overcast':(-3,Y0+9)}
-Z=1.7
+FOCUS={'zigzag':(-3,Y0+7),'tristep':(-3,Y0+8),'overlock':(-2,Y0+7),'stretch':(-1,-3),'topstitch':(-3,Y0+9),
+ 'baste':(0,0),'gather':(-3,10),'buttonhole':(0,0),'backstitch':(-2,-1),'slipstitch':(-3,Y0+12),'overcast':(-3,Y0+6)}
+Z=2.6
 def zoom(name):
     x,y=FOCUS[name]; cx,cy=P(x,y)
     return f'translate(80 62) scale({Z}) translate({-cx:.2f} {-cy:.2f})'
