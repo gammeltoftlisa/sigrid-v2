@@ -378,7 +378,7 @@ def rip_scene():
     cam = Cam(58, 80); ys = 12; sc = .42
     # laid as in its tile, the long point's tip sits 10.5 right of the place point; turned round, it points left with the ball above
     rp = f'<g transform="rotate(180) scale({sc}) translate(-10.5 .5)">{place(tool(src, "Sprättkniv", key), (0, 0), (118.2, 36.4), 1, 29.9)}</g>'
-    CR = 18 * sc                                         # tip to the blade in the fork
+    CR = 26.5 * sc                                        # tip to the blade in the fork
     lay = (tcloth(cam, poly([(-62, -28), (70, -28), (70, 50), (-62, 50)]), t=.6)
            + tcloth(cam, poly([(-61.4, -27.4), (69.4, -27.4), (69.4, 49.4), (-61.4, 49.4)]), t=.6, h=.6, lift=.5))
     ex0, ey = cam.p(0, ys, 1.2); sx = lambda x: ex0 + x
