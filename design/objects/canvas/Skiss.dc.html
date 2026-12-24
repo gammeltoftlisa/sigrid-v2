@@ -92,7 +92,7 @@ body{margin:0;background:#F7F8F8}button:focus-visible{outline:2px solid #1C2026;
 <div style="border-radius: 12px; overflow: hidden; background: #fff"><svg viewBox="0 0 160 120" role="img" aria-label="Trådsax" style="display: block; width: 100%; height: auto">
 <defs><clipPath id="csb"><path d="{{sbD}}" /></clipPath><clipPath id="csc"><path d="{{scD}}" /></clipPath><clipPath id="csn"><path d="{{snD}}" /></clipPath></defs><path class="shA" d="{{snD}}" transform="translate(2.6 4.4)" /><path class="shA" d="{{sbD}}" transform="translate(2.6 4.4)" /><path class="shA" d="{{scD}}" transform="translate(2.6 4.4)" /><path class="shC" d="{{sbD}}" transform="translate(.5 .8)" /><path class="st" d="{{sbD}}" /><path class="fi" d="{{sbD}}" /><g clip-path="url(#csb)"><path class="h" d="{{sbH}}" /></g><path class="h" d="{{sbSw}}" /><path class="hl" d="{{sbG}}" /><path class="ln" d="{{sbL}}" style="opacity: .6" /><path class="shC" d="{{scD}}" transform="translate(.5 .8)" /><path class="st" d="{{scD}}" /><path class="fi" d="{{scD}}" /><g clip-path="url(#csc)"><path class="h" d="{{scH}}" /></g><path class="h" d="{{scSw}}" /><path class="hl" d="{{scG}}" /><path class="ln" d="{{scL}}" style="opacity: .6" /><path class="shC" d="{{snD}}" transform="translate(.5 .8)" /><path class="st" d="{{snD}}" /><path class="fi" d="{{snD}}" /><g clip-path="url(#csn)"><path class="h" d="{{snH}}" /></g><path class="h" d="{{snSw}}" /><path class="hl" d="{{snG}}" /><path class="ln" d="{{snL}}" style="opacity: .55" /><path class="st" d="{{snR}}" style="stroke-width: 1.2" /><path class="fi" d="{{snR}}" />
 </svg></div>
-<figcaption style="padding: 0 8px; display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Fraunces', serif; font-size: 19px">Trådsax</span><span style="font-size: 13px; color: #62686F">Liten fjädersax för att klippa trådändar vid maskinen. Ett platt metallband böjt till ett långt U med en nit i den runda änden och ett fönster mellan armarna. Fram sitter två korta, breda blad, nitade med två nitar var; man klämmer ihop armarna och bladen möts.</span></figcaption>
+<figcaption style="padding: 0 8px; display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Fraunces', serif; font-size: 19px">Trådsax</span><span style="font-size: 13px; color: #62686F">Liten fjädersax för att klippa trådändar vid maskinen. Avritad efter ett foto av en riktig: ett platt metallband böjt till ett långt U med en nit i den runda änden och två fönster mellan armarna. Fram sitter två breda blad, nitade med två nitar var.</span></figcaption>
 </figure>
 
 
@@ -1659,7 +1659,7 @@ class Component extends DCLogic {
         hwD: hw.d, hwH: hw.h, hwSw: hw.sw, hwK0, hwKV, armTop, guide, spBody, spTop, spPin, spW, spM0, spMV, smT1_0, smT1V, smT2, smT3_0, smT3V };
     })());
     // ---------- more tools: thread snips, bodkin, seam gauge, point turner, clip, snap, marker ----------
-    const more = globalThis.__sigMore22 || (globalThis.__sigMore22 = (() => {
+    const more = globalThis.__sigMore24 || (globalThis.__sigMore24 = (() => {
       const LVm = [[0.7, 0.08, 0.34], [1.3, 0.22, 0.32], [1.9, 0.32, 0.3], [2.6, 0.4, 0.28], [3.3, 0.48, 0.26]];
       const sdB = (p, c, hx, hy, r) => { const dx = Math.abs(p[0] - c[0]) - hx + r, dy = Math.abs(p[1] - c[1]) - hy + r; return Math.hypot(Math.max(dx, 0), Math.max(dy, 0)) + Math.min(Math.max(dx, dy), 0) - r; };
       // a form drawn along its own length, then laid on the table at an angle
@@ -1676,28 +1676,19 @@ class Component extends DCLogic {
       const seg2 = (a, b) => samp((t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], 0, 1, 6);
       const put = (k, pc) => { out[k + 'D'] = pc.d; out[k + 'H'] = pc.h; out[k + 'Sw'] = pc.sw; out[k + 'G'] = pc.g; };
 
-      // thread snips, as in the photo: one flat metal band bent into a long U, a rivet in the round back, the two arms
-      // with a long window between them and a small stop tab halfway; at the front each arm ends in a square plate, and
-      // a short broad blade is riveted under each plate with two rivets; the blades open in a V, their bevels catching light
-      { const L = lay(80, 60, -32, 1.08, 4);
-        const arm = (s) => sdPoly(s > 0 ? [[-39, 6.2], [-39, 9], [10, 9.6], [10, 6.8]] : [[-39, -9], [-39, -6.2], [10, -6.8], [10, -9.6]], [0, 0]);
-        const armP = (s) => (p) => sdPoly(p, s > 0 ? [[-39, 5.2], [-39, 9], [9, 9.6], [9, 5.6]] : [[-39, -9], [-39, -5.2], [9, -5.6], [9, -9.6]]);
-        const loop = (p) => smax(Math.abs(Math.hypot(p[0] + 39, p[1]) - 7.1) - 1.9, p[0] + 39, 0.6);
-        const plate = (s) => (p) => sdB(p, [14, s * 5.4], 5, 4.2, 1.1);
-        const tab = (p) => sdB(p, [-12, -2.8], 1.7, 2.6, 0.6);
-        const Fl = (p) => smin(smin(smin(armP(1)(p), armP(-1)(p), 0.2), smin(plate(1)(p), plate(-1)(p), 0.2), 1.2), smin(loop(p), tab(p), 0.8), 0.8);
-        const blade = (P) => (p) => sdPoly(p, P);
-        const BU = [[14, -2], [14, 9.6], [24, 10.6], [35, 9.8], [45, 7.2], [54, 3.6], [42, 1.2], [28, -0.8]];
-        const BL = [[14, 2], [28, 0.2], [41, -2.1], [51, -4.4], [45, -7.6], [35, -9.8], [24, -10.6], [14, -9.6]];
+      // thread snips, traced from a photo of real ones: the outlines of the bent band (with its two windows either side of
+      // the stop tab) and of the two blades were taken from the photo, only the rendering is ours
+      { const S = {"H":[[71.7,34.9],[72.7,35.1],[73.2,35.5],[75.6,38],[80,42.1],[84.2,46.3],[85,47.4],[88.5,51.1],[112.6,75.3],[120.7,83.6],[122.1,84.9],[125.1,87.9],[125.8,88.7],[126.5,90],[127.6,92.8],[128.4,97.9],[128.4,100.5],[127.4,104.4],[125.3,105.7],[124.3,106.5],[122.8,107.2],[120.4,108.7],[118.8,109.3],[117.6,109.5],[114,109.5],[110.6,108.7],[108.8,107.8],[107.6,106.4],[106.2,104.9],[102.5,101.2],[100.7,99.9],[100.4,99.2],[91.4,90.4],[88.4,87.7],[85.6,84.7],[77,76.5],[70.1,70.3],[67.4,67.4],[62.5,63],[56.3,56.6],[56,56.1],[56.3,55],[60.7,49],[60.8,47.5],[60.2,44.1],[60.5,43.2],[62.7,41.1],[63.5,40.7],[64.7,40.6],[65.3,40.9],[66.2,41.8],[66.5,41.8],[68,39.2],[70.6,36.5],[71.3,35.2]],"A":[[37.2,10.8],[38.4,10.9],[40.6,11.7],[48.6,16.3],[56.5,21.9],[64.2,28.2],[68.1,31.7],[71.8,34.6],[71.9,34.8],[71.3,35.1],[70.6,36.5],[68,39.2],[66.5,41.8],[66.2,41.8],[65.3,40.9],[64.7,40.6],[63.5,40.7],[60.8,42.7],[60.2,42.7],[59,41.8],[57,39.8],[53.3,35.7],[53,35.1],[54.3,35.9],[54.7,36.1],[54.8,35.9],[54,34.4],[43.5,19.9],[42,18.2],[38,12.7],[37.1,11.1]],"B":[[31.9,21],[32.3,21],[33.8,21.9],[50,32.9],[54.6,37.6],[57.1,40.3],[59.8,43.8],[60.5,45.3],[60.8,48.2],[60.7,49],[59.6,50.6],[56.4,54.6],[56.1,54.6],[55,53.8],[50.8,49.4],[43.8,41.4],[41.3,37.8],[40.5,37],[35.3,29.2],[31.9,22.1],[31.8,21.2]],"W":[[[64,40.6],[64.6,40.7],[65.7,41.3],[68.5,44.5],[70.8,46.7],[72.8,48.3],[83.2,58.4],[87.4,62.6],[88.4,64],[88.6,64.6],[88.5,65.1],[87.7,66.1],[87.1,66.5],[84.8,67.4],[82.5,69],[82,69],[81.5,68.8],[80.5,67.7],[79.4,66.7],[78.3,65.4],[72.2,59.6],[70.6,57.9],[69,56.6],[66.5,53.4],[66,53.2],[65.3,52.6],[63.8,51],[63.1,49.8],[62,49.1],[61,47.7],[60.5,46.7],[60.5,45.3],[60.2,44.1],[60.3,43.6],[60.9,42.8],[62.7,41.1]],[[93.3,70.3],[93.8,70.2],[95.4,70.7],[96.8,71.6],[100.1,74.6],[101.9,76.6],[111,85.2],[111.8,86.3],[112.3,87.6],[112.9,88.2],[113.3,89.2],[114.2,92.3],[114.2,93.5],[114.4,94.5],[114.3,95.5],[113.9,96],[113.2,96.4],[111,96.2],[108.8,95.5],[105.4,93],[104.2,92],[92.9,80.4],[88.7,75.7],[88,74.6],[88.1,74.1],[89,73],[91.1,72]]]};
+        const bb = (P, m = 4) => { const X = P.map((q) => q[0]), Y = P.map((q) => q[1]); return [Math.min(...X) - m, Math.max(...X) + m, Math.min(...Y) - m, Math.max(...Y) + m]; };
+        const Fh = (p) => smax(sdPoly(p, S.H), -Math.min(sdPoly(p, S.W[0]), sdPoly(p, S.W[1])), 0.4);
         const steel = [[0.5, 0.3, 0.24]];
-        put('sb', inkPiece(L.F(blade(BL)), bx(L, 12, 53, -12, 3), 903, steel, 0.32));
-        put('sc', inkPiece(L.F(blade(BU)), bx(L, 12, 56, -3, 12), 905, steel, 0.32));
-        put('sn', inkPiece(L.F(Fl), bx(L, -50, 21, -11, 11), 901, [[0.6, 0.12, 0.32], [1.4, 0.3, 0.3]], 0.4));
-        // the bevel along each cutting edge, the band's doubled edge round the back, the window's inner edge
-        out.sbL = ln(L, [[26, -1], [38, -3], [47, -4.7]]); out.scL = ln(L, [[23, 1.1], [36, 2.7], [48, 3.9]]);
-        out.snL = open(samp((t) => { const a = Math.PI / 2 + Math.PI * t; return L.W([-39 + 8.2 * Math.cos(a), 8.2 * Math.sin(a)]); }, 0, 1, 24))
-          + ln(L, [[-39, 8.2], [7, 8.8]]) + ln(L, [[-39, -8.2], [7, -8.8]]);
-        out.snR = [[-46.1, 0, 0.9], [11.8, 6.8, 1], [16.4, 4.2, 1], [11.8, -6.8, 1], [16.4, -4.2, 1]].map(([x, y, r]) => poly(ring(...L.W([x, y]), r * 1.1, r * 1.1, 0))).join(''); }
+        put('sb', inkPiece((p) => sdPoly(p, S.B), bb(S.B), 903, steel, 0.32));
+        put('sc', inkPiece((p) => sdPoly(p, S.A), bb(S.A), 905, steel, 0.32));
+        put('sn', inkPiece(Fh, bb(S.H), 901, [[0.7, 0.08, 0.34], [1.3, 0.22, 0.32], [1.9, 0.32, 0.3]], 0.5));
+        // the bevel along the lower blade's edge, the band's edge along each window, the rivets: two on each plate, one at the back
+        out.sbL = open([[34, 23.4], [45, 31.2], [53.6, 39.4], [58.4, 45.2]]); out.scL = open([[40, 14.6], [50, 22.8], [58, 31.4]]);
+        out.snL = open(S.W[0].slice(4, 16).map((q) => [q[0] + 0.9, q[1] - 0.9])) + open(S.W[1].slice(3, 12).map((q) => [q[0] + 0.9, q[1] - 0.9]));
+        out.snR = [[70.8, 41.5, 1.5], [75.3, 45.8, 1.4], [60.6, 55.1, 1.8], [64.7, 59.4, 1.7], [117.2, 103.8, 1]].map(([x, y, r]) => poly(ring(x, y, r, r, 0))).join(''); }
 
       // bodkin: a flat strip with a long eye at one end and a small ball at the other
       { const L = lay(96, 50, -22, 1.02);
