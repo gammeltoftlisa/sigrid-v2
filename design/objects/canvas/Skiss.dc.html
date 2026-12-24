@@ -327,14 +327,14 @@ body{margin:0;background:#F7F8F8}button:focus-visible{outline:2px solid #1C2026;
 </figure>
 <figure style="margin: 0; background: #fff; border-radius: 20px; padding: 8px 8px 16px; box-shadow: 0 0 32px rgba(28,32,38,.06); display: flex; flex-direction: column; gap: 12px">
 <div style="border-radius: 12px; overflow: hidden; background: #fff"><svg viewBox="0 0 160 120" role="img" aria-label="Tejprulle som står på kant med lös ände" style="display: block; width: 100%; height: auto">
-<defs><clipPath id="cT2R"><path d="{{t2Roll}}" /></clipPath><clipPath id="cT2F"><path d="{{t2Face}}" /></clipPath><clipPath id="cT2H"><path d="{{t2Hole}}" /></clipPath></defs>
-<path class="shA" d="{{t2ShA}}" /><path class="shC" d="{{t2ShE}}" />
-<path class="sw" d="{{t2End}}" transform="translate(.4 .5)" /><path class="st" d="{{t2End}}" /><path class="fi" d="{{t2End}}" /><path class="ln" d="{{t2EndC}}" style="opacity: .22; stroke-width: .25" /><path class="h" d="{{t2Contact}}" />
-<path class="sw" d="{{t2Roll}}" transform="translate(.4 .5)" /><path class="st" d="{{t2Roll}}" /><path class="fi" d="{{t2Roll}}" /><g clip-path="url(#cT2R)"><path class="h" d="{{t2Wall}}" /><path class="ln" d="{{t2Crepe}}" style="opacity: .22; stroke-width: .25" /></g>
-<path class="st" d="{{t2Face}}" /><path class="fi" d="{{t2Face}}" /><g clip-path="url(#cT2F)"><path class="ln" d="{{t2Lay}}" style="opacity: .22; stroke-width: .3" /></g><path class="ln" d="{{t2Core}}" /><path class="ln" d="{{t2Fib}}" style="opacity: .35; stroke-width: .25" />
-<path class="st" d="{{t2Hole}}" /><path class="fi" d="{{t2Hole}}" /><g clip-path="url(#cT2H)"><path class="h" d="{{t2In}}" /><path class="ln" d="{{t2Far}}" style="opacity: .5" /></g>
+<defs><clipPath id="cT2B"><path d="{{t2Band}}" /></clipPath><clipPath id="cT2U"><path d="{{t2Under}}" /></clipPath><clipPath id="cT2F"><path d="{{t2Face}}" /></clipPath><clipPath id="cT2H"><path d="{{t2Hole}}" /></clipPath></defs>
+<path class="shA" d="{{t2ShA}}" /><path class="shC" d="{{t2ShC}}" /><path class="shC" d="{{t2ShE}}" transform="translate(.5 .3)" />
+<path class="sw" d="{{t2Under}}" transform="translate(.3 .4)" /><path class="st" d="{{t2Under}}" /><path class="fi" d="{{t2Under}}" /><g clip-path="url(#cT2U)"><path class="h" d="{{t2UnH}}" /></g>
+<path class="sw" d="{{t2Band}}" transform="translate(.3 .4)" /><path class="st" d="{{t2Band}}" /><path class="fi" d="{{t2Band}}" /><g clip-path="url(#cT2B)"><path class="h" d="{{t2Wall}}" /></g>
+<path class="sw" d="{{t2Face}}" transform="translate(.4 .5)" /><path class="st" d="{{t2Face}}" style="stroke-width: 2" /><path class="fi" d="{{t2Face}}" /><g clip-path="url(#cT2F)"><path class="h" d="{{t2Lay}}" /></g>
+<path class="ln" d="{{t2Core}}" /><path class="h" d="{{t2Fib}}" style="opacity: .6" /><path class="st" d="{{t2Hole}}" style="stroke-width: 2.4" /><path class="fi" d="{{t2Hole}}" /><g clip-path="url(#cT2H)"><path class="h" d="{{t2In}}" /><path class="ln" d="{{t2Far}}" /></g>
 </svg></div>
-<figcaption style="padding: 0 8px; display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Fraunces', serif; font-size: 19px">Tejp</span><span style="font-size: 13px; color: #62686F">En bred rulle maskeringstejp som står på kant. Den lindade tejpen syns som svaga ringar på sidan, och innanför sitter kartongkärnan som en egen ring. Den lösa änden ligger platt på bordet framför, avriven i en ojämn kant, och hela tejpen har en svag kräppning.</span></figcaption>
+<figcaption style="padding: 0 8px; display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Fraunces', serif; font-size: 19px">Tejp</span><span style="font-size: 13px; color: #62686F">En smal rulle som står på kant, lindad på ett papprör. Änden är dragen över framsidan, hänger fri en bit och lägger sig sedan platt på bordet, rakt avklippt. Tejpen är slät, och på rullens sida syns varven som tunna ringar.</span></figcaption>
 </figure>
 <figure style="margin: 0; background: #fff; border-radius: 20px; padding: 8px 8px 16px; box-shadow: 0 0 32px rgba(28,32,38,.06); display: flex; flex-direction: column; gap: 12px">
 <div style="border-radius: 12px; overflow: hidden; background: #fff"><svg viewBox="0 0 160 120" role="img" aria-label="Tyglim i en flaska" style="display: block; width: 100%; height: auto">
@@ -1588,7 +1588,7 @@ class Component extends DCLogic {
     })());
 
     // ---------- tapes and the ripper: a roll of tape, a rolled tape measure, a seam ripper ----------
-    const g4 = globalThis.__sigG4g || (globalThis.__sigG4g = (() => {
+    const g4 = globalThis.__sigG4h || (globalThis.__sigG4h = (() => {
       const sub = (a, b) => [a[0] - b[0], a[1] - b[1]], unit = (a) => { const l = Math.hypot(a[0], a[1]) || 1; return [a[0] / l, a[1] / l]; }, lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
       const cyl = (x, y, rx, ry, h) => 'M' + f(x - rx) + ' ' + f(y) + ' A' + rx + ' ' + ry + ' 0 0 0 ' + f(x + rx) + ' ' + f(y) + ' L' + f(x + rx) + ' ' + f(y + h) + ' A' + rx + ' ' + ry + ' 0 0 1 ' + f(x - rx) + ' ' + f(y + h) + ' Z';
       // a hole into a hub, as on the bobbin: white, a dark crescent under the far rim, the far wall in fine strokes
@@ -2176,35 +2176,36 @@ class Component extends DCLogic {
           wf += open(I(q.concat([q[0]]))); ws += shp([q[0], q[1], [q[1][0] - 3, q[1][1] + 5], [q[0][0] + 16, q[0][1] + 7], [q[3][0] + 8, q[3][1] - 2], q[3]]); } out.tbW = wf; out.tbX = ws;
         out.tbG = open(I(samp((t) => P(-13.4 + 0.2 * t, 316 + 990 * t), 0, 1, 24))); }
 
-      // masking tape, as in the photo: a wide roll standing on its edge, the cardboard core its own ring, the loose end
-      // lying flat on the table in front, torn off jagged; a faint crepe across the tape everywhere
-      { const C0 = [48, 56], DX = 32, DY = -12, RX = 12.5, RY = 27, kC = 0.6, kH = 0.52, C1 = [C0[0] + DX, C0[1] + DY];
-        const E = (c, k, a0, a1, n) => samp((t) => [c[0] + RX * k * Math.cos(t), c[1] + RY * k * Math.sin(t)], a0, a1, n || 64);
-        const hl = (P) => { const q = P.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]), x = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), lo = [], up = []; for (const r of q) { while (lo.length >= 2 && x(lo[lo.length - 2], lo[lo.length - 1], r) <= 0) lo.pop(); lo.push(r); } for (let i = q.length - 1; i >= 0; i--) { const r = q[i]; while (up.length >= 2 && x(up[up.length - 2], up[up.length - 1], r) <= 0) up.pop(); up.push(r); } return lo.slice(0, -1).concat(up.slice(0, -1)); };
-        const roll = hl(E(C0, 1, 0, 6.283).concat(E(C1, 1, 0, 6.283)));
-        out.t2Roll = poly(roll); out.t2Face = poly(E(C0, 1, 0, 6.283));
-        out.t2Core = open(E(C0, kC, 0, 6.3)) + open(E(C0, kH + 0.012, 0, 6.3));
-        out.t2Hole = poly(E(C0, kH, 0, 6.283));
-        // inside the hole: the far inside of the cardboard tube, lit on the right, in shade on the left and top
-        const H1 = [C0[0] + DX * 0.9, C0[1] + DY * 0.9];
-        out.t2Far = poly(E(H1, kH, 0, 6.283));
-        seed = 1021; let hin = ''; for (let a = 2.2; a < 5.3; a += 0.07) { if (rnd() < 0.25) continue; const p0 = [C0[0] + RX * kH * Math.cos(a), C0[1] + RY * kH * Math.sin(a)], w = 0.5 + 0.5 * Math.sin((a - 2.2) / 3.1 * Math.PI); hin += lens(seg2(p0, [p0[0] + DX * 0.5 * w, p0[1] + DY * 0.5 * w]), 0.22 * w); } out.t2In = hin;
-        // the wound layers on the face: faint rings, and the cardboard's fibres as short marks across its ring
-        let lay = ''; [0.66, 0.72, 0.79, 0.86, 0.93].forEach((k, i) => { lay += open(E(C0, k, -1.2 + i * 0.4, 4.6 + i * 0.3, 40)); }); out.t2Lay = lay;
-        let fib = ''; seed = 1023; for (let a = 0; a < 6.28; a += 0.16) { const r = kH + 0.02 + rnd() * 0.05; fib += `M${f(C0[0] + RX * r * Math.cos(a))} ${f(C0[1] + RY * r * Math.sin(a))}l${f(Math.cos(a) * 0.6)} ${f(Math.sin(a) * 0.9)}`; } out.t2Fib = fib;
-        // the wall: shade low down, strokes along the axis; the crepe as short wavy marks across the tape
-        let wall = '', crepe = ''; seed = 1025; for (let a = -1.3; a < 1.75; a += 0.055) { const p0 = [C0[0] + RX * Math.cos(a), C0[1] + RY * Math.sin(a)], sh = Math.max(0, Math.sin(a)) * 0.8 + 0.2; if (rnd() > sh) continue; const t0 = 0.05 + rnd() * 0.2, t1 = t0 + 0.4 + rnd() * 0.5; wall += lens(seg2([p0[0] + DX * t0, p0[1] + DY * t0], [p0[0] + DX * Math.min(0.98, t1), p0[1] + DY * Math.min(0.98, t1)]), 0.26 * sh); }
-        for (let k = 0; k < 220; k++) { const a = -1.4 + rnd() * 3.0, t = 0.05 + rnd() * 0.9, p0 = [C0[0] + RX * Math.cos(a) + DX * t, C0[1] + RY * Math.sin(a) + DY * t], L = 1.5 + rnd() * 2.5; crepe += `M${f(p0[0])} ${f(p0[1])}q${f(DX / 34 * L * 0.5)} ${f(DY / 34 * L * 0.5 + 0.35)} ${f(DX / 34 * L)} ${f(DY / 34 * L)}`; } out.t2Wall = wall; out.t2Crepe = crepe;
-        // the loose end: from under the roll it lies flat forward and to the right, the far end torn off in small teeth
-        const P0 = [C0[0], C0[1] + RY], P1 = [C1[0], C1[1] + RY], ev = [40, 17];
-        const D0 = [P0[0] + ev[0], P0[1] + ev[1]], D1 = [P1[0] + ev[0], P1[1] + ev[1]];
-        let torn = []; seed = 1027; let tt = 0, jj = 0; while (tt < 1) { const b = [D0[0] + (D1[0] - D0[0]) * tt, D0[1] + (D1[1] - D0[1]) * tt]; jj = Math.max(-1.6, Math.min(1.8, jj * 0.4 + (rnd() - 0.5) * 2.6)); torn.push([b[0] + ev[0] / 43.5 * jj, b[1] + ev[1] / 43.5 * jj]); tt += 0.025 + rnd() * 0.06; } torn.push(D1);
-        const endP = [P0].concat(torn, [P1]); out.t2End = poly(endP);
-        let ec = ''; for (let k = 0; k < 120; k++) { const u = rnd(), v = 0.05 + rnd() * 0.9, b = [P0[0] + (P1[0] - P0[0]) * u + ev[0] * v, P0[1] + (P1[1] - P0[1]) * u + ev[1] * v], L = 1.4 + rnd() * 2.2; ec += `M${f(b[0])} ${f(b[1])}q${f(DX / 34 * L * 0.5)} ${f(DY / 34 * L * 0.5 + 0.3)} ${f(DX / 34 * L)} ${f(DY / 34 * L)}`; } out.t2EndC = ec;
-        // where the roll stands on the end: a soft shade line along it
-        out.t2Contact = lens(seg2([P0[0] + 1, P0[1] + 0.9], [P1[0] + 1, P1[1] + 0.9]), 0.5);
-        out.t2ShA = poly(hl(roll.concat(roll.map((q) => [q[0] + 9, q[1] + 4])).filter((q) => q[1] > C0[1] - 6)).map((q) => [q[0] + 2.5, q[1] + 1.5]));
-        out.t2ShE = poly(endP.map((q) => [q[0] + 0.6, q[1] + 0.8])); }
+      // tape, traced from a photo of a real roll: a narrow roll standing on its edge, its end drawn off over the front, falling free and
+      // running out flat, cut straight. Points are the photo's own pixels
+      { const Z = 0.0635, P = ([x, y]) => [80 + Z * (x - 655), 59 + Z * (y - 900)], M = (Q) => Q.map(P), AX = [-310, -40];
+        const cv = (Q, n) => { const o = []; for (let i = 0; i < Q.length - 1; i++) { const a = Q[Math.max(0, i - 1)], b = Q[i], c = Q[i + 1], d = Q[Math.min(Q.length - 1, i + 2)]; for (let k = 0; k < n; k++) { const t = k / n; o.push([0, 1].map((j) => 0.5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t * t * t))); } } o.push(Q[Q.length - 1]); let r = o; for (let k = 0; k < 14; k++) r = r.map((q, i) => i && i < r.length - 1 ? [0, 1].map((j) => (r[i - 1][j] + 2 * q[j] + r[i + 1][j]) / 4) : q); return r; };
+        // a circle seen aslant: half as wide as high and leaning a little
+        const E = (cx, cy, w, h, ps) => (t) => [cx + w * Math.cos(t + ps), cy + h * Math.sin(t)], loop = (e, n) => samp(e, 0, Math.PI * 2, n || 90).slice(0, -1);
+        const face = E(1007, 689, 253, 597, 0.31), core = E(1016, 692, 184, 443, 0.3), hole = E(1019, 693, 170, 414, 0.3), far = (t) => { const q = hole(t); return [q[0] - 280, q[1] - 34]; };
+        const rim = samp(face, -Math.PI / 2, -Math.PI - 0.12, 40);           // the face's edge from its top round to the far left
+        const left = cv([[780, 52], [728, 66], [662, 122], [600, 206], [545, 312], [500, 435], [470, 580], [456, 750], [450, 910], [443, 1080], [428, 1225], [394, 1350], [340, 1450], [255, 1535], [150, 1620], [50, 1695]], 8);
+        const right = cv([rim[rim.length - 1], [756, 880], [750, 1000], [741, 1130], [725, 1250], [700, 1350], [660, 1448], [596, 1545], [480, 1655], [355, 1750]], 8), edge = rim.concat(right.slice(1));
+        out.t2Band = poly(orient(M(left.concat(edge.slice().reverse())), 1));
+        out.t2Under = poly(orient(M([[770, 860], [745, 1000], [728, 1251], ...samp((t) => [728 + 200 * t, 1251 + 34 * t], 0, 1, 4), ...samp(face, 1.52, 2.6, 24)]), 1));
+        out.t2Face = poly(orient(M(loop(face)), 1)); out.t2Core = poly(orient(M(loop(core)), 1)); out.t2Hole = poly(orient(M(loop(hole)), 1)); out.t2Far = open(M(samp(far, -1.7, 1.7, 50)));
+        // inside the cardboard tube: strokes along it, close at the top where no light gets in, open lower down
+        let hin = ''; seed = 1021; for (let t = -1.95; t < 1.25; t += 0.022) { const top = Math.max(0, -Math.sin(t)), sh = 0.16 + 0.84 * top * top; if (rnd() > sh + 0.12) continue; const a = hole(t), u0 = rnd() * 0.12, u1 = Math.min(0.97, u0 + 0.25 + (0.35 + 0.4 * rnd()) * (0.4 + top)); hin += lens(seg2(P([a[0] - 280 * u0, a[1] - 34 * u0]), P([a[0] - 280 * u1, a[1] - 34 * u1])), 0.1 + 0.2 * sh); } out.t2In = hin;
+        // the wound layers: fine broken rings on the face; the cardboard's cut edge: short fibres
+        let lay = ''; seed = 1023; for (let i = 0; i < 15; i++) { const k = 0.8 + 0.18 * rnd(), a = rnd() * 6.28, l = 0.4 + rnd() * 1.1, e = E(1007 + (1 - k) * 40, 689, 253 * k - (1 - k) * 30, 597 * k, 0.31); lay += lens(M(samp(e, a, a + l, 24)), 0.07); }
+        // the face turns from the light low on the right
+        for (let i = 0; i < 26; i++) { const k = 0.985 - 0.09 * rnd(), a = -0.2 + rnd() * 1.5, l = 0.14 + rnd() * 0.3; lay += lens(M(samp(E(1007, 689, 253 * k, 597 * k, 0.31), a, Math.min(1.62, a + l), 12)), 0.12); } out.t2Lay = lay;
+        let fib = ''; for (let a = 0; a < 6.28; a += 0.11) { if (rnd() < 0.3) continue; const p = core(a), q = hole(a), u = 0.2 + 0.3 * rnd(), v = u + 0.35; fib += lens(seg2(P([p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u]), P([p[0] + (q[0] - p[0]) * v, p[1] + (q[1] - p[1]) * v])), 0.09); } out.t2Fib = fib;
+        // the tape over the roll: smooth. Strokes across it from its edges, where it turns down from the light and before it runs out flat
+        const at = (Q, t) => { const x = t * (Q.length - 1), i = Math.min(Q.length - 2, Math.floor(x)); return [0, 1].map((j) => Q[i][j] + (Q[i + 1][j] - Q[i][j]) * (x - i)); };
+        const al = (Q) => { const D = [0]; for (let i = 1; i < Q.length; i++) D.push(D[i - 1] + Math.hypot(Q[i][0] - Q[i - 1][0], Q[i][1] - Q[i - 1][1])); return samp((t) => { const d = t * D[D.length - 1]; let i = 0; while (i < Q.length - 2 && D[i + 1] < d) i++; const u = (d - D[i]) / (D[i + 1] - D[i]); return [0, 1].map((j) => Q[i][j] + (Q[i + 1][j] - Q[i][j]) * u); }, 0, 1, 200); };
+        const LA = al(left), RA = al(edge); let bh = ''; seed = 1025;
+        const tone = (t) => 0.95 * Math.exp(-Math.pow((t - 0.6) / 0.1, 2)) + 0.3 * Math.exp(-Math.pow((t - 0.03) / 0.05, 2));
+        for (let t = 0.01; t < 0.985; t += 0.0042) { const s = tone(t); if (s < 0.06 || rnd() > s) continue; const a = at(RA, t), b = at(LA, t), l = (0.12 + 0.5 * rnd()) * (0.35 + 0.65 * s), mix = (u) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]; bh += lens(seg2(P(mix(0.01)), P(mix(l))), 0.1 + 0.15 * s); if (rnd() < 0.35 * s) bh += lens(seg2(P(mix(0.99)), P(mix(1 - l * 0.4))), 0.1); } out.t2Wall = bh;
+        // the roll itself, seen under the tape that hangs clear of it: in the shade
+        let uh = ''; for (let y = 930; y < 1290; y += 9) { const k = (y - 930) / 360; if (rnd() < 0.12) continue; uh += lens(seg2(P([735, y - 6]), P([735 + (60 + 150 * k) * (0.55 + 0.45 * rnd()), y + 12 + 14 * k])), 0.24); } out.t2UnH = uh;
+        // on the table: the roll's own shade, and the narrow one under the end where it lifts
+        out.t2ShA = poly(ellP(...P([1010, 1262]), 21, 3.6, 4, 0, 360, 40)); out.t2ShC = poly(ellP(...P([900, 1272]), 10, 1.2, 7, 0, 360, 30)); out.t2ShE = poly(M([[60, 1700], [355, 1762], [500, 1672], [665, 1515], [640, 1480], [300, 1560]])); }
 
       // tape measure, as in the photo: loosely coiled, each turn standing on its edge with a little air between,
       // the outer turn's centimetres marked and numbered, the end with its metal cap coming round at the front
