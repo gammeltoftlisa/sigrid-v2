@@ -219,7 +219,7 @@ def chalk_draw():
     # tailor's chalk seen face-on, standing on one edge, contact point at (0, 0): a flat triangle with bevelled edges,
     # its thickness running back to the right
     tri = [(-21, 0), (3, 0), (-9, -20)]
-    ang = math.radians(-14)
+    ang = math.radians(16)
     R = lambda q: (q[0] * math.cos(ang) - q[1] * math.sin(ang), q[0] * math.sin(ang) + q[1] * math.cos(ang))
     fr = [R(q) for q in tri]; dx, dy = 2.6, -2.0
     bk = [(x + dx, y + dy) for x, y in fr]
@@ -250,24 +250,29 @@ def chalk_draw():
             f'<path d="{rnd(fr)}" style="fill:#fff;stroke:#1C2026;stroke-width:1.1;stroke-linejoin:round"/>'
             f'<path d="{poly(inset)}" style="fill:none;stroke:#1C2026;stroke-opacity:.35;stroke-width:.6;stroke-linejoin:round"/>'
             f'<path d="{grain}" style="fill:none;stroke:#1C2026;stroke-opacity:.3;stroke-width:.8;stroke-linecap:round"/>' + shade)
-def chalk_scene():
+def chalk_scene(YL=28.5):
     key = 'u6'; D = 7.0; T = lambda x: x / D
     cam = Cam(74, 82); X0, X1, Y0, Y1 = -56, 62, -40, 50
     yr = 8                                             # the ruler's front edge, along x
     rl = tool(src, 'Linjal', key + 'r')
     ruler = f'<g transform="{cam.flat(.2)}">{place(rl, (-50, yr), (13.2, 70), .82, 10.3)}</g>'
-    x0, x1 = -42, 46; ys = cam.p(0, yr - 9.6)[1]
-    sx = lambda x: cam.p(x, yr - 9.6)[0]
+    yl = yr - YL            # the line on the cloth, just in front of the ruler's front edge
+    x0, x1 = -42, 46; ys = cam.p(0, yl)[1]
+    sx = lambda x: cam.p(x, yl)[0]
     ch = chalk_draw()
-    g = f'<g class="a" style="animation:{key}M {D}s cubic-bezier(.45,0,.55,1) infinite">{ch}</g>'
+    g = f'<g class="a" style="animation:{key}M {D}s cubic-bezier(.45,0,.55,1) infinite"><g transform="scale(.62)">{ch}</g></g>'
     fr = [(0, sx(x0) - 30, ys - 16), (.5, sx(x0) - 30, ys - 16), (1.2, sx(x0), ys), (4.6, sx(x1), ys), (5.1, sx(x1) + 8, ys - 12), (6.3, sx(x0) - 30, ys - 16), (D, sx(x0) - 30, ys - 16)]
     k1 = kf(key + 'M', [(t / D, tr(x, y)) for t, x, y in fr])
     rv = kf(key + 'R', [(0, tr(sx(x0), 0)), (T(1.2), tr(sx(x0), 0)), (T(4.6), tr(sx(x1), 0)), (1, tr(sx(x1), 0))])
     fade = kf(key + 'F', [(0, 'opacity:0'), (T(1.15), 'opacity:0'), (T(1.2), 'opacity:1'), (T(D - .4), 'opacity:1'), (1, 'opacity:0')])
     line = (f'<defs><clipPath id="{key}k"><rect class="a" x="-200" y="0" width="200" height="120" style="animation:{key}R {D}s cubic-bezier(.45,0,.55,1) infinite"/></clipPath></defs>'
-            f'<g clip-path="url(#{key}k)" style="animation:{key}F {D}s linear infinite"><path d="{poly([(x0, yr - 9.6), (x1, yr - 9.6)], False)}" transform="{cam.table()}" style="{CHALK}"/></g>')
+            f'<g clip-path="url(#{key}k)" style="animation:{key}F {D}s linear infinite"><g transform="{cam.table()}">'
+            # a rubbed line: a broad soft stroke where the edge dragged, a denser core, both grainy and a little uneven
+            + ''.join(f'<path d="{poly([(x0 + .4 * j, yl + dy), (x0 / 2, yl + dy + .25), (x1 - .4 * j, yl + dy - .15)], False)}" style="fill:none;stroke:#1C2026;stroke-opacity:{op};stroke-width:{w};stroke-linecap:round;filter:url(#tchalk)"/>' for j, (dy, w, op) in enumerate(((0, 3.4, .22), (.2, 1.8, .42), (-.45, 1.1, .3))))
+            + '</g></g>')
     inner = (tcloth(cam, poly([(X0, Y0), (X1, Y0), (X1, Y1), (X0, Y1)])) + lit(ruler) + line + cast(g, ys) + g)
-    SC.append(figure('Skräddarkrita som drar en linje längs en linjal', 'Krita längs linjal', 'Linjalen ligger still på tyget. Kritan hålls på sin tunna kant, lutad bakåt, och dras längs linjalens kant hela vägen. Linjen kommer fram precis där kritan har varit.', inner, k1 + rv + fade, 4.8))
+    inner = f'<g transform="translate(80 64) scale(1.3) translate({f(-cam.p(2, yl)[0])} {f(-cam.p(2, yl)[1] + 8)})">{inner}</g>'
+    SC.append(figure('Skräddarkrita som drar en linje längs en linjal', 'Krita längs linjal', 'Linjalen ligger still på tyget. Kritan står på tyget med sin tunna kant tätt mot linjalens kant och dras längs den hela vägen. Bakom den ligger ett kornigt kritstreck på tyget, tätast där kanten tryckte.', inner, k1 + rv + fade, 4.8))
 
 # ---------- seam gauge: the slider set at the seam allowance, a mark at its end, then on along the edge
 def gauge_scene():
