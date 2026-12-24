@@ -286,16 +286,15 @@ body{margin:0;background:#F7F8F8}button:focus-visible{outline:2px solid #1C2026;
 <figcaption style="padding: 0 8px; display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Fraunces', serif; font-size: 19px">Tygvikt</span><span style="font-size: 13px; color: #62686F">En tung puck med fasad topp och en rund knopp att lyfta den i. Kanten har kantstreck som tätnar mot skuggan, knoppen skuggas som ett klot. Den lyfts lugnt och sätts ner igen, och skuggan krymper medan den är i luften.</span></figcaption>
 </figure>
 <figure style="margin: 0; background: #fff; border-radius: 20px; padding: 8px 8px 16px; box-shadow: 0 0 32px rgba(28,32,38,.06); display: flex; flex-direction: column; gap: 12px">
-<div style="border-radius: 12px; overflow: hidden; background: #fff"><svg viewBox="0 0 160 120" role="img" aria-label="Tejprulle med lös ände" style="display: block; width: 100%; height: auto">
-<defs><clipPath id="cTrB"><path d="{{trBand}}" /></clipPath><clipPath id="cTrH"><path d="{{trHole}}" /></clipPath><clipPath id="cTrT"><path d="{{trTop}}" /></clipPath></defs>
-<path class="shA" d="{{tapeShA}}" /><path class="shC" d="{{tapeShC}}" /><path class="shC" d="{{trShade}}" />
-<path class="sw" d="{{trBand}}" transform="translate(.4 .5)" /><path class="st" d="{{trBand}}" /><path class="fi" d="{{trBand}}" /><g clip-path="url(#cTrB)"><path class="h" d="{{trWall}}" /></g>
-<path class="st" d="{{trTop}}" /><path class="fi" d="{{trTop}}" /><g clip-path="url(#cTrT)"><path class="h" d="{{trLay}}" /></g><path class="fi" d="{{trCore}}" /><path class="ln" d="{{trCore}}" />
-<path class="st" d="{{trHole}}" style="stroke-width: 1.6" /><path class="fi" d="{{trHole}}" /><g clip-path="url(#cTrH)"><path class="h" d="{{trIn}}" /></g>
-<path class="sw" d="{{trO0}}" transform="translate(.4 .5)"><animate attributeName="d" values="{{trOF}}" dur="6s" repeatCount="indefinite" /></path><path class="st" d="{{trO0}}"><animate attributeName="d" values="{{trOF}}" dur="6s" repeatCount="indefinite" /></path><path class="fi" d="{{trD0}}"><animate attributeName="d" values="{{trDF}}" dur="6s" repeatCount="indefinite" /></path><path class="h" d="{{trH0}}"><animate attributeName="d" values="{{trHF}}" dur="6s" repeatCount="indefinite" /></path>
-<path class="hl" d="{{trG0}}" pathLength="100" stroke-dasharray="0 100" style="stroke-width: .9"><animate attributeName="d" values="{{trGF}}" dur="6s" repeatCount="indefinite" /><animate attributeName="stroke-dasharray" values="0 100;0 100;16 84;0 100;0 100" keyTimes="0;.2;.4;.6;1" dur="6s" repeatCount="indefinite" /><animate attributeName="stroke-dashoffset" values="0;0;-42;-90;-90" keyTimes="0;.2;.4;.6;1" dur="6s" repeatCount="indefinite" /></path>
+<div style="border-radius: 12px; overflow: hidden; background: #fff"><svg viewBox="0 0 160 120" role="img" aria-label="Tejprulle som står på kant med lös ände" style="display: block; width: 100%; height: auto">
+<defs><clipPath id="cT2R"><path d="{{t2Roll}}" /></clipPath><clipPath id="cT2F"><path d="{{t2Face}}" /></clipPath><clipPath id="cT2H"><path d="{{t2Hole}}" /></clipPath></defs>
+<path class="shA" d="{{t2ShA}}" /><path class="shC" d="{{t2ShE}}" />
+<path class="sw" d="{{t2End}}" transform="translate(.4 .5)" /><path class="st" d="{{t2End}}" /><path class="fi" d="{{t2End}}" /><path class="ln" d="{{t2EndC}}" style="opacity: .22; stroke-width: .25" /><path class="h" d="{{t2Contact}}" />
+<path class="sw" d="{{t2Roll}}" transform="translate(.4 .5)" /><path class="st" d="{{t2Roll}}" /><path class="fi" d="{{t2Roll}}" /><g clip-path="url(#cT2R)"><path class="h" d="{{t2Wall}}" /><path class="ln" d="{{t2Crepe}}" style="opacity: .22; stroke-width: .25" /></g>
+<path class="st" d="{{t2Face}}" /><path class="fi" d="{{t2Face}}" /><g clip-path="url(#cT2F)"><path class="ln" d="{{t2Lay}}" style="opacity: .22; stroke-width: .3" /></g><path class="ln" d="{{t2Core}}" /><path class="ln" d="{{t2Fib}}" style="opacity: .35; stroke-width: .25" />
+<path class="st" d="{{t2Hole}}" /><path class="fi" d="{{t2Hole}}" /><g clip-path="url(#cT2H)"><path class="h" d="{{t2In}}" /><path class="ln" d="{{t2Far}}" style="opacity: .5" /></g>
 </svg></div>
-<figcaption style="padding: 0 8px; display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Fraunces', serif; font-size: 19px">Tejp</span><span style="font-size: 13px; color: #62686F">En rulle som ligger platt, med en papphylsa och tejpens varv synliga på toppen. Genom hålet syns hylsans innervägg i skugga. Änden är avriven i sicksack, har lossnat och ligger på bordet. Spetsen lyfter lite och lägger sig igen.</span></figcaption>
+<figcaption style="padding: 0 8px; display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Fraunces', serif; font-size: 19px">Tejp</span><span style="font-size: 13px; color: #62686F">En bred rulle maskeringstejp som står på kant. Den lindade tejpen syns som svaga ringar på sidan, och innanför sitter kartongkärnan som en egen ring. Den lösa änden ligger platt på bordet framför, avriven i en ojämn kant, och hela tejpen har en svag kräppning.</span></figcaption>
 </figure>
 <figure style="margin: 0; background: #fff; border-radius: 20px; padding: 8px 8px 16px; box-shadow: 0 0 32px rgba(28,32,38,.06); display: flex; flex-direction: column; gap: 12px">
 <div style="border-radius: 12px; overflow: hidden; background: #fff"><svg viewBox="0 0 160 120" role="img" aria-label="Tyglim i en flaska" style="display: block; width: 100%; height: auto">
@@ -1800,7 +1799,7 @@ class Component extends DCLogic {
         hwD: hw.d, hwH: hw.h, hwSw: hw.sw, hwK0, hwKV, armTop, guide, spBody, spTop, spPin, spW, spM0, spMV, smT1_0, smT1V, smT2, smT3_0, smT3V };
     })());
     // ---------- more tools: thread snips, bodkin, seam gauge, point turner, clip, snap, marker ----------
-    const more = globalThis.__sigMore12 || (globalThis.__sigMore4 = (() => {
+    const more = globalThis.__sigMore14 || (globalThis.__sigMore4 = (() => {
       const LVm = [[0.7, 0.08, 0.34], [1.3, 0.22, 0.32], [1.9, 0.32, 0.3], [2.6, 0.4, 0.28], [3.3, 0.48, 0.26]];
       const sdB = (p, c, hx, hy, r) => { const dx = Math.abs(p[0] - c[0]) - hx + r, dy = Math.abs(p[1] - c[1]) - hy + r; return Math.hypot(Math.max(dx, 0), Math.max(dy, 0)) + Math.min(Math.max(dx, dy), 0) - r; };
       // a form drawn along its own length, then laid on the table at an angle
@@ -1814,6 +1813,7 @@ class Component extends DCLogic {
           return Math.max(d, ((e0[0] - p[0]) * t0[0] + (e0[1] - p[1]) * t0[1]) / l0, ((p[0] - e1[0]) * t1[0] + (p[1] - e1[1]) * t1[1]) / l1); }; };
       const offs = (S, o) => S.map((q, i) => { const a = S[Math.max(i - 1, 0)], b = S[Math.min(i + 1, S.length - 1)], tx = b[0] - a[0], ty = b[1] - a[1], l = Math.hypot(tx, ty) || 1; return [q[0] - ty / l * o, q[1] + tx / l * o]; });
       const out = {};
+      const seg2 = (a, b) => samp((t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], 0, 1, 6);
       const put = (k, pc) => { out[k + 'D'] = pc.d; out[k + 'H'] = pc.h; out[k + 'Sw'] = pc.sw; out[k + 'G'] = pc.g; };
 
       // thread snips: two flat steel arms joined by a spring loop at the back, short blades that meet at the tip
@@ -1937,6 +1937,36 @@ class Component extends DCLogic {
         seed = 995; let d = ''; for (let k = 0; k < 1100; k++) { const x = -48 + rnd() * 96, y = -4.6 + rnd() * 9.2; if (x > 30 && y < -4.6 + (x - 30) * -0.1) continue; const q = B.W([x, y]), r = 0.3 + rnd() * 0.25, an = rnd() * 6.28; if (rnd() < 0.7) d += `M${f(q[0] + Math.cos(an) * r)} ${f(q[1] + Math.sin(an) * r * 0.8)}a${f(r)} ${f(r * 0.8)} 0 1 1 ${f(-Math.cos(an) * r * 0.3)} ${f(-Math.sin(an) * r * 0.3 + 0.1)}`; else d += `M${f(q[0])} ${f(q[1])}l${f(rnd() * 0.7 - 0.35)} ${f(rnd() * 0.5 - 0.25)}`; } out.vlL = d;
         out.vlE = ln(B, [[-49, -5.4], [30, -5.4], [49, -7.7]]) + ln(B, [[-49, 5.4], [30, 5.4], [49, 2.9]]);
         for (let x = -48.7; x < 30; x += 0.75) out.vlE += ln(B, [[x, -5.85], [x + 0.25, -6.8]]) + ln(B, [[x, 5.85], [x + 0.25, 6.8]]); }
+
+      // masking tape, as in the photo: a wide roll standing on its edge, the cardboard core its own ring, the loose end
+      // lying flat on the table in front, torn off jagged; a faint crepe across the tape everywhere
+      { const C0 = [48, 56], DX = 32, DY = -12, RX = 12.5, RY = 27, kC = 0.6, kH = 0.52, C1 = [C0[0] + DX, C0[1] + DY];
+        const E = (c, k, a0, a1, n) => samp((t) => [c[0] + RX * k * Math.cos(t), c[1] + RY * k * Math.sin(t)], a0, a1, n || 64);
+        const hl = (P) => { const q = P.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]), x = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), lo = [], up = []; for (const r of q) { while (lo.length >= 2 && x(lo[lo.length - 2], lo[lo.length - 1], r) <= 0) lo.pop(); lo.push(r); } for (let i = q.length - 1; i >= 0; i--) { const r = q[i]; while (up.length >= 2 && x(up[up.length - 2], up[up.length - 1], r) <= 0) up.pop(); up.push(r); } return lo.slice(0, -1).concat(up.slice(0, -1)); };
+        const roll = hl(E(C0, 1, 0, 6.283).concat(E(C1, 1, 0, 6.283)));
+        out.t2Roll = poly(roll); out.t2Face = poly(E(C0, 1, 0, 6.283));
+        out.t2Core = open(E(C0, kC, 0, 6.3)) + open(E(C0, kH + 0.012, 0, 6.3));
+        out.t2Hole = poly(E(C0, kH, 0, 6.283));
+        // inside the hole: the far inside of the cardboard tube, lit on the right, in shade on the left and top
+        const H1 = [C0[0] + DX * 0.9, C0[1] + DY * 0.9];
+        out.t2Far = poly(E(H1, kH, 0, 6.283));
+        seed = 1021; let hin = ''; for (let a = 2.2; a < 5.3; a += 0.07) { if (rnd() < 0.25) continue; const p0 = [C0[0] + RX * kH * Math.cos(a), C0[1] + RY * kH * Math.sin(a)], w = 0.5 + 0.5 * Math.sin((a - 2.2) / 3.1 * Math.PI); hin += lens(seg2(p0, [p0[0] + DX * 0.5 * w, p0[1] + DY * 0.5 * w]), 0.22 * w); } out.t2In = hin;
+        // the wound layers on the face: faint rings, and the cardboard's fibres as short marks across its ring
+        let lay = ''; [0.66, 0.72, 0.79, 0.86, 0.93].forEach((k, i) => { lay += open(E(C0, k, -1.2 + i * 0.4, 4.6 + i * 0.3, 40)); }); out.t2Lay = lay;
+        let fib = ''; seed = 1023; for (let a = 0; a < 6.28; a += 0.16) { const r = kH + 0.02 + rnd() * 0.05; fib += `M${f(C0[0] + RX * r * Math.cos(a))} ${f(C0[1] + RY * r * Math.sin(a))}l${f(Math.cos(a) * 0.6)} ${f(Math.sin(a) * 0.9)}`; } out.t2Fib = fib;
+        // the wall: shade low down, strokes along the axis; the crepe as short wavy marks across the tape
+        let wall = '', crepe = ''; seed = 1025; for (let a = -1.3; a < 1.75; a += 0.055) { const p0 = [C0[0] + RX * Math.cos(a), C0[1] + RY * Math.sin(a)], sh = Math.max(0, Math.sin(a)) * 0.8 + 0.2; if (rnd() > sh) continue; const t0 = 0.05 + rnd() * 0.2, t1 = t0 + 0.4 + rnd() * 0.5; wall += lens(seg2([p0[0] + DX * t0, p0[1] + DY * t0], [p0[0] + DX * Math.min(0.98, t1), p0[1] + DY * Math.min(0.98, t1)]), 0.26 * sh); }
+        for (let k = 0; k < 220; k++) { const a = -1.4 + rnd() * 3.0, t = 0.05 + rnd() * 0.9, p0 = [C0[0] + RX * Math.cos(a) + DX * t, C0[1] + RY * Math.sin(a) + DY * t], L = 1.5 + rnd() * 2.5; crepe += `M${f(p0[0])} ${f(p0[1])}q${f(DX / 34 * L * 0.5)} ${f(DY / 34 * L * 0.5 + 0.35)} ${f(DX / 34 * L)} ${f(DY / 34 * L)}`; } out.t2Wall = wall; out.t2Crepe = crepe;
+        // the loose end: from under the roll it lies flat forward and to the right, the far end torn off in small teeth
+        const P0 = [C0[0], C0[1] + RY], P1 = [C1[0], C1[1] + RY], ev = [40, 17];
+        const D0 = [P0[0] + ev[0], P0[1] + ev[1]], D1 = [P1[0] + ev[0], P1[1] + ev[1]];
+        let torn = []; seed = 1027; let tt = 0, jj = 0; while (tt < 1) { const b = [D0[0] + (D1[0] - D0[0]) * tt, D0[1] + (D1[1] - D0[1]) * tt]; jj = Math.max(-1.6, Math.min(1.8, jj * 0.4 + (rnd() - 0.5) * 2.6)); torn.push([b[0] + ev[0] / 43.5 * jj, b[1] + ev[1] / 43.5 * jj]); tt += 0.025 + rnd() * 0.06; } torn.push(D1);
+        const endP = [P0].concat(torn, [P1]); out.t2End = poly(endP);
+        let ec = ''; for (let k = 0; k < 120; k++) { const u = rnd(), v = 0.05 + rnd() * 0.9, b = [P0[0] + (P1[0] - P0[0]) * u + ev[0] * v, P0[1] + (P1[1] - P0[1]) * u + ev[1] * v], L = 1.4 + rnd() * 2.2; ec += `M${f(b[0])} ${f(b[1])}q${f(DX / 34 * L * 0.5)} ${f(DY / 34 * L * 0.5 + 0.3)} ${f(DX / 34 * L)} ${f(DY / 34 * L)}`; } out.t2EndC = ec;
+        // where the roll stands on the end: a soft shade line along it
+        out.t2Contact = lens(seg2([P0[0] + 1, P0[1] + 0.9], [P1[0] + 1, P1[1] + 0.9]), 0.5);
+        out.t2ShA = poly(hl(roll.concat(roll.map((q) => [q[0] + 9, q[1] + 4])).filter((q) => q[1] > C0[1] - 6)).map((q) => [q[0] + 2.5, q[1] + 1.5]));
+        out.t2ShE = poly(endP.map((q) => [q[0] + 0.6, q[1] + 0.8])); }
 
       // tailor's ham: a firm, full egg lying on its side, the round end on the left, the narrower end on the right;
       // its top is felted wool, its underside smooth cotton, and the seam between runs round its widest girth
