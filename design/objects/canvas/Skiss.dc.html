@@ -347,20 +347,16 @@ body{margin:0;background:#F7F8F8}button:focus-visible{outline:2px solid #1C2026;
 </figure>
 
 <figure style="margin: 0; background: #fff; border-radius: 20px; padding: 8px 8px 16px; box-shadow: 0 0 32px rgba(28,32,38,.06); display: flex; flex-direction: column; gap: 12px">
-<div style="border-radius: 12px; overflow: hidden; background: #fff"><svg viewBox="0 0 160 120" role="img" aria-label="Måttband som ligger hoprullat" style="display: block; width: 100%; height: auto">
-<path class="shA" d="{{mm2ShA}}" /><path class="shC" d="{{mm2ShC}}" /><path d="{{mm2Floor}}" style="fill: #fff" />
-<path class="sw" d="{{mm2S0}}" transform="translate(.4 .5)" /><path class="st" d="{{mm2S0}}" /><path class="fi" d="{{mm2S0}}" /><path class="h" d="{{mm2H0}}" />
-<path class="sw" d="{{mm2S1}}" transform="translate(.4 .5)" /><path class="st" d="{{mm2S1}}" /><path class="fi" d="{{mm2S1}}" /><path class="h" d="{{mm2H1}}" />
-<path class="sw" d="{{mm2S2}}" transform="translate(.4 .5)" /><path class="st" d="{{mm2S2}}" /><path class="fi" d="{{mm2S2}}" /><path class="h" d="{{mm2H2}}" />
-<path class="sw" d="{{mm2S3}}" transform="translate(.4 .5)" /><path class="st" d="{{mm2S3}}" /><path class="fi" d="{{mm2S3}}" /><path class="h" d="{{mm2H3}}" />
-<path class="sw" d="{{mm2S4}}" transform="translate(.4 .5)" /><path class="st" d="{{mm2S4}}" /><path class="fi" d="{{mm2S4}}" /><path class="h" d="{{mm2H4}}" />
-<path class="sw" d="{{mm2S5}}" transform="translate(.4 .5)" /><path class="st" d="{{mm2S5}}" /><path class="fi" d="{{mm2S5}}" /><path class="h" d="{{mm2H5}}" />
-<path class="sw" d="{{mm2S6}}" transform="translate(.4 .5)" /><path class="st" d="{{mm2S6}}" /><path class="fi" d="{{mm2S6}}" /><path class="h" d="{{mm2H6}}" />
-<path class="sw" d="{{mm2S7}}" transform="translate(.4 .5)" /><path class="st" d="{{mm2S7}}" /><path class="fi" d="{{mm2S7}}" /><path class="h" d="{{mm2H7}}" />
-<path class="sw" d="{{mm2S8}}" transform="translate(.4 .5)" /><path class="st" d="{{mm2S8}}" /><path class="fi" d="{{mm2S8}}" /><path class="h" d="{{mm2H8}}" /><path class="h" d="{{mm2Tick}}" /><path class="ln" d="{{mm2Num}}" style="stroke-width: .42" />
-<path class="st" d="{{mm2Cap}}" style="stroke-width: 1.2" /><path class="fi" d="{{mm2Cap}}" style="fill: #e3e6e9" /><path class="ln" d="{{mm2Riv}}" style="stroke-width: .5" />
+<div style="border-radius: 12px; overflow: hidden; background: #fff"><svg viewBox="0 0 160 120" role="img" aria-label="Hoprullat måttband med lös ände" style="display: block; width: 100%; height: auto">
+<defs><clipPath id="cmbBand"><path d="{{mtpBand}}" /></clipPath><clipPath id="cmbHole"><path d="{{mtpHole}}" /></clipPath><clipPath id="cmbT1"><path d="{{mtpT1}}" /></clipPath><clipPath id="cmbT2"><path d="{{mtpT2}}" /></clipPath><clipPath id="cmbFace"><path d="{{mtpFace}}" /></clipPath><clipPath id="cmbC"><path d="{{mtpC}}" /></clipPath></defs>
+<path class="shA" d="{{mtpShA}}" /><path class="shA" d="{{mtpShB}}" /><path class="shC" d="{{mtpShC}}" />
+<path class="st" d="{{mtpT1}}" style="stroke-width: 1.8" /><path class="fi" d="{{mtpT1}}" /><path class="sw" d="{{mtpT2}}" transform="translate(.4 .5)" /><path class="st" d="{{mtpT2}}" style="stroke-width: 1.8" /><path class="fi" d="{{mtpT2}}" /><g clip-path="url(#cmbT2)"><path class="h" d="{{mtpT2H}}" /></g><path class="h" d="{{mtpT12}}" />
+<path class="sw" d="{{mtpBand}}" transform="translate(.4 .5)" /><path class="st" d="{{mtpBand}}" /><path class="fi" d="{{mtpBand}}" /><g clip-path="url(#cmbBand)"><path class="h" d="{{mtpTick}}" /><path class="ln" d="{{mtpNum}}" style="stroke-width: 2.4" /><path class="h" d="{{mtpBandH}}" /></g>
+<path class="st" d="{{mtpFace}}" /><path class="fi" d="{{mtpFace}}" /><g clip-path="url(#cmbFace)"><path class="ln" d="{{mtpTurns}}" style="stroke-width: .6" /><path class="h" d="{{mtpDots}}" /></g>
+<path class="h" d="{{mtpDark}}" /><path class="st" d="{{mtpHole}}" /><path class="fi" d="{{mtpHole}}" /><g clip-path="url(#cmbHole)"><path class="h" d="{{mtpInH}}" /><path class="h" d="{{mtpInT}}" /><path class="ln" d="{{mtpInN}}" style="stroke-width: 1.8" /><path class="fi" d="{{mtpThru}}" /><path class="ln" d="{{mtpFar}}" style="stroke-width: 1.3" /></g><path class="st" d="{{mtpIc}}" style="stroke-width: 1.4" /><path class="fi" d="{{mtpIc}}" /><path class="h" d="{{mtpIcD}}" />
+<path class="st" d="{{mtpT3}}" style="stroke-width: 1.2" /><path class="fi" d="{{mtpT3}}" /><path class="h" d="{{mtpT3D}}" /><path class="h" d="{{mtpCs}}" /><path class="sw" d="{{mtpC}}" transform="translate(.4 .5)" /><path class="st" d="{{mtpC}}" style="stroke-width: 1.8" /><path class="fi" d="{{mtpC}}" /><g clip-path="url(#cmbC)"><path class="h" d="{{mtpCl}}" /></g><path class="st" d="{{mtpCh}}" style="stroke-width: 1.2" /><path class="fi" d="{{mtpCh}}" /><path class="h" d="{{mtpChD}}" /><path class="ln" d="{{mtpCr}}" style="stroke-width: .9" />
 </svg></div>
-<figcaption style="padding: 0 8px; display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Fraunces', serif; font-size: 19px">Måttband</span><span style="font-size: 13px; color: #62686F">Ett måttband som ligger löst hoprullat, med varje varv stående på kant och lite luft emellan. Det yttersta varvet har streck vid varje halv centimeter från båda kanterna och centimetrarna numrerade. Änden har ett metallbeslag med två nitar.</span></figcaption>
+<figcaption style="padding: 0 8px; display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Fraunces', serif; font-size: 19px">Måttband</span><span style="font-size: 13px; color: #62686F">Ett mjukt måttband, hoprullat och ställt på kant. Millimetrarna går längs båda kanterna, med ett streck tvärs över vid varje centimeter. Den lösa änden löper ut under rullen och lyfter lite, med sitt metallbeslag ytterst.</span></figcaption>
 </figure>
 <figure style="margin: 0; background: #fff; border-radius: 20px; padding: 8px 8px 16px; box-shadow: 0 0 32px rgba(28,32,38,.06); display: flex; flex-direction: column; gap: 12px">
 <div style="border-radius: 12px; overflow: hidden; background: #fff"><svg viewBox="0 0 160 120" role="img" aria-label="Sprättkniv som skjuts fram" style="display: block; width: 100%; height: auto">
@@ -1591,7 +1587,7 @@ class Component extends DCLogic {
     })());
 
     // ---------- tapes and the ripper: a roll of tape, a rolled tape measure, a seam ripper ----------
-    const g4 = globalThis.__sigG4h || (globalThis.__sigG4h = (() => {
+    const g4 = globalThis.__sigG4i || (globalThis.__sigG4i = (() => {
       const sub = (a, b) => [a[0] - b[0], a[1] - b[1]], unit = (a) => { const l = Math.hypot(a[0], a[1]) || 1; return [a[0] / l, a[1] / l]; }, lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
       const cyl = (x, y, rx, ry, h) => 'M' + f(x - rx) + ' ' + f(y) + ' A' + rx + ' ' + ry + ' 0 0 0 ' + f(x + rx) + ' ' + f(y) + ' L' + f(x + rx) + ' ' + f(y + h) + ' A' + rx + ' ' + ry + ' 0 0 1 ' + f(x - rx) + ' ' + f(y + h) + ' Z';
       // a hole into a hub, as on the bobbin: white, a dark crescent under the far rim, the far wall in fine strokes
@@ -2210,28 +2206,55 @@ class Component extends DCLogic {
         // on the table: the roll's own shade, and the narrow one under the end where it lifts
         out.t2ShA = poly(ellP(...P([1010, 1262]), 21, 3.6, 4, 0, 360, 40)); out.t2ShC = poly(ellP(...P([900, 1272]), 10, 1.2, 7, 0, 360, 30)); out.t2ShE = poly(M([[60, 1700], [355, 1762], [500, 1672], [665, 1515], [640, 1480], [300, 1560]])); }
 
-      // tape measure, as in the photo: loosely coiled, each turn standing on its edge with a little air between,
-      // the outer turn's centimetres marked and numbered, the end with its metal cap coming round at the front
-      { const G = globalThis.__sigDig, cx = 82, cy = 60, K = 0.4, H = 10, Rin = 15, Rout = 47, TM = Math.PI * 2 * 4 + Math.PI * 0.92;
-        const R = (t) => Rin + (Rout - Rin) * t / TM, T = (t) => [cx + R(t) * Math.cos(t), cy + R(t) * K * Math.sin(t) - H], B = (t) => [cx + R(t) * Math.cos(t), cy + R(t) * K * Math.sin(t)];
-        const segs = []; for (let k = 0; k * Math.PI < TM; k++) { const a = k * Math.PI, b = Math.min(TM, (k + 1) * Math.PI); const top = samp(T, a, b, 40), bot = samp(B, a, b, 40); segs.push({ k, a, b, front: k % 2 === 0, d: poly(top.concat(bot.reverse())), top: open(top) }); }
-        const order = segs.filter((g) => !g.front).sort((x, y) => y.k - x.k).concat(segs.filter((g) => g.front).sort((x, y) => x.k - y.k));
-        // shading: the inside of the back halves in light shade, the front halves darker towards the right
-        seed = 1041; order.forEach((g) => { let h = ''; for (let t = g.a + 0.03; t < g.b; t += 0.05) { const sh = g.front ? Math.max(0, Math.cos(t) - 0.35) * 1.1 : 0.2 + 0.3 * Math.max(0, -Math.cos(t)); if (rnd() > sh) continue; const p0 = T(t), p1 = B(t), u = 0.5 + rnd() * 0.45; h += lens(seg2([p0[0], p0[1] + H * (1 - u)], [p1[0], p1[1] - 0.4]), 0.2 * sh + 0.03); } g.h = h; });
-        // marks on the outer turn's front: half-centimetre ticks from the top edge, longer at each centimetre, the numbers under them
-        const sLen = (a, b) => { let L = 0, q = B(a); for (let t = a + 0.01; t <= b; t += 0.01) { const r = B(t); L += Math.hypot(r[0] - q[0], r[1] - q[1]); q = r; } return L; };
-        let tick = '', num = ''; const CMs = 7.6;
-        segs.filter((g) => g.front && g.k >= 6).forEach((g) => { let acc = 0, q = B(g.a), n = Math.round(sLen(0, g.a) / CMs); for (let t = g.a + 0.005; t < g.b; t += 0.005) { const r = B(t); acc += Math.hypot(r[0] - q[0], r[1] - q[1]); q = r; if (acc < CMs / 2) continue; acc = 0; n++; const sx = Math.abs(Math.sin(t)); if (sx < 0.35) continue; const top = T(t), bt = B(t), whole = n % 2 === 0, L = whole ? 2.6 : 1.4; tick += lens(seg2([top[0], top[1] + 0.4], [top[0], top[1] + 0.4 + L]), whole ? 0.16 : 0.12) + lens(seg2([bt[0], bt[1] - 0.4], [bt[0], bt[1] - 0.4 - L * 0.8]), 0.12);
-            if (whole && g.k === segs[segs.length - 1].k && sx > 0.5) { const ds = String(Math.max(1, 51 - (n / 2 | 0))), nh = 3, nw = nh / 1.5 * 0.9 * sx, w = ds.length * nw + (ds.length - 1) * 0.4 * sx; [...ds].forEach((ch, j) => { const x0 = top[0] - w / 2 + j * (nw + 0.4 * sx); G[ch].forEach((st) => { num += open(st.map((pt) => [x0 + pt[0] / 0.9 * nw, top[1] + 3.6 + pt[1] / 1.5 * nh])); }); }); } } });
-        // the metal cap on the end, folded round it, with two rivets
-        const e0 = T(TM - 0.03), e1 = B(TM - 0.03), ec0 = T(TM - 0.07), ec1 = B(TM - 0.07);
-        const capD = poly([[ec0[0], ec0[1] - 0.5], [e0[0] - 0.9, e0[1] - 0.5], [e1[0] - 0.9, e1[1] + 0.3], [ec1[0], ec1[1] + 0.3]]);
-        const rv = (y) => `M${f(ec0[0] + 0.9)} ${f(y)}a.45 .45 0 1 0 .01 0`;
-        order.forEach((g, i) => { out['mm2S' + i] = g.d; out['mm2H' + i] = g.h; out['mm2T' + i] = g.top; });
-        out.mm2Floor = poly(samp((t) => [cx + (Rout - 1.5) * Math.cos(t), cy + (Rout - 1.5) * K * Math.sin(t)], 0, 6.283, 64));
-        out.mm2Tick = tick; out.mm2Num = num; out.mm2Cap = capD; out.mm2Riv = rv(ec0[1] + 3) + rv(ec0[1] + 7);
-        out.mm2ShA = poly(samp((t) => [cx + 3 + (Rout + 3) * Math.cos(t), cy + 2 + (Rout + 3) * K * Math.sin(t)], 0, 6.283, 64));
-        out.mm2ShC = poly(samp((t) => [cx + 0.6 + (Rout + 0.6) * Math.cos(t), cy + 0.6 + (Rout + 0.6) * K * Math.sin(t)], 0, 6.283, 64)); }
+      // tape measure, traced from a photo of a real one: rolled up standing on its edge, seen a little from the side, its turns close
+      // together, millimetres along both edges and a line at each centimetre; the free end runs out under it and lifts, with its metal end on
+      { const G = globalThis.__sigDig, Z = 0.069, P = ([x, y]) => [80 + Z * (x - 1100), 57 + Z * (y - 690)], M = (Q) => Q.map(P), mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+        const cv = (Q, n, sm = 6) => { const o = []; for (let i = 0; i < Q.length - 1; i++) { const a = Q[Math.max(0, i - 1)], b = Q[i], c = Q[i + 1], d = Q[Math.min(Q.length - 1, i + 2)]; for (let k = 0; k < n; k++) { const t = k / n; o.push([0, 1].map((j) => 0.5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t * t * t))); } } o.push(Q[Q.length - 1]); let r = o; for (let k = 0; k < sm; k++) r = r.map((q, i) => i && i < r.length - 1 ? [0, 1].map((j) => (r[i - 1][j] + 2 * q[j] + r[i + 1][j]) / 4) : q); return r; };
+        const near = cv([[600, 78], [700, 96], [800, 142], [900, 215], [1000, 330], [1062, 440], [1105, 560], [1123, 680], [1121, 800], [1100, 915], [1050, 1030], [980, 1120], [900, 1200], [800, 1258], [720, 1281]], 12);
+        const far = cv([[600, 77], [690, 59], [800, 50], [880, 58], [980, 92], [1080, 155], [1180, 245], [1260, 350], [1312, 460], [1341, 570], [1352, 690], [1340, 810], [1305, 910], [1250, 1005], [1180, 1085], [1100, 1142], [1000, 1187], [900, 1226], [830, 1254]], 12);
+        const left = cv([[720, 1281], [620, 1281], [530, 1258], [430, 1217], [340, 1162], [270, 1098], [205, 1018], [150, 928], [110, 832], [90, 740], [85, 640], [98, 525], [138, 408], [200, 300], [300, 188], [400, 122], [500, 88], [600, 78]], 12);
+        const loop = near.concat(left.slice(1, -1)), C = [612, 688];
+        // the outer edge and the hole as distances from the middle, so the turns between them can be spun out as one spiral
+        const pol = loop.map((q) => [Math.atan2(q[1] - C[1], q[0] - C[0]), Math.hypot(q[0] - C[0], q[1] - C[1])]).sort((a, b) => a[0] - b[0]);
+        const rO = (a) => { a = Math.atan2(Math.sin(a), Math.cos(a)); let i = pol.findIndex((q) => q[0] > a); const b = i < 0 ? [pol[0][0] + 6.28319, pol[0][1]] : pol[i], c = i < 1 ? (i < 0 ? pol[pol.length - 1] : [pol[pol.length - 1][0] - 6.28319, pol[pol.length - 1][1]]) : pol[i - 1]; return c[1] + (b[1] - c[1]) * (a - c[0]) / (b[0] - c[0] || 1); };
+        const rI = (a) => { const c = Math.cos(a), s = Math.sin(a); return 1 / Math.sqrt(c * c / (304 * 304) + s * s / (335 * 335)); }, at = (a, r) => [C[0] + r * Math.cos(a), C[1] + r * Math.sin(a)];
+        const hole = samp((a) => at(a, rI(a)), 0, 6.28319, 100).slice(0, -1), farIn = samp((a) => [820 + 285 * Math.cos(a), 668 + 316 * Math.sin(a)], 0, 6.28319, 100);
+        const band = near.concat(far.slice().reverse());
+        out.mtpBand = poly(orient(M(band), 1)); out.mtpFace = poly(orient(M(loop), 1)); out.mtpHole = poly(orient(M(hole), 1)); out.mtpFar = open(M(farIn)); out.mtpThru = poly(orient(M(farIn.slice(0, -1)), 1));
+        const bar = (a, b, w) => { const p = P(a), q = P(b), l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, nx = -(q[1] - p[1]) / l * w, ny = (q[0] - p[0]) / l * w; return poly([[p[0] + nx, p[1] + ny], [q[0] + nx, q[1] + ny], [q[0] - nx, q[1] - ny], [p[0] - nx, p[1] - ny]]); };
+        // eleven turns, the outermost standing a little clear on the left; the printed marks show as dots on their edges
+        const NT = 11, spin = (t) => { const a = t * 6.28319 - 1.6, u = t / NT, gap = 26 * Math.pow(Math.max(0, -Math.cos(a + 0.25)), 2); return at(a, rI(a) + (rO(a) - 4 - gap - rI(a)) * u); };
+        out.mtpTurns = open(M(samp(spin, 0.05, NT - 0.02, 900)));
+        let dots = ''; seed = 1041; for (let t = 1.05; t < NT; ) { const p = spin(t), a = t * 6.28319 - 1.6, r = Math.hypot(p[0] - C[0], p[1] - C[1]), q = at(a, r - 8 - 3 * rnd()); if (rnd() > 0.1 + 0.3 * Math.max(0, -Math.cos(a))) dots += bar(p, q, 0.13 + 0.07 * Math.max(0, Math.cos(a))); t += (27 + 16 * rnd() + 22 * Math.max(0, -Math.cos(a))) / (6.28 * r); } out.mtpDots = dots;
+        // centimetres along the outer turn, measured off the photo at each line; millimetres between
+        const arc = (Q) => { const D = [0]; for (let i = 1; i < Q.length; i++) D.push(D[i - 1] + Math.hypot(Q[i][0] - Q[i - 1][0], Q[i][1] - Q[i - 1][1])); const on = (d) => { d = Math.max(0, Math.min(D[D.length - 1], d)); let i = 0; while (i < Q.length - 2 && D[i + 1] < d) i++; return mix(Q[i], Q[i + 1], (d - D[i]) / (D[i + 1] - D[i])); }, of = (p) => D[Q.reduce((b, q, i) => Math.hypot(q[0] - p[0], q[1] - p[1]) < Math.hypot(Q[b][0] - p[0], Q[b][1] - p[1]) ? i : b, 0)]; return { on, of }; };
+        const cmA = [11.2, 12, 13, 14, 15, 16, 16.6], NA = arc(near), FA = arc(far), nd = [[600, 78], [805, 146], [1030, 382], [1123, 684], [1088, 950], [915, 1187], [780, 1264]].map(NA.of), fd = [[812, 50], [1040, 128], [1255, 344], [1351, 650], [1290, 938], [1085, 1149], [930, 1215]].map(FA.of);
+        const herm = (Y) => { const m = Y.map((y, i) => i === 0 ? (Y[1] - y) / (cmA[1] - cmA[0]) : i === Y.length - 1 ? (y - Y[i - 1]) / (cmA[i] - cmA[i - 1]) : (Y[i + 1] - Y[i - 1]) / (cmA[i + 1] - cmA[i - 1])); return (c) => { let i = 0; while (i < cmA.length - 2 && cmA[i + 1] < c) i++; const h = cmA[i + 1] - cmA[i], t = (c - cmA[i]) / h, t2 = t * t, t3 = t2 * t; return (2 * t3 - 3 * t2 + 1) * Y[i] + (t3 - 2 * t2 + t) * h * m[i] + (3 * t2 - 2 * t3) * Y[i + 1] + (t3 - t2) * h * m[i + 1]; }; };
+        const nf = herm(nd), ff = herm(fd), on = (u, c) => mix(NA.on(nf(c)), FA.on(ff(c)), u);
+        let tick = '', num = ''; for (let k = 113; k < 166; k++) { const c = k / 10, w = c < 11.9 || c > 15.7 ? 0.17 : 0.26; if (k % 10 === 0) { tick += bar(on(0.02, c), on(0.98, c), w); continue; } tick += bar(on(0.03, c), on(0.25, c), w) + bar(on(0.8, c), on(0.98, c), w); }
+        [12, 13, 14, 15, 16].forEach((n) => { [...String(n)].forEach((ch, j) => G[ch].forEach((st) => { num += open(M(st.map(([x, y]) => on(0.35 + j * 0.19 + x / 0.9 * 0.15, n - 0.56 + y / 1.5 * 0.46)))); })); }); out.mtpTick = tick; out.mtpNum = num;
+        // the roll turning down into its own shade
+        let bh = ''; seed = 1043; for (let c = 15.55; c < 16.6; c += 0.022) { const s = Math.min(1, (c - 15.4) / 0.9); if (rnd() > s + 0.2) continue; bh += lens(seg2(P(on(0.01, c)), P(on(0.2 + 0.75 * s * rnd(), c))), 0.12 + 0.14 * s); } out.mtpBandH = bh;
+        // inside: the innermost turn's far wall, in shade up on the left, with the marks along both its edges
+        const inn = (a, u) => mix(at(a, rI(a)), [820 + 285 * Math.cos(a), 668 + 316 * Math.sin(a)], u); let ih = '', it = '';
+        for (let a = 1.75; a < 4.6; a += 0.29) { const b = a + 0.05 * Math.sin(a); it += bar(inn(b, 0.04), inn(b, 0.24), 0.22) + bar(inn(b, 0.8), inn(b, 0.98), 0.2); } out.mtpInT = it;
+        for (let k = 0; k < 58; k++) { const u = 0.03 + 0.94 * (k * 0.618 % 1), a = 2.5 + 0.42 * rnd(), l = 0.16 + 0.18 * rnd(); ih += lens(M(samp((t) => inn(a + l * t, u), 0, 1, 10)), 0.1); } out.mtpInH = ih;
+        let sx = ''; { const o = [468, 610], d = [0.482, -0.876], up = [-0.876, -0.482]; ['6', '0'].forEach((ch, j) => G[ch].forEach((st) => { sx += open(M(st.map(([x, y]) => { const a = (j * 1.22 + x) * 86, b = (1.5 - y) * 56; return [o[0] + d[0] * a + up[0] * b, o[1] + d[1] * a + up[1] * b]; }))); })); } out.mtpInN = sx;
+        // the other metal end, at the heart of the roll
+        out.mtpIc = poly(orient(M(cv([[722, 392], [765, 408], [815, 452], [862, 515], [895, 580], [908, 614]], 6).concat([[876, 613]], cv([[866, 606], [820, 556], [770, 498], [716, 432]], 6))), 1)); out.mtpIcD = poly(orient(M(cv([[732, 404], [770, 420], [818, 468], [860, 525], [890, 585]], 6).concat(cv([[872, 590], [830, 540], [780, 480], [728, 418]], 6))), 1));
+        // the free end: the printed side by the roll, then, as it lifts, its underside
+        const fe = cv([[560, 1268], [640, 1287], [720, 1297], [850, 1306], [1000, 1307], [1150, 1302], [1300, 1287], [1450, 1258], [1560, 1220], [1640, 1180], [1700, 1140]], 10), bk = cv([[800, 1250], [900, 1236], [1000, 1240], [1150, 1248], [1300, 1257], [1400, 1262]], 8), un = cv([[1330, 1284], [1430, 1281], [1520, 1270], [1620, 1247], [1720, 1218], [1880, 1172]], 8);
+        out.mtpT1 = poly(orient(M(fe.filter((q) => q[0] > 700 && q[0] < 1420).concat(bk.slice().reverse())), 1)); out.mtpT2 = poly(orient(M(fe.filter((q) => q[0] > 1330).concat([[1800, 1130]], un.slice().reverse())), 1));
+        out.mtpT3 = poly(orient(M(fe.map((q, i) => [q[0], q[1] - 11 * Math.min(1, i / 14)]).concat(fe.slice().reverse())), 1));
+        const FE = arc(fe), Fl = FE.of([1690, 1147]); let td = ''; for (let d = 90; d < Fl; d += 27) { const p = FE.on(d); td += bar([p[0], p[1] - 11], p, 0.17); } out.mtpT3D = td;
+        let t1 = ''; for (let x = 930; x < 1340; x += 58) { const y = 1238 + (x - 930) * 0.045; t1 += bar([x + 34, y + 1], [x + 8, y + 17], 0.13); } let t2 = ''; for (let x = 1460; x < 1690; x += 26) { const k = (x - 1330) / 360, p = fe.reduce((b, q) => Math.abs(q[0] - x) < Math.abs(b[0] - x) ? q : b), w = 22 * k; t2 += bar([p[0] + 6, p[1] + 3], [p[0] + 6 + w * 1.7, p[1] + 3 + w * 0.25], 0.13); } out.mtpT12 = t1 + t2;
+        let th = ''; for (let k = 0; k < 30; k++) { const x = 1400 + 330 * rnd(), kk = (x - 1330) / 400, y = fe.reduce((b, q) => Math.abs(q[0] - x) < Math.abs(b[0] - x) ? q : b)[1], l = 50 + 90 * rnd(), v = 8 + 48 * kk * rnd(); th += lens(seg2(P([x, y + v]), P([x + l, y + v - l * 0.3])), 0.11); } out.mtpT2H = th;
+        out.mtpDark = poly(orient(M([[690, 1288], [800, 1262], [905, 1226], [1010, 1196], [985, 1226], [905, 1240], [850, 1266], [780, 1292]]), 1));
+        // the metal end: folded over the tape, a hole through it and two small dents that hold it
+        out.mtpCs = poly(orient(M([[1666, 1156], [1712, 1108], [1872, 1003], [1890, 1006], [1884, 1030], [1700, 1170]]), 1)); out.mtpC = poly(orient(M([[1884, 1005], [2104, 1011], [2117, 1019], [2115, 1034], [2094, 1053], [1985, 1122], [1852, 1188], [1838, 1177], [1822, 1190], [1800, 1194], [1778, 1184], [1760, 1177], [1738, 1190], [1708, 1190], [1690, 1180], [1686, 1166], [1720, 1122], [1872, 1036], [1887, 1020]]), 1));
+        out.mtpCh = poly(orient(ellP(...P([1888, 1109]), 4.1, 1.35, -17, 0, 360, 40), 1)); out.mtpChD = lens(samp((t) => ellP(...P([1888, 1109]), 3.9, 1.15, -17, 170 + 175 * t, 171 + 175 * t, 1)[0], 0, 1, 20), 0.4);
+        out.mtpCr = open(ellP(...P([1752, 1147]), 1.8, 0.75, -25, 0, 360, 24)) + open(ellP(...P([1906, 1141]), 1.1, 0.45, -25, 0, 360, 24)); out.mtpCl = lens(M([[1890, 1030], [2000, 1031], [2100, 1035]]), 0.22) + lens(M([[2085, 1052], [1990, 1105], [1890, 1158]]), 0.3) + lens(M([[2050, 1062], [1980, 1100], [1930, 1127]]), 0.18);
+        out.mtpShA = poly(ellP(...P([800, 1318]), 38, 3.4, 1, 0, 360, 50)); out.mtpShB = poly(ellP(...P([1560, 1340]), 24, 2, 1, 0, 360, 40)); out.mtpShC = poly(ellP(...P([800, 1300]), 27, 1.4, 1, 0, 360, 40)); }
 
       // safety pin, traced from a photo of a real one: the bowed wire that turns once round into the spring, and the head, a plate
       // folded into a wide rounded flap that hides the point, a wedge-shaped tongue opposite it and the window between them.
