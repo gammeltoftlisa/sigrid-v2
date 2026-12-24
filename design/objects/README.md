@@ -3,3 +3,10 @@
 The canvas of objects for the guide's films (`canvas/Skiss.dc.html`, the "Skiss" artifact) and the scripts that draw
 its realistic white materials and the marks on cloth (`materials/`). Run `python3 <name>.py` in `materials/` to write
 `<name>.svg`; `./shot.sh <name>` renders it with headless Chrome. The drawing rules are in the guide's memory notes.
+
+## The one rule for drawing an object
+
+**Trace the real thing, draw it in our style.** Every object starts from a photo of the real one. Its outline and parts
+(proportions, sizes, where each part sits, its angle on the table) are measured from the photo and copied exactly; the
+shape is never invented. Only the rendering is Sigrid's: a white object, the ink outline, stroke shading, light from the
+top left. Before showing it, our render is checked side by side with the photo.
