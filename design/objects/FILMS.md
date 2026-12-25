@@ -888,3 +888,13 @@ En bubbla i spetsen. Sömlinjen visas sluta för tvärt, den dras ut i en smal s
 - **En lös bit** som ska klippas bort måste ligga med samma sida upp som resten. Annars blir den gråare och snittet syns i förväg.
 - **Tre steg i ett klipp** (platta, sy, klippa, se resultatet) blir tydligast som egna scener. Var och en visar bara en sak.
 - **Kontrollen** `check.mjs` mäter längd, storlek, stilla början, vila på slutet och hopp. Alla sjutton klarar den.
+
+## Steg 4, resten av teknikerna (börjat 25 december 2026)
+
+Steg 3 är godkänt. 1, 2, 3, 9, 10, 11, 14, 15, 20, 21, 33, 38, 43, 62, 69, 77 och 132 är byggda. 80 klipp är kvar i steget. Det de gav:
+
+- **Fler byggstenar:** `crumple.js` (skrynkligt tyg som järnet plattar till där det sätts ner), `selvedge.js` (stadkanten), `picture.js` (en ritad ruta som liggande eller stående verktyg, ovanpå bilden).
+- **Saxen** väntar utanför bilden med `far`. Är skalan större än 0,8 behövs ungefär 170, annars syns spetsarna från början.
+- **En vikt bit som vecklas ut** ska vara ett enda tyg från första rörelsen, annars syns en skarv där vikningen var.
+- **Sömsmåner som pressas åt ett håll** läggs mot oss, så att de råa kanterna syns.
+- **Mellanlägg duger inte som pressduk i bild**: limprickarna syns. Pressduken är bomull med avigan upp.
