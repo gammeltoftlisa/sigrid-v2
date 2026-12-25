@@ -877,3 +877,14 @@ En bubbla i spetsen. Sömlinjen visas sluta för tvärt, den dras ut i en smal s
 - **Rynkor** är mjuka och ojämna, starkast vid sömmen och svagare nedåt. Hur djupa de är följer av hur mycket tyget dragits ihop.
 - **Resåren töjs** medan den dras igenom, och tyget rynkas när den går tillbaka.
 - **Sidan spelar bara filmer som syns**, så den är lätt hur många klipp det än blir.
+
+## Steg 3, toalettväskan (25 december 2026)
+
+5, 6, 7, 8, 13, 16, 35, 47, 66, 85, 86, 87, 88, 102, 104, 105 och 129 är byggda och väntar på granskning. Nästa är steg 4. Det de gav:
+
+- **Fler byggstenar:** `shears.js` (saxen klipper längs en linje, i så många klipp som behövs), `zip.js` (band, tänder och drag), `scenes.js` (flera scener som tonar över i varandra).
+- **Maskinen** kan ha blixtlåsfot (`foot: 'zip'`), vara utan plåt (`plate: false`) och visa bara nålen (`only`), när foten skulle skymma det som sys (129).
+- **Papper** har mönstret tryckt på sig med `S.print`. Genomskinligt i trycket betyder hål, så tänder och band måste ha en hel yta.
+- **En lös bit** som ska klippas bort måste ligga med samma sida upp som resten. Annars blir den gråare och snittet syns i förväg.
+- **Tre steg i ett klipp** (platta, sy, klippa, se resultatet) blir tydligast som egna scener. Var och en visar bara en sak.
+- **Kontrollen** `check.mjs` mäter längd, storlek, stilla början, vila på slutet och hopp. Alla sjutton klarar den.
