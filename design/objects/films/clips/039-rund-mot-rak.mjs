@@ -1,0 +1,28 @@
+// 39. A straight edge is snipped, so that it can open. It is laid to the round one and pinned in the middle; as it is bent along the curve the snips open. Pins at the ends, then between.
+import { Studio, seg, mix, cl, ss } from '../engine/engine.js'; import { cotton } from '../engine/cloths.js'; import { shears } from '../blocks/shears.js'; import { scenes } from '../blocks/scenes.js'; import { pin } from '../blocks/pin.js';
+export default async () => {
+  // ---- the snips: the straight edge is to the left
+  const A = new Studio({ mm: 150, sh: .1, ky: .76, kz: 1, cx: 4, cy: 0, at: [0, 0, 0], reach: 160, soft: 36 }), E = -40, SN = 11, TIP = 50.4, t0 = .9, sh = await shears(A, { X0: E, X1: E + SN, T0: 1, strokes: [.7], scale: .8, shut: 0 }), YS = [38, 19, 0, -19, -38], T = (k) => .85 + k * .47, BOX = [E, -90, 120, 90];
+  const snip = (g, y, u) => { if (u <= 0) return; g.save(); g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.moveTo(E - 1, y - .6); g.lineTo(E + SN * u, y); g.lineTo(E - 1, y + .6); g.fill(); g.restore(); }, cuts = (t) => (g) => YS.forEach((y, k) => snip(g, y, seg(t, T(k) + .08, T(k) + .26))), hole = A.print(BOX, 8, () => {}, 'both');
+  const snips = (t) => { hole.paint(cuts(t)); let k = 0; while (k < 4 && t > T(k) + .3) k++; const mv = k ? seg(t, T(k - 1) + .3, T(k) + .02) : 1, y = k ? mix(YS[k - 1], YS[k], mv) : YS[0], shut = seg(t, T(k), T(k) + .26) * (1 - (k === 4 ? seg(t, T(4) + .3, T(4) + .5) : 0)) || (k && mv < 1 ? 1 - ss(0, .7, mv) : 0), back = 130 * (1 - seg(t, .3, .85)) + 7 * Math.sin(Math.PI * mv) + 150 * seg(t, T(4) + .32, T(4) + 1), a = mix(-9, 0, shut), hinge = E + SN - TIP - back; A.begin(); A.ctx.clearRect(0, 0, 1280, 960);
+    const lift = (x, v) => { const h = sh.lift(x - hinge) * ss(-3, 3, x - hinge), q = cl(1 - Math.abs(v - y) / (7 + 1.75 * h)); return h * q * q * (3 - 2 * q); }, uv = (i, j) => [mix(E, 120, (i / 130) ** 1.3), mix(-90, 90, j / 130)];
+    A.cloth(130, 130, (i, j) => { const [x, v] = uv(i, j); return [x, v, t0 / 2 + lift(x, v)]; }, uv, { t: t0, ...cotton(1280 / 150), seed: 21, flip: true, print: hole }); if (t < 3.8) sh.put(a, hinge, y); A.render(); A.flush(); A.fade(40); return A.out; };
+  // ---- the two pieces. The round one bulges towards us; R is its seam line, W the allowance outside it
+  const MM = 232, S = new Studio({ mm: MM, sh: 0, ky: .74, kz: .9, cx: 0, cy: 2, at: [0, 0, 0], reach: 230, soft: 44 }), R = 66, W = 12, t = 1.2, CY = 24, SPAN = 1.3, HALF = R * SPAN, NT = 9, UP = 25, look = { t, ...cotton(1280 / MM) }, G = 3.75;
+  const bend = (T) => seg(T, G + 1.75, G + 3.4) * SPAN * 1.02;
+  // the strip's seam line: it follows the curve as far as it has been laid, and runs on straight from there
+  const seam = (s, b) => { const q = s / R, g = Math.sign(q), a = Math.min(Math.abs(q), b), rest = (Math.abs(q) - a) * R; return [g * (R * Math.sin(a) + rest * Math.cos(a)), CY - R * Math.cos(a) + rest * Math.sin(a), g * a]; };
+  const PINS = [[0, 1.0], [-1.18, 3.35], [1.18, 3.65], [-.6, 4.0], [.6, 4.3]];
+  const pieces = (T) => { const b = bend(T), drop = 1 - seg(T, G + .1, G + .85), off = [0, -24 * drop, 2 + 14 * Math.sin(Math.PI * Math.min(1, drop)) * .5 + 5 * drop]; S.begin(); const g = S.ctx; g.clearRect(0, 0, 1280, 960);
+    // the round piece
+    S.cloth(120, 50, (i, j) => { const q = mix(-1.5708, 1.5708, i / 120), f = CY - (R + W - .7) * Math.cos(q); return [(R + W) * Math.sin(q), mix(f, CY + 34, j / 50), t / 2]; }, (i, j) => { const q = mix(-1.5708, 1.5708, i / 120); return [(R + W) * Math.sin(q), mix(-(R + W) * Math.cos(q), 34, j / 50)]; }, { ...look, seed: 5 });
+    // the tabs between the snips stay flat and open out like a fan
+    const base = t * 1.5, TW = 2 * HALF / NT; for (let n = 0; n < NT; n++) { const s0 = -HALF + n * TW, sm = s0 + TW / 2, [mx, my, mq] = seam(sm, b), C = Math.cos(mq), N = Math.sin(mq); S.cloth(14, 10, (i, j) => { const s = s0 + .12 + i / 14 * (TW - .24), w = 1 - j / 10, [x, y] = seam(s, b), rx = mx + (s - sm) * C, ry = my + (s - sm) * N, px = mix(x, rx, ss(0, .5, w)), py = mix(y, ry, ss(0, .5, w)); return [px + N * w * W + off[0], py - C * w * W + off[1], base + off[2] * (drop > 0 ? drop : 0) + .05]; }, (i, j) => [s0 + i / 14 * TW, (j / 10 - 1) * W], { ...look, seed: 21, flip: true }); }
+    // the rest of the strip: flat at first, it stands up where the edge is bent
+    S.cloth(150, 16, (i, j) => { const s = mix(-HALF, HALF, i / 150), [x, y, q] = seam(s, b), w = j / 16 * UP, st = ss(-.5, .5, b * 1.5 - Math.abs(s / R)) * ss(0, .45, b), a = mix(.05, 1.35, st), r = Math.min(w, 4), flat = w < 4 ? w * mix(1, .75, st) : (4 * mix(1, .75, st) + (w - 4) * Math.cos(a)), up = w < 4 ? Math.sin(a) * w * w / 8 : Math.sin(a) * (w - 2); return [x - Math.sin(q) * flat + off[0], y + Math.cos(q) * flat + off[1], base + up + off[2] * drop]; }, (i, j) => [mix(-HALF, HALF, i / 150), j / 16 * UP], { ...look, seed: 21, flip: true });
+    S.render(); S.flush();
+    // pins, straight in towards the middle of the curve, heads outside
+    const k = 1280 / MM; for (const [q, a] of PINS) { const inn = seg(T, G + a, G + a + .62); if (T < G + a - .02) continue; const [x, y] = seam(q * R, 9), N = Math.sin(q), C = Math.cos(q), O = S.at(x, y, base + t / 2 + .3), D = S.at(x + N, y - C, base + t / 2 + .3), dx = D[0] - O[0], dy = D[1] - O[1], l = Math.hypot(dx, dy) / k; g.save(); g.translate(...O); g.rotate(Math.atan2(dy, dx)); pin(g, (X, Y) => [X * k * l, -Y * k], k, { at: 1.2 + 105 * (1 - inn), y: 0, into: 8.8, up: 4.4 }); g.restore(); }
+    S.fade(26); return S.out; };
+  const all = scenes([[snips], [pieces, 3.35, 3.8]]); return { dur: 10, out: all.out, draw: all.draw };
+};
