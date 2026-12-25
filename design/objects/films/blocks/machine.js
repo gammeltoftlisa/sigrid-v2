@@ -6,8 +6,9 @@ export const ND = -5 / 3, ST = 3.4, UP = 9, EDGE = 10.75, T = .45;
 export const needleAt = (c) => UP * (.5 + .5 * Math.cos(c * 2 * Math.PI)), fedAt = (c) => { const k = Math.floor(c); return k + ss(.74, 1, c - k); };
 // the machine's pace as a table: speed(t) in any unit, stops at n turns
 export const pace = (speed, dur, n, M = 1200) => { const ph = [0]; for (let i = 1; i <= M; i++) ph.push(ph[i - 1] + speed((i - .5) / M * dur)); const tot = ph[M]; return (t) => { const q = cl(t / dur) * M, i = Math.min(M - 1, q | 0); return mix(ph[i], ph[i + 1], q - i) / tot * n; }; };
-export default async function machine({ zoom = 1 } = {}) {
-  const K = 3.2, U = 8, OX = 86, OY = 84, S = new Studio({ mm: 50 / zoom, sh: -.42, ky: .5, kz: 1, cx: -(OX - 80) / K, cy: (OY - 60) / K, at: [0, 0, 0], reach: 62 / Math.min(1, zoom), floor: -.9, soft: 26 });
+// zoom: smaller shows more round the needle; up, left: moves the machine in the picture
+export default async function machine({ zoom = 1, up = 0, left = 0 } = {}) {
+  const K = 3.2, U = 8, OX = 86, OY = 84, S = new Studio({ mm: 50 / zoom, sh: -.42, ky: .5, kz: 1, cx: -(OX - left - 80) / K, cy: (OY - up - 60) / K, at: [0, 0, 0], reach: 62 / Math.min(1, zoom), floor: -.9, soft: 26 });
   const [f, p] = await Promise.all(['foot', 'plate'].map(async (k) => (await fetch(`/tools/${k}.json`)).json())), path = (d) => new Path2D(d), G = { bar: f.bar, front: f.front, needle: f.needle }; for (const g of Object.values(G)) g.forEach((q) => { q.p = path(q.d); if (q.clip) q.c = path(q.clip); }); const PL = Object.fromEntries(['all', 'ink', 'seams'].map((k) => [k, new Path2D(p[k])]));
   // the foot and the needle are the ones of the tile "Pressarfot och nål", which is drawn in units of 5/6 mm round (80, 75.8)
   const Q = K / 1.2, place = (x, dy = 0) => { x.translate(OX, OY); x.scale(Q, Q); x.translate(-80, -75.8 + dy); }, PX = 160 / 430 / Q, LOW = 17.2, eye0 = [OX + .84 * Q, OY + (62 + LOW - 75.8) * Q];
@@ -17,7 +18,7 @@ export default async function machine({ zoom = 1 } = {}) {
   const ankle = [['sw', side, 3], ['st', side, 3], ['fi', side], ['ln', `M${B(-2.8, -9, 0)}L${B(-2.8, -9, H1)}`, 1], ['h', [[-2.1, .09], [-.6, .13], [.5, .19], [1.3, .24], [2, .28]].map(([X, w]) => `M${B(X, -9, H1 - .7)}L${B(X + w, -9, H1 / 2)}L${B(X, -9, .5)}L${B(X - w, -9, H1 / 2)}Z`).join('')]].map(([k, d, w]) => ({ k, p: path(d), w }));
   // where the needle goes through: the cloth gives a little round it, and a stitch lies there as soon as the eye has gone under
   const HX = OX - .42 * ND * K, HY = OY - .5 * ND * K, TIPY = OY + (69.2 + LOW - 75.8) * Q, EYE = (HY - eye0[1]) / K, uE = Math.acos(cl(2 * -EYE / UP, 0, 2) - 1) / (2 * Math.PI), TIP = path('M80.3 64L81.42 64Q81.2 66.6 80.76 69.2Q80.44 66.6 80.3 64Z'), GLINT = path('M80.58 63.95L80.92 63.95Q80.86 66 80.74 67.4Q80.62 66 80.58 63.95Z'), BODY = path('M0 -99H160V64.05H0Z');
-  const lens = (x) => { x.translate(640, 480); x.scale(zoom, zoom); x.translate(-640, -480); x.scale(U, U); x.lineJoin = x.lineCap = 'round'; };
+  const lens = (x) => { x.translate(640, 480); x.scale(zoom, zoom); x.translate(-640, -480); x.scale(U, U); x.translate(-left, -up); x.lineJoin = x.lineCap = 'round'; };
   // turned: how many turns are done, for when the eye has gone under and a stitch lies there
   const laid = (c) => Math.max(0, Math.floor(c - uE));
   // needle: height over its lowest; lift: the foot, mm; cloth(give): lays the cloth, give 0–1 is how far the needle has pushed it down; stitches: [[x, y], [x, y]] …;
