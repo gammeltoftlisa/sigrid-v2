@@ -905,7 +905,7 @@ En bubbla i spetsen. Sömlinjen visas sluta för tvärt, den dras ut i en smal s
 
 ## Steg 4, resten av teknikerna (börjat 25 december 2026)
 
-Steg 3 är godkänt. 1, 2, 3, 4, 9, 10, 11, 12, 14, 15, 17, 19, 20, 21, 22, 23–31, 33, 36, 37, 38, 39, 43, 44, 45, 46, 48, 49, 50, 51, 52, 53–60, 62–65, 67–69, 71, 72, 75–84, 89–114 och 131–136 är byggda. 5 klipp är kvar i steget (137–141). Det de gav:
+Steg 3 är godkänt. 1, 2, 3, 4, 9, 10, 11, 12, 14, 15, 17, 19, 20, 21, 22, 23–31, 33, 36, 37, 38, 39, 43, 44, 45, 46, 48, 49, 50, 51, 52, 53–60, 62–65, 67–69, 71, 72, 75–84, 89–114, 131–141 är byggda. Steg 4 är klart och väntar på granskning. Nästa är del 13, "Plaggets delar". Det de gav:
 
 - **Fler byggstenar:** `crumple.js` (skrynkligt tyg som järnet plattar till där det sätts ner), `selvedge.js` (stadkanten), `picture.js` (en ritad ruta som liggande eller stående verktyg, ovanpå bilden).
 - **Saxen** väntar utanför bilden med `far`. Är skalan större än 0,8 behövs ungefär 170, annars syns spetsarna från början.
@@ -964,3 +964,7 @@ Steg 3 är godkänt. 1, 2, 3, 4, 9, 10, 11, 12, 14, 15, 17, 19, 20, 21, 22, 23�
 - **Blindsömsfoten** (133) har styrskenan precis vid nålen: `GUIDE=-1 node feet.mjs blind tools/foot-blind.json needle` i `feet/`. Stygnen går från hål till hål, så att de som tar i vikningen följer med när plagget vecklas ut.
 - **Rullfållsfoten** (134): tyget framför snäckan ritas en gång till ovanpå foten, annars ser det ut att gå under den.
 - **Tvillingnål** (135) är `twin` i `machine`. Sicksacken på avigan är en enda tråd vars toppar går isär när tyget töjs.
+- **Sprättaren** (137, 139) är `ripper.js`: skåran mellan spetsarna läggs där den skär. Stygnet den lyfter ritas en gång till ovanpå spetsen.
+- **Ta in och släppa ut** (139) syr den nya sömmen först åt båda hållen, så att lagren aldrig ligger lösa.
+- **Trådtrassel** (141): nålen byts före trädningen, annars måste maskinen träs två gånger.
+- **Provningen** (140): vecken i sidorna är tyg som blev över, lika djupa som plagget var för vitt.
