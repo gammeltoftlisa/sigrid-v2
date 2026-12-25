@@ -1,32 +1,38 @@
-# place.py dir kinds...  puts the feet made by feet.mjs (dir/foot-<kind>.json) into the canvas, after the tile "Blixtlåsfot" and in this order
+# place.py dir   puts the feet made by feet.mjs (dir/<kind>-alone.json, dir/<kind>-needle.json) into the canvas after the tile "Blixtlåsfot".
+# The plate, the holder with its screw and the needle are the ones of the tile "Pressarfot och nål"; only the foot is swapped.
 import json, re, sys
 P = __file__.rsplit('/', 1)[0] + '/../canvas/Skiss.dc.html'
+VB, Z = (32, 26, 90), 160 / 90
 T = {
- 'zip': ('Blixtlåsfot och nål', 'En enda smal tå med ett urtag i sidan, så att nålen går ner tätt intill blixtlåsets tänder utan att foten åker upp på dem.'),
- 'concealed': ('Fot för osynligt blixtlås', 'Två rännor under sulan rullar upp dragkedjans tänder medan nålen går ner genom det lilla hålet, precis intill dem.'),
- 'buttonhole': ('Knapphålsfot', 'En lång ram som glider fram och tillbaka över tyget medan hålets sidor sys. Längden ställs in efter knappen.'),
- 'blind': ('Blindsömsfot', 'Vikningen löper längs den tunna skenan i mitten. Skruven flyttar skenan i sidled, så att nålen bara nuddar vikningen.'),
- 'overlock': ('Overlockfot', 'Tygkanten följer skenan på höger sida, och tråden läggs över de tunna stiften så att kanten inte drar ihop sig.'),
- 'rolled': ('Rullfållsfot', 'Struten framför nålen rullar in tygkanten två varv, så att en smal fåll viks och sys på samma gång.'),
+ 'zip': ('Blixtlåsfot', None, 'En enda smal tå med ett urtag i sidan, så att nålen går ner tätt intill blixtlåsets tänder utan att foten åker upp på dem.'),
+ 'concealed': ('Fot för osynligt blixtlås', 'En tjock, nästan kvadratisk platta med två höga klackar och ett runt nålhål. Under sulan går två rännor som dragkedjans tänder löper i, och tungan framtill styr in dem.', 'Tänderna rullas upp i rännorna under sulan medan nålen går ner genom det runda hålet, precis intill dem.'),
+ 'buttonhole': ('Knapphålsfot', 'En platt fot med en slingrande öppning för nålen, en tapp baktill och en lång, smal tå med tre streck att mäta mot.', 'Nålen går ner i den breda delen av öppningen, och den långa tån visar vägen framåt.'),
+ 'blind': ('Blindsömsfot', 'En metallsula med en vit skena som står upp på högra sidan. Det räfflade hjulet på skruven flyttar skenan i sidled.', 'Vikningen löper längs skenan. Hjulet ställer in den, så att nålen bara nuddar vikningen.'),
+ 'overlock': ('Overlockfot', 'Både tå och häl är uppböjda. En liten platta med en stålpinne sitter fast i öppningen, och på högra sidan sitter en skena av stål med en spets som sticker ut framför foten.', 'Tygkanten följer skenan på högra sidan, och tråden läggs över stålpinnen så att kanten inte drar ihop sig.'),
+ 'rolled': ('Rullfållsfot', 'En vanlig sula med en arm åt sidan. En räfflad skruv håller en platt skena som svänger runt och slutar i en strut framför foten.', 'Struten framför foten rullar in tygkanten två varv innan den når nålen, så att fållen viks och sys på samma gång.'),
 }
 s = open(P, encoding='utf-8').read()
-if '@keyframes needleUp' not in s: s = s.replace('@keyframes needleUD', '@keyframes needleUp{0%,100%{transform:translateY(-17px)}50%{transform:translateY(0)}}\n@keyframes needleUD', 1)
-f = lambda v: f'{v:.2f}'.rstrip('0').rstrip('.')
-def pic(k, o):
-    ex, ey = o['eye']; I = 'fill="#1C2026"'; L = 'fill="none" stroke="#1C2026" stroke-linecap="round" vector-effect="non-scaling-stroke"'
-    thread = f'M{f(ex)} {f(ey)}C{f(ex+3.2)} {f(ey-9)} {f(ex+5.6)} {f(ey-26)} {f(ex+8.4)} {f(ey-46)}S{f(ex+15)} {f(ey-88)} {f(ex+17)} {f(ey-112)}'
-    return (f'<defs><clipPath id="ft-{k}"><path d="{o["clip"]}" /></clipPath></defs>'
-      f'<path class="shA" d="{o["plate"]}" transform="translate(3 3.4)" /><path d="{o["all"]}" fill="#fff" /><path d="{o["seams"]}" {L} stroke-width=".8" opacity=".5" />'
-      f'<path {I} d="{o["ink"]}" /><g clip-path="url(#ft-{k})"><g class="a" style="transform: translateY(-17px); animation: needleUp 1.6s cubic-bezier(.45,0,.55,1) infinite">'
-      f'<path d="{o["needle"]}" fill="#fff" /><path {I} d="{o["needleInk"]}" />'
-      f'<path d="{thread}" {L} stroke-width="1" /><ellipse cx="{f(ex)}" cy="{f(ey)}" rx=".62" ry="1.5" fill="#fff" stroke="#1C2026" stroke-width=".35" /></g></g>')
-def tile(k):
-    t, d = T[k]; o = json.load(open(f'{sys.argv[1]}/foot-{k}.json'))
-    return ('<figure data-foot="%s" style="margin: 0; background: #fff; border-radius: 20px; padding: 8px 8px 16px; box-shadow: 0 0 32px rgba(28,32,38,.06); display: flex; flex-direction: column; gap: 12px">\n<div style="border-radius: 12px; overflow: hidden; background: #fff"><svg viewBox="0 0 160 120" role="img" aria-label="%s med nål som går ner genom stygnplåten" style="display: block; width: 100%%; height: auto">\n%s\n</svg></div>\n<figcaption style="padding: 0 8px; display: flex; flex-direction: column; gap: 4px"><span style="font-family: \'Fraunces\', serif; font-size: 19px">%s</span><span style="font-size: 13px; color: #62686F">%s</span></figcaption>\n</figure>\n' % (k, t.replace(' och nål', ''), pic(k, o), t, d))
-for k in [k for k in T if k in sys.argv[2:]]:
-    new = tile(k); old = re.search(r'<figure data-foot="%s".*?</figure>\n' % k, s, re.S)
-    if old: s = s[:old.start()] + new + s[old.end():]; continue
-    last = [m.end() for m in re.finditer(r'<figure data-foot=.*?</figure>\n', s, re.S)]
-    at = last[-1] if last else s.index('</figure>\n', s.index('aria-label="Blixtlåsfot"')) + len('</figure>\n')
-    s = s[:at] + new + s[at:]
-open(P, 'w', encoding='utf-8').write(s); print(s.count('<figure'), 'tiles')
+i = s.index('aria-label="Pressarfot med nål som går ner i nålhålet"'); model = s[s.index('>', i) + 1:s.index('</svg>', i)].strip().split('\n')
+line = lambda key: next(l for l in model if key in l)
+# the needle hangs at the same depth, but starts higher so that the foot under it is seen
+def needle(k):
+    a = [n for n, l in enumerate(model) if 'needleUD' in l][0]; g = '\n'.join(model[a:]); g = g.replace('<g clip-path="url(#cAbove)">', '', 1); g = g[:g.rindex('</g>')]; return g.replace('url(#cMn)', f'url(#mn-{k})')
+def scene(k, o):
+    t = f'<g transform="scale({Z:.4f}) translate({-VB[0]} {-VB[1]})">'; foot = f'<path d="{o["all"]}" fill="#fff" /><path d="{o["ink"]}" fill="#1C2026" />'
+    plate = '\n'.join(model[1:next(n for n, l in enumerate(model) if '{{pfShA}}' in l)]); hole = line('{{slot}}')
+    return (f'<defs><clipPath id="br-{k}"><path d="{{{{barD}}}}" /></clipPath><clipPath id="mn-{k}"><path d="{{{{mnD}}}}" /></clipPath><clipPath id="ft-{k}"><path d="{o["clip"]}" /></clipPath><clipPath id="ov-{k}"><path d="{o["over"]}" /></clipPath></defs>\n'
+      f'{t}{plate}\n{hole}</g>\n<path class="shA" d="{o["all"]}" transform="translate(4 2.6)" /><path class="shC" d="{o["all"]}" transform="translate(.6 1)" />\n<g id="foot-{k}">{foot}</g>\n'
+      f'{t}{line("{{barD}}").replace("url(#cBar)", f"url(#br-{k})")}\n{line("{{ankS}}")}</g>\n<g clip-path="url(#ov-{k})">{foot}</g>\n'
+      f'{t}{line("{{shkS}}")}\n{line("{{knob}}")}</g>\n<g clip-path="url(#ft-{k})">{t}{needle(k)}</g></g>')
+alone = lambda o: f'<path class="shA" d="{o["all"]}" transform="translate(3 3.2)" /><path class="shC" d="{o["all"]}" transform="translate(.5 .9)" /><path d="{o["all"]}" fill="#fff" /><path d="{o["ink"]}" fill="#1C2026" />'
+def tile(key, title, text, label, body):
+    return ('<figure data-foot="%s" style="margin: 0; background: #fff; border-radius: 20px; padding: 8px 8px 16px; box-shadow: 0 0 32px rgba(28,32,38,.06); display: flex; flex-direction: column; gap: 12px">\n<div style="border-radius: 12px; overflow: hidden; background: #fff"><svg viewBox="0 0 160 120" role="img" aria-label="%s" style="display: block; width: 100%%; height: auto">\n%s\n</svg></div>\n<figcaption style="padding: 0 8px; display: flex; flex-direction: column; gap: 4px"><span style="font-family: \'Fraunces\', serif; font-size: 19px">%s</span><span style="font-size: 13px; color: #62686F">%s</span></figcaption>\n</figure>\n' % (key, label, body, title, text))
+s = re.sub(r'<figure data-foot=.*?</figure>\n', '', s, flags=re.S)
+s = re.sub(r'@keyframes needleUp\{.*?\}\}\n', '', s)
+new, load = '', lambda k, m: json.load(open(f'{sys.argv[1]}/{k}-{m}.json'))
+for k, (name, a, n) in T.items():
+    if a: new += tile(k + '-alone', name, a, name, alone(load(k, 'alone')))
+    new += tile(k, name + ' och nål', n, name + ' med nål som går ner genom stygnplåten', scene(k, load(k, 'needle')))
+at = s.index('</figure>\n', s.index('aria-label="Blixtlåsfot"')) + len('</figure>\n')
+s = s[:at] + new + s[at:]
+open(P, 'w', encoding='utf-8').write(s); print(s.count('<figure'), 'tiles', len(s))

@@ -103,6 +103,9 @@ nästan en timme per försök. Det går inte att finslipa så. Och en platt SVG 
 2. **Verktygen är våra teckningar**, ställda i samma rum. Varje verktyg behåller en vinkel genom klippet, så strecken
    ligger still på det och inte flimrar. Behövs en ny vinkel ritas den en gång, efter det riktiga föremålet. Delar som
    rör sig (saxens två halvor, nålen, foten) är egna delar.
+   **Pressarfötterna** modelleras i mm i `feet/feet.mjs` (en gång ensam, en gång vid nålen) och ställs av `feet/place.py`
+   i samma scen som rutan ”Pressarfot och nål”: samma plåt, hållare, raka skruv och nål, bara foten byts. Filmerna får
+   hållaren och nålen ur samma ruta (`films/tools/foot-from-tile.cjs`).
 3. **Söm, krita och klipp är data på tyget**, så att de följer med när det viks.
 4. **Ett klipp är en ren funktion av tiden:** samma sekund ger alltid samma bild. Därför kan vilken bild som helst granskas.
 5. **Ut kommer film:** 1280 × 960, 30 bilder/s, utan ljud, under 1 MB. Genomskinlig bakgrund till appen (WebM för
