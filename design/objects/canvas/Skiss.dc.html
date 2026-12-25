@@ -64,6 +64,22 @@ body{margin:0;background:#F7F8F8}button:focus-visible{outline:2px solid #1C2026;
 <button onClick="{{toggle}}" style="height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #1C2026; background: #fff; color: #1C2026; font: 500 15px 'Be Vietnam Pro', sans-serif; cursor: pointer">{{toggleLabel}}</button>
 </header>
 
+<!-- films --><section style="display: flex; flex-direction: column; gap: 16px"><h2 style="margin: 0; font-family: 'Fraunces', serif; font-weight: 400; font-size: 28px">Provklipp</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px">
+<figure data-film="30809dfc555160804dfc2fa389c61ec5" style="margin: 0; background: #fff; border-radius: 20px; padding: 8px 8px 16px; box-shadow: 0 0 32px rgba(28,32,38,.06); display: flex; flex-direction: column; gap: 12px">
+<video src="/_blob/30809dfc555160804dfc2fa389c61ec5" aria-label="Räta mot räta" autoplay="true" loop="true" muted="true" playsinline="true" preload="auto" style="display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: 12px; background: #fff"></video>
+<figcaption style="padding: 0 8px; display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Fraunces', serif; font-weight: 400; font-size: 19px">Räta mot räta</span><span style="font-size: 13px; color: #62686F">Den ena delen vänds och läggs på den andra, kant mot kant. Avigan syns utåt, och rätorna ligger mot varandra.</span></figcaption>
+</figure>
+<figure data-film="7fae45daf20c7e73ebf42af107b6b702" style="margin: 0; background: #fff; border-radius: 20px; padding: 8px 8px 16px; box-shadow: 0 0 32px rgba(28,32,38,.06); display: flex; flex-direction: column; gap: 12px">
+<video src="/_blob/7fae45daf20c7e73ebf42af107b6b702" aria-label="Klippa med sax" autoplay="true" loop="true" muted="true" playsinline="true" preload="auto" style="display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: 12px; background: #fff"></video>
+<figcaption style="padding: 0 8px; display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Fraunces', serif; font-weight: 400; font-size: 19px">Klippa med sax</span><span style="font-size: 13px; color: #62686F">Nedre bladet glider in under tyget och följer bordet. Långa klipp längs linjen, och tyget delas bakom bladen.</span></figcaption>
+</figure>
+<figure data-film="241cce99128c86421f0561619c42d3d4" style="margin: 0; background: #fff; border-radius: 20px; padding: 8px 8px 16px; box-shadow: 0 0 32px rgba(28,32,38,.06); display: flex; flex-direction: column; gap: 12px">
+<video src="/_blob/241cce99128c86421f0561619c42d3d4" aria-label="Raksöm" autoplay="true" loop="true" muted="true" playsinline="true" preload="auto" style="display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: 12px; background: #fff"></video>
+<figcaption style="padding: 0 8px; display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Fraunces', serif; font-weight: 400; font-size: 19px">Raksöm</span><span style="font-size: 13px; color: #62686F">Tyget matas bara när nålen är uppe. Titta på kanten mot linjen på plåten, inte på nålen.</span></figcaption>
+</figure>
+</div></section><!-- /films -->
+
 <div class="k" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px">
 <svg width="0" height="0" style="position: absolute" aria-hidden="true"><defs><filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.4" /></filter><filter id="softC" filterUnits="userSpaceOnUse" x="-80" y="-60" width="320" height="240"><feGaussianBlur stdDeviation=".75" /></filter><filter id="softA" filterUnits="userSpaceOnUse" x="-80" y="-60" width="320" height="240"><feGaussianBlur stdDeviation="2.6" /></filter><linearGradient id="shG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1C2026" stop-opacity=".26" /><stop offset=".6" stop-color="#1C2026" stop-opacity=".16" /><stop offset="1" stop-color="#1C2026" stop-opacity=".05" /></linearGradient></defs></svg>
 
@@ -2161,7 +2177,7 @@ out.mtpTick = tick;
       ...more,
       rootClass: this.state.paused ? 'paused' : '',
       toggleLabel: this.state.paused ? 'Spela rörelserna' : 'Pausa rörelserna',
-      toggle: () => this.setState({ paused: !this.state.paused }),
+      toggle: () => { const p = !this.state.paused; document.querySelectorAll('video').forEach((v) => p ? v.pause() : v.play()); this.setState({ paused: p }); },
       pkSA: pink.A.d, pkHA: pink.A.h, pkLA: pink.A.l, pkGA: pink.A.g, pkWA: pink.A.hw, pkSB: pink.B.d, pkHB: pink.B.h, pkLB: pink.B.l, pkGB: pink.B.g, pkWB: pink.B.hw,
       sA: A.d, hA: A.h, lA: A.l, gA: A.g, sB: B.d, hB: B.h, lB: B.l, gB: B.g, wA: A.hw, wB: B.hw, screw, gl0: scis.gl0, glV: scis.glV, glK: scis.glK,
       shell: iron.d, heelF: poly(heelPts), plateTop, plateSide, hS: iron.h, hHe: iron.hh, lS: iron.l, hFl: iron.floorH, hP: iron.hp, gS: iron.g, swS: iron.sw, glI: iron.glint, dTop: iron.dTop, dSide: iron.dSide, hD: iron.dh, dPtr: iron.dPtr,

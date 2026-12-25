@@ -41,6 +41,7 @@ verktyget rör sig själva, men precis som om en hand höll dem: tyget lyfts i e
 | --- | --- | --- |
 | **Bord** | 45 cm | Hela delar: vika, lägga ut, vända |
 | **Arbete** | 14 cm | Verktyg mot tyg: klippa, nåla, sy, pressa |
+| **Maskin** | 5 cm | Pressarfot, nål och stygn; vid 14 cm blev stygnen för små |
 | **Nära** | 4 cm | Stygn, tråd, nål, blixtlåsets tänder |
 
 **Kameran** ser bordet snett framifrån, samma vinkel som föremålen är ritade i. Den vrids aldrig. Den följer arbetet i
@@ -848,3 +849,12 @@ Vågigt band runt blixtlåset lägger sig slätt.
 En bubbla i spetsen. Sömlinjen visas sluta för tvärt, den dras ut i en smal spets, bubblan försvinner.  
 *Poängen:* Sista biten löper nästan längs vikningen.
 
+## Provklippen (25 december 2026)
+
+32, 18 och 41 är byggda och väntar på granskning. Det de avgjorde:
+
+- **Kommandon** (från `films/`): `node render.mjs <klipp> sheet ut.png [t,…]` ger ett kontaktark, `node render.mjs <klipp> film ut` ger MP4, `WEBM=1` framför ger WebM med genomskinlig bakgrund, `node check.mjs *.mp4` mäter.
+- **Filerna** ligger i `films/out/`. MP4 går på cirka en halv minut per klipp; bilderna skickas som JPEG, för PNG tog tio gånger längre än att rita.
+- **Väven** ska vara så fin och svag att den inte syns som rutnät när filmen visas 400 px bred (`micro` .16 till .3).
+- **Saxen** har skänklarna böjda cirka 15 grader, som en riktig tygsax, så att nedre bladet kan ligga mot bordet.
+- **Längder:** 8,2, 10 och 9,4 sekunder. Alla står stilla först och sist.

@@ -2,7 +2,7 @@
 // cloth), seen in the same slanting view as the machine scene, and its outlines, creases and pen strokes are worked out and traced to paths.
 // node feet.mjs zigzag out.json [K]   -> { foot, footInk, needle, needleInk, clip, thread, shadow } for place.py
 import fs from 'fs';
-const [,, kind, outFile, KK] = process.argv, LONG = kind === 'buttonhole', K = +(KK || (LONG ? 2.35 : 2.7)), OX = 65, OY = LONG ? 74 : 80, R = +(process.env.R || 9), W = 160 * R, H = 120 * R;
+const [,, kind, outFile, KK] = process.argv, LONG = kind === 'buttonhole', K = +(KK || (LONG ? 2.35 : 2.7)), OX = +(process.env.OX || 65), OY = +(process.env.OY || (LONG ? 74 : 80)), R = +(process.env.R || 9), W = 160 * R, H = 120 * R;
 const cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, ss = (a, b, v) => { v = cl((v - a) / (b - a)); return v * v * (3 - 2 * v); }, hash = (i, s) => { const x = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return x - Math.floor(x); };
 const { hypot, abs, max, min, cos, sin, PI, sqrt } = Math;
 // ---- solids
@@ -42,7 +42,7 @@ const FEET = {
 };
 const cylYr = (p, x, h, r) => hypot(p[0] - x, p[2] - h) - r;
 // ---- plate with its hole, feed teeth and seam lines
-const PL = kind === 'buttonhole' ? [-17, 23, -13, 29] : [-16, 23, -13, 19.5], TOP = -.9;
+const PL = process.env.PL ? process.env.PL.split(',').map(Number) : kind === 'buttonhole' ? [-17, 23, -13, 29] : [-16, 23, -13, 19.5], TOP = -.9;
 const plate = (p) => { let d = bx(p, (PL[0] + PL[1]) / 2, (PL[2] + PL[3]) / 2, TOP - .9, (PL[1] - PL[0]) / 2, (PL[3] - PL[2]) / 2, .9, .12); if (p[2] > TOP + 1.5) return d; d = max(d, -ext(poly2(p[0], p[1], PH), p[2], -4, 2, .05)); for (const x of [-4.6, 4.6]) d = max(d, -ext(poly2(p[0] - x, p[1], FS), p[2], TOP - .9, 2, .05)); return d; };
 const PH = rnd([[-4, ND - .8], [4, ND - .8], [4, ND + .8], [-4, ND + .8]], .8), FS = rnd([[-1.35, 4.6], [1.35, 4.6], [1.35, 14], [-1.35, 14]], 1);
 const teeth = (p) => min(bx(p, -4.6, 9.3, TOP - .45, .85, 4.1, .4, .05), bx(p, 4.6, 9.3, TOP - .45, .85, 4.1, .4, .05));
@@ -74,7 +74,8 @@ const trace = (A, tol = .05, minA = .05) => { const seg = new Map(), key = (x, y
   const thin = (P) => { const keep = new Uint8Array(P.length); keep[0] = keep[P.length - 1] = 1; const st = [[0, P.length >> 1], [P.length >> 1, P.length - 1]]; keep[P.length >> 1] = 1; while (st.length) { const [a, b] = st.pop(); let bd = 0, bi = 0; const u = P[a], v = P[b], L = hypot(v[0] - u[0], v[1] - u[1]) || 1; for (let i = a + 1; i < b; i++) { const d = abs((v[0] - u[0]) * (P[i][1] - u[1]) - (v[1] - u[1]) * (P[i][0] - u[0])) / L; if (d > bd) { bd = d; bi = i; } } if (bd > tol * R) { keep[bi] = 1; st.push([a, bi], [bi, b]); } } return P.filter((_, i) => keep[i]); };
   return out.map(thin).filter((P) => P.length > 3).map((P) => { const q = P.map(([x, y]) => [Math.round((x + .5) / R * 100), Math.round((y + .5) / R * 100)]); let s = `M${q[0][0] / 100} ${q[0][1] / 100}l`, a = q[0]; for (const b of q.slice(1, -1)) { s += `${(b[0] - a[0]) / 100} ${(b[1] - a[1]) / 100} `; a = b; } return s.trim() + 'z'; }).join('').replace(/(^|[ l-])0\./g, '$1.').replace(/ -/g, '-'); };
 const mask = (V, t) => { const A = new Float32Array(W * H); for (let k = 0; k < A.length; k++) A[k] = t(k) ? 1 : 0; return blur(A, .8); };
-const foot = FEET[kind](), F = look(foot.concat([[plate, { plain: 1 }], [teeth, { tooth: 1 }]])), N = look(NEEDLE.map(([g, m]) => [low(g), m]), 6, -4), nP = foot.length;
+// ONLY=foot or ONLY=plate draws that part alone, for the films, where the cloth lies between them
+const ONLY = process.env.ONLY, foot = ONLY === 'plate' ? [] : FEET[kind](), F = look(foot.concat(ONLY === 'foot' ? [] : [[plate, { plain: 1 }], [teeth, { tooth: 1 }]])), N = look(NEEDLE.map(([g, m]) => [low(g), m]), 6, -4), nP = foot.length;
 // thin seam lines on the plate, beside the foot
 const I = ink(F); const P2 = (X, D, h) => [OX + (X + .42 * D) * K, OY + (.5 * D - h) * K];
 const out = { plate: trace(mask(F, (k) => F.id[k] >= nP)), all: trace(mask(F, (k) => F.id[k] >= 0)), ink: trace(I), needle: trace(mask(N, (k) => N.id[k] >= 0)), needleInk: trace(ink(N)),
