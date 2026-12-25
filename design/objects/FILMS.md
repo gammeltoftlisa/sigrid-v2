@@ -199,7 +199,11 @@ klippen behöver också dina ögon.
 **Steg 2: grunden.** Resten av de klipp som återkommer i nästan allt: 34, 40, 42, 61, 70, 73, 74, 97. Därefter finns de
 flesta byggstenarna.
 
-**Steg 3: toalettväskan**, vårt första riktiga mönster: 5–8, 13, 16, 35, 47, 66, 85–88, 102, 104, 105, 129.
+**Klippen är allmänna.** Vart och ett visar en teknik på en neutral tygbit och ska kunna användas i vilket mönster som helst,
+alla framtida mönster inräknade. Ett mönster väljer bland klippen, inget klipp görs för ett visst mönster. På sidan ligger de
+efter teknik (delarna i avsnitt 9), aldrig efter mönster eller steg: `canvas/films.py` sorterar dem.
+
+**Steg 3: väskor och blixtlås**, tekniker som bland annat vårt första mönster behöver: 5–8, 13, 16, 35, 47, 66, 85–88, 102, 104, 105, 129.
 
 **Steg 4: resten av teknikerna:** del 1–12, 14 och 15 i den ordning byggstenarna räcker.
 
@@ -878,7 +882,7 @@ En bubbla i spetsen. Sömlinjen visas sluta för tvärt, den dras ut i en smal s
 - **Resåren töjs** medan den dras igenom, och tyget rynkas när den går tillbaka.
 - **Sidan spelar bara filmer som syns**, så den är lätt hur många klipp det än blir.
 
-## Steg 3, toalettväskan (25 december 2026)
+## Steg 3, väskor och blixtlås (25 december 2026)
 
 5, 6, 7, 8, 13, 16, 35, 47, 66, 85, 86, 87, 88, 102, 104, 105 och 129 är byggda och väntar på granskning. Nästa är steg 4. Det de gav:
 

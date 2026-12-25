@@ -1,0 +1,37 @@
+# The films on the canvas, grouped by technique: the parts of FILMS.md, never a pattern. Run after adding a figure.
+# A new film: put its figure anywhere between the films marks, add its title and number here, run this.
+import re, os
+H = os.path.dirname(os.path.abspath(__file__)); P = H + '/Skiss.dc.html'
+N = {'Pressa före klippning':1,'Räta och aviga':2,'Hitta trådriktningen':3,'Mäta kontrollrutan':5,'Tejpa ihop sidorna':6,
+ 'Klippa ut mönsterdelen':7,'Vika tyget dubbelt':8,'Lägg efter trådriktningen':9,'Mot tygvikningen':10,'Passa ihop ränder':11,
+ 'Rita med linjal':13,'Märk ut sömsmånen':14,'Nålar eller tyngder':15,'Rita runt mönstret':16,'Klippa med sax':18,
+ 'Skära med rullkniv':20,'Klippa två lager':21,'Räta mot räta':32,'Foder':32.1,'Läder':32.2,'Vadd':32.3,'Mellanlägg':32.4,
+ 'Aviga mot aviga':33,'Nåla en kant':34,'Fästa med clips':35,'Hack mot hack':38,'Fästa sömmen':40,'Raksöm':41,
+ 'Svänga runt ett hörn':42,'Sy en kurva':43,'Kantsticka':47,'Pressa isär en sömsmån':61,'Pressa åt ett håll':62,
+ 'Snedklippa ett hörn':66,'Enkel fåll':69,'Dubbelvikt fåll':70,'Vända rätt':73,'Peta ut ett hörn':74,'Pressduk':77,
+ 'Botten på en väska':85,'Stryka fast mellanlägg':86,'Lägga tre lager':87,'Quilta':88,'Trä i resår':97,
+ 'Sy i ett synligt blixtlås':102,'Blixtlås mellan yttertyg och foder':104,'Förbi draget':105,'Fästa ett handtag':129,'Sy fållen':132}
+plan = open(H + '/../FILMS.md').read()
+parts, now = {}, None
+for l in plan.split('\n'):
+    m = re.match(r'## Del \d+\. (.+)', l)
+    if m: now = m.group(1)
+    m = re.match(r'\*\*(\d+)\. ', l)
+    if m and now: parts[int(m.group(1))] = now
+s = open(P).read(); A, B = '<!-- films -->', '<!-- /films -->'
+a, b = s.index(A) + len(A), s.index(B); f = s[a:b]
+figs = re.findall(r'<figure data-film.*?</figure>', f, re.S)
+head, tail = re.match(r'(<section.*?<h2[^>]*>)[^<]*(</h2>\s*<div[^>]*>)', f, re.S).groups()
+head, tail = head, tail.replace('auto-fit', 'auto-fill')  # one film alone keeps the size of the others
+title = lambda g: re.search(r'font-size: 19px">([^<]*)', g).group(1)
+figs.sort(key=lambda g: N[title(g)])
+groups = {}
+for g in figs:
+    n = N[title(g)]
+    groups.setdefault('Räta mot räta i andra material' if n % 1 else parts[int(n)], []).append(g)
+m = groups.pop('Räta mot räta i andra material', None)
+if m: groups['Räta mot räta i andra material'] = m
+new = '\n'.join(head + k + tail + '\n' + '\n'.join(v) + '\n</div></section>' for k, v in groups.items())
+assert new.count('<figure') == f.count('<figure') and f.count('<section') == f.count('</section>')
+open(P, 'w').write(s[:a] + new + s[b:])
+for k, v in groups.items(): print(len(v), k)
