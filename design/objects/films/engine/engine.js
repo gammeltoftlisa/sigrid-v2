@@ -20,7 +20,7 @@ void main(){ p=P; n=N; uv=U; l=LM*vec4(P,1.);
   gl_Position=vec4(s/cen.zw, d/600., 1.); }`;
 const FS = `${COMMON}
 in vec3 p, n, uv; in vec4 l; out vec4 o;
-uniform int kind; uniform bool light; uniform sampler2D sh, img; uniform vec3 L; uniform vec4 mat, line, line2; uniform float cut, texel, soft, wrong, seed;
+uniform int kind, stuff; uniform bool light; uniform sampler2D sh, img; uniform vec3 L; uniform vec4 mat, line, line2; uniform float cut, texel, soft, wrong, seed;
 float hs(vec2 q){ q=fract(q*vec2(123.34,456.21)); q+=dot(q,q+45.32); return fract(q.x*q.y); }
 float ns(vec2 q){ vec2 i=floor(q), f=q-i; f=f*f*(3.-2.*f); return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+1.),f.x),f.y)-.5; }
 float fb(vec2 q){ return ns(q)+.5*ns(q*2.03+5.1)+.25*ns(q*4.1+1.7); }
@@ -36,6 +36,14 @@ vec3 weave(vec2 q){ vec2 w=q*mat.x; w+=1.1*vec2(fb(vec2(w.x*.045,w.y*.02)+seed),
   float t=.10*sin((f.y*1.+f.x*3.+i.y)*6.283*1.0), t2=.10*sin((f.x*1.+f.y*3.+i.x)*6.283);
   if(hu>hv) return vec3(-f.x/wu/wu*.5/max(.35,sqrt(max(pu,0.)))+t, -s*.24*3.1416*sin(3.1416*f.y), hu);
   if(hv>-1.) return vec3(s*.24*3.1416*sin(3.1416*f.x), -f.y/wv/wv*.5/max(.35,sqrt(max(pv,0.)))+t2, hv); return vec3(0,0,-.4); }
+// leather: rounded pebbles with fine creases between them
+vec2 h2(vec2 q){ return vec2(hs(q),hs(q+37.7)); }
+float peb(vec2 q){ q+=.35*vec2(ns(q*.6),ns(q*.6+7.)); vec2 i=floor(q), f=q-i; float a=9., b=9.; for(int y=-1;y<=1;y++) for(int x=-1;x<=1;x++){ vec2 g=vec2(x,y), d=g+.12+.76*h2(i+g)-f; float e=dot(d,d); if(e<a){ b=a; a=e; } else if(e<b) b=e; } float c=sqrt(b)-sqrt(a); return smoothstep(-.12,.62,c); }
+// felted fibres: short soft strands in every direction
+float fib(vec2 q){ float s=0.; for(int k=0;k<5;k++){ float a=float(k)*.628+.3; vec2 d=vec2(cos(a),sin(a)); s+=pow(1.-abs(ns(vec2(dot(q,d)*.16,dot(q,vec2(-d.y,d.x))*1.5)+float(k)*17.3))*2.,5.); } return s*.3; }
+// height of the surface of every cloth but the woven cotton, in the cloth's own millimetres
+float relief(vec2 q, float side){ if(stuff==2) return side<-.5?.5*fb(q*1.1):.62*peb(q*mat.x)+.2*fb(q*.12)+.1*fb(q*.9);
+  if(stuff==3) return .55*fb(q*.07+seed)+.32*fb(q*.3)+.62*fib(q*.8); if(stuff==4) return .6*fib(q*1.1)+.25*fb(q*.5); return .1*ns(vec2(q.x*.35,q.y*3.)); }
 float dashy(float d,float w){ return 1.-smoothstep(w*.6,w,abs(d)); }
 void main(){
   if(kind==3){ vec4 c=texture(img,uv.xy); if(light){ if(c.a<.5) discard; o=vec4(1); return; } if(c.a<.004) discard; o=c; return; }
@@ -49,8 +57,18 @@ void main(){
   vec3 w=weave(uv.xy); float e=abs(uv.z), side=uv.z; vec3 T=normalize(vec3(1,0,0)-N*N.x), B=cross(N,T); if(kind==4){ w=vec3(0,0,.4); }
   float mic=mat.z*(side<-.5?.62:1.); vec2 br=vec2(fb(uv.xy*.021*mat.w+seed)-fb(uv.xy*.021*mat.w+seed+vec2(.06,0)),fb(uv.xy*.021*mat.w+seed)-fb(uv.xy*.021*mat.w+seed+vec2(0,.06)))*1.15*min(1.,mat.w)*(side<-.5?.7:1.);
   vec3 M=normalize(N-(T*w.x+B*w.y)*mic*-1.*vec3(1)*step(.5,e)+T*br.x+B*br.y);
+  if(stuff>0 && e>.5){ float t0=relief(uv.xy,side), dx=relief(uv.xy+vec2(.3,0),side)-t0, dy=relief(uv.xy+vec2(0,.3),side)-t0; M=normalize(N-(T*dx+B*dy)*mat.z*3.3+(T*br.x+B*br.y)); w=vec3(0,0,.5);
+    if(stuff==1){ // the lining's light lies in long soft bands on the slant
+      vec2 q=vec2(dot(uv.xy,vec2(.80,-.60))*.030, dot(uv.xy,vec2(.60,.80))*.0055)+seed; float b0=ns(q), b1=ns(q+vec2(.05,0)); M=normalize(N-(T*dx+B*dy)*mat.z*3.3+(T*.8-B*.6)*(b0-b1)*2.6); } }
   float d=max(0.,dot(M,L)); float s=shade(.0022,1.); float ao=1.-mat.z*smoothstep(.45,-.35,w.z)*step(.5,e)*(side<-.5?.8:1.);
   float am=side<-.5?.60:.52, v=(am+(.985-am)*pow(d,.8)*(1.-.5*s))*ao*(1.-.08*s); if(e<.5) v=mix(.66,.9,d)*(1.-.15*s); vec3 c=vec3(v)*vec3(.995,1.,1.004);
+  vec3 E=normalize(vec3(-.1,-.62,.78)); float gl=max(0.,dot(reflect(-L,M),E));
+  if(stuff==1 && e>.5){ // lining: smooth and fluid, light runs in soft bands along the folds
+    float k=side>0.?1.:.35, turn=1.-abs(dot(N,E)); c=vec3(mix(v*.93,.5+.5*pow(d,1.5),.5*k))*(1.-.10*s); c-=.13*k*smoothstep(.12,.6,turn); c+=k*(.13*pow(gl,5.)+.12*pow(gl,22.)); }
+  if(stuff==2 && e>.5){ float q=relief(uv.xy,side); if(side>0.){ c*=.95+.05*smoothstep(.1,.6,q); c+=.10*pow(gl,10.); } else c*=1.+.07*fb(uv.xy*.9); }
+  if(stuff==3){ float q=relief(uv.xy,1.); v=.70+.29*pow(d*.5+.5,1.7); c=vec3(v)*(1.-.17*s)*(.985+.03*clamp(q,-1.,1.)); if(e<.5) c*=.95; }
+  if(stuff==4 && e>.5){ float q=relief(uv.xy,side); c=mix(c,vec3(1),.42)*(.97+.05*q); if(side>0.){ // the glue: small shiny dots in even rows
+    vec2 g=uv.xy/vec2(9.2,8.); g.x+=mod(floor(g.y),2.)*.5; vec2 f=fract(g)-.5; f*=vec2(9.2,8.); float a=length(f), dot1=1.-smoothstep(1.15,1.75,a); c=mix(c,c*.80,dot1); c+=.42*(1.-smoothstep(.15,.8,length(f-vec2(-.45,.5)))); } }
   if(side<-.5) c*=wrong; // the wrong side is a tone greyer
   // chalk lines lie on the wrong side or on the side the clip says
   if(line.w!=0. && (line.w>0.)==(side>0.) && e>.5){ float q=dashy(uv.y-line.x-.08*ns(uv.xy*.3),line.y)*(.74+.3*ns(uv.xy*2.3))*step(line.z,uv.x); c=mix(c,vec3(.42,.43,.45),clamp(q,0.,.78)); }
@@ -86,7 +104,9 @@ export class Studio {
     for (let j = 0, k = 0; j <= ny; j++) for (let i = 0; i <= nx; i++, k++) { const a = P(i, j), b = uv(i, j); pos.set(a, k * 3); q.set(b, k * 2); }
     const g = (i, j, c) => pos[(cl(j, 0, ny) * M + cl(i, 0, nx)) * 3 + c];
     for (let j = 0, k = 0; j <= ny; j++) for (let i = 0; i <= nx; i++, k += 3) { const a = [0, 1, 2].map((c) => g(i + 1, j, c) - g(i - 1, j, c)), b = [0, 1, 2].map((c) => g(i, j + 1, c) - g(i, j - 1, c)); const N = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], l = Math.hypot(...N) || 1; for (let c = 0; c < 3; c++) nor[k + c] = N[c] / l; }
-    const V = [], I = [], sgn = o.flip ? -1 : 1; const add = (k, s, side, nn) => { const a = k * 3; V.push(pos[a] + nor[a] * t * s, pos[a + 1] + nor[a + 1] * t * s, pos[a + 2] + nor[a + 2] * t * s, ...(nn || [nor[a] * s, nor[a + 1] * s, nor[a + 2] * s]), q[k * 2], q[k * 2 + 1], side); return V.length / 9 - 1; };
+    // thick, soft cloth gets round edges: thinner and leaning outwards over the last few millimetres
+    const fat = new Float32Array(n).fill(1), lean = new Float32Array(n * 3); if (o.round) for (let j = 0, k = 0; j <= ny; j++) for (let i = 0; i <= nx; i++, k++) for (const [a, b, e] of [[0, j, i - 0], [nx, j, nx - i], [i, 0, j], [i, ny, ny - j]]) { if (e > 9) continue; const d = [0, 1, 2].map((c) => g(a, b, c) - g(i, j, c)), l = Math.hypot(...d), q = 1 - Math.min(1, l / o.round); if (!q) continue; fat[k] *= .5 + .5 * Math.sqrt(1 - q * q); const inn = e ? d.map((v) => v / l) : [0, 1, 2].map((c) => g(i, j, c) - g(a ? (a === nx && b === j ? nx - 1 : i) : (a === 0 && b === j && e === i ? 1 : i), b === ny && a === i ? ny - 1 : b === 0 && a === i ? 1 : j, c)), m = Math.hypot(...inn) || 1; for (let c = 0; c < 3; c++) lean[k * 3 + c] += inn[c] / m * q * 1.1; }
+    const V = [], I = [], sgn = o.flip ? -1 : 1; const add = (k, s, side, nn) => { const a = k * 3, z = t * s * fat[k]; V.push(pos[a] + nor[a] * z, pos[a + 1] + nor[a + 1] * z, pos[a + 2] + nor[a + 2] * z, ...(nn || [nor[a] * s + lean[a], nor[a + 1] * s + lean[a + 1], nor[a + 2] * s + lean[a + 2]]), q[k * 2], q[k * 2 + 1], side); return V.length / 9 - 1; };
     for (const s of [1, -1]) { const b = V.length / 9; for (let k = 0; k < n; k++) add(k, s, s * sgn); for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const a = b + j * M + i; I.push(a, a + 1, a + M, a + 1, a + M + 1, a + M); } }
     // the cut edge all the way round, and loose ends of thread along it
     const ring = []; for (let i = 0; i < nx; i++) ring.push([i, i + M, 0]); for (let j = 0; j < ny; j++) ring.push([j * M + nx, j * M + nx - 1, 1]); for (let i = nx; i > 0; i--) ring.push([ny * M + i, (ny - 1) * M + i, 2]); for (let j = ny; j > 0; j--) ring.push([j * M, j * M + 1, 3]);
@@ -94,7 +114,7 @@ export class Studio {
     ring.forEach(([a], r) => { const [b] = ring[(r + 1) % ring.length], x = add(a, 1, 0, outw[r]), y = add(b, 1, 0, outw[r]), z = add(a, -1, 0, outw[r]), w = add(b, -1, 0, outw[r]); I.push(x, y, z, y, w, z); });
     const R = rng(o.seed || 5), fr = o.fray ?? 1; ring.forEach(([a, , side], r) => { const [b] = ring[(r + 1) % ring.length], f = fr * (o.frays ? o.frays[side] : 1), L = Math.hypot(pos[a * 3] - pos[b * 3], pos[a * 3 + 1] - pos[b * 3 + 1], pos[a * 3 + 2] - pos[b * 3 + 2]), m = Math.max(1, Math.round((o.den || 1.1) * L)); for (let e = 0; e < m; e++) { const u = R(), z = R(), go = R(), wa = (R() - .5) * 1.1, len = f * (.25 + 2.3 * z * z * z * z) ; if (go < .35 || !f) continue; const w = o.fw || .11, d = outw[r], p = [0, 1, 2].map((c) => mix(pos[a * 3 + c], pos[b * 3 + c], u)), tn = [0, 1, 2].map((c) => (pos[b * 3 + c] - pos[a * 3 + c]) / (L || 1)); const s0 = V.length / 9, N = [nor[a * 3], nor[a * 3 + 1], nor[a * 3 + 2]].map((v) => v * (nor[a * 3 + 2] < 0 ? -1 : 1));
       for (let k = 0; k <= 3; k++) { const g = k / 3 * len, bend = wa * g * (.4 + k * .3); for (const s of [-1, 1]) V.push(...[0, 1, 2].map((c) => p[c] + d[c] * g + tn[c] * (bend + s * w * (1 - .25 * k))), ...N, 0, 0, 0); if (k) { const q0 = s0 + k * 2; I.push(q0 - 2, q0 - 1, q0, q0 - 1, q0 + 1, q0); } } } });
-    this.mesh(new Float32Array(V), new Uint32Array(I), { kind: 1, mat: [1 / (o.pitch || .55), 0, o.micro ?? .3, o.broad ?? 1], line: o.line || [0, 0, 0, 0], wrong: o.wrong ?? .84, seed: o.seed || 5 });
+    this.mesh(new Float32Array(V), new Uint32Array(I), { kind: 1, mat: [1 / (o.pitch || .55), 0, o.micro ?? .3, o.broad ?? 1], line: o.line || [0, 0, 0, 0], wrong: o.wrong ?? .84, seed: o.seed || 5, stuff: o.stuff });
   }
   thread(pts, r, o = {}) {
     const V = [], I = [], m = 8; let s = 0; pts.forEach((p, k) => { const a = pts[Math.max(0, k - 1)], b = pts[Math.min(pts.length - 1, k + 1)], d = [0, 1, 2].map((c) => b[c] - a[c]), l = Math.hypot(...d) || 1, T = d.map((v) => v / l); if (k) s += Math.hypot(...p.map((v, c) => v - pts[k - 1][c]));
@@ -109,7 +129,7 @@ export class Studio {
     const { g, u, view: v } = this, aspect = H / W, half = v.mm / 2;
     if (table) { const R = v.mm * 1.6, [a, b] = v.at || [0, 0]; this.items.unshift({ v: new Float32Array([[-R, -R], [R, -R], [R, R], [-R, R]].flatMap(([x, y]) => [a + x, b + y, v.floor || 0, 0, 0, 1, 0, 0, 0])), i: new Uint32Array([0, 1, 2, 0, 2, 3]), kind: 0, mat: [0, table, 1, 0], ghost: 1 }); }
     g.uniform4f(u.cam, 1, v.sh, v.ky, v.kz); g.uniform4f(u.cen, v.cx, v.cy, half, half * aspect); g.uniformMatrix4fv(u.LM, false, this.LM); g.uniform3fv(u.L, this.L); g.uniform1i(u.sh, 0); g.uniform1i(u.img, 1); g.uniform1f(u.texel, 1 / this.Z * (this.Z / 1000)); g.uniform1f(u.soft, v.soft || 14);
-    const go = (light) => { g.uniform1i(u.light, light); for (const m of this.items) { if (light && (m.ghost || m.noshadow)) continue; g.uniform1i(u.kind, m.kind); g.uniform4fv(u.mat, m.mat || [0, 0, 0, 0]); g.uniform4fv(u.line, m.line || [0, 0, 0, 0]); g.uniform1f(u.wrong, m.wrong || 1); g.uniform1f(u.seed, m.seed || 0); if (m.tex) { g.activeTexture(g.TEXTURE1); g.bindTexture(g.TEXTURE_2D, m.tex); } g.depthMask(!m.ghost); g.bufferData(g.ARRAY_BUFFER, m.v, g.STREAM_DRAW); g.bufferData(g.ELEMENT_ARRAY_BUFFER, m.i, g.STREAM_DRAW); g.drawElements(g.TRIANGLES, m.i.length, g.UNSIGNED_INT, 0); } g.depthMask(true); };
+    const go = (light) => { g.uniform1i(u.light, light); for (const m of this.items) { if (light && (m.ghost || m.noshadow)) continue; g.uniform1i(u.kind, m.kind); g.uniform1i(u.stuff, m.stuff || 0); g.uniform4fv(u.mat, m.mat || [0, 0, 0, 0]); g.uniform4fv(u.line, m.line || [0, 0, 0, 0]); g.uniform1f(u.wrong, m.wrong || 1); g.uniform1f(u.seed, m.seed || 0); if (m.tex) { g.activeTexture(g.TEXTURE1); g.bindTexture(g.TEXTURE_2D, m.tex); } g.depthMask(!m.ghost); g.bufferData(g.ARRAY_BUFFER, m.v, g.STREAM_DRAW); g.bufferData(g.ELEMENT_ARRAY_BUFFER, m.i, g.STREAM_DRAW); g.drawElements(g.TRIANGLES, m.i.length, g.UNSIGNED_INT, 0); } g.depthMask(true); };
     g.enable(g.DEPTH_TEST); g.depthFunc(g.LEQUAL); g.disable(g.BLEND);
     g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, null); g.bindFramebuffer(g.FRAMEBUFFER, this.fb); g.viewport(0, 0, this.Z, this.Z); g.clear(g.DEPTH_BUFFER_BIT); go(true);
     g.bindFramebuffer(g.FRAMEBUFFER, null); g.viewport(0, 0, W * SS, H * SS); g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT | g.DEPTH_BUFFER_BIT); g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, this.st); go(false);
