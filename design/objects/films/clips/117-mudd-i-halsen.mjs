@@ -1,0 +1,11 @@
+// 117. A ribbed ring is folded double. It is shorter than the neckline: pinned at four points, it is stretched evenly between them while it is sewn, and then turned up.
+import { seg, mix, cl, ss } from '../engine/engine.js'; import { atelier, seam, curveOf, round } from '../blocks/atelier.js';
+export default async (kind = 'cotton') => { const PI = Math.PI, A = await atelier(kind, { mm: 158, cy: 0, ky: .84 }), { S, T } = A, R = 38, N = round([0, 0], R), s = 4.5, w = 12, TT = 2 * PI, P = seam([curveOf((q) => [q * (R + s), s], -PI, PI, 240)], 7.6), S0 = 4.3, S1 = 9.2, PIN = [-PI, -PI / 2, 0, PI / 2], hit = PIN.map((_, i) => 2.15 + i * .3);
+  return { dur: 11.7, out: S.out, draw(t) { const fold = PI * seg(t, .5, 1.55), turn = PI * seg(t, 9.75, 10.8), sewn = -PI + TT * (() => { const u = cl((t - S0) / (S1 - S0)); return u; })();
+    // how far the ring's raw edge still lies inside the neck's edge: nothing at the pins, a little between them until the needle comes
+    const slack = (q) => { const all = 6.5 * (1 - seg(t, 1.9, 3.3)), lobe = 3.4 * Math.sin(2 * q) ** 2 * seg(t, 1.9, 3.3); return all + lobe * (1 - ss(-.75, -.1, sewn - q)); };
+    const band = (q, d, h) => { let e = d, k = h; if (d > w) { const a = fold, u = d - w; e = w + u * Math.cos(a) - (h - 1.08 * T) * Math.sin(a); k = 1.08 * T + u * Math.sin(a) + (h - 1.08 * T) * Math.cos(a); } const rib = .16 * Math.sin(q * 120); return N.swing(q, e - slack(q), T + k + rib, turn, s, 1.3 * T); };
+    return A.draw(t, { cloth: () => { N.arc(A, [0, TT], [s, 150], [160, 40], (q, d) => [...N.at(q, d), T / 2], { seed: 5, flip: false, pow: 1.8 }); N.arc(A, [0, TT], [0, s], [160, 6], (q, d) => N.swing(q, d, T / 2, Math.min(turn, PI * .97), s, .1 * T), { seed: 5, flip: false });
+        N.arc(A, [-PI, PI], [0, 2 * w], [960, 26], (q, d) => band(q, d, T / 2), { seed: 21, flip: true, t: T * .8 }); },
+      seams: [{ P, a: S0, b: S1, h: 3.1 * T, place: ([u, d, h]) => N.swing(u / (R + s), d, h, turn, s, 1.3 * T), hide: turn > .3 }],
+      over: () => PIN.forEach((q, i) => { const g = i ? mix(S0, S1, i / 4) - .75 : S0 - .5; A.pin([...N.at(q, 1), 3.2 * T], [...N.at(q, 22), 3.2 * T], seg(t, hit[i], hit[i] + .7, (v) => v) * (1 - seg(t, g, g + .5, (v) => v)), 1.05); }) }); } }; };

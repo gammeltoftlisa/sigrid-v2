@@ -1,0 +1,9 @@
+// 147. A dart from the wrong side, pressed to one side. The seam ends too abruptly and the cloth bubbles beyond the point; drawn out so that it runs almost along the fold, the point is narrow and the bubble is gone.
+import { mix, ss } from '../engine/engine.js'; import { atelier, seam } from '../blocks/atelier.js'; import { twice, DUR } from '../blocks/twice.js';
+export default async (kind = 'cotton') => { const A = await atelier(kind, { mm: 108, cy: 2, ky: .84 }), { S, T } = A, Y0 = -38, W = 15;
+  return { dur: DUR, out: S.out, draw(t) { const u = twice(t), tip = mix(5, 17, u), L = tip - Y0, wide = (d) => mix((5.5 + (W - 5.5) * d / L) * Math.sqrt(1 - (1 - Math.min(1, d / 3.2)) ** 2), W * (d / L) ** 1.35, u), b = 1 - u;
+    const body = (x, y) => { const e = y - tip - 6, r = Math.hypot(x / 10, e / 9); return T / 2 + b * (7.5 * Math.exp(-(r ** 2.4)) + 1.1 * Math.exp(-((x / 26) ** 2 + (e / 24) ** 2)) * (1 + Math.sin(Math.atan2(e, x) * 5))) - .35 * T * Math.exp(-((x / .8) ** 2)) * ss(tip + 1, tip - 3, y); };
+    const P = seam([[[1.3, Y0 + .5], [mix(1.3, .5, u), tip - 1.2]]], 4.2);
+    return A.draw(t, { cloth: () => { S.cloth(130, 100, (i, j) => { const x = mix(-68, 68, i / 130), y = mix(Y0, 60, j / 100); return [x, y, body(x, y)]; }, (i, j) => [mix(-68, 68, i / 130), mix(Y0, 60, j / 100)], { ...A.c, seed: 5, flip: true });
+        const fl = (x, w) => T * (1.1 + 1.0 * Math.min(1, w / 1.5) * Math.sqrt(Math.max(0, 1 - Math.max(0, 1 - (w - x) / 1.6) ** 2))); S.cloth(40, 90, (i, j) => { const d = L * (j / 90) ** 1.6, w = wide(d), x = w * (1 - (1 - i / 40) ** 1.5); return [x, tip - d, body(x, tip - d) + fl(x, w)]; }, (i, j) => [300 + wide(L * (j / 90) ** 1.6) * (1 - (1 - i / 40) ** 1.5), -L * (j / 90) ** 1.6], { ...A.c, seed: 21, flip: false });
+        A.row(P, (x, y) => body(x, y) + fl(x, wide(tip - y)) + .5 * T); } }); } }; };

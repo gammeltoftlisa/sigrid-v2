@@ -50,17 +50,19 @@ body{margin:0;background:#F7F8F8}button:focus-visible{outline:2px solid #1C2026;
 @keyframes famDown{from{transform:translateY(-22px)}to{transform:translateY(0)}}
 .paused *{animation-play-state:paused!important}
 @media (prefers-reduced-motion: reduce){.sc *{animation-delay:var(--rest)!important;animation-play-state:paused!important}}
+.pp{position:fixed;left:24px;bottom:24px;z-index:10;width:56px;height:56px;padding:0;display:grid;place-items:center;border-radius:999px;border:1px solid #1C2026;background:#fff;cursor:pointer;transition:box-shadow .2s cubic-bezier(.22,1,.36,1)}
+.pp:hover{box-shadow:inset 0 0 0 56px rgba(0,0,0,.05)}.pp:active{box-shadow:inset 0 0 0 56px rgba(0,0,0,.1)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </helmet>
 <div class="{{rootClass}}" style="min-height: 100vh; background-color: #F7F8F8; background-image: radial-gradient(rgba(28,32,38,.08) .7px, transparent .8px); background-size: 12px 12px; color: #1C2026; font-family: 'Be Vietnam Pro', sans-serif; font-size: 15px; line-height: 1.5">
+<button class="pp" onClick="{{toggle}}" aria-label="{{toggleLabel}}" title="{{toggleLabel}}"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="{{toggleIcon}}" fill="#1C2026" stroke="#1C2026" stroke-width="2" stroke-linejoin="round"></path></svg></button>
 <div style="max-width: 1360px; margin: 0 auto; padding: 32px 24px 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 32px">
 <header style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-end; justify-content: space-between">
 <div style="display: flex; flex-direction: column; gap: 16px; max-width: 760px">
 <h1 style="margin: 0; font-family: 'Fraunces', serif; font-weight: 360; font-size: clamp(2.75rem, 6.2vw, 5.75rem); line-height: .98; letter-spacing: -.02em; font-variation-settings: 'SOFT' 50">Föremål<br><em style="font-style: italic; font-variation-settings: 'WONK' 1, 'SOFT' 100">ritade med bläck</em></h1>
 <p style="margin: 0; font-size: 17px; max-width: 60ch">Vita ytor och svart bläck. Konturen är tunn mot ljuset och sväller på skuggsidan, strecken är spetsiga i båda ändar och följer formen, och där ljuset träffar bryts linjen.</p>
 </div>
-<button onClick="{{toggle}}" style="height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #1C2026; background: #fff; color: #1C2026; font: 500 15px 'Be Vietnam Pro', sans-serif; cursor: pointer">{{toggleLabel}}</button>
 </header>
 
 <!-- films --><section style="display: flex; flex-direction: column; gap: 16px"><h2 style="margin: 0; font-family: 'Fraunces', serif; font-weight: 400; font-size: 28px">Förbereda tyg och mönster</h2>
@@ -565,9 +567,69 @@ body{margin:0;background:#F7F8F8}button:focus-visible{outline:2px solid #1C2026;
 </div></section>
 <section style="display: flex; flex-direction: column; gap: 16px"><h2 style="margin: 0; font-family: 'Fraunces', serif; font-weight: 400; font-size: 28px">Plaggets delar</h2>
 <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px">
+<figure data-film="d33594bb50601553776771db2e9e34a0" style="margin: 0; background: #fff; border-radius: 20px; padding: 8px 8px 16px; box-shadow: 0 0 32px rgba(28,32,38,.06); display: flex; flex-direction: column; gap: 12px">
+<video src="/_blob/d33594bb50601553776771db2e9e34a0" aria-label="Sy axelsöm och sidsöm" loop="true" muted="true" playsinline="true" preload="none" style="display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: 12px; background: #fff"></video>
+<figcaption style="padding: 0 8px; display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Fraunces', serif; font-weight: 400; font-size: 19px">Sy axelsöm och sidsöm</span><span style="font-size: 13px; color: #62686F">Axlarna först, sidorna sedan.</span></figcaption>
+</figure>
+<figure data-film="3400999d0a169a7ea9cd334b2eddc472" style="margin: 0; background: #fff; border-radius: 20px; padding: 8px 8px 16px; box-shadow: 0 0 32px rgba(28,32,38,.06); display: flex; flex-direction: column; gap: 12px">
+<video src="/_blob/3400999d0a169a7ea9cd334b2eddc472" aria-label="Sy en halsringning med infodring" loop="true" muted="true" playsinline="true" preload="none" style="display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: 12px; background: #fff"></video>
+<figcaption style="padding: 0 8px; display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Fraunces', serif; font-weight: 400; font-size: 19px">Sy en halsringning med infodring</span><span style="font-size: 13px; color: #62686F">Infodringen viks in och försvinner.</span></figcaption>
+</figure>
+<figure data-film="76371b9e2cd5bf7c4c1738b8d4753939" style="margin: 0; background: #fff; border-radius: 20px; padding: 8px 8px 16px; box-shadow: 0 0 32px rgba(28,32,38,.06); display: flex; flex-direction: column; gap: 12px">
+<video src="/_blob/76371b9e2cd5bf7c4c1738b8d4753939" aria-label="Sy på en mudd i halsen" loop="true" muted="true" playsinline="true" preload="none" style="display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: 12px; background: #fff"></video>
+<figcaption style="padding: 0 8px; display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Fraunces', serif; font-weight: 400; font-size: 19px">Sy på en mudd i halsen</span><span style="font-size: 13px; color: #62686F">Mudden är kortare och sträcks jämnt.</span></figcaption>
+</figure>
+<figure data-film="bd72c714214f05a4b878df1fecbb4b06" style="margin: 0; background: #fff; border-radius: 20px; padding: 8px 8px 16px; box-shadow: 0 0 32px rgba(28,32,38,.06); display: flex; flex-direction: column; gap: 12px">
+<video src="/_blob/bd72c714214f05a4b878df1fecbb4b06" aria-label="Sy en krage och sätta fast den" loop="true" muted="true" playsinline="true" preload="none" style="display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: 12px; background: #fff"></video>
+<figcaption style="padding: 0 8px; display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Fraunces', serif; font-weight: 400; font-size: 19px">Sy en krage och sätta fast den</span><span style="font-size: 13px; color: #62686F">Mitt bak först, sedan utåt.</span></figcaption>
+</figure>
+<figure data-film="4d1102a0af746988f72e3cf460ba861d" style="margin: 0; background: #fff; border-radius: 20px; padding: 8px 8px 16px; box-shadow: 0 0 32px rgba(28,32,38,.06); display: flex; flex-direction: column; gap: 12px">
+<video src="/_blob/4d1102a0af746988f72e3cf460ba861d" aria-label="Sätta i en ärm i ett ärmhål" loop="true" muted="true" playsinline="true" preload="none" style="display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: 12px; background: #fff"></video>
+<figcaption style="padding: 0 8px; display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Fraunces', serif; font-weight: 400; font-size: 19px">Sätta i en ärm i ett ärmhål</span><span style="font-size: 13px; color: #62686F">Ärmen ligger inuti, räta mot räta.</span></figcaption>
+</figure>
+<figure data-film="d68598db26c8b953905716379e39ead6" style="margin: 0; background: #fff; border-radius: 20px; padding: 8px 8px 16px; box-shadow: 0 0 32px rgba(28,32,38,.06); display: flex; flex-direction: column; gap: 12px">
+<video src="/_blob/d68598db26c8b953905716379e39ead6" aria-label="Sy en ärm platt, före sidsömmen" loop="true" muted="true" playsinline="true" preload="none" style="display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: 12px; background: #fff"></video>
+<figcaption style="padding: 0 8px; display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Fraunces', serif; font-weight: 400; font-size: 19px">Sy en ärm platt, före sidsömmen</span><span style="font-size: 13px; color: #62686F">En lång söm från ärm till fåll.</span></figcaption>
+</figure>
+<figure data-film="a0cc527bade08b03206d9a5f468124a4" style="margin: 0; background: #fff; border-radius: 20px; padding: 8px 8px 16px; box-shadow: 0 0 32px rgba(28,32,38,.06); display: flex; flex-direction: column; gap: 12px">
+<video src="/_blob/a0cc527bade08b03206d9a5f468124a4" aria-label="Sy en manschett och en ärmsprund" loop="true" muted="true" playsinline="true" preload="none" style="display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: 12px; background: #fff"></video>
+<figcaption style="padding: 0 8px; display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Fraunces', serif; font-weight: 400; font-size: 19px">Sy en manschett och en ärmsprund</span><span style="font-size: 13px; color: #62686F">Manschetten omsluter ärmens kant.</span></figcaption>
+</figure>
+<figure data-film="11000ce6af65b90654c47187a265f13e" style="margin: 0; background: #fff; border-radius: 20px; padding: 8px 8px 16px; box-shadow: 0 0 32px rgba(28,32,38,.06); display: flex; flex-direction: column; gap: 12px">
+<video src="/_blob/11000ce6af65b90654c47187a265f13e" aria-label="Sy en linning" loop="true" muted="true" playsinline="true" preload="none" style="display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: 12px; background: #fff"></video>
+<figcaption style="padding: 0 8px; display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Fraunces', serif; font-weight: 400; font-size: 19px">Sy en linning</span><span style="font-size: 13px; color: #62686F">Linningen viks över kanten och gömmer den.</span></figcaption>
+</figure>
+<figure data-film="915b9dc87955ded88f77dd64a2669d92" style="margin: 0; background: #fff; border-radius: 20px; padding: 8px 8px 16px; box-shadow: 0 0 32px rgba(28,32,38,.06); display: flex; flex-direction: column; gap: 12px">
+<video src="/_blob/915b9dc87955ded88f77dd64a2669d92" aria-label="Sy en påsydd ficka" loop="true" muted="true" playsinline="true" preload="none" style="display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: 12px; background: #fff"></video>
+<figcaption style="padding: 0 8px; display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Fraunces', serif; font-weight: 400; font-size: 19px">Sy en påsydd ficka</span><span style="font-size: 13px; color: #62686F">Tre sidor sys, hörnen förstärks.</span></figcaption>
+</figure>
+<figure data-film="bf6f7cfc0832a423a8ef8b7cb603c20a" style="margin: 0; background: #fff; border-radius: 20px; padding: 8px 8px 16px; box-shadow: 0 0 32px rgba(28,32,38,.06); display: flex; flex-direction: column; gap: 12px">
+<video src="/_blob/bf6f7cfc0832a423a8ef8b7cb603c20a" aria-label="Sy en ficka i sidsömmen" loop="true" muted="true" playsinline="true" preload="none" style="display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: 12px; background: #fff"></video>
+<figcaption style="padding: 0 8px; display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Fraunces', serif; font-weight: 400; font-size: 19px">Sy en ficka i sidsömmen</span><span style="font-size: 13px; color: #62686F">Sömmen går runt fickan i stället för rakt ner.</span></figcaption>
+</figure>
+<figure data-film="bea22347527efb052521e7b28863b50e" style="margin: 0; background: #fff; border-radius: 20px; padding: 8px 8px 16px; box-shadow: 0 0 32px rgba(28,32,38,.06); display: flex; flex-direction: column; gap: 12px">
+<video src="/_blob/bea22347527efb052521e7b28863b50e" aria-label="Sy en snedficka" loop="true" muted="true" playsinline="true" preload="none" style="display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: 12px; background: #fff"></video>
+<figcaption style="padding: 0 8px; display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Fraunces', serif; font-weight: 400; font-size: 19px">Sy en snedficka</span><span style="font-size: 13px; color: #62686F">Den sneda kanten blir öppningen.</span></figcaption>
+</figure>
+<figure data-film="1b499493e410052fb851792304bdb84d" style="margin: 0; background: #fff; border-radius: 20px; padding: 8px 8px 16px; box-shadow: 0 0 32px rgba(28,32,38,.06); display: flex; flex-direction: column; gap: 12px">
+<video src="/_blob/1b499493e410052fb851792304bdb84d" aria-label="Sy en gylf" loop="true" muted="true" playsinline="true" preload="none" style="display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: 12px; background: #fff"></video>
+<figcaption style="padding: 0 8px; display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Fraunces', serif; font-weight: 400; font-size: 19px">Sy en gylf</span><span style="font-size: 13px; color: #62686F">Ena sidan täcker blixtlåset.</span></figcaption>
+</figure>
+<figure data-film="1966ccb535c2e177d96f756f4633b504" style="margin: 0; background: #fff; border-radius: 20px; padding: 8px 8px 16px; box-shadow: 0 0 32px rgba(28,32,38,.06); display: flex; flex-direction: column; gap: 12px">
+<video src="/_blob/1966ccb535c2e177d96f756f4633b504" aria-label="Sy en gren" loop="true" muted="true" playsinline="true" preload="none" style="display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: 12px; background: #fff"></video>
+<figcaption style="padding: 0 8px; display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Fraunces', serif; font-weight: 400; font-size: 19px">Sy en gren</span><span style="font-size: 13px; color: #62686F">Ett ben i det andra, en enda böjd söm.</span></figcaption>
+</figure>
+<figure data-film="def137ecd3f03bc4d81fef672f58ae0e" style="margin: 0; background: #fff; border-radius: 20px; padding: 8px 8px 16px; box-shadow: 0 0 32px rgba(28,32,38,.06); display: flex; flex-direction: column; gap: 12px">
+<video src="/_blob/def137ecd3f03bc4d81fef672f58ae0e" aria-label="Sy hällor" loop="true" muted="true" playsinline="true" preload="none" style="display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: 12px; background: #fff"></video>
+<figcaption style="padding: 0 8px; display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Fraunces', serif; font-weight: 400; font-size: 19px">Sy hällor</span><span style="font-size: 13px; color: #62686F">En remsa blir alla hällor.</span></figcaption>
+</figure>
 <figure data-film="e65796d9bc6341c1edb825702289454e" style="margin: 0; background: #fff; border-radius: 20px; padding: 8px 8px 16px; box-shadow: 0 0 32px rgba(28,32,38,.06); display: flex; flex-direction: column; gap: 12px">
 <video src="/_blob/e65796d9bc6341c1edb825702289454e" aria-label="Fästa ett handtag" loop="true" muted="true" playsinline="true" preload="none" style="display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: 12px; background: #fff"></video>
 <figcaption style="padding: 0 8px; display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Fraunces', serif; font-weight: 400; font-size: 19px">Fästa ett handtag</span><span style="font-size: 13px; color: #62686F">Änden viks in. Först en fyrkant, sedan ett kryss, utan att trådarna klipps emellan.</span></figcaption>
+</figure>
+<figure data-film="7d99923b1b10f985d5eed506f0db2ede" style="margin: 0; background: #fff; border-radius: 20px; padding: 8px 8px 16px; box-shadow: 0 0 32px rgba(28,32,38,.06); display: flex; flex-direction: column; gap: 12px">
+<video src="/_blob/7d99923b1b10f985d5eed506f0db2ede" aria-label="Sy en slits" loop="true" muted="true" playsinline="true" preload="none" style="display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: 12px; background: #fff"></video>
+<figcaption style="padding: 0 8px; display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Fraunces', serif; font-weight: 400; font-size: 19px">Sy en slits</span><span style="font-size: 13px; color: #62686F">Sömmen stannar och fästs vid märket.</span></figcaption>
 </figure>
 </div></section>
 <section style="display: flex; flex-direction: column; gap: 16px"><h2 style="margin: 0; font-family: 'Fraunces', serif; font-weight: 400; font-size: 28px">Fålla och avsluta</h2>
@@ -618,6 +680,33 @@ body{margin:0;background:#F7F8F8}button:focus-visible{outline:2px solid #1C2026;
 <figure data-film="f33c2f9cd0b99ce88763f5f5e2de55ae" style="margin: 0; background: #fff; border-radius: 20px; padding: 8px 8px 16px; box-shadow: 0 0 32px rgba(28,32,38,.06); display: flex; flex-direction: column; gap: 12px">
 <video src="/_blob/f33c2f9cd0b99ce88763f5f5e2de55ae" aria-label="Rätta trådtrassel och hoppstygn" loop="true" muted="true" playsinline="true" preload="none" style="display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: 12px; background: #fff"></video>
 <figcaption style="padding: 0 8px; display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Fraunces', serif; font-weight: 400; font-size: 19px">Rätta trådtrassel och hoppstygn</span><span style="font-size: 13px; color: #62686F">Klipp bort trasslet, byt nål och trä om med foten uppe.</span></figcaption>
+</figure>
+</div></section>
+<section style="display: flex; flex-direction: column; gap: 16px"><h2 style="margin: 0; font-family: 'Fraunces', serif; font-weight: 400; font-size: 28px">Så ska det se ut</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px">
+<figure data-film="bbe21a8f37651e51bb9d9a53c07042e5" style="margin: 0; background: #fff; border-radius: 20px; padding: 8px 8px 16px; box-shadow: 0 0 32px rgba(28,32,38,.06); display: flex; flex-direction: column; gap: 12px">
+<video src="/_blob/bbe21a8f37651e51bb9d9a53c07042e5" aria-label="Bra och dålig trådspänning" loop="true" muted="true" playsinline="true" preload="none" style="display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: 12px; background: #fff"></video>
+<figcaption style="padding: 0 8px; display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Fraunces', serif; font-weight: 400; font-size: 19px">Bra och dålig trådspänning</span><span style="font-size: 13px; color: #62686F">Trådarna ska mötas mitt i tyget.</span></figcaption>
+</figure>
+<figure data-film="fd1df867724444c055b774e2036652a9" style="margin: 0; background: #fff; border-radius: 20px; padding: 8px 8px 16px; box-shadow: 0 0 32px rgba(28,32,38,.06); display: flex; flex-direction: column; gap: 12px">
+<video src="/_blob/fd1df867724444c055b774e2036652a9" aria-label="Jämn och ojämn rynkning" loop="true" muted="true" playsinline="true" preload="none" style="display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: 12px; background: #fff"></video>
+<figcaption style="padding: 0 8px; display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Fraunces', serif; font-weight: 400; font-size: 19px">Jämn och ojämn rynkning</span><span style="font-size: 13px; color: #62686F">Lika avstånd mellan rynkorna.</span></figcaption>
+</figure>
+<figure data-film="4323c62344f3d8e5b1dc2b824fa7302b" style="margin: 0; background: #fff; border-radius: 20px; padding: 8px 8px 16px; box-shadow: 0 0 32px rgba(28,32,38,.06); display: flex; flex-direction: column; gap: 12px">
+<video src="/_blob/4323c62344f3d8e5b1dc2b824fa7302b" aria-label="Pressad och opressad söm" loop="true" muted="true" playsinline="true" preload="none" style="display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: 12px; background: #fff"></video>
+<figcaption style="padding: 0 8px; display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Fraunces', serif; font-weight: 400; font-size: 19px">Pressad och opressad söm</span><span style="font-size: 13px; color: #62686F">Samma söm, bara pressad.</span></figcaption>
+</figure>
+<figure data-film="c0fbfd961aaa09fd7c4195e0622bf6cc" style="margin: 0; background: #fff; border-radius: 20px; padding: 8px 8px 16px; box-shadow: 0 0 32px rgba(28,32,38,.06); display: flex; flex-direction: column; gap: 12px">
+<video src="/_blob/c0fbfd961aaa09fd7c4195e0622bf6cc" aria-label="Hörn med och utan bortklippt sömsmån" loop="true" muted="true" playsinline="true" preload="none" style="display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: 12px; background: #fff"></video>
+<figcaption style="padding: 0 8px; display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Fraunces', serif; font-weight: 400; font-size: 19px">Hörn med och utan bortklippt sömsmån</span><span style="font-size: 13px; color: #62686F">Klumpen är tyget inuti.</span></figcaption>
+</figure>
+<figure data-film="d2f6140a37b6b766070f85469d903f2e" style="margin: 0; background: #fff; border-radius: 20px; padding: 8px 8px 16px; box-shadow: 0 0 32px rgba(28,32,38,.06); display: flex; flex-direction: column; gap: 12px">
+<video src="/_blob/d2f6140a37b6b766070f85469d903f2e" aria-label="Slätt och buckligt blixtlås" loop="true" muted="true" playsinline="true" preload="none" style="display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: 12px; background: #fff"></video>
+<figcaption style="padding: 0 8px; display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Fraunces', serif; font-weight: 400; font-size: 19px">Slätt och buckligt blixtlås</span><span style="font-size: 13px; color: #62686F">Tyget drogs när det syddes.</span></figcaption>
+</figure>
+<figure data-film="55af3bbeb58cc854cc2bc207ab76a44c" style="margin: 0; background: #fff; border-radius: 20px; padding: 8px 8px 16px; box-shadow: 0 0 32px rgba(28,32,38,.06); display: flex; flex-direction: column; gap: 12px">
+<video src="/_blob/55af3bbeb58cc854cc2bc207ab76a44c" aria-label="Insnitt som slutar mjukt och insnitt som bubblar" loop="true" muted="true" playsinline="true" preload="none" style="display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: 12px; background: #fff"></video>
+<figcaption style="padding: 0 8px; display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Fraunces', serif; font-weight: 400; font-size: 19px">Insnitt som slutar mjukt och insnitt som bubblar</span><span style="font-size: 13px; color: #62686F">Sista biten löper nästan längs vikningen.</span></figcaption>
 </figure>
 </div></section>
 <section style="display: flex; flex-direction: column; gap: 16px"><h2 style="margin: 0; font-family: 'Fraunces', serif; font-weight: 400; font-size: 28px">Räta mot räta i andra material</h2>
@@ -2852,7 +2941,8 @@ out.mtpTick = tick;
     return {
       ...more,
       rootClass: this.state.paused ? 'paused' : '',
-      toggleLabel: this.state.paused ? 'Spela rörelserna' : 'Pausa rörelserna',
+      toggleLabel: this.state.paused ? 'Spela alla filmer' : 'Pausa alla filmer',
+      toggleIcon: this.state.paused ? 'M8 5 L19 12 L8 19 Z' : 'M7 5 H9 V19 H7 Z M15 5 H17 V19 H15 Z',
       toggle: () => { this.setState({ paused: !this.state.paused }); },
       pkSA: pink.A.d, pkHA: pink.A.h, pkLA: pink.A.l, pkGA: pink.A.g, pkWA: pink.A.hw, pkSB: pink.B.d, pkHB: pink.B.h, pkLB: pink.B.l, pkGB: pink.B.g, pkWB: pink.B.hw,
       sA: A.d, hA: A.h, lA: A.l, gA: A.g, sB: B.d, hB: B.h, lB: B.l, gB: B.g, wA: A.hw, wB: B.hw, screw, gl0: scis.gl0, glV: scis.glV, glK: scis.glK,

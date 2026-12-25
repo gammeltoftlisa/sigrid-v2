@@ -905,7 +905,7 @@ En bubbla i spetsen. Sömlinjen visas sluta för tvärt, den dras ut i en smal s
 
 ## Steg 4, resten av teknikerna (börjat 25 december 2026)
 
-Steg 3 är godkänt. 1, 2, 3, 4, 9, 10, 11, 12, 14, 15, 17, 19, 20, 21, 22, 23–31, 33, 36, 37, 38, 39, 43, 44, 45, 46, 48, 49, 50, 51, 52, 53–60, 62–65, 67–69, 71, 72, 75–84, 89–114, 131–141 är byggda. Steg 4 är klart och väntar på granskning. Nästa är del 13, "Plaggets delar". Det de gav:
+Steg 3 är godkänt. 1, 2, 3, 4, 9, 10, 11, 12, 14, 15, 17, 19, 20, 21, 22, 23–31, 33, 36, 37, 38, 39, 43, 44, 45, 46, 48, 49, 50, 51, 52, 53–60, 62–65, 67–69, 71, 72, 75–84, 89–147 är byggda. Alla 147 klipp finns och väntar på granskning. Det de gav:
 
 - **Fler byggstenar:** `crumple.js` (skrynkligt tyg som järnet plattar till där det sätts ner), `selvedge.js` (stadkanten), `picture.js` (en ritad ruta som liggande eller stående verktyg, ovanpå bilden).
 - **Saxen** väntar utanför bilden med `far`. Är skalan större än 0,8 behövs ungefär 170, annars syns spetsarna från början.
@@ -968,3 +968,11 @@ Steg 3 är godkänt. 1, 2, 3, 4, 9, 10, 11, 12, 14, 15, 17, 19, 20, 21, 22, 23�
 - **Ta in och släppa ut** (139) syr den nya sömmen först åt båda hållen, så att lagren aldrig ligger lösa.
 - **Trådtrassel** (141): nålen byts före trädningen, annars måste maskinen träs två gånger.
 - **Provningen** (140): vecken i sidorna är tyg som blev över, lika djupa som plagget var för vitt.
+- **Plaggets delar** (115–128, 130) bygger på `atelier.js`: platta delar i egna mm, sömmar som nålen följer från punkt till punkt, nålar över en kant, sax längs en rad klipp. `place()` säger var delen är just då, så söm, tyg och nål följer med i samma vikning.
+- **Runt en halsringning** (116–118) vrids infodring, mudd och krage om sömmens cirkel med `round().swing`. Sömsmånen är egna bitar och viks för sig.
+- **Linning och manschett** (121, 122) är samma vikning, `edging`. Höjderna räknas i tyglager: radien är halva avståndet mellan lagren, annars går tyget genom sig självt.
+- **Maskinens nål** kan ritas större än kameran (`size`), så att den syns när bilden visar ett helt plagg. Pressarfoten visas inte, den skulle dölja sömmen.
+- **Resultatet är en egen scen**: ett plagg som vänds rätt (115, 119, 127) tonas över i stället för att vrängas.
+- **Fler än sex stygn i sekunden** går inte att följa: nålen hinner då upp och ner mellan två bildrutor och flimrar. `atelier.js` låter den i stället glida längs sömmen och doppa sig lugnt.
+- **Så ska det se ut** (142–147): `twice.js` löser upp felet i det rätta två gånger och slutar på det rätta. Samma tyg och samma plats, bara formen ändras. 145 visar i stället insidan en gång: klumpen, vad som ligger i den, borta, skarpt.
+- **Canvasen** har en rund paus- och startknapp längst ner till vänster som följer med när man scrollar.

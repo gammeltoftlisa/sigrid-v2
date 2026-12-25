@@ -1,0 +1,12 @@
+// 119. The garment is wrong side out. The sleeve, right side out, goes down into its armhole: right sides together. The notches meet, it is pinned and sewn all the way round.
+import { seg, mix, cl, ss } from '../engine/engine.js'; import { atelier, seam, curveOf, shirt } from '../blocks/atelier.js'; import { scenes } from '../blocks/scenes.js';
+export default async (kind = 'cotton') => { const PI = Math.PI, A = await atelier(kind, { mm: 158, cy: 34, ky: .8 }), B = await atelier(kind, { mm: 206, cy: -2 }), { S, T, c } = A, H = 40, a = 30, b = 35, Q = 5, ring = (q, d = 0) => [(a + d) * Math.cos(q), (b + d) * Math.sin(q)];
+  // the armhole's edge turns up a little, as the allowance does
+  const up = (d) => 3.2 * (1 - ss(0, 9, d)), P = seam([curveOf((q) => ring(q, Q), PI * .5, PI * 2.5, 200)], 8.8), S0 = 4.0, S1 = 8.9, PIN = [.5, 1.5, 0, 1].map((v) => v * PI), marks = [PI * .86, PI * .14, PI * 1.5];
+  const sew = (t) => { const down = seg(t, .45, 1.55), turn = .3 * (1 - seg(t, 1.45, 1.95)), lift = 290 * (1 - down);
+    return A.draw(t, { seams: [{ P, a: S0, b: S1, h: H + T + .3 + up(Q) }], cloth: () => {
+      S.cloth(140, 40, (i, j) => { const q = i / 140 * 2 * PI, d = 130 * (j / 40) ** 2.2, [x, y] = ring(q, d); return [x, y, H + up(d) + 1.6 * Math.sin(x * .05 + 1) * ss(10, 60, d)]; }, (i, j) => { const q = i / 140 * 2 * PI, d = 130 * (j / 40) ** 2.2; return ring(q, d); }, { ...c, seed: 5, flip: false });
+      S.cloth(140, 40, (i, j) => { const q = i / 140 * 2 * PI + turn, s = j / 40 * 84, [x, y] = ring(q, -1.3 - .045 * s); return [x, y, H + up(0) + .4 - s + lift]; }, (i, j) => [i / 140 * 2 * PI * 32, j / 40 * 84], { ...c, seed: 21, flip: true });
+      const cut = (q, d0, d1, z) => S.thread([0, .5, 1].map((u) => [...ring(q, mix(d0, d1, u)), z(mix(d0, d1, u))]), .5); for (const q of marks) { cut(q, .4, 4, (d) => H + up(d) + T * .6); S.thread([0, .5, 1].map((u) => [...ring(q + turn, -1.9 - .05 * u), H + 3 - 4 * u + lift]), .5); } },
+      over: () => PIN.forEach((q, i) => { const s = ((q - PI / 2 + 2 * PI) % (2 * PI)) / (2 * PI), gone = i === 0 ? S0 - .5 : mix(S0, S1, s) - .75, u = seg(t, 2.0 + i * .36, 2.7 + i * .36, (v) => v) * (1 - seg(t, gone, gone + .5, (v) => v)); A.pin([...ring(q, 1), H + 3.6], [...ring(q, 20), H + 3.6], u, 1.05); }) }); };
+  return { dur: 11.2, ...scenes([[sew], [(t) => B.draw(t, { cloth: () => shirt(B, { sleeves: true }) }), 9.5, 9.95]]) }; };

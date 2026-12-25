@@ -1,0 +1,10 @@
+// 142. Good and bad thread tension, cut through the seam: the under thread is pulled up as dots on top, then the threads meet in the middle of the cloth.
+import { mix, rng } from '../engine/engine.js'; import { Ink, GREY, curve, poly } from '../blocks/ink.js'; import { twice, DUR } from '../blocks/twice.js';
+export default async () => { const I = new Ink(), L = 240, Y0 = 330, Y1 = 460, Y2 = 590, N = 6, w = 16, H = Y1 - Y0;
+  const tex = document.createElement('canvas'); tex.width = 1700; tex.height = H; { const g = tex.getContext('2d'), R = rng(7), s = g.createLinearGradient(0, 0, 0, H); s.addColorStop(0, '#f6f7f8'); s.addColorStop(.75, '#e6e9eb'); s.addColorStop(1, '#d3d7da'); g.fillStyle = s; g.fillRect(0, 0, 1700, H); for (let i = 0; i < 6000; i++) { g.globalAlpha = .1 + .16 * R(); g.fillStyle = R() < .5 ? '#fff' : '#8b9299'; g.beginPath(); g.ellipse(R() * 1700, R() * H, 3 + 5 * R(), 1 + 1.6 * R(), .5 * (R() - .5), 0, 7); g.fill(); } }
+  return { dur: DUR, out: I.out, draw(t) { const x = I.begin(), u = twice(t); I.shadow(poly([[-60, Y2 - 20], [1340, Y2 - 20], [1340, Y2 + 10], [-60, Y2 + 10]]), .22, 16, 0, 16);
+    for (const [y, s] of [[Y0, 0], [Y1, 340]]) x.drawImage(tex, s, 0, 1280, H, 0, y, 1280, H); for (const y of [Y0, Y1, Y2]) I.line([[-20, y], [1300, y]], 3, y === Y1 ? '#8b9299' : '#6a7178');
+    const up = [], lo = [], y = mix(Y0 + 3, Y1, u); for (let i = -1; i < N; i++) { const q = i * L + 160;
+      up.push([q - 63, Y0 - 9], [q - 22, Y0 - mix(1, 6, u)], [q - 12, mix(Y0, y, .5) - mix(8, 0, u)], [q, y + mix(-1, 12, u)], [q + 12, mix(Y0, y, .5) - mix(8, 0, u)], [q + 22, Y0 - mix(1, 6, u)], [q + 63, Y0 - 9]);
+      lo.push([q - 63, Y2 + 9], [q - 22, Y2 + mix(1, 6, u)], [q - 14, mix(Y2, y, .5)], [q - mix(16, 8, u), mix(Y0 - 7, Y1 + 2, u)], [q, mix(Y0 - 34, Y1 - 12, u)], [q + mix(16, 8, u), mix(Y0 - 7, Y1 + 2, u)], [q + 14, mix(Y2, y, .5)], [q + 22, Y2 + mix(1, 6, u)], [q + 63, Y2 + 9]); }
+    I.thread(curve(lo, 6), { col: GREY, w }); I.thread(curve(up, 6), { w }); I.fade(60, 40, 60, 30); } }; };

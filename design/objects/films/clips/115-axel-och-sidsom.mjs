@@ -1,0 +1,6 @@
+// 115. The front is turned over on to the back, right sides together. First the shoulders are sewn, then the sides. Turned right side out it is a garment.
+import { seg, mix, ss } from '../engine/engine.js'; import { atelier, seam, top, shirt } from '../blocks/atelier.js'; import { drape } from '../blocks/drape.js'; import { scenes } from '../blocks/scenes.js';
+export default async (kind = 'cotton') => { const A = await atelier(kind, { mm: 186, cy: -2 }), B = await atelier(kind, { mm: 186, cy: -2 }), g = top(), T = A.T, X = g.W + 4, Q = 5;
+  const side = (s) => seam([[[s * (g.W - Q), g.ARM], [s * (g.W - Q), g.HEM]]], 8.6), sh = (s) => seam([[[s * g.NW, g.Y - Q], [s * g.SW, g.S - Q]]], 6), h = 2.15 * T, SE = [{ P: sh(-1), a: 2.5, b: 3.4, h }, { P: sh(1), a: 3.9, b: 4.8, h }, { P: side(-1), a: 5.5, b: 7.4, h }, { P: side(1), a: 8.1, b: 10, h }];
+  const sew = (t) => { const u = seg(t, .6, 2.0), f = mix(-X - 2 * g.W - 14, -X, u), r = mix(8, 1.06 * T, ss(.55, 1, u)); return A.draw(t, { seams: SE, cloth: () => { A.cols(g.xs, g.lo, g.hi(7), 60, T / 2, undefined, { seed: 21 }); A.cols(g.xs, g.lo, g.hi(21), 60, T / 2, ([x, y, z]) => drape([2 * X + x, y, z], [-1, 0], f, r, { u, v0: -62, v1: 66, lead: 8, T }), { seed: 5 }); } }); };
+  return { dur: 11.8, ...scenes([[sew], [(t) => B.draw(t, { cloth: () => shirt(B) }), 10.35, 10.8]]) }; };
