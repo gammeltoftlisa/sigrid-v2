@@ -215,6 +215,9 @@ Ett klipp i taget, färdigt och incheckat innan nästa börjar.
 
 ### Så rör sig järn, nål och tyg (Lisas regler, 25 december 2026)
 
+- **Allt som stryks blir helt platt.** Järnet når varje del av tyget, även kanter och hörn, och efteråt finns inga vågor, bulor
+  eller uppstickande öppningar kvar. Det gäller också under en pressduk och när tyget dras snett. Lager på lager får synas som kanter,
+  aldrig som luft. Undantag: det som pressas över en form behåller formen (76).
 - **Strykjärnet** trycks alltid mot tyget medan det rör sig, aldrig duttar: långa, lugna drag som glider mjukt fram och
   tillbaka, både på öppet tyg och längs en söm eller fåll. Det som är struket ligger slätt bakom det. Ingen ånga. Byggstenen är `blocks/iron.js` (`strokes`, `glide`, och `calm` som saktar ner klippets tid). Klippen får hellre bli 11–12 s än stressade.
 - **Handsömnad:** alltid ett stygn i taget.

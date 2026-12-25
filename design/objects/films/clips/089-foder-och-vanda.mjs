@@ -1,4 +1,4 @@
-// 89. The outer cloth is laid on the lining, right sides together. They're sewn round, and the seam stops before the opening. The whole is turned out through it and pressed: right side out, with the lining underneath.
+// 89. The outer cloth is laid on the lining, right sides together. They're sewn round, and the seam stops before the opening. The whole is turned out through it and pressed flat all over, the edge of the opening too: right side out, with the lining underneath.
 // Sources: tillyandthebuttons.com (bagging out), simplicity.com (vest lining): right sides together, a gap left to turn through, pressed after.
 import { Studio, seg, mix, cl, ss } from '../engine/engine.js'; import { cloths } from '../engine/cloths.js'; import machine, { ND, needleAt, fedAt, pace } from '../blocks/machine.js'; import { scenes } from '../blocks/scenes.js'; import { bag } from '../blocks/bag.js'; import { ironing } from '../blocks/iron.js';
 export default async (kind = 'cotton') => {
@@ -12,7 +12,7 @@ export default async (kind = 'cotton') => {
   const sew = (t) => { const k = p(cl(t - GO, 0, STOP - GO)), feed = fedAt(k) * ST, done = M.laid(k), y = (i) => ND + feed - i * ST;
     M.draw({ needle: needleAt(k), lift: 5.2 * seg(t, STOP + .02, STOP + .3), fade: 60, cloth: (give) => { const q = (h, d) => (i, j) => { const x = mix(-78, 10, i / 90) + d, v = mix(-130, 120, j / 120); return [x, v, h - .5 * give * (h > -tm) * Math.exp(-(x * x + (v - ND) ** 2) / 1.5)]; }, uv = (i, j) => [mix(-78, 10, i / 90), mix(-130, 120, j / 120) - feed]; M.S.cloth(90, 120, q(-1.5 * tm - .03, .5), uv, { ...ofm, seed: 9 }); M.S.cloth(90, 120, q(-tm / 2, 0), uv, { ...om, seed: 21, flip: true, print: marks }); },
       stitches: [...Array(done + 14)].map((_, i) => [[0, y(i - 14)], [0, y(i - 13)], .1, .12]), last: [0, Math.min(ND + ST, y(done))] }); return M.S.out; };
-  const turning = bag(S, { low: f, top: c, L, W }), I = await ironing(S), G = I.strokes({ A: 8.85, B: 9.85, x0: L - 24, x1: 22, y0: 2, N: 1, sc: .86, base: 13, h0: 2 * T + 1.4 });
-  const turn = (t) => { clear(); turning(mix(.72, 9, cl((t - 5.05) / 3.6))); G.put(t); S.render(); S.flush(); S.fade(20); return S.out; };
-  const all = scenes([[lay], [sew, 2.15, 2.5], [turn, 4.5, 4.8]]); return { dur: 12, out: all.out, draw: all.draw };
+  const turning = bag(S, { low: f, top: c, L, W }), I = await ironing(S), G = I.strokes({ A: 9.0, B: 11.6, x0: L - 18, x1: 18, y0: 27, N: 2, sc: .86, base: 13, h0: 2 * T + 1.4, L: 50, D: 48 });
+  const turn = (t) => { clear(); turning(mix(.72, 9, cl((t - 5.05) / 3.6)), G.flat(t)); G.put(t); S.render(); S.flush(); S.fade(20); return S.out; };
+  const all = scenes([[lay], [sew, 2.15, 2.5], [turn, 4.5, 4.8]]); return { dur: 13.4, out: all.out, draw: all.draw };
 };
