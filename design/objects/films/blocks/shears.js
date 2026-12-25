@@ -1,7 +1,7 @@
 // V1: the shears cutting along the table from left to right, as in clip 18, and the cloth or paper they part. The lower blade runs under it.
 import { drawing, INK, seg, mix, cl, ss } from '../engine/engine.js';
-// X0–X1: where the cut runs; T0: when it starts; dur: the film's length; strokes: seconds for each closing of the blades; back: for opening them again; scale: 0.8 suits a view 140 mm wide
-export const shears = async (S, { X0, X1, T0 = 1.35, dur: DUR, strokes, back = .75, scale = .8, enter = .25 }) => {
+// X0–X1: where the cut runs; T0: when it starts; dur: the film's length; strokes: seconds for each closing of the blades; back: for opening them again; far: how far off they wait at the start; scale: 0.8 suits a view 140 mm wide
+export const shears = async (S, { X0, X1, T0 = 1.35, dur: DUR, strokes, back = .75, scale = .8, enter = .25, far = 78 }) => {
   const d = await (await fetch('/tools/scissors.json')).json(), O = [76, 64], sc = scale;
   // dressmaking shears have handles bent upwards, so that the lower blade runs flat along the table: the drawing's handles, bent a little
   const BEND = 15, ux = 36 / 64.9, uy = -54 / 64.9; const bent = ([x, y]) => { const X = x - O[0], Y = y - O[1], q = BEND * Math.PI / 180 * ss(3, 20, -(X * ux + Y * uy)), c = Math.cos(q), s = Math.sin(q); return [O[0] + X * c - Y * s, O[1] + X * s + Y * c]; };
@@ -21,7 +21,7 @@ export const shears = async (S, { X0, X1, T0 = 1.35, dur: DUR, strokes, back = .
   // the strokes: shut the blades, then open them again while the hand moves on. The cut never runs ahead of where the edges meet
   const c0 = xc(OPEN), c1 = xc(SHUT), st = c1 - c0, key = []; const n = Math.ceil((X1 - X0 + 2) / st); console.log('> strokes', n);
   const D = strokes || [1.7, 1.2, 1.1, 1.1, 1.1, 1.1, 1.1]; let q = T0; for (let i = 0; i < n; i++) { key.push([q, q + D[Math.min(i, D.length - 1)], q + D[Math.min(i, D.length - 1)] + back]); q += D[Math.min(i, D.length - 1)] + back + .1; } const END = key[n - 1][1];
-  const N = Math.round((DUR || END + 4) * 60), Q = []; let F = X0, fx = X0; for (let i = 0; i <= N; i++) { const t = i / 60; let a = OPEN, px = X0 - c0 - 1.5 - 78 * (1 - seg(t, enter, T0 - .15));
+  const N = Math.round((DUR || END + 4) * 60), Q = []; let F = X0, fx = X0; for (let i = 0; i <= N; i++) { const t = i / 60; let a = OPEN, px = X0 - c0 - 1.5 - far * (1 - seg(t, enter, T0 - .15));
     key.forEach(([s, m, e], k) => { if (t < s) return; const base = X0 - 1.5 - c0 + k * st; a = mix(OPEN, SHUT, seg(t, s, m)); px = base; if (k < n - 1 && t > m + .05) { a = mix(SHUT, OPEN, seg(t, m + .05, e)); px = Math.min(base + st, Math.max(base, fx - xc(a) - .01)); } });
     if (t > END + .15) px -= 170 * Math.max(1, scale / .8 * 1.25) * seg(t, END + .15, END + 1.25); fx = Math.max(fx, t <= END ? px + xc(a) : X0); Q.push([a, px, fx]); }
   const at = (t) => { const q = cl(t * 60, 0, N), i = Math.min(N - 1, q | 0), u = q - i; return Q[i].map((v, c) => mix(v, Q[i + 1][c], u)); };

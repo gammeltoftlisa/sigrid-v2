@@ -1,0 +1,12 @@
+// 9. The piece lies a little aslant. The way from its arrow to the selvedge is measured at the lower end, then at the upper: it isn't the same, so the piece is turned till it is.
+import { Studio, seg, mix } from '../engine/engine.js'; import { cotton, paper } from '../engine/cloths.js'; import { selvedge } from '../blocks/selvedge.js'; import { ruler } from '../blocks/ruler.js';
+export default async () => {
+  const MM = 206, S = new Studio({ mm: MM, sh: .1, ky: .8, kz: .62, cx: 4, cy: 0, at: [0, 0, 0], reach: 190, soft: 40 }), R = ruler(S, { len: 80, wide: 20, end: 0 }), T = 1.6, A = -74, D = 50, PX = A + D, L = 38, TILT = 11;
+  const cloth = S.print([A, -110, A + 14, 110], 9, (g) => selvedge(g, A, 1, -110, 110)), B = [-22, -58, 70, 56];
+  const shape = (g) => { g.beginPath(); g.moveTo(B[0] + .4, B[1] + .4); g.lineTo(B[2] - .4, B[1] + .4); g.lineTo(B[2] - .4, 14); g.bezierCurveTo(50, 20, 48, 34, 46, B[3] - .4); g.lineTo(B[0] + .4, B[3] - .4); g.closePath(); };
+  const piece = S.print(B, 9, (g) => { g.globalCompositeOperation = 'destination-in'; shape(g); g.fill(); g.globalCompositeOperation = 'source-over'; g.lineWidth = .6; shape(g); g.stroke(); g.lineWidth = .8; g.beginPath(); g.moveTo(0, -L - 8); g.lineTo(0, L + 8); for (const s of [-1, 1]) { g.moveTo(-2.6, s * (L + 3)); g.lineTo(0, s * (L + 8)); g.lineTo(2.6, s * (L + 3)); } g.stroke(); });
+  return { dur: 9.4, out: S.out, draw(t) { const q = TILT * (1 - seg(t, 4.1, 5.6)) * Math.PI / 180, C = Math.cos(q), N = Math.sin(q); S.begin(); S.ctx.clearRect(0, 0, 1280, 960);
+    S.cloth(80, 60, (i, j) => [mix(A, 170, i / 80), mix(-130, 130, j / 60), T / 2], (i, j) => [mix(A, 170, i / 80), mix(-130, 130, j / 60)], { ...cotton(1280 / MM), t: T, seed: 5, print: cloth });
+    S.cloth(50, 50, (i, j) => { const a = mix(B[0], B[2], i / 50), b = mix(B[1], B[3], j / 50) + L; return [PX + a * C - b * N, -L + a * N + b * C, T + .3]; }, (i, j) => [mix(B[0], B[2], i / 50), mix(B[1], B[3], j / 50)], { ...paper, print: piece }); S.render({ table: .24 }); S.flush();
+    const inn = 1 - seg(t, .75, 1.6), m = seg(t, 2.6, 3.4) - seg(t, 6.0, 6.8), off = seg(t, 7.3, 8.2), y = mix(-L, L, m), up = 5 * Math.sin(Math.PI * m), mark = seg(t, 1.8, 2.15); if (t > .7 && off < 1) { const p = [A - 130 * (inn + off), y - 60 * (inn + off)], h = T + .4 + up + 8 * Math.min(1, 3 * (inn + off)); R.put(p, 0, h); if (mark > 0) R.tick(D, p, 0, h, 1 + 6 * mark, 11 * mark); } S.fade(56); } };
+};

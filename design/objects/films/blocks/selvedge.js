@@ -1,0 +1,3 @@
+// The selvedge printed along x = at, WIDE mm of closer weave towards the cloth (dir 1: the cloth is to the right of it), with its row of tiny holes, from y0 to y1
+import { rng } from '../engine/engine.js';
+export const selvedge = (g, at, dir, y0, y1, wide = 11) => { const R = rng(7), x = Math.min(at, at + dir * wide); g.save(); g.fillStyle = 'rgba(28,32,38,.05)'; g.fillRect(x, y0, wide, y1 - y0); g.strokeStyle = 'rgba(28,32,38,.34)'; g.lineWidth = .45; g.beginPath(); g.moveTo(at + dir * wide, y0); g.lineTo(at + dir * wide, y1); g.stroke(); g.fillStyle = 'rgba(28,32,38,.6)'; for (let y = y0 + 3; y < y1; y += 5.4) { g.beginPath(); g.arc(at + dir * 5.2 + (R() - .5) * .3, y + (R() - .5) * .4, .6, 0, 7); g.fill(); } g.restore(); };

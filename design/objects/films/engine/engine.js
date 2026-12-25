@@ -5,7 +5,7 @@ export const cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, mix = (a, b, t
 export const ss = (a, b, v) => { v = cl((v - a) / (b - a)); return v * v * (3 - 2 * v); };
 export const bez = (x1, y1, x2, y2) => (x) => { x = cl(x); let a = 0, b = 1, t = x; for (let i = 0; i < 24; i++) { t = (a + b) / 2; const q = 3 * (1 - t) ** 2 * t * x1 + 3 * (1 - t) * t * t * x2 + t ** 3; if (q < x) a = t; else b = t; } return 3 * (1 - t) ** 2 * t * y1 + 3 * (1 - t) * t * t * y2 + t ** 3; };
 export const hand = bez(.45, 0, .55, 1), settle = bez(.22, 1, .36, 1);
-export const seg = (t, a, b, e = hand) => e(cl((t - a) / (b - a)));
+export const seg = (t, a, b, e = hand) => { const v = (t - a) / (b - a); return v <= 0 ? 0 : v >= 1 ? 1 : e(v); };
 export const rng = (sd) => () => { sd = (sd + 0x6D2B79F5) | 0; let q = Math.imul(sd ^ (sd >>> 15), 1 | sd); q = (q + Math.imul(q ^ (q >>> 7), 61 | q)) ^ q; return ((q ^ (q >>> 14)) >>> 0) / 4294967296; };
 
 const COMMON = `#version 300 es
