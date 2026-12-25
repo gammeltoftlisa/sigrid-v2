@@ -20,7 +20,7 @@ N = {'Stryka tyget före klippning':1,'Räta och aviga':2,'Hitta trådriktningen
 'Vika ett hörn snyggt, geringshörn':71,'Vända en smal rem':75,'Pressa en kurva över pressdyna':76,
 'Sy ett insnitt':79,'Insnitt med två spetsar':80,'Rynka':81,'Hålla in en ärmkulle':82,'Lägga och sy veck':83,'Prinsessöm':84,
 'Sy ett foder och vända det rätt':89,'Sätta foder i en väska':90,
-'Vika kantband':91,'Kantband på en rak kant':92,'Kantband runt en kurva':93,'Kantband runt ett hörn':94,'Skarva kantband':95,'Sy en kanal':96,'Sy ihop resåren':98,'Resår direkt på tyget':99,'Dra en snodd genom en kanal':100,'Göra och sätta i passpoal':101,'Sy i ett osynligt blixtlås':103,'Korta ett blixtlås':106,'Markera och sy ett knapphål':107,'Öppna knapphålet med sprättkniv':108,'Sy i en knapp med hål':109,'Sy i en knapp med ögla':110,'Sy fast hake och hyska':111,'Sätta i en tryckknapp':112,'Sy fast kardborreband':113,'Sy en knappögla':114}
+'Vika kantband':91,'Kantband på en rak kant':92,'Kantband runt en kurva':93,'Kantband runt ett hörn':94,'Skarva kantband':95,'Sy en kanal':96,'Sy ihop resåren':98,'Resår direkt på tyget':99,'Dra en snodd genom en kanal':100,'Göra och sätta i passpoal':101,'Sy i ett osynligt blixtlås':103,'Korta ett blixtlås':106,'Markera och sy ett knapphål':107,'Öppna knapphålet med sprättkniv':108,'Sy i en knapp med hål':109,'Sy i en knapp med ögla':110,'Sy fast hake och hyska':111,'Sätta i en tryckknapp':112,'Sy fast kardborreband':113,'Sy en knappögla':114,'Markera och jämna fållen':131,'Fålla med blindsömsfot':133,'Rullfåll med rullfållsfot':134,'Fålla stretch':135,'Klippa trådar och slutpressa':136}
 plan = open(H + '/../FILMS.md').read()
 parts, now = {}, None
 for l in plan.split('\n'):
