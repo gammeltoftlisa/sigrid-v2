@@ -23,27 +23,29 @@ export default async function machine({ zoom = 1, up = 0, left = 0, plate = true
   // turned: how many turns are done, for when the eye has gone under and a stitch lies there
   const laid = (c) => Math.max(0, Math.floor(c - uE));
   // needle: height over its lowest; lift: the foot, mm; cloth(give): lays the cloth, give 0–1 is how far the needle has pushed it down; stitches: [[x, y], [x, y]] …;
+  // only: [x, y, h] draws just the needle, over that place on the cloth; high: how much higher it's held than its own stroke, mm
   // last: where the thread to the eye starts, or nothing; over(x): drawn on the cloth before the foot
-  const draw = ({ needle, lift, cloth, stitches = [], last, over: on, fade = 46, top = 0 }) => { const x = S.ctx; S.begin(); x.clearRect(0, 0, 1280, 960);
+  const draw = ({ needle, lift, cloth, stitches = [], last, over: on, fade = 46, only, high = 0 }) => { const x = S.ctx; S.begin(); x.clearRect(0, 0, 1280, 960);
     x.save(); lens(x);
     // the needle plate with its lines
     if (plate) { x.save(); x.shadowColor = 'rgba(28,32,38,.22)'; x.shadowBlur = 26; x.shadowOffsetX = 12; x.shadowOffsetY = 16; x.fillStyle = '#fff'; x.fill(PL.all); x.restore(); x.fillStyle = INK; x.fill(PL.ink); x.strokeStyle = INK; x.lineWidth = .5; x.save(); x.clip(PL.all); x.stroke(PL.seams); x.restore(); if (zoom < 1) x.stroke(PL.all); } x.restore();
-    const into = cl((TIPY - needle * K - HY) / K / 1.2); cloth(into);
+    const into = cl((TIPY - needle * K - HY) / K / 1.2) * (high < .1); cloth(into);
     for (const [a, b, lap = 0, up = 0] of stitches) { const pt = []; for (let i = 0; i <= 14; i++) { const u = i / 14, w = .05 + .9 * u, e = Math.sin(Math.PI * u); pt.push([mix(a[0], b[0], w), mix(a[1], b[1], w), up - .42 + (.56 + lap) * Math.pow(e, .45)]); } S.thread(pt, .27); }
     S.render({ table: .2 }); S.flush(); if (on) { x.save(); lens(x); on(x, (X, Y, h = 0) => [OX + (X + S.view.sh * (Y - 0)) * K, OY - (S.view.ky * Y + h) * K], K); x.restore(); }
     x.save(); lens(x);
+    const pic = ([X, Y, h = 0]) => [OX + (X + S.view.sh * Y) * K, OY - (S.view.ky * Y + h) * K], go0 = only ? pic(only).map((v, i) => v - [HX, HY][i]) : [0, 0]; x.translate(...go0);
     // the foot's shadow on the cloth, softer and further away while it is up
-    x.save(); x.globalCompositeOperation = 'source-atop'; x.filter = `blur(${8 + lift * 5}px)`; x.globalAlpha = .34 - lift * .03; x.translate(1.2 + lift * .9, 1.5 + lift * 0); x.fillStyle = INK; place(x); x.translate(32, 26); x.scale(VZ, VZ); x.fill(sole); x.restore();
-    const dn = needle, ny0 = -dn * K, eye = [eye0[0], eye0[1] + ny0];
+    if (!only) { x.save(); x.globalCompositeOperation = 'source-atop'; x.filter = `blur(${8 + lift * 5}px)`; x.globalAlpha = .34 - lift * .03; x.translate(1.2 + lift * .9, 1.5 + lift * 0); x.fillStyle = INK; place(x); x.translate(32, 26); x.scale(VZ, VZ); x.fill(sole); x.restore(); }
+    const dn = needle + high, ny0 = -dn * K, eye = [eye0[0], eye0[1] + ny0];
     // the hole in the needle's way and the thread that runs from the last stitch up to the eye
     const go = (part) => { x.save(); x.translate(0, -lift * K); part(); x.restore(); };
-    go(() => { place(x); foot(x); drawing(x, G.bar); drawing(x, ankle); x.save(); const m = new DOMMatrix([VZ, 0, 0, VZ, 32, 26]), c = new Path2D(); c.addPath(over, m); x.clip(c); foot(x); x.restore(); x.translate(0, -UPP); drawing(x, G.front); });
+    if (!only) go(() => { place(x); foot(x); drawing(x, G.bar); drawing(x, ankle); x.save(); const m = new DOMMatrix([VZ, 0, 0, VZ, 32, 26]), c = new Path2D(); c.addPath(over, m); x.clip(c); foot(x); x.restore(); x.translate(0, -UPP); drawing(x, G.front); });
     x.save();
     // the needle is cut off in a soft bow where the cloth closes round it, with a small shadow in the hole
     const surf = HY, w = 1.15 + .75 * cl((TIPY - needle * K - HY) / 34), above = new Path2D(); above.rect(-200, -300, 600, surf + 300); above.ellipse(HX, surf, w + 1, .75, 0, 0, Math.PI);
     if (into > 0) { x.save(); x.globalAlpha = .5 * into; x.filter = 'blur(4px)'; x.fillStyle = INK; x.beginPath(); x.ellipse(HX + .5, surf + .35, w + .9, 1.15, 0, 0, 7); x.fill(); x.restore(); }
     x.lineWidth = .62; x.strokeStyle = INK;
-    if (last && eye[1] < surf) { const [lx, ly] = last, hx = OX + (lx - .42 * ly) * K, hy = OY - .5 * ly * K; x.beginPath(); x.moveTo(hx, hy); const sl = needle / UP; x.quadraticCurveTo(mix(hx, eye[0], .4), mix(hy, eye[1], .35) + .6 * (1 - sl), eye[0], eye[1]); x.stroke(); }
+    if (last && eye[1] < surf) { const [hx, hy] = pic([last[0], last[1], only ? only[2] + (last[2] || 0) : 0]).map((v, i) => v - go0[i]); x.beginPath(); x.moveTo(hx, hy); const sl = needle / UP; x.quadraticCurveTo(mix(hx, eye[0], .4), mix(hy, eye[1], .35) + .6 * (1 - sl), eye[0], eye[1]); x.stroke(); }
     x.clip(above); x.translate(0, ny0); x.save(); place(x, LOW); x.fillStyle = INK; x.fill(TIP); x.fillStyle = '#fff'; x.fill(GLINT); x.clip(BODY); drawing(x, G.needle); x.restore();
     x.beginPath(); x.moveTo(eye0[0], eye0[1]); x.bezierCurveTo(eye0[0] + 2.6, eye0[1] - 9, eye0[0] + 4.6, eye0[1] - 26, eye0[0] + 7, eye0[1] - 46); x.bezierCurveTo(eye0[0] + 9, eye0[1] - 66, eye0[0] + 12, eye0[1] - 90, eye0[0] + 14, eye0[1] - 125); x.stroke(); 
     x.restore(); x.restore(); S.fade(fade); };
