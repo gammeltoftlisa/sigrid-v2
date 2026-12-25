@@ -855,6 +855,8 @@ En bubbla i spetsen. Sömlinjen visas sluta för tvärt, den dras ut i en smal s
 
 - **Kommandon** (från `films/`): `node render.mjs <klipp> sheet ut.png [t,…]` ger ett kontaktark, `node render.mjs <klipp> film ut` ger MP4, `WEBM=1` framför ger WebM med genomskinlig bakgrund, `node check.mjs *.mp4` mäter.
 - **Filerna** ligger i `films/out/`. MP4 går på cirka en halv minut per klipp; bilderna skickas som JPEG, för PNG tog tio gånger längre än att rita.
-- **Väven** ska vara så fin och svag att den inte syns som rutnät när filmen visas 400 px bred (`micro` .16 till .3).
+- **Lite mer perfekt än verkligheten.** Klippen ska kännas trygga och sköna att titta på. Tyget rör sig i en enda jämn, mjuk båge: inga skrynklor, inga fransar, rena kanter, inga skuggor från verktyg som fläckar tyget. Rörelsen är formler, inte fysiksimulering. Handgreppen är fortfarande de riktiga.
+- **Tyget är skilt från rörelsen** (`engine/cloths.js`): ett klipp säger vilket tyg och hur det flyttas. Bara bomull finns än; foder, läder, vadd och mellanlägg görs efter våra tygbitar när klippen behöver dem.
+- **Väven** ska vara så fin och svag att den aldrig läses som ett rutnät.
 - **Saxen** har skänklarna böjda cirka 15 grader, som en riktig tygsax, så att nedre bladet kan ligga mot bordet.
 - **Längder:** 8,2, 10 och 9,4 sekunder. Alla står stilla först och sist.

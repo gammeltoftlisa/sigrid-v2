@@ -1,5 +1,6 @@
 // 41. The foot comes down, the needle goes down and up, and the cloth is fed when the needle is up. The cloth's edge follows the plate's line.
 import { Studio, INK, seg, mix, cl, ss } from '../engine/engine.js';
+import { cotton } from '../engine/cloths.js';
 export default async () => {
   const K = 3.2, U = 8, OX = 86, OY = 84, S = new Studio({ mm: 50, sh: -.42, ky: .5, kz: 1, cx: -(OX - 80) / K, cy: (OY - 60) / K, at: [0, 0, 0], reach: 62, floor: -.9, soft: 26 });
   const [f, p] = await Promise.all(['foot', 'plate'].map(async (k) => (await fetch(`/tools/${k}.json`)).json())), G = Object.fromEntries(['all', 'ink', 'foot', 'needle', 'needleInk', 'clip'].map((k) => [k, new Path2D(f[k])])), PL = Object.fromEntries(['all', 'ink', 'seams'].map((k) => [k, new Path2D(p[k])]));
@@ -14,7 +15,7 @@ export default async () => {
     // the needle plate with its lines
     x.save(); x.shadowColor = 'rgba(28,32,38,.22)'; x.shadowBlur = 26; x.shadowOffsetX = 12; x.shadowOffsetY = 16; x.fillStyle = '#fff'; x.fill(PL.all); x.restore(); x.fillStyle = INK; x.fill(PL.ink); x.strokeStyle = INK; x.lineWidth = .5; x.stroke(PL.seams); x.restore();
     // two layers, right sides together: the wrong side is up; the lower one shows just outside the edge
-    const far = .3 + feed, nx = 60, ny = 120, o = { t: T, pitch: .42, micro: .3, den: 1.4, fw: .07, fray: .55, broad: 1.6 };
+    const far = .3 + feed, nx = 60, ny = 120, o = { t: T, ...cotton(1280 / 50) };
     const swap = (h, dx, dy, sd, flip, line) => S.cloth(ny, nx, (j, i) => { const px = mix(EDGE + dx, X, i / nx), y = near + (far + dy - near) * (j / ny) ; return [px, y, h]; }, (j, i) => [near + (far + dy - near) * (j / ny) - feed, mix(EDGE + dx, X, i / nx)], { ...o, seed: sd, flip, line });
     swap(-.9 + T / 2, .45, .45, 5, false, [0, 0, 0, 0]); swap(-T / 2, 0, 0, 21, true, [0, .26, -1e3, -1]);
     // the seam: every stitch lies between two holes and follows the cloth

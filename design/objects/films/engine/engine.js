@@ -47,13 +47,13 @@ void main(){
     float v=.075+.13*r*(.35+.9*d)*(1.-.4*s)+.16*pow(max(0.,dot(reflect(-L,N),normalize(vec3(-.1,-.6,.75)))),9.)*r; o=vec4(vec3(v,v*1.06,v*1.17),1); return; }
   // cloth: uv in mm, uv.z 1 on the right side, -1 on the wrong side, 0 on the cut edge
   vec3 w=weave(uv.xy); float e=abs(uv.z), side=uv.z; vec3 T=normalize(vec3(1,0,0)-N*N.x), B=cross(N,T); if(kind==4){ w=vec3(0,0,.4); }
-  float mic=mat.z*(side<-.5?.62:1.); vec2 br=vec2(fb(uv.xy*.021*mat.w+seed)-fb(uv.xy*.021*mat.w+seed+vec2(.06,0)),fb(uv.xy*.021*mat.w+seed)-fb(uv.xy*.021*mat.w+seed+vec2(0,.06)))*1.15*(side<-.5?.7:1.);
+  float mic=mat.z*(side<-.5?.62:1.); vec2 br=vec2(fb(uv.xy*.021*mat.w+seed)-fb(uv.xy*.021*mat.w+seed+vec2(.06,0)),fb(uv.xy*.021*mat.w+seed)-fb(uv.xy*.021*mat.w+seed+vec2(0,.06)))*1.15*min(1.,mat.w)*(side<-.5?.7:1.);
   vec3 M=normalize(N-(T*w.x+B*w.y)*mic*-1.*vec3(1)*step(.5,e)+T*br.x+B*br.y);
   float d=max(0.,dot(M,L)); float s=shade(.0022,1.); float ao=1.-mat.z*smoothstep(.45,-.35,w.z)*step(.5,e)*(side<-.5?.8:1.);
   float am=side<-.5?.60:.52, v=(am+(.985-am)*pow(d,.8)*(1.-.5*s))*ao*(1.-.08*s); if(e<.5) v=mix(.66,.9,d)*(1.-.15*s); vec3 c=vec3(v)*vec3(.995,1.,1.004);
   if(side<-.5) c*=wrong; // the wrong side is a tone greyer
   // chalk lines lie on the wrong side or on the side the clip says
-  if(line.w!=0. && (line.w>0.)==(side>0.) && e>.5){ float q=dashy(uv.y-line.x-.25*ns(uv.xy*.4),line.y)*(.62+.9*ns(uv.xy*2.3))*step(line.z,uv.x); c=mix(c,vec3(.42,.43,.45),clamp(q,0.,.78)); }
+  if(line.w!=0. && (line.w>0.)==(side>0.) && e>.5){ float q=dashy(uv.y-line.x-.08*ns(uv.xy*.3),line.y)*(.74+.3*ns(uv.xy*2.3))*step(line.z,uv.x); c=mix(c,vec3(.42,.43,.45),clamp(q,0.,.78)); }
   o=vec4(min(c,vec3(1)),1);
 }`;
 

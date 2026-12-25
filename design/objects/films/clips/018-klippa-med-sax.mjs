@@ -1,7 +1,7 @@
 // 18. The lower blade slips in under the cloth and stays by the table; long cuts along the line. The cloth parts behind the blades.
-import { Studio, drawing, INK, seg, mix, cl, ss, hand } from '../engine/engine.js';
+import { Studio, drawing, INK, seg, mix, cl, ss, hand } from '../engine/engine.js'; import { cotton } from '../engine/cloths.js';
 export default async () => {
-  const S = new Studio({ mm: 140, sh: .2, ky: .62, kz: 1, cx: -3, cy: 10, at: [0, 0, 0], reach: 115, soft: 26 });
+  const S = new Studio({ mm: 140, sh: .2, ky: .62, kz: 1, cx: -3, cy: 10, at: [0, 0, 0], reach: 115, soft: 60 });
   const d = await (await fetch('/tools/scissors.json')).json(), O = [76, 64], sc = .8;
   // dressmaking shears have handles bent upwards, so that the lower blade runs flat along the table: the drawing's handles, bent a little
   const BEND = 15, ux = 36 / 64.9, uy = -54 / 64.9; const bent = ([x, y]) => { const X = x - O[0], Y = y - O[1], q = BEND * Math.PI / 180 * ss(3, 20, -(X * ux + Y * uy)), c = Math.cos(q), s = Math.sin(q); return [O[0] + X * c - Y * s, O[1] + X * s + Y * c]; };
@@ -29,17 +29,20 @@ export default async () => {
     g.save(); g.clip(P('s')); g.fillStyle = INK; g.fill(P('h')); g.restore(); g.lineWidth = .55; g.stroke(P('l')); g.fillStyle = INK; g.fill(P('w')); g.save(); g.clip(P('s')); g.strokeStyle = '#fff'; g.lineWidth = 1.1; g.stroke(P('g')); g.restore();
     if (s === 'A') { g.fillStyle = '#fff'; g.strokeStyle = INK; g.beginPath(); g.arc(O[0], O[1], 3.2, 0, 7); g.lineWidth = 1.7; g.stroke(); g.fill(); g.lineWidth = .55; g.beginPath(); g.arc(O[0], O[1], 1.9, 0, 7); g.moveTo(74.9, 63.1); g.lineTo(77.1, 64.9); g.stroke(); g.fillStyle = INK; g.fill(new Path2D(d.screw)); } })); };
   const tA = half('A'), tB = half('B'), box = [[0, 120], [160, 120], [160, 0], [0, 0]], uvs = [[0, 1], [1, 1], [1, 0], [0, 0]];
-  const board = (tex, a, px, y) => { const c = turn(box, a).map(([x, h]) => [x + px, h + LIFT]); S.board(tex, y, ...c); const v = S.items[S.items.length - 1].v; uvs.forEach(([a, b], i) => { v[i * 9 + 6] = a; v[i * 9 + 7] = b; }); };
-  const nx = 150, ny = 34, t = .65, o = { t, pitch: .4, micro: .16, den: .9, fray: 1, broad: .9, seed: 5, line: [yc, .42, -1e3, 1] };
+  const board = (tex, a, px, y) => { const c = turn(box, a).map(([x, h]) => [x + px, h + LIFT]); S.board(tex, y, ...c); const I = S.items[S.items.length - 1], v = I.v; I.noshadow = 1; // its shadow would only make the cloth look stained
+     uvs.forEach(([a, b], i) => { v[i * 9 + 6] = a; v[i * 9 + 7] = b; }); };
+  const nx = 150, ny = 34, t = .65, o = { t, ...cotton(1280 / 140), seed: 5, line: [yc, .42, -1e3, 1] };
   return { dur: DUR, out: S.out, draw(time) { const [a, px, front] = at(time), x = S.ctx; S.begin(); x.clearRect(0, 0, 1280, 960);
     const away = seg(time, END + .9, END + 1.75) * 9;
+    // how high the cloth is carried: over the blade in front of the cut, sinking softly behind it, rounded where the two meet
+    const carry = (X, side) => { const b = front > X ? front - X + 40 * seg(time, END, END + 1) : 0, lx = X - px, h = lx > 0 ? top(lx) : 0; if (b <= 0) return h; const u = front - px; return top(Math.max(0, u)) * (1 - ss(0, 11 + .9 * cl(u, 0, 40) + (side > 0 ? 5 : 0), b)); };
+    const lift = [-1, 1].map((side) => [...Array(nx + 1)].map((_, i) => { const X = mix(X0, X1, i / nx), r = 8 * (1 - ss(6, 20, Math.abs(X - front))); let a = 0, m = 0; for (let k = -6; k <= 6; k++) { const g = 1 + Math.cos(k / 7 * Math.PI); a += g * carry(X + k / 6 * r, side); m += g; } return a / m; }));
     // side -1 is the offcut nearest us, 1 the piece that stays
-    const P = (side) => (i, j) => { const v = (j / ny) ** 1.7, X = mix(X0, X1, i / nx), dy = v * (side < 0 ? yc - Y0 : Y1 - yc), b = front > X ? front - X + 40 * seg(time, END, END + 1) : 0, lx = X - px; let h = lx > 0 ? top(lx) : 0; 
-      if (b > 0) { const hf = lx > 0 && lx < tipX + 12 ? top(Math.max(0, front - px)) : 0; h = Math.min(h, hf) * (side < 0 ? (1 - ss(0, 13, b)) * (1 - ss(0, 5, b) * .3) : 1 - ss(0, 24, b)); }
-      const w = 7 + 2.5 * h, f = Math.max(0, 1 - dy / w), open = b > 0 ? (side < 0 ? .25 + 1.5 * ss(0, 34, b) : .1 + .35 * ss(0, 30, b)) : (side < 0 ? -.04 : 0), k = open * (1 - .75 * ss(0, 30, dy));
-      return [X, yc + side * (dy + k) - (side < 0 ? away : 0), t / 2 + h * f * f * (1 + .6 * f * (1 - f))]; };
+    const P = (side) => (i, j) => { const v = (j / ny) ** 1.7, X = mix(X0, X1, i / nx), dy = v * (side < 0 ? yc - Y0 : Y1 - yc), b = front > X ? front - X + 40 * seg(time, END, END + 1) : 0, lx = X - px, h = lift[side < 0 ? 0 : 1][i];
+      const w = 9 + 1.75 * h, f = Math.max(0, 1 - dy / w), open = b > 0 ? (side < 0 ? .25 + 1.5 * ss(0, 34, b) : .1 + .35 * ss(0, 30, b)) : (side < 0 ? -.04 : 0), k = open * (1 - .75 * ss(0, 30, dy));
+      return [X, yc + side * (dy + k) - (side < 0 ? away : 0), t / 2 + h * f * f * (3 - 2 * f)]; };
     const uv = (side) => (i, j) => [mix(X0, X1, i / nx), yc + side * (j / ny) ** 1.7 * (side < 0 ? yc - Y0 : Y1 - yc)];
-    const near = P(-1), nuv = uv(-1); S.cloth(nx, ny, (i, j) => near(i, ny - j), (i, j) => nuv(i, ny - j), { ...o, frays: [1, 1, 0, 1] }); S.cloth(nx, ny, P(1), uv(1), { ...o, frays: [0, 1, 1, 1] });
+    const cut = front > X0 + .01 ? front : -1e3, near = P(-1), nuv = uv(-1); S.cloth(nx, ny, (i, j) => near(i, ny - j), (i, j) => nuv(i, ny - j), { ...o, line: [yc, .42, cut, 1] }); S.cloth(nx, ny, P(1), uv(1), { ...o, line: [yc, .42, cut, 1] });
     if (px > -150) { board(tB, ROT, px, yc + .12); board(tA, ROT + a, px, yc - .12); }
     S.render(); S.flush(); S.fade(26); } };
 };
