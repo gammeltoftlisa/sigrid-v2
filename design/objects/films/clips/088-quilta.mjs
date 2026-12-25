@@ -1,11 +1,11 @@
 // 88. Outer cloth, wadding and lining under the foot. The first seam runs down the middle, the next beside it, and so outwards: the cloth between them puffs up.
 import { seg, mix, cl, ss } from '../engine/engine.js'; import { cotton } from '../engine/cloths.js'; import machine, { ND, ST, needleAt, fedAt, pace } from '../blocks/machine.js';
 export default async () => {
-  const zoom = .66, M = await machine({ zoom, up: 6, plate: false }), { S } = M, GAP = 21, N = 9, H = 3.9, DUR = 10.4, o = { t: .5, ...cotton(1280 / 76) };
+  const zoom = .66, M = await machine({ zoom, up: 6, plate: false }), { S } = M, GAP = 21, N = 8, H = 3.9, DUR = 10, o = { t: .5, ...cotton(1280 / 76) };
   // each seam: when it starts and stops, and which way over it lies
   const RUN = [{ x: 0, a: .95, b: 2.75 }, { x: GAP, a: 3.95, b: 5.6 }, { x: -GAP, a: 6.8, b: 8.4 }], ph = RUN.map((r) => pace((t) => ss(0, .25, t) * (1 - .6 * ss(r.b - r.a - .6, r.b - r.a, t)), r.b - r.a, N));
   const xs = [], nx = 230, X = 96; for (let i = 0; i <= nx; i++) xs.push(mix(-X, X, i / nx)); const near = -120, far = 6, ny = 150;
-  return { dur: DUR, out: S.out, draw(t) { let k = 0; while (k < 2 && t > RUN[k + 1].a - .9) k++; const c = cl((t - RUN[k].a) / (RUN[k].b - RUN[k].a)) ; const turns = ph[k](c * (RUN[k].b - RUN[k].a)), feed = fedAt(turns) * ST;
+  return { dur: DUR, out: S.out, draw(t0) { const t = t0 * 1.04; let k = 0; while (k < 2 && t > RUN[k + 1].a - .9) k++; const c = cl((t - RUN[k].a) / (RUN[k].b - RUN[k].a)) ; const turns = ph[k](c * (RUN[k].b - RUN[k].a)), feed = fedAt(turns) * ST;
     // between seams the foot goes up and the cloth is moved: back to where the seam starts, and sideways
     const mv = RUN.slice(1).map((r, i) => seg(t, RUN[i].b + .25, r.a - .25)), sx = -RUN.reduce((s, r, i) => i ? mix(s, r.x, mv[i - 1]) : r.x, 0), out = 24 * seg(t, 8.65, 9.4);
     // how far down the cloth each seam has come, on the cloth

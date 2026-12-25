@@ -1,0 +1,22 @@
+// A closed white zip with visible teeth: woven tape, teeth that grip each other from both sides, and the slider with its pull.
+// zip(S, o) → .tape(map), .teeth(map), .slider(map, v, dir, side). map(u, v, h) puts a point of the zip on the table: u across (0 in the teeth), v along, h up from the tape, all mm
+import { mix, cl, ss } from '../engine/engine.js'; import { cotton } from '../engine/cloths.js';
+export const HALF = 13, TEETH = 2.9, P = 2.5;
+export function zip(S, { from, to, px = 20, seed = 41, half = HALF }) {
+  const len = to - from, near = (v, c) => Math.abs(v - c);
+  // how high a tooth stands at a place: those of the left side at whole steps, those of the right at halves
+  const tooth = (u, v) => { const one = (u, v) => { const d = Math.abs(v - Math.round(v / P) * P) / P; return (1 - ss(.17, .31, d)) * ss(-TEETH, -TEETH + .5, u) * (1 - ss(.75, 1.25, u)); }; return Math.max(one(u, v), one(-u, v + P / 2)); };
+  const k = Math.min(px * 1.2, 26), lines = S.print([-half, from, half, to], k, (g) => { g.lineWidth = .32; g.strokeStyle = 'rgba(60,66,74,.13)'; for (const s of [-1, 1]) for (const u of [half - 1.6, half - 2.6]) { g.beginPath(); g.moveTo(s * u, from); g.lineTo(s * u, to); g.stroke(); } }, 'both');
+  const gap = S.print([-TEETH - .3, from, TEETH + .3, to], k, (g) => { const c = g.canvas, id = g.getImageData(0, 0, c.width, c.height), w = c.width, h = c.height; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const u = -TEETH - .3 + (i + .5) / w * (2 * TEETH + .6), v = from + (j + .5) / h * len, a = 1 - tooth(u, v), q = (j * w + i) * 4; const d = a * (1 - ss(TEETH - .5, TEETH + .3, Math.abs(u))); id.data[q] = 255 - 105 * d; id.data[q + 1] = 255 - 100 * d; id.data[q + 2] = 255 - 93 * d; id.data[q + 3] = 255; } g.putImageData(id, 0, 0); }, 'both');
+  const tape = (map, n = 70) => S.cloth(26, n, (i, j) => map(mix(-half, half, i / 26), mix(from, to, j / n), 0), (i, j) => [mix(-half, half, i / 26), mix(from, to, j / n)], { t: .5, ...cotton(px), seed, wrong: .97, print: lines });
+  const rows = Math.round(len / P * 9), cols = 22, U = (i) => mix(-TEETH - .3, TEETH + .3, i / cols), V = (j) => mix(from, to, j / rows);
+  const teeth = (map, sides = [1, -1]) => { for (const s of sides) S.cloth(cols, rows, (i, j) => map(U(i), V(j), s * (.3 + 1.25 * tooth(U(i), V(j)))), (i, j) => [U(i), V(j)], { t: .12, paper: true, fray: 0, wrong: 1, micro: 0, seed, print: gap }); };
+  // a rounded plate: w and l half sizes, up: how high its top stands, r: how round its corners are
+  const plate = (map, w, l, up, r, at, o = {}) => { const n = 26; S.cloth(n, n, (i, j) => { const a = i / n * 2 - 1, b = j / n * 2 - 1, e = Math.max(Math.abs(a), Math.abs(b)), x = a * mix(1, Math.sqrt(1 - b * b / 2), r), y = b * mix(1, Math.sqrt(1 - a * a / 2), r); return map(...at(x * w * (o.taper ? 1 + o.taper * y : 1), y * l, up * Math.pow(1 - Math.pow(e, 5), .5) + (o.base || 0))); }, (i, j) => [i / 9, j / 9], { t: .3, paper: true, fray: 0, wrong: 1, micro: 0, seed: seed + 3 }); };
+  // dir: which way along the zip the pull lies; side −1: the zip is seen from its wrong side, where the slider has no pull
+  const slider = (map, v, dir = -1, side = 1) => { const at = (x, y, h) => [x, v + dir * y, side * h];
+    plate(map, 4.7, 6.2, 2.9, .45, at, { taper: -.12 }); if (side < 0) return;
+    plate(map, 1.5, 3.7, 1.7, .7, at, { base: 2.6 });
+    plate(map, 2.7, 8.6, .95, .5, (x, y, h) => at(x, y + 12.2, h), { base: 2.7, taper: .16 }); };
+  return { tape, teeth, slider };
+}
