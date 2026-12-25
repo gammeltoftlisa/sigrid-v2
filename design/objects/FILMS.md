@@ -213,6 +213,16 @@ Ett klipp i taget, färdigt och incheckat innan nästa börjar.
 
 ---
 
+### Så rör sig järn, nål och tyg (Lisas regler, 25 december 2026)
+
+- **Strykjärnet** trycks alltid mot tyget medan det rör sig, aldrig duttar: rundor på öppet tyg, ett lugnt glid längs en
+  söm eller fåll. Det som är struket ligger slätt bakom det. Ingen ånga. Byggstenen är `blocks/iron.js` (`rounds`, `glide`).
+- **Handsömnad:** alltid ett stygn i taget.
+- **Vikning** (`blocks/drape.js`): tyget lyfts i två punkter, hänger lite emellan, rullar över i en mjuk böj med luft i,
+  sjunker ner från böjen och utåt, och ligger lite löst tills det pressas. Vågorna ska knappt märkas, annars ser det ut som gummi.
+- **Sidsömmar** syns i fållklippen när guiden redan har sytt dem (`blocks/sideseam.js`), därför finns två versioner.
+- **Linjalen** har fast avstånd mellan strecken (`every`), inga streck växer fram när bilden zoomar.
+
 ## 9. Alla 147 klipp
 
 Varje rad: **nummer, namn** · avstånd · längd · byggstenar. Sedan vad som händer, och *Poängen*: det enda man måste se.
@@ -221,9 +231,9 @@ Varje rad: **nummer, namn** · avstånd · längd · byggstenar. Sedan vad som h
 
 ## Del 1. Förbereda tyg och mönster
 
-**1. Pressa tyget slätt före klippning** · Arbete · 7 s · T1, V3  
-Skrynkligt tyg. Järnet landar, lyfts, landar bredvid. Vecken är borta där det har varit.  
-*Poängen:* Järnet lyfts och sätts ner, det dras inte.
+**1. Pressa tyget slätt före klippning** · Arbete · 9 s · T1, V3  
+Skrynkligt tyg. Järnet går i lugna rundor, tryckt mot tyget hela tiden. Bakom det ligger tyget slätt.  
+*Poängen:* Runda rörelser med tryck, och det som är struket förblir slätt.
 
 **2. Hitta rätsida och avigsida** · Bord · 6 s · T1, T2  
 Tyget ligger med rätan upp. Ett hörn viks över och visar avigan bredvid.  
@@ -300,9 +310,9 @@ Nedre bladet glider in under tyget. Öppna, fram, stäng. Tyget delas bakom blad
 I kurvan vrids tyget, inte saxen. Vid hörnet stannar spetsen exakt i hörnet, saxen går in från andra hållet.  
 *Poängen:* Tyget vrids mot saxen; spetsen stannar i hörnet.
 
-**20. Skära med rullkniv och linjal** · Arbete · 7 s · T3  
-Linjalen ligger på delen. Bladet rullar längs kanten bort från oss. Remsan glider undan.  
-*Poängen:* Bladet ligger tätt mot linjalen och går bort från kroppen.
+**20. Skära med rullkniv och linjal** · Arbete · 8 s · T3  
+Sett från sidan. Linjalen ligger på tvären, bladet tätt mot dess kant. Bladet snurrar, snittet öppnas bakom det.  
+*Poängen:* Man ser att bladet rullar och att det går längs linjalen.
 
 **21. Klippa genom två lager** · Arbete · 8 s · T3, V1, V2  
 Två nålade lager klipps ihop. Avklippet bort, lagren glider isär: två lika delar.  
@@ -374,9 +384,9 @@ Clipset öppnas, skjuts in över båda lagren med platta sidan under, och stäng
 En tunn limsträng inom sömsmånen, lagret läggs på och trycks. Sedan samma sak med tejp.  
 *Poängen:* Limmet ligger i sömsmånen, inte där nålen går.
 
-**37. Tråckla ihop två lager** · Arbete · 9 s · S2  
-Nålen tar flera långa stygn åt gången och tråden dras igenom. Lagren sitter ihop.  
-*Poängen:* Långa, lösa stygn bredvid sömlinjen.
+**37. Tråckla ihop två lager** · Arbete · 10 s · S2  
+Långa stygn bredvid sömlinjen, ett i taget: nålen ner och upp, tråden dras igenom tills stygnet ligger platt, sedan nästa.  
+*Poängen:* Ett stygn i taget.
 
 **38. Passa ihop hack mot hack** · Arbete · 7 s · T1, V2  
 Två delar med hack. Den övre skjuts tills hacken möts, en nål sätts just där. Sedan nästa par.  
@@ -516,13 +526,13 @@ Söm. Ena sömsmånen klipps smal, den breda viks runt den, läggs platt och sti
 
 ## Del 8. Vika, pressa och vända
 
-**69. Vika en enkel fåll** · Arbete · 7 s · T2, V3  
-Kanten är sicksackad. Den viks upp till linjen, pressas.  
-*Poängen:* En vikning, kanten möter linjen.
+**69. Vika en enkel fåll** · Arbete · 8 s · T2, V3  
+Kanten är sicksackad, viks en gång till linjen, och järnet glider längs vikningen. Två versioner: utan sidsöm (069) och med sidsömmen redan sydd (069b).  
+*Poängen:* Järnet trycks mot tyget medan det rör sig.
 
-**70. Vika en dubbel fåll** · Arbete · 9 s · T2, V3  
-En smal vikning, press. En till, press. Från sidan: den råa kanten är borta.  
-*Poängen:* Två vikningar gömmer kanten.
+**70. Vika en dubbel fåll** · Arbete · 11 s · T2, V3  
+Smal vikning, järnet glider längs den; en vikning till, järnet igen. Lagren syns i änden. Två versioner: utan sidsöm (070) och med (070b).  
+*Poängen:* Den råa kanten ligger gömd inuti.
 
 **71. Vika ett hörn snyggt (geringshörn)** · Nära · 11 s · T2, T3, V3  
 Båda fållarna pressas och öppnas. Hörnet viks in snett, klipps, sidorna viks tillbaka och möts i en diagonal.  
@@ -532,9 +542,9 @@ Båda fållarna pressas och öppnas. Hörnet viks in snett, klipps, sidorna viks
 Mitten pressas, öppnas. Kanterna viks in till mitten, allt viks ihop, kanten sticks.  
 *Poängen:* Kanterna in till mitten, sedan dubbelt.
 
-**73. Vända ut och in genom en öppning** · Bord · 9 s · T4  
-En sydd påse med avigan ut och en öppning. Hörnet dras ut genom öppningen, resten följer, den plattas till.  
-*Poängen:* Allt kommer ut genom en liten öppning.
+**73. Vända ut och in genom en öppning** · Bord · 10 s · T4  
+Påsen dras ut genom öppningen i mjuka tag och tyget rynkas där det passerar. Hörnen trycks ut ett i taget, sedan slätas den ut.  
+*Poängen:* Allt går genom den lilla öppningen.
 
 **74. Peta ut hörnen med vändpinne** · Nära · 7 s · T4, V5  
 Ett trubbigt hörn. Vändpinnen syns som en rygg under tyget, trycker mjukt, hörnet blir skarpt.  
@@ -548,13 +558,13 @@ En säkerhetsnål fästs i änden, förs in i röret och drar remmen med sig ut 
 Den böjda sömmen läggs över dynan, järnet följer formen. Tyget behåller sin rundning.  
 *Poängen:* Kurvan pressas över något runt.
 
-**77. Pressa med pressduk** · Arbete · 7 s · T1, V3  
-En tunn duk läggs på, järnet landar, duken lyfts. Tyget är slätt under.  
+**77. Pressa med pressduk** · Arbete · 10 s · T1, V3  
+En tunn duk rullas ut, järnet går i lugna rundor på den, duken tas av. Tyget under är slätt.  
 *Poängen:* Duken ligger mellan järnet och tyget.
 
-**78. Skillnaden mellan att pressa och att stryka** · Arbete · 9 s · V3, T6  
-Till vänster dras järnet och tyget skjuts snett. Till höger lyfts och landar det och tyget ligger rakt.  
-*Poängen:* Upp och ner, inte fram och tillbaka.
+**78. Skillnaden mellan att pressa och att stryka** · Arbete · 11 s · V3, T6  
+Till vänster dras järnet hårt fram och tillbaka och ränderna blir sneda. Till höger går det i lugna rundor med tryck och ränderna är raka.  
+*Poängen:* Trycket gör jobbet, inte draget.
 
 
 ## Del 9. Forma plagget

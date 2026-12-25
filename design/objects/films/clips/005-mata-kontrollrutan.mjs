@@ -1,7 +1,7 @@
 // 5. The printed sheet with its test square. The ruler comes in, is laid along the square, and its two ticks meet the square's sides exactly.
 import { Studio, seg, mix, settle } from '../engine/engine.js'; import { paper } from '../engine/cloths.js'; import { ruler } from '../blocks/ruler.js';
 export default async () => {
-  const MM = 250, S = new Studio({ mm: MM, sh: 0, ky: .97, kz: .25, cx: 0, cy: 0, at: [0, 0, 0], reach: 190, soft: 40 }), R = ruler(S, { len: 130, wide: 27 });
+  const MM = 250, S = new Studio({ mm: MM, sh: 0, ky: .97, kz: .25, cx: 0, cy: 0, at: [0, 0, 0], reach: 190, soft: 40 }), R = ruler(S, { len: 130, wide: 27, every: 5, sheen: false });
   // the square is 100 mm; its lower left corner
   const Q = [-62, -36], X = [-98, 98], Y = [-150, 96];
   const print = S.print([X[0], Y[0], X[1], Y[1]], 9, (g) => { g.globalAlpha = .4; g.lineWidth = .35; g.strokeRect(X[0] + .17, Y[0] + .17, 195.66, 245.66); g.globalAlpha = 1; g.lineWidth = .55; g.strokeRect(Q[0], Q[1], 100, 100);
@@ -12,6 +12,6 @@ export default async () => {
     S.render({ table: .3 }); S.flush();
     // in from the right, a little lifted and turned, down on the paper, then a small push home to the corner
     const u = seg(t, .8, 2.3), d = seg(t, 1.9, 2.6), h = seg(t, 2.65, 3.4), p = [Q[0] + mix(230, 4.5, u) + mix(0, -4.5, h), Q[1] - mix(60, 3.2, u) + mix(0, 3.2 - .5, h)], turn = mix(mix(-24, -2.2, u), 0, h);
-    if (t > .75) { R.put(p, turn, mix(16, 0, d)); const e = seg(t, 4.3, 5.1); if (e > .001) for (const m of [0, 100]) R.tick(m, p, 0, 0, mix(2.2, 6, e), mix(6.4, 10, e)); }
+    if (t > .75) { R.put(p, turn, mix(16, 0, d)); }
     S.fade(30); } };
 };

@@ -2,13 +2,13 @@
 # A new film: put its figure anywhere between the films marks, add its title and number here, run this.
 import re, os
 H = os.path.dirname(os.path.abspath(__file__)); P = H + '/Skiss.dc.html'
-N = {'Pressa före klippning':1,'Räta och aviga':2,'Hitta trådriktningen':3,'Mäta kontrollrutan':5,'Tejpa ihop sidorna':6,
+N = {'Stryka tyget före klippning':1,'Räta och aviga':2,'Hitta trådriktningen':3,'Mäta kontrollrutan':5,'Tejpa ihop sidorna':6,
  'Klippa ut mönsterdelen':7,'Vika tyget dubbelt':8,'Lägg efter trådriktningen':9,'Mot tygvikningen':10,'Passa ihop ränder':11,
  'Rita med linjal':13,'Märk ut sömsmånen':14,'Nålar eller tyngder':15,'Rita runt mönstret':16,'Klippa med sax':18,
  'Skära med rullkniv':20,'Klippa två lager':21,'Räta mot räta':32,'Foder':32.1,'Läder':32.2,'Vadd':32.3,'Mellanlägg':32.4,
  'Aviga mot aviga':33,'Nåla en kant':34,'Fästa med clips':35,'Hack mot hack':38,'Fästa sömmen':40,'Raksöm':41,
  'Svänga runt ett hörn':42,'Sy en kurva':43,'Kantsticka':47,'Pressa isär en sömsmån':61,'Pressa åt ett håll':62,
- 'Snedklippa ett hörn':66,'Enkel fåll':69,'Dubbelvikt fåll':70,'Vända rätt':73,'Peta ut ett hörn':74,'Pressduk':77,
+ 'Snedklippa ett hörn':66,'Enkel fåll':69,'Enkel fåll över sidsöm':69,'Dubbelvikt fåll':70,'Dubbelvikt fåll över sidsöm':70,'Vända rätt':73,'Peta ut ett hörn':74,'Pressduk':77,
  'Botten på en väska':85,'Stryka fast mellanlägg':86,'Lägga tre lager':87,'Quilta':88,'Trä i resår':97,
  'Sy i ett synligt blixtlås':102,'Blixtlås mellan yttertyg och foder':104,'Förbi draget':105,'Fästa ett handtag':129,'Sy fållen':132,
 'Föra över märken':17,'Klippa kurvor och hörn':19,'Klippa med sicksacksax':22,'Tyglim eller tejp':36,'Vika ett band':72,'Pressa eller stryka':78,

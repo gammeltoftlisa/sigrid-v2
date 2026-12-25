@@ -1,8 +1,8 @@
-// 1. Creased cloth. The iron is set down, lifted and set down beside: where it has stood the cloth is smooth. It is never slid.
-import { Studio, mix } from '../engine/engine.js'; import { cloths } from '../engine/cloths.js'; import { tool } from '../blocks/tool.js'; import { crumple, presses } from '../blocks/crumple.js';
+// 1. Creased cloth. The iron is set down and goes in calm rounds, pressed against the cloth the whole time. Wherever the sole has been the cloth is smooth, and stays so behind it.
+import { Studio, mix } from '../engine/engine.js'; import { cloths } from '../engine/cloths.js'; import { ironing } from '../blocks/iron.js'; import { crumple } from '../blocks/crumple.js';
 export default async (kind = 'cotton') => {
-  const MM = 300, S = new Studio({ mm: MM, sh: .22, ky: .64, kz: 1, cx: 0, cy: 14, at: [0, 0, 0], reach: 260, soft: 44 }), c = cloths[kind](1280 / MM), iron = await tool(S, 'iron'), X = 122, Y = 76, nx = 170, ny = 110, P = presses([[-78, 1.4], [0, 3.05], [78, 4.7]], { stand: .8, from: 260, wide: 84 });
-  return { dur: 7.6, out: S.out, draw(t) { S.begin(); S.ctx.clearRect(0, 0, 1280, 960);
-    S.cloth(nx, ny, (i, j) => { const x = mix(-X, X, i / nx), y = mix(-Y, Y, j / ny); return [x, y, c.t / 2 + crumple(x, y) * (1 - P.flat(t, x))]; }, (i, j) => [mix(-X, X, i / nx), mix(-Y, Y, j / ny)], { ...c, seed: 5 });
-    const q = P.at(t); if (q.on) iron.put(-14, q.x + 30, q.h + 1.6, [80, 98.5], 1.12); S.render(); S.flush(); S.fade(26); } };
+  const MM = 316, S = new Studio({ mm: MM, sh: .22, ky: .64, kz: 1, cx: -4, cy: 20, at: [0, 0, 0], reach: 280, soft: 44 }), c = cloths[kind](1280 / MM), X = 122, Y = 76, nx = 170, ny = 110, P = (await ironing(S)).rounds({ A: 1.5, B: 7.3, x0: 84, x1: -92 });
+  return { dur: 9.2, out: S.out, draw(t) { S.begin(); S.ctx.clearRect(0, 0, 1280, 960); const F = P.flat(t), G = P.give(t), N = P.ahead(t);
+    S.cloth(nx, ny, (i, j) => { const x = mix(-X, X, i / nx), y = mix(-Y, Y, j / ny); return [x, y, c.t / 2 + (crumple(x, y) + N(x, y)) * (1 - F(x, y)) + G(x, y)]; }, (i, j) => [mix(-X, X, i / nx), mix(-Y, Y, j / ny)], { ...c, seed: 5 });
+    P.put(t); S.render(); S.flush(); S.fade(26); } };
 };
