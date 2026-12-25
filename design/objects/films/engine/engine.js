@@ -61,7 +61,7 @@ void main(){
     if(stuff==1){ // the lining's light lies in long soft bands on the slant
       vec2 q=vec2(dot(uv.xy,vec2(.80,-.60))*.030, dot(uv.xy,vec2(.60,.80))*.0055)+seed; float b0=ns(q), b1=ns(q+vec2(.05,0)); M=normalize(N-(T*dx+B*dy)*mat.z*3.3+(T*.8-B*.6)*(b0-b1)*2.6); } }
   float d=max(0.,dot(M,L)); float s=shade(.0022,1.); float ao=1.-mat.z*smoothstep(.45,-.35,w.z)*step(.5,e)*(side<-.5?.8:1.);
-  float am=side<-.5?.60:.52, v=(am+(.985-am)*pow(d,.8)*(1.-.5*s))*ao*(1.-.08*s); if(e<.5) v=mix(.66,.9,d)*(1.-.15*s); vec3 c=vec3(v)*vec3(.995,1.,1.004);
+  float am=side<-.5?.60:.52, v=(am+(.985-am)*pow(d,.8)*(1.-.5*s))*ao*(1.-.08*s); if(e<.5) v=mix(.70,.90,d)*(1.-.16*s)*(.985+.03*ns(uv.xy*3.)); vec3 c=vec3(v)*vec3(.995,1.,1.004);
   vec3 E=normalize(vec3(-.1,-.62,.78)); float gl=max(0.,dot(reflect(-L,M),E));
   if(stuff==1 && e>.5){ // lining: smooth and fluid, light runs in soft bands along the folds
     float k=side>0.?1.:.35, turn=1.-abs(dot(N,E)); c=vec3(mix(v*.93,.5+.5*pow(d,1.5),.5*k))*(1.-.10*s); c-=.13*k*smoothstep(.12,.6,turn); c+=k*(.13*pow(gl,5.)+.12*pow(gl,22.)); }

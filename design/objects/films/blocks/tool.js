@@ -1,0 +1,5 @@
+// A drawn tool from tools/<name>.png (the tile's 160 × 120 units) standing in the room as a board that faces us.
+// put(y, x, h, [ux, uy], scale, turn): the drawing's point u at (x, h) in depth y; scale = mm a unit, turn in degrees, against the clock
+export const tool = async (S, name, box = [0, 0, 160, 120]) => { const img = new Image(); img.src = `/tools/${name}.png`; await img.decode(); const c = document.createElement('canvas'), k = 12; c.width = box[2] * k; c.height = box[3] * k; c.getContext('2d').drawImage(img, -box[0] * k, -box[1] * k); const tex = S.texture(c);
+  return { put(y, x, h, [ux, uy], sc, turn = 0, o = {}) { const q = turn * Math.PI / 180, C = Math.cos(q), N = Math.sin(q), at = (a, b) => { const X = (a - ux) * sc, Y = -(b - uy) * sc; return [x + X * C - Y * N, h + X * N + Y * C]; }, [a, b, w, e] = box; S.board(tex, y, at(a, b + e), at(a + w, b + e), at(a + w, b), at(a, b), o);
+    const I = S.items[S.items.length - 1], v = I.v; I.noshadow = !o.shadow; [[0, 1], [1, 1], [1, 0], [0, 0]].forEach(([p, r], i) => { v[i * 9 + 6] = p; v[i * 9 + 7] = r; }); } }; };
