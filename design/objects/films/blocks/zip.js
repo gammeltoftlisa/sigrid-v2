@@ -20,3 +20,5 @@ export function zip(S, { from, to, px = 20, seed = 41, half = HALF }) {
     plate(map, 2.7, 8.6, .95, .5, (x, y, h) => at(x, y + 12.2, h), { base: 2.7, taper: .16 }); };
   return { tape, teeth, slider };
 }
+// What is sewn along a line at x = 0 and turned over it to the left, a from 0 (lies to the right) to π. bend(a, r)(s, n) → [x, h]: s from the line, n out from the sheet
+export const bend = (a, r) => (s, n = 0) => { const L = Math.PI * r, k = Math.max(1e-5, a / L), q = Math.max(0, Math.min(s, L)), A = k * q; let x = Math.sin(A) / k, h = (1 - Math.cos(A)) / k; const d = s < 0 ? s : s - q; x += Math.cos(A) * d; h += Math.sin(A) * d; return [x - Math.sin(A) * n, h + Math.cos(A) * n]; };
