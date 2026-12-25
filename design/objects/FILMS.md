@@ -895,7 +895,7 @@ En bubbla i spetsen. Sömlinjen visas sluta för tvärt, den dras ut i en smal s
 
 ## Steg 4, resten av teknikerna (börjat 25 december 2026)
 
-Steg 3 är godkänt. 1, 2, 3, 9, 10, 11, 14, 15, 17, 19, 20, 21, 22, 33, 36, 38, 43, 62, 69, 72, 77, 78 och 132 är byggda. 74 klipp är kvar i steget. Det de gav:
+Steg 3 är godkänt. 1, 2, 3, 4, 9, 10, 11, 12, 14, 15, 17, 19, 20, 21, 22, 33, 36, 37, 38, 39, 43, 62, 69, 72, 77, 78 och 132 är byggda. 70 klipp är kvar i steget. Det de gav:
 
 - **Fler byggstenar:** `crumple.js` (skrynkligt tyg som järnet plattar till där det sätts ner), `selvedge.js` (stadkanten), `picture.js` (en ritad ruta som liggande eller stående verktyg, ovanpå bilden).
 - **Saxen** väntar utanför bilden med `far`. Är skalan större än 0,8 behövs ungefär 170, annars syns spetsarna från början.
@@ -906,3 +906,7 @@ Steg 3 är godkänt. 1, 2, 3, 9, 10, 11, 14, 15, 17, 19, 20, 21, 22, 33, 36, 38,
 - **Klipp ända in i ett hörn** görs med `shut: 0`, då möts bladen i spetsen.
 - **Kurvor:** tyget vrids runt stället där bladen möts, saxen står kvar i samma riktning. `sh.lift(x)` ger hur högt bladet bär tyget.
 - **Limtuben** saknar kork: `tools/glue-nozzle.cjs` ritar munstycket på rutan.
+- **Handnålen** är blocket `needle.js` (S2): en rak nål från spets till öga, där `show` säger vilka bitar som syns ovanför tyget. Tråden går i en båge mot oss, blir kortare när nålen dras igenom, och varje omgång börjar exakt där den förra slutade, annars hoppar det.
+- **Provdockan** är blocket `form.js` (T7) med måttbandet, som går rakt över alla gropar. Den står i halv skala med ljuset framifrån (`light: [-.62, -.72, .62]`); med vårt vanliga ljus blir allt som står upp mörkt.
+- **Flikar mellan hack** ska vara egna tyger, annars dras tyget ut i springorna.
+- **Dra i tyg utan händer:** två tunna streck på bordet visar var kanterna låg före draget.

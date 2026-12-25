@@ -11,7 +11,8 @@ N = {'Pressa före klippning':1,'Räta och aviga':2,'Hitta trådriktningen':3,'M
  'Snedklippa ett hörn':66,'Enkel fåll':69,'Dubbelvikt fåll':70,'Vända rätt':73,'Peta ut ett hörn':74,'Pressduk':77,
  'Botten på en väska':85,'Stryka fast mellanlägg':86,'Lägga tre lager':87,'Quilta':88,'Trä i resår':97,
  'Sy i ett synligt blixtlås':102,'Blixtlås mellan yttertyg och foder':104,'Förbi draget':105,'Fästa ett handtag':129,'Sy fållen':132,
-'Föra över märken':17,'Klippa kurvor och hörn':19,'Klippa med sicksacksax':22,'Tyglim eller tejp':36,'Vika ett band':72,'Pressa eller stryka':78}
+'Föra över märken':17,'Klippa kurvor och hörn':19,'Klippa med sicksacksax':22,'Tyglim eller tejp':36,'Vika ett band':72,'Pressa eller stryka':78,
+'Känna hur tyget töjer sig':4,'Mäta kroppen':12,'Tråckla ihop två lager':37,'Rund kant mot rak':39}
 plan = open(H + '/../FILMS.md').read()
 parts, now = {}, None
 for l in plan.split('\n'):
