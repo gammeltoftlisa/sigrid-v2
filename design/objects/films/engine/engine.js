@@ -56,7 +56,7 @@ void main(){
   vec3 N=normalize(n);
   if(kind==2){ // thread: three plies twisted together
     float a=uv.y, tw=fract(a/2.0944+uv.x*mat.x); float r=1.-pow(abs(tw-.5)*2.,3.); float d=max(0.,dot(N,L)); float s=shade(.002,.7);
-    float v=.075+.13*r*(.35+.9*d)*(1.-.4*s)+.16*pow(max(0.,dot(reflect(-L,N),normalize(vec3(-.1,-.6,.75)))),9.)*r; o=vec4(vec3(v,v*1.06,v*1.17),1); return; }
+    float v=.075+.13*r*(.35+.9*d)*(1.-.4*s)+.16*pow(max(0.,dot(reflect(-L,N),normalize(vec3(-.1,-.6,.75)))),9.)*r; v=mix(v,.36+.22*r*(.4+.6*d)*(1.-.4*s),mat.y); o=vec4(vec3(v,v*1.04,v*1.09),1); if(mat.y<.5) o=vec4(vec3(v,v*1.06,v*1.17),1); return; }
   // cloth: uv in mm, uv.z 1 on the right side, -1 on the wrong side, 0 on the cut edge
   vec3 w=weave(uv.xy); float e=abs(uv.z), side=uv.z; vec3 T=normalize(vec3(1,0,0)-N*N.x), B=cross(N,T); if(kind==4){ w=vec3(0,0,.4); }
   float mic=mat.z*(side<-.5?.62:1.); vec2 br=vec2(fb(uv.xy*.021*mat.w+seed)-fb(uv.xy*.021*mat.w+seed+vec2(.06,0)),fb(uv.xy*.021*mat.w+seed)-fb(uv.xy*.021*mat.w+seed+vec2(0,.06)))*1.15*min(1.,mat.w)*(side<-.5?.7:1.);
@@ -124,7 +124,7 @@ export class Studio {
     const V = [], I = [], m = 8; let s = 0; pts.forEach((p, k) => { const a = pts[Math.max(0, k - 1)], b = pts[Math.min(pts.length - 1, k + 1)], d = [0, 1, 2].map((c) => b[c] - a[c]), l = Math.hypot(...d) || 1, T = d.map((v) => v / l); if (k) s += Math.hypot(...p.map((v, c) => v - pts[k - 1][c]));
       const up = Math.abs(T[2]) > .9 ? [1, 0, 0] : [0, 0, 1], X = [T[1] * up[2] - T[2] * up[1], T[2] * up[0] - T[0] * up[2], T[0] * up[1] - T[1] * up[0]], xl = Math.hypot(...X), x = X.map((v) => v / xl), y = [x[1] * T[2] - x[2] * T[1], x[2] * T[0] - x[0] * T[2], x[0] * T[1] - x[1] * T[0]];
       for (let i = 0; i <= m; i++) { const a = i / m * 6.2832, n = x.map((v, c) => v * Math.cos(a) + y[c] * Math.sin(a)); V.push(...p.map((v, c) => v + n[c] * r), ...n, s, a, 0); if (k && i < m) { const q = k * (m + 1) + i; I.push(q - m - 1, q - m, q, q - m, q + 1, q); } } });
-    this.mesh(new Float32Array(V), new Uint32Array(I), { kind: 2, mat: [o.twist || .55 / r, 0, 0, 0] });
+    this.mesh(new Float32Array(V), new Uint32Array(I), { kind: 2, mat: [o.twist || .55 / r, o.grey ? 1 : 0, 0, 0] });
   }
   // a drawing standing in the room, facing us, at depth y: corners in mm (x, h)
   board(tex, y, [x0, h0], [x1, h1], [x2, h2], [x3, h3], o = {}) { this.mesh(new Float32Array([x0, y, h0, 0, -1, 0, 0, 0, 0, x1, y, h1, 0, -1, 0, 1, 0, 0, x2, y, h2, 0, -1, 0, 1, 1, 0, x3, y, h3, 0, -1, 0, 0, 1, 0]), new Uint32Array([0, 1, 2, 0, 2, 3]), { kind: 3, tex, ...o }); }

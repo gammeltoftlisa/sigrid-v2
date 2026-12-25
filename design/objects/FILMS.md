@@ -905,7 +905,7 @@ En bubbla i spetsen. Sömlinjen visas sluta för tvärt, den dras ut i en smal s
 
 ## Steg 4, resten av teknikerna (börjat 25 december 2026)
 
-Steg 3 är godkänt. 1, 2, 3, 4, 9, 10, 11, 12, 14, 15, 17, 19, 20, 21, 22, 23–31, 33, 36, 37, 38, 39, 43, 62, 69, 72, 77, 78 och 132 är byggda. 61 klipp är kvar i steget. Det de gav:
+Steg 3 är godkänt. 1, 2, 3, 4, 9, 10, 11, 12, 14, 15, 17, 19, 20, 21, 22, 23–31, 33, 36, 37, 38, 39, 43, 44, 45, 46, 48, 49, 50, 51, 52, 62, 69, 72, 77, 78 och 132 är byggda. 53 klipp är kvar i steget. Det de gav:
 
 - **Fler byggstenar:** `crumple.js` (skrynkligt tyg som järnet plattar till där det sätts ner), `selvedge.js` (stadkanten), `picture.js` (en ritad ruta som liggande eller stående verktyg, ovanpå bilden).
 - **Saxen** väntar utanför bilden med `far`. Är skalan större än 0,8 behövs ungefär 170, annars syns spetsarna från början.
@@ -925,3 +925,9 @@ Steg 3 är godkänt. 1, 2, 3, 4, 9, 10, 11, 12, 14, 15, 17, 19, 20, 21, 22, 23�
 - **Rattar** har en kil som växer, aldrig siffror.
 - **Byta fot:** `shoes` i `machine.js` ritar lösa fötter under hållaren, `also: 'zip'` laddar den andra foten, `lever` är spaken.
 - **Trådspänningen** visas i genomskärning, annars syns inte var trådarna möts.
+- **Sicksack** är blocket `zigzag.js`: `sideAt` flyttar nålen i sidled bara när den är uppe, `leg` lägger ett ben av stygnet, runt kanten eller plant.
+- **Tvillingnålen** i maskinen: `twin` i `machine.js` är avståndet mellan nålarna. Tråd i tygets rum blir grå med `grey: true`.
+- **Sedd från sidan** (50): tyget är riktigt tyg, foten ritas i bläck i profil och lutar runt sin sprint. Lutningen räknas fram ur sömmens höjd.
+- **En knut** (51) är två trådar som vrids tre halva varv runt varandra och dras åt, och sedan en gång åt andra hållet.
+- **Clips i maskinens rum:** blocket lutar sig själv efter bildens vinkel (`LEAN`).
+- **Ett rör** (52): tvärsnittet behåller sin längd hela vägen från platt till runt, annars ser tyget ut att krympa.

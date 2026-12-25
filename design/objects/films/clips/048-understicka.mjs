@@ -1,0 +1,22 @@
+// 48. Wrong side up: both seam allowances are laid towards the lining. At the machine a seam goes through the lining and the allowances, close to the first one.
+// Then the lining is turned in over the cloth: the edge rolls a little inwards, so that the lining never shows from outside.
+import { Studio, seg, mix, cl, ss } from '../engine/engine.js'; import { cotton, cloths } from '../engine/cloths.js'; import machine, { ND, ST, T, needleAt, fedAt, pace } from '../blocks/machine.js'; import { drape } from '../blocks/drape.js'; import { scenes } from '../blocks/scenes.js';
+export default async () => {
+  // on the table: the outer cloth away from us, the lining towards us, the seam between them at y = 0
+  const MM = 110, A = new Studio({ mm: MM, sh: .24, ky: .68, kz: 1, cx: 1, cy: 1, at: [0, 0, 0], reach: 110, soft: 34, light: [-.5, -.25, 1.1] }), px = 1280 / MM, ta = .9, X = 40, FAR = 38, NEAR = -33, AL = 9, IN = 3.2, c = { ...cotton(px), t: ta }, li = { ...cloths.lining(px), t: .7 }, n = 100, m = 70, SG = 3.6;
+  const groove = (y) => -.45 * Math.exp(-((y / .8) ** 2));
+  const table = (lay, turn, sewn) => { A.begin(); A.ctx.clearRect(0, 0, 1280, 960); const go = turn > 0 ? (p) => drape(p, [0, 1], mix(NEAR - 2, 2.5, turn), mix(6.5, 1.5, ss(.35, 1, turn)), { u: turn, v0: -X, v1: X, lead: 7, T: ta, sway: .6 }) : (p) => p;
+    A.cloth(n, m, (i, j) => { const y = mix(0, FAR, (j / m) ** 1.5); return go([mix(-X, X, i / n), y, ta / 2 + groove(y)]); }, (i, j) => [mix(-X, X, i / n), mix(0, FAR, (j / m) ** 1.5)], { ...c, seed: 21, flip: true });
+    A.cloth(n, m, (i, j) => { const y = mix(NEAR, 0, 1 - (1 - j / m) ** 1.5); return go([mix(-X, X, i / n), y, ta / 2 + groove(y)]); }, (i, j) => [mix(-X, X, i / n), mix(NEAR, 0, 1 - (1 - j / m) ** 1.5)], { ...li, seed: 5, flip: true });
+    // the two allowances: they stand up from the seam and are laid towards us, the lining's undermost
+    const strip = (q) => { const P = []; let y = q ? .45 : -.45, h = ta + .1; const K = 40; for (let k = 0; k <= K; k++) { P.push([y, h]); const s = AL * k / K, a = Math.PI * mix(.5 + (q ? -.05 : .05), 1, lay * ss(0, mix(2.4, 1.5, lay), s + .3)); y += Math.cos(a) * AL / K; h += Math.sin(a) * AL / K; } const low = ta + (q ? ta * 1.45 : ta * .5); return P.map(([y, h], k) => [y, mix(h, low - (q ? .5 : .1) * (1 - ss(0, 1.6, AL * k / K)), ss(.75, 1, lay))]); };
+    for (const q of [0, 1]) { const R = strip(q); A.cloth(n, 40, (i, j) => go([mix(-X, X, i / n), ...R[j]]), (i, j) => [mix(-X, X, i / n), 100 + AL * j / 40], { ...(q ? c : li), seed: 31 + q, flip: !q, t: q ? ta : .7 }); }
+    if (sewn) for (let k = 0; k * SG < 2 * X - 2; k++) for (const up of [0, 1]) A.thread([...Array(12)].map((_, i) => { const q = i / 11, e = .1 - .5 * (1 - Math.sin(Math.PI * q) ** .45); return go([-X + 1.2 + (k + mix(.07, .93, q)) * SG, -IN, up ? ta * 2.95 + e : -.1 - e]); }), .32, { grey: !!up });
+    A.render(); A.flush(); A.fade(20); return A.out; };
+  // at the machine: right side up, the lining under the foot, the seam beside it
+  const M = await machine(), { S } = M, N = 8, GO = 3.35, STOP = 5.75, SEAM = 2.7, near = -90, far = 120, ny = 110, o = { ...cotton(1280 / 50), t: T }, ol = { ...cloths.lining(1280 / 50), t: T };
+  const phase = pace((t) => (.4 + .6 * ss(.5, 1.1, t)) * ss(-.05, .25, t) * (1 - .7 * ss(STOP - GO - .6, STOP - GO - .05, t)) * (t < STOP - GO), STOP - GO + .1, N), lie = (x) => .6 * (1 - ss(SEAM - 1.1, SEAM + .1, x)) * ss(-17, -7, x) - .42 * Math.exp(-((x - SEAM) ** 2) / .35);
+  const sew = (t) => { const c = phase(cl(t - GO, 0, STOP - GO + .1)), feed = fedAt(c) * ST, done = M.laid(c), y = (k) => ND + feed - k * ST, part = (a, b, look, seed, give, e) => S.cloth(110, ny, (i, j) => { const u = i / 110, x = mix(a, b, e > 0 ? u ** 1.8 : 1 - (1 - u) ** 1.8), p = mix(near, far, j / ny); return [x, p, -T / 2 + lie(x) - .5 * give * Math.exp(-(x * x + (p - ND) ** 2) / 1.5)]; }, (i, j) => { const u = i / 110; return [mix(a, b, e > 0 ? u ** 1.8 : 1 - (1 - u) ** 1.8), mix(near, far, j / ny) - feed]; }, { ...look, seed });
+    M.draw({ needle: needleAt(c), lift: 5.2 * (1 - seg(t, 2.75, 3.2)), cloth: (give) => { part(-52, SEAM, ol, 5, give, -1); part(SEAM, 60, o, 21, 0, 1); }, stitches: [...Array(done + 11)].map((_, i) => [[0, y(i - 11)], [0, y(i - 10)], 0, .6]), last: [0, y(done)] }); return S.out; };
+  const all = scenes([[(t) => table(seg(t, .75, 2), 0, false)], [sew, 2.25, 2.7], [(t) => table(1, seg(t, 6.75, 8.7), true), 5.95, 6.4]]); return { dur: 10, out: all.out, draw: all.draw };
+};
