@@ -1,0 +1,32 @@
+// 76. A curved seam, wrong side up, is laid over the ham. The iron follows the round shape: its tip opens the allowances, then the sole goes back over them. Turned over, the piece keeps its curve and the seam is smooth.
+// Sources: seamwork.com (pressing tools), threadsmonthly.com (pressing), blog.fabrics-store.com (how to press).
+import { Studio, seg, mix, cl, ss } from '../engine/engine.js'; import { cloths } from '../engine/cloths.js'; import { tool } from '../blocks/tool.js'; import { samples, curve } from '../blocks/fold.js'; import { calm } from '../blocks/iron.js'; import { scenes } from '../blocks/scenes.js';
+export default async (kind = 'cotton') => {
+  const MM = 236, view = { mm: MM, sh: .12, ky: .62, kz: 1, cx: 2, cy: 60, at: [0, 0, 20], reach: 190, soft: 40, light: [-.55, -.22, .95] }, S = new Studio(view), R = new Studio({ ...view, cy: 20 }), c = cloths[kind](1280 / MM), T = c.t, PI = Math.PI, iron = await tool(S, 'iron');
+  // the ham: rounder at one end, highest a little to that side
+  const B0 = 17, HM = 40, AX = (x) => x > 0 ? 80 : 70, BY = (x) => 50 - .07 * x, RE = .88, zr = Math.sqrt(1 - RE * RE), sl = RE / zr;
+  const rho = (x, y) => Math.hypot(x / AX(x), y / BY(x)), over = (x, y) => { const r = rho(x, y), z = B0 + HM * (r < RE ? Math.sqrt(1 - r * r) : zr - sl * (r - RE)); return z > 8 ? z : 8 * Math.exp((z - 8) / 8); };
+  const ham = (S) => { S.cloth(150, 70, (i, j) => { const a = i / 150 * 2 * PI, w = j / 70 * 2.25, r = Math.sin(w), C = Math.cos(a), N = Math.sin(a), x = C * r * AX(C), h = Math.cos(w); return [x, N * r * BY(x), Math.max(.4, B0 + (h > 0 ? HM : B0 / .628) * h) - T]; }, (i, j) => { const a = i / 150 * 2 * PI; return [Math.cos(a) * j * 1.6, Math.sin(a) * j * 1.6]; }, { ...c, t: .6, seed: 33, flip: false });
+    for (let i = 0; i < 118; i++) { const p = []; for (let e = 0; e <= 5; e++) { const a = (i + .1 + .72 * e / 5) / 118 * 2 * PI, C = Math.cos(a), x = C * (AX(C) + .1); p.push([x, Math.sin(a) * (BY(x) + .1), B0 - T]); } S.thread(p, .3, { grey: true }); } };
+  const A = 13, D = 37, SM = samples(A + D, [A], 20, 9), n = SM.length - 1, X0 = -96, X1 = 98, m = 130, seamY = (x) => -5 + 9 * (x / 90) ** 2;
+  // the flat piece laid on a surface Z: lengths are measured along it, so it never grows. Gives place(j, u, h): u out from the seam, h up from the cloth's underside
+  const lay = (Z, sgn) => { const xs = new Array(m + 1), mid = Math.round(-X0 / (X1 - X0) * m), ds = (X1 - X0) / m; xs[mid] = 0; for (const d of [1, -1]) for (let j = mid; j + d >= 0 && j + d <= m; j += d) { let x = xs[j]; for (let q = 0; q < 6; q++) { const g = (Z(x + .5, seamY(x)) - Z(x - .5, seamY(x))); x += d * ds / 6 / Math.hypot(1, g); } xs[j + d] = x; }
+    const cols = xs.map((x) => { const y0 = seamY(x), o = {}; for (const d of [1, -1]) { const L = [y0]; let y = y0; for (let q = 0; q < 52; q++) { const g = Z(x, y + .5) - Z(x, y - .5); y += d / Math.hypot(1, g); L.push(y); } o[d] = L; } return o; });
+    return (j, u, h) => { const x = xs[j], d = u < 0 ? -1 : 1, L = cols[j][d], q = Math.min(51, Math.abs(u)), i = q | 0, y = mix(L[i], L[i + 1], q - i), gx = Z(x + .5, y) - Z(x - .5, y), gy = Z(x, y + .5) - Z(x, y - .5), l = Math.hypot(gx, gy, 1); return [x - gx / l * h * sgn, y - gy / l * h * sgn, Z(x, y) + h * sgn / l]; }; };
+  // the two halves of the piece, with their allowances; shape(x) -> [how open 0–1, how pressed 0–1]
+  const piece = (S, put, shape, right) => { const cols = []; for (let j = 0; j <= m; j++) { const x = mix(X0, X1, j / m), [op, pr] = shape(x), r = mix(mix(.62 * T, 2, op), .54 * T, pr), a = PI * mix(.5, mix(.9, 1, pr), op), C = curve(SM, [{ s: A, r, a }], D, T / 2), lo = Math.min(...C.map((q) => q[0])), w = (1 - pr) * .7; cols.push(C.map(([u, h]) => [u - lo + T / 2 - .12, h + w * Math.exp(-((u - lo) / 9)) * (1 + Math.sin(x * .55)) ])); }
+    const o = { ...c, flip: true }; S.cloth(n, m, (i, j) => { const [u, h] = cols[j][i]; return put(j, -u, h); }, (i, j) => [mix(X0, X1, j / m), -SM[i]], { ...o, seed: 5, flip: !right });
+    S.cloth(m, n, (i, j) => { const [u, h] = cols[i][j]; return put(i, u, h); }, (i, j) => [mix(X0, X1, i / m), SM[j] + 200], { ...o, seed: 11, flip: !right });
+    if (right) return; const k0 = SM.findIndex((s) => s >= A - 2.4); for (let j = 1; j < m - 1; j += 3) { const p = []; for (let e = 0; e <= 8; e++) { const w = j + 2.35 * e / 8, i = Math.min(m - 1, w | 0), g = (q) => { const a = cols[q][k0], b = cols[q][k0 - 1], dy = b[0] - a[0], dh = b[1] - a[1], l = Math.hypot(dy, dh) || 1, z = T / 2 + .08 + .25 * Math.sin(PI * e / 8); return put(q, -(a[0] + dh / l * z), a[1] - dy / l * z); }, a = g(i), b = g(i + 1); p.push(a.map((v, q) => mix(v, b[q], w - i))); } S.thread(p, .36); } };
+  const DUR = 10.2, run = (t) => mix(66, -52, seg(t, 3.0, 4.9)) + 116 * seg(t, 5.0, 6.8), back = (t) => t > 4.95 ? run(t) + 30 : -1e3;
+  const work = (t) => { S.begin(); S.ctx.clearRect(0, 0, 1280, 960); ham(S);
+    // held at both ends it comes down: the middle lies first, then the sides
+    const z0 = mix(400, -75, seg(t, .45, 2.45)), Z = (x, y) => { const a = over(x, y), b = z0 + .0042 * x * x - .006 * y * y, d = b - a; return d < -14 ? a : d > 14 ? b : a + (d + 14) ** 2 / 56; };
+    const c0 = run(t), tip = (t < 4.95 ? c0 : -52) - 13 - 60 * seg(t, 4.2, 5.2), open = (x) => t < 3 ? 0 : ss(-16, 10, x - tip), pr = (x) => t < 3 ? 0 : Math.max(ss(12, 46, x - Math.max(tip, -65)), ss(0, 26, back(t) - x));
+    if (t > .45) piece(S, lay(Z, 1), (x) => [open(x), pr(x)]);
+    if (t > 2.0 && t < 8) { const i = 1 - seg(t, 2.1, 3.05), o = seg(t, 6.7, 7.8), x = c0, y = seamY(x), g = (over(x + 1, y) - over(x - 1, y)) / 2, a = Math.atan(g), u = mix(33, 60, seg(t, 4.7, 5.4)), h = over(x, y) + 2.2 * T; iron.put(y - 6, x + 230 * i + 210 * o - Math.sin(a) * 2.2 * T, h + 34 * i * i + 40 * o, [u, 98.3 - (u - 20) * .012], .98, a * 180 / PI * (1 - .6 * i) * (1 - o)); }
+    S.render(); S.flush(); S.fade(50); return S.out; };
+  // right side up, on its own: it stands in a soft curve, with only the seam to be seen
+  const result = () => { R.begin(); R.ctx.clearRect(0, 0, 1280, 960); const Z = (x, y) => 2.6 * T + 36 * Math.exp(-(((x - 3) / 58) ** 2) - ((y / 46) ** 2)); piece(R, lay(Z, -1), () => [1, 1], true); R.render(); R.flush(); R.fade(50); return R.out; };
+  const all = scenes([[work], [result, 7.75, 8.3]]), K = calm(DUR, [[2.6, 7.2, 1.15]]); return { dur: K.dur, out: all.out, draw: (t) => all.draw(K.at(t)) };
+};

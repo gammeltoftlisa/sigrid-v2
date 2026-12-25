@@ -534,8 +534,8 @@ Kanten är sicksackad, viks en gång till linjen, och järnet glider längs vikn
 Smal vikning, järnet glider längs den; en vikning till, järnet igen. Lagren syns i änden. Två versioner: utan sidsöm (070) och med (070b).  
 *Poängen:* Den råa kanten ligger gömd inuti.
 
-**71. Vika ett hörn snyggt (geringshörn)** · Nära · 11 s · T2, T3, V3  
-Båda fållarna pressas och öppnas. Hörnet viks in snett, klipps, sidorna viks tillbaka och möts i en diagonal.  
+**71. Vika ett hörn snyggt (geringshörn)** · Nära · 12 s · T2, T3, V3  
+Båda fållarna ligger pressade och öppnas. Hörnet viks in snett, pressas, klipps, sidorna viks tillbaka och möts i en diagonal.  
 *Poängen:* Diagonalen går från hörn till hörn.
 
 **72. Vika och pressa ett band eller en slejf** · Arbete · 10 s · T2, V3, S1  
@@ -550,11 +550,11 @@ Påsen dras ut genom öppningen i mjuka tag och tyget rynkas där det passerar. 
 Ett trubbigt hörn. Vändpinnen syns som en rygg under tyget, trycker mjukt, hörnet blir skarpt.  
 *Poängen:* Trubbigt blir skarpt, med lätt tryck.
 
-**75. Vända en smal rem** · Arbete · 9 s · T4, V5  
+**75. Vända en smal rem** · Arbete · 10 s · T4, V5  
 En säkerhetsnål fästs i änden, förs in i röret och drar remmen med sig ut och in.  
 *Poängen:* Änden dras genom sig själv.
 
-**76. Pressa en kurva över pressdyna** · Arbete · 8 s · T7, V3  
+**76. Pressa en kurva över pressdyna** · Arbete · 11 s · T7, V3  
 Den böjda sömmen läggs över dynan, järnet följer formen. Tyget behåller sin rundning.  
 *Poängen:* Kurvan pressas över något runt.
 
@@ -905,7 +905,7 @@ En bubbla i spetsen. Sömlinjen visas sluta för tvärt, den dras ut i en smal s
 
 ## Steg 4, resten av teknikerna (börjat 25 december 2026)
 
-Steg 3 är godkänt. 1, 2, 3, 4, 9, 10, 11, 12, 14, 15, 17, 19, 20, 21, 22, 23–31, 33, 36, 37, 38, 39, 43, 44, 45, 46, 48, 49, 50, 51, 52, 53–60, 62–65, 67–69, 72, 77, 78 och 132 är byggda. 40 klipp är kvar i steget. Det de gav:
+Steg 3 är godkänt. 1, 2, 3, 4, 9, 10, 11, 12, 14, 15, 17, 19, 20, 21, 22, 23–31, 33, 36, 37, 38, 39, 43, 44, 45, 46, 48, 49, 50, 51, 52, 53–60, 62–65, 67–69, 71, 72, 75–78 och 132 är byggda. 37 klipp är kvar i steget. Det de gav:
 
 - **Fler byggstenar:** `crumple.js` (skrynkligt tyg som järnet plattar till där det sätts ner), `selvedge.js` (stadkanten), `picture.js` (en ritad ruta som liggande eller stående verktyg, ovanpå bilden).
 - **Saxen** väntar utanför bilden med `far`. Är skalan större än 0,8 behövs ungefär 170, annars syns spetsarna från början.
@@ -933,6 +933,10 @@ Steg 3 är godkänt. 1, 2, 3, 4, 9, 10, 11, 12, 14, 15, 17, 19, 20, 21, 22, 23�
 - **Ett rör** (52): tvärsnittet behåller sin längd hela vägen från platt till runt, annars ser tyget ut att krympa.
 - **Sy för hand** är blocket `hand.js`: en lista med stygn (var tråden kommer upp, var nålen går in och ut, när), och `lay` säger hur stygnet ligger när det är åtdraget. Tråden är lika lång när ett stygn börjar som när det förra drogs åt, annars hoppar den. Därför dras nålen långt ut varje gång.
 - **Trådsaxen** är `snip.js`: saxen sedd uppifrån, över bilden. Fingerborgen är `tools/thimble.png`, hämtad från rutan.
+- **En pressad vikning** är ett gångjärn: `hinge` i `turn.js` vrider allt framför linjen, och lagren följer med som ett. Vik in hörnet en aning innanför skärningen (`.85 * T`), annars glipar geringen.
+- **Klippa ett vikt lager** (71) görs med `snip.js` uppifrån: undre bladet klipps bort där tyget ligger över det.
+- **Ett rör som vänds** (75) är ett enda tyg som går genom sig självt. Nålen ritas före `S.flush()`, så att den försvinner in i röret.
+- **Tyg över något runt** (76): `lay` lägger det plana tyget längs ytan, så att längderna behålls.
 - **Framför och bakom nålen** (53): bilden ritas i tre lager, det som ligger bakom, nålen, och det som ligger framför.
 - **Osynlig söm** (58): stygnen följer öppningens bredd, så att de försvinner av sig själva när den stängs.
 - **Klippa ner sömsmånen** är blocket `trim.js`: lager som ligger platt med sömmen längs bilden, och en sax som klipper valda lager. Bara en sax i taget: nästa klipp börjar när saxen är ute ur bilden (`lead` säger hur tidigt den kommer in).
