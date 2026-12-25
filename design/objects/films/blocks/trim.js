@@ -1,0 +1,11 @@
+// V1: layers that lie flat with a seam along y = 0 and their allowances towards us, and shears that cut them narrower.
+// layers: [{ y0: the raw edge }] from the bottom up. cuts: [{ on: [which layers], yc, T0, strokes, back }]
+import { mix, seg, ss } from '../engine/engine.js'; import { shears } from './shears.js';
+export const trim = async (S, look, { layers, cuts, X = 46, Y1 = 60, dur, scale = .8, T = .8, row = 3.2, wide = .18, flips = [false, true, false] }) => {
+  const Z = (k) => k * (T + .08), run = []; for (const c of cuts) { const sh = await shears(S, { X0: -X, X1: X, T0: c.T0, strokes: c.strokes || [.75, .7], back: c.back ?? .3, scale, far: 190, dur, enter: c.T0 - (c.lead ?? .95) }); run.push({ ...c, sh, make: (y0, w) => sh.parted({ yc: () => c.yc, Y0: y0, Y1, t: T, nx: 120, ny: 40, wide: w }) }); console.log('> cut ends', sh.END); }
+  const O = { ...look, t: T, fray: 0 }, ends = run.map((r) => r.sh.END);
+  return { ends, Z, draw(t) { layers.forEach((L, k) => { const o = { ...O, seed: 5 + 16 * k, flip: flips[k] }, c = run.find((r) => r.on.includes(k)); if (!c) { S.cloth(60, 40, (i, j) => [mix(-X, X, i / 60), mix(L.y0, Y1, (j / 40) ** 1.5), T / 2 + Z(k)], (i, j) => [mix(-X, X, i / 60), mix(L.y0, Y1, (j / 40) ** 1.5) + 90 * k], o); return; }
+      const off = seg(t, c.sh.END + .25, c.sh.END + 1.05); for (const side of [1, -1]) { if (side < 0 && off > .999) continue; const q = c.make(L.y0, side > 0 ? wide : 1)(t, side); S.cloth(q.nx, q.ny, (i, j) => { const p = q.P(i, j); return [p[0], p[1] - (side < 0 ? 95 * off : 0), p[2] + Z(k) + (side < 0 ? 3 * Math.sin(Math.PI * off) : 0)]; }, (i, j) => { const p = q.uv(i, j); return [p[0], p[1] + 90 * k]; }, o); } });
+    const h = T + Z(layers.length - 1); for (let x = -X + .3; x < X - row; x += row) S.thread([...Array(9)].map((_, i) => { const u = i / 8; return [x + row * (.05 + .9 * u), 0, h + .02 + .42 * Math.pow(Math.sin(Math.PI * u), .45)]; }), .28);
+    for (const c of run) { const [a, px] = c.sh.at(t); if (t < c.T0 - (c.lead ?? .95) || t > c.sh.END + 1.3) continue; const n = S.items.length, z = Z(Math.min(...c.on)); c.sh.put(a, px, c.yc); for (const m of S.items.slice(n)) for (let i = 2; i < m.v.length; i += 9) m.v[i] += z; } } };
+};

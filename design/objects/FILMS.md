@@ -905,7 +905,7 @@ En bubbla i spetsen. Sömlinjen visas sluta för tvärt, den dras ut i en smal s
 
 ## Steg 4, resten av teknikerna (börjat 25 december 2026)
 
-Steg 3 är godkänt. 1, 2, 3, 4, 9, 10, 11, 12, 14, 15, 17, 19, 20, 21, 22, 23–31, 33, 36, 37, 38, 39, 43, 44, 45, 46, 48, 49, 50, 51, 52, 53–60, 62, 69, 72, 77, 78 och 132 är byggda. 45 klipp är kvar i steget. Det de gav:
+Steg 3 är godkänt. 1, 2, 3, 4, 9, 10, 11, 12, 14, 15, 17, 19, 20, 21, 22, 23–31, 33, 36, 37, 38, 39, 43, 44, 45, 46, 48, 49, 50, 51, 52, 53–60, 62–65, 67–69, 72, 77, 78 och 132 är byggda. 40 klipp är kvar i steget. Det de gav:
 
 - **Fler byggstenar:** `crumple.js` (skrynkligt tyg som järnet plattar till där det sätts ner), `selvedge.js` (stadkanten), `picture.js` (en ritad ruta som liggande eller stående verktyg, ovanpå bilden).
 - **Saxen** väntar utanför bilden med `far`. Är skalan större än 0,8 behövs ungefär 170, annars syns spetsarna från början.
@@ -935,3 +935,6 @@ Steg 3 är godkänt. 1, 2, 3, 4, 9, 10, 11, 12, 14, 15, 17, 19, 20, 21, 22, 23�
 - **Trådsaxen** är `snip.js`: saxen sedd uppifrån, över bilden. Fingerborgen är `tools/thimble.png`, hämtad från rutan.
 - **Framför och bakom nålen** (53): bilden ritas i tre lager, det som ligger bakom, nålen, och det som ligger framför.
 - **Osynlig söm** (58): stygnen följer öppningens bredd, så att de försvinner av sig själva när den stängs.
+- **Klippa ner sömsmånen** är blocket `trim.js`: lager som ligger platt med sömmen längs bilden, och en sax som klipper valda lager. Bara en sax i taget: nästa klipp börjar när saxen är ute ur bilden (`lead` säger hur tidigt den kommer in).
+- **Hack och kilar i en kurva** är `curved.js`: varje flik behåller sin form och viks kring sin bit av sömmen, så att hacken öppnas och kilarna stängs precis så mycket som i tyg. Formen är en halvrund halsringning eller en halvmåne, så att sömsmånens ändar blir raka.
+- **Genomskärningar** (67, 68) är `section.js`: `trace` ritar tygets tvärsnitt som en linje som svänger, och `quarterEnd` visar änden rakt framifrån. Där är tyget lite tunnare än avståndet mellan lagren, så att varje lager syns för sig. 67 och 68 är knappt 12 s, som planen säger.
