@@ -26,7 +26,7 @@ const PH_ = 4.3, pin = (w = 4.4, h = PH_) => [(p) => cylX(p, PD, h, .75, -w, w),
 const knurl = (p, x, d, r, h0, h1, n = 30) => { const a = Math.atan2(p[1] - d, p[0] - x); return cylH(p, x, d, r - .14 * (.5 + .5 * cos(a * n)), h0, h1, .25) * .8; }, knurlX = (p, d, h, r, x0, x1, n = 26) => { const a = Math.atan2(p[2] - h, p[1] - d); return cylX(p, d, h, r - .18 * (.5 + .5 * cos(a * n)), x0, x1, .25) * .8; };
 const ell = (x, d, a, b, n = 20) => Array.from({ length: n }, (_, i) => [x + a * cos(i / n * 2 * PI), d + b * sin(i / n * 2 * PI), 0]);
 const FEET = {
-  zigzag: { a: -50, e: 48, p: () => [[sole([[-7.2, -16, 2], [7.2, -16, 2], [7.2, 13, 1.8], [-7.2, 13, 1.8]], [[[-3.6, ND - 1], [3.6, ND - 1], [3.6, ND + 1], [-3.6, ND + 1]], [[-1.7, ND], [1.7, ND], [2.2, 20], [-2.2, 20]]]), metal], ...blocks(), pin()] },
+  zigzag: { a: -50, e: 48, p: () => [[sole([[-7.2, -16, 2], [7.2, -16, 2], [7.2, 13, 1.8], [-7.2, 13, 1.8]], [[[-4.4, -2.2], [4.4, -2.2], [4.4, 2.4], [-4.4, 2.4]], [[-3, 0], [3, 0], [3, 20], [-3, 20]]]), metal], ...blocks(), pin()] },
   // one narrow toe with a notch at its side, so the needle comes right up to the teeth
   zip: { a: -50, e: 48, p: () => [[sole([[-6.6, -17, 2], [6.6, -17, 2], [6.6, -5.4, 1.4], [3.3, -3.6, 1.2], [3.3, ND - 1.5, .5], [-1.2, ND - 1.5, 1.2], [-1.2, ND + 1.5, 1.2], [3.3, ND + 1.5, .5], [3.6, 13.5, 1.6], [-4.4, 13.5, 1.8], [-4.4, -3.4, 1.4], [-6.6, -5.4, 1.4]], [], { from: 7.5, by: 2.4 }), metal], ...blocks(), pin()] },
   // a thick, almost square plate with grooves underneath for the teeth, two tall blocks, a round needle hole and a notched, pointed tongue

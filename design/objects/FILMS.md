@@ -392,6 +392,8 @@ Tre stygn framåt, tre bakåt i samma spår, sedan framåt. Samma sak i slutet.
 **41. Sy en raksöm längs sömlinjen** · Arbete · 8 s · S1  
 Foten sänks. Nålen går ner och upp, tyget matas när den är uppe. Kanten följer linjen på plåten.  
 *Poängen:* Titta på kanten mot linjen, inte på nålen.
+Ingen ritad sömlinje på tyget: ögat ska följa kanten. Nålen har spets, går ner mitt i fotens öppning med tyg synligt runt om,
+och tyget ger efter lite där den går in. Gäller alla maskinsömmar.
 
 **42. Svänga runt ett hörn med nålen nere** · Arbete · 9 s · S1  
 Sömmen når hörnet, nålen stannar nere, foten upp, tyget vrids, foten ner, vidare.  
