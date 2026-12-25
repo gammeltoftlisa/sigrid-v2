@@ -1,0 +1,10 @@
+// 26. Trä övertråden: the foot goes up, then the thread runs from guide to guide, a stop at each; close up it goes through the needle from the front.
+import { seg, mix } from '../engine/engine.js'; import { Ink, curve, into, upTo } from '../blocks/ink.js'; import { head, SMALL, VIEW, lever, point, way, grow } from '../blocks/head.js'; import { needle, bar, EYE } from '../blocks/parts.js'; import { scenes } from '../blocks/scenes.js';
+export const hook = (I, x, y, s = 1) => { I.line([[x + 30 * s, y - 14], [x, y - 10], [x - 3 * s, y + 8], [x + 24 * s, y + 10]], 15); I.line([[x + 30 * s, y - 14], [x, y - 10], [x - 3 * s, y + 8], [x + 24 * s, y + 10]], 6, '#fff'); };
+export default async () => { const I = new Ink(), J = new Ink(), W = way(), T = [[1.5, 2.3], [2.45, 3.3], [3.35, 3.9], [3.95, 4.7], [4.75, 5.15], [5.2, 6.1]];
+  const wide = (t) => { I.begin(); const k = T.reduce((s, [a, b]) => s + seg(t, a, b), 0); I.at(...VIEW, () => { head(I, { foot: seg(t, .7, 1.35), spin: -1.6 * k }); grow(I, W.slice(0, 4), k); lever(I); point(I); grow(I, W.slice(4), k - 4); }, SMALL); I.fade(46, 0, 46, 40); return I.out; };
+  const X = 590, YB = 330, IN = YB - 114, E = [X, IN + EYE], G = [X - 62, YB - 6];
+  const near = (t) => { J.begin(); const to = seg(t, 7.0, 7.9), th = seg(t, 7.8, 8.9), taut = seg(t, 9.0, 9.7), n = () => needle(J, X, IN);
+    if (th > 0) J.thread(upTo(into(curve([E, [X - 60, E[1] + 20], [X - 150, E[1] + 78], [X - 300, E[1] + 104]]), curve([E, [X - 70, E[1] + 30], [X - 190, E[1] + 66], [X - 400, E[1] + 84]]), taut), th)); n(); bar(J, X, YB, { inside: n });
+    const end = [mix(X - 170, E[0], to), mix(E[1] + 70, E[1], to)], slack = curve([G, [G[0] - 40, 440], [X - 150 + 40 * to, 600], [mix(X - 215, X - 90, to), mix(760, 735, to)], end]), tight = curve([G, [mix(G[0], X, .33), 480], [mix(G[0], X, .7), 640], E]); J.thread([[X - 66, -10], [X - 64, 150], G]); J.thread(into(slack, tight, taut)); hook(J, X - 66, YB - 8); J.fade(0, 46, 0, 30); return J.out; };
+  const all = scenes([[wide], [near, 6.35, 6.85]]); return { dur: 10.8, out: all.out, draw: (t) => all.draw(t) }; };

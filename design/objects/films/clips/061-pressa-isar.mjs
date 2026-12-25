@@ -1,12 +1,12 @@
 // 61. Wrong side up, the seam allowances stand. The iron's tip runs along the seam and lays one each way, then the sole goes back over them, pressed down the whole way.
 // Then the whole piece is turned: the right side is smooth, with only the seam line.
-import { Studio, seg, mix, cl, ss, hand } from '../engine/engine.js'; import { cloths } from '../engine/cloths.js'; import { tool } from '../blocks/tool.js'; import { samples, curve } from '../blocks/fold.js'; import { drape } from '../blocks/drape.js';
+import { Studio, seg, mix, cl, ss, hand } from '../engine/engine.js'; import { cloths } from '../engine/cloths.js'; import { tool } from '../blocks/tool.js'; import { samples, curve } from '../blocks/fold.js'; import { calm } from '../blocks/iron.js'; import { drape } from '../blocks/drape.js';
 export default async (kind = 'cotton') => {
   const MM = 230, S = new Studio({ mm: MM, sh: .26, ky: .62, kz: 1, cx: 0, cy: 12, at: [0, 0, 0], reach: 190, soft: 40, light: [-.55, -.22, .95] }), c = cloths[kind](1280 / MM), T = c.t * 1.05, iron = await tool(S, 'iron');
   const A = 19, D = 58, LEN = A + D, SM = samples(LEN, [A], 22, 14), n = SM.length - 1, X0 = -88, X1 = 150, m = 120, PI = Math.PI, DUR = 10;
   const run = (t) => mix(178, -100, seg(t, .9, 3.75)) + 300 * seg(t, 3.85, 6.1);
   const place = (t) => { const f = seg(t, 3.6, 4); return { x: run(t) + 20 * (1 - seg(t, .8, 1.5)), h: mix(3.6, 2.5, f) + 40 * (1 - seg(t, .8, 1.5)), turn: 7 * seg(t, .9, 1.4) * (1 - f) }; };
-  return { dur: DUR, out: S.out, draw(t) { S.begin(); S.ctx.clearRect(0, 0, 1280, 960); const px = t < 3.75 ? run(t) : -100, back1 = t > 3.7 ? run(t) + 92 : -1e3;
+  const K = calm(DUR, [[.7, 6.3, 1.3]]); return { dur: K.dur, out: S.out, draw(q0) { const t = K.at(q0); S.begin(); S.ctx.clearRect(0, 0, 1280, 960); const px = t < 3.75 ? run(t) : -100, back1 = t > 3.7 ? run(t) + 92 : -1e3;
     const cols = []; for (let j = 0; j <= m; j++) { const x = mix(X0, X1, j / m), op = ss(-20, 12, x - px), pr = Math.max(ss(14, 60, x - px), ss(0, 34, back1 - x));
       const r = mix(mix(.62 * T, 2.2, Math.sin(PI * op) * .6 + .4 * op), .54 * T, pr), a = PI * mix(.5, mix(.9, 1, pr), op), C = curve(SM, [{ s: A, r, a }], D, T / 2), lo = Math.min(...C.map((q) => q[0])); cols.push(C.map(([u, h]) => [u - lo + T / 2 - .12, h])); }
     // turned like a page: the near edge goes up and away, and the piece is drawn back to its place

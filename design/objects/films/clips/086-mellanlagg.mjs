@@ -1,11 +1,11 @@
 // 86. The cloth lies wrong side up. The interfacing is laid on it with its glue dots down. The iron goes slowly over all of it, pressed against it.
 // Last a corner is lifted: they have become one.
-import { Studio, seg, mix, cl, ss } from '../engine/engine.js'; import { cloths } from '../engine/cloths.js'; import { ironing } from '../blocks/iron.js'; import { hold, rip, air } from '../blocks/drape.js'; import { drape } from '../blocks/drape.js';
+import { Studio, seg, mix, cl, ss } from '../engine/engine.js'; import { cloths } from '../engine/cloths.js'; import { ironing, calm } from '../blocks/iron.js'; import { hold, rip, air } from '../blocks/drape.js'; import { drape } from '../blocks/drape.js';
 export default async () => {
   const MM = 268, px = 1280 / MM, S = new Studio({ mm: MM, sh: .24, ky: .64, kz: 1, cx: 0, cy: 12, at: [0, 0, 0], reach: 240, soft: 44 }), C = cloths.cotton(px), I = cloths.interfacing(px), I2 = await ironing(S), nx = 110, ny = 80, X = 104, Y = 76, B = 97, D = 69, PI = Math.PI;
-  const F = [.75, 2.75], P = I2.rounds({ A: 3.2, B: 6.9, x0: 56, x1: -60, N: 3, rx: 16, ry: 40, h0: 2.2, L: 46, D: 42 });
+  const F = [.75, 2.75], P = I2.strokes({ A: 3.3, B: 6.9, x0: 62, x1: -60, N: 2, y0: 32, h0: 2.2, L: 46, D: 42 });
   const Z = 7.75;
-  return { dur: 10, out: S.out, draw(q0) { const t = q0 * 1.06;  S.begin(); S.ctx.clearRect(0, 0, 1280, 960);
+  const K = calm(10.6, [[2.7, 7.5, 1.25]], 1.04); return { dur: K.dur, out: S.out, draw(q0) { const t = K.at(q0);  S.begin(); S.ctx.clearRect(0, 0, 1280, 960);
     // fused where the iron has stood: flat and close; before that it lies loosely
     const flat = P.flat(t), G = P.give(t), k = seg(t, Z, Z + .95) - seg(t, Z + 1.6, Z + 2.3) * .0;
     const peel = (p) => { if (k <= 0) return p; const n = [.74, -.67], f0 = -(X * n[0] + Y * -n[1]); return drape(p, [-n[0], -n[1]], f0 + 66 * k, 9, { u: .15 + .5 * k, v0: -110, v1: 110, one: true, lead: 10, sink: .5, T: 2 }); };

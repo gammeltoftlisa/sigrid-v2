@@ -1,0 +1,13 @@
+// 29. Välja stygn, längd och bredd: one dial makes the stitches longer, the other makes them wide; the seam that grows under the needle shows what each one does.
+import { seg, mix, cl, ss } from '../engine/engine.js'; import { cotton } from '../engine/cloths.js'; import machine, { ND, T, needleAt, pace } from '../blocks/machine.js'; import { Ink } from '../blocks/ink.js'; import { dial } from '../blocks/parts.js';
+export default async () => { const Z = .8, M = await machine({ zoom: Z, up: -8, left: 3, plate: false }), { S } = M, J = Object.assign(Object.create(Ink.prototype), { out: S.out, x: S.ctx }), DUR = 10;
+  // holes: [how long, how far to the side] for each stitch: short, long, narrow zigzag, wide zigzag
+  const KIND = [[6, 1.7, 0], [4, 4, 0], [5, 4, 1.3], [5, 4, 3.4]], H = [[0, 0]]; for (const [n, l, w] of KIND) for (let i = 0; i < n; i++) H.push([H[H.length - 1][0] + l, H.length % 2 ? w : -w]);
+  const runs = [[.7, 2.3], [3.05, 4.4], [5.15, 6.7], [7.35, 9.0]], n0 = [0, 6, 10, 15], ph = runs.map(([a, b], i) => pace((t) => .25 + ss(0, .3, t) * ss(0, .3, b - a - t), b - a, KIND[i][0])), phase = (t) => { let c = 0; runs.forEach(([a, b], i) => { if (t > a) c = n0[i] + ph[i](cl(t - a, 0, b - a)); }); return c; };
+  const at = (c, w) => { const u = Math.max(0, c - .5), k = Math.min(H.length - 1, u | 0), b = H[Math.min(H.length - 1, k + 1)]; return w ? mix(H[k][1], b[1], ss(.12, .88, u - k)) : mix(H[k][0], b[0], ss(.24, .5, u - k)); };
+  const o = { t: T, ...cotton(1280 / (50 / Z)) }, X0 = -34, X1 = 13, nx = 60, ny = 160;
+  return { dur: DUR, out: S.out, draw(t) { const c = phase(t), feed = at(c), sx = at(c, 1), done = Math.min(H.length - 1, M.laid(c)), far = 6 + feed, near = -72, p = (k) => [H[k][1], ND + feed - H[k][0]];
+    M.draw({ needle: needleAt(c) , lift: 0, only: [sx, ND, 0], fade: .01, cloth: (give) => S.cloth(ny, nx, (j, i) => { const x = mix(X1, X0, i / nx), y = mix(near, far, j / ny); return [x, y, -T / 2 - .4 * give * Math.exp(-((x - sx) ** 2 + (y - ND) ** 2) / 2)]; }, (j, i) => [mix(near, far, j / ny) - feed, mix(X1, X0, i / nx)], { ...o, seed: 21, flip: false }), stitches: [...Array(done)].map((_, k) => [p(k), p(k + 1)]), last: c > M.uE ? p(done) : null });
+    const x = S.ctx; x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.lineCap = x.lineJoin = 'round';
+    dial(J, 936, 170, 60, mix(-1.5, .5, seg(t, 2.4, 3.05))); J.line([[890, 284], [914, 284]], 7); J.line([[936, 284], [982, 284]], 7);
+    const w = seg(t, 4.5, 5.15) * .8 + seg(t, 6.75, 7.35); dial(J, 1148, 170, 60, -2.1 + 1.35 * w); J.line([[1103, 296], [1118, 272], [1133, 296], [1148, 272], [1163, 296], [1178, 272], [1193, 296]], 5); x.restore(); S.fade(46); } }; };

@@ -215,8 +215,8 @@ Ett klipp i taget, färdigt och incheckat innan nästa börjar.
 
 ### Så rör sig järn, nål och tyg (Lisas regler, 25 december 2026)
 
-- **Strykjärnet** trycks alltid mot tyget medan det rör sig, aldrig duttar: rundor på öppet tyg, ett lugnt glid längs en
-  söm eller fåll. Det som är struket ligger slätt bakom det. Ingen ånga. Byggstenen är `blocks/iron.js` (`rounds`, `glide`).
+- **Strykjärnet** trycks alltid mot tyget medan det rör sig, aldrig duttar: långa, lugna drag som glider mjukt fram och
+  tillbaka, både på öppet tyg och längs en söm eller fåll. Det som är struket ligger slätt bakom det. Ingen ånga. Byggstenen är `blocks/iron.js` (`strokes`, `glide`, och `calm` som saktar ner klippets tid). Klippen får hellre bli 11–12 s än stressade.
 - **Handsömnad:** alltid ett stygn i taget.
 - **Vikning** (`blocks/drape.js`): tyget lyfts i två punkter, hänger lite emellan, rullar över i en mjuk böj med luft i,
   sjunker ner från böjen och utåt, och ligger lite löst tills det pressas. Vågorna ska knappt märkas, annars ser det ut som gummi.
@@ -232,8 +232,8 @@ Varje rad: **nummer, namn** · avstånd · längd · byggstenar. Sedan vad som h
 ## Del 1. Förbereda tyg och mönster
 
 **1. Pressa tyget slätt före klippning** · Arbete · 9 s · T1, V3  
-Skrynkligt tyg. Järnet går i lugna rundor, tryckt mot tyget hela tiden. Bakom det ligger tyget slätt.  
-*Poängen:* Runda rörelser med tryck, och det som är struket förblir slätt.
+Skrynkligt tyg. Järnet går i långa, lugna drag fram och tillbaka, tryckt mot tyget hela tiden. Bakom det ligger tyget slätt.  
+*Poängen:* Lugna drag med tryck, och det som är struket förblir slätt.
 
 **2. Hitta rätsida och avigsida** · Bord · 6 s · T1, T2  
 Tyget ligger med rätan upp. Ett hörn viks över och visar avigan bredvid.  
@@ -559,11 +559,11 @@ Den böjda sömmen läggs över dynan, järnet följer formen. Tyget behåller s
 *Poängen:* Kurvan pressas över något runt.
 
 **77. Pressa med pressduk** · Arbete · 10 s · T1, V3  
-En tunn duk rullas ut, järnet går i lugna rundor på den, duken tas av. Tyget under är slätt.  
+En tunn duk rullas ut, järnet går i lugna drag på den, duken tas av. Tyget under är slätt.  
 *Poängen:* Duken ligger mellan järnet och tyget.
 
 **78. Skillnaden mellan att pressa och att stryka** · Arbete · 11 s · V3, T6  
-Till vänster dras järnet hårt fram och tillbaka och ränderna blir sneda. Till höger går det i lugna rundor med tryck och ränderna är raka.  
+Till vänster dras järnet hårt fram och tillbaka och ränderna blir sneda. Till höger går det i långa, lugna drag med tryck och ränderna är raka.  
 *Poängen:* Trycket gör jobbet, inte draget.
 
 
@@ -905,7 +905,7 @@ En bubbla i spetsen. Sömlinjen visas sluta för tvärt, den dras ut i en smal s
 
 ## Steg 4, resten av teknikerna (börjat 25 december 2026)
 
-Steg 3 är godkänt. 1, 2, 3, 4, 9, 10, 11, 12, 14, 15, 17, 19, 20, 21, 22, 33, 36, 37, 38, 39, 43, 62, 69, 72, 77, 78 och 132 är byggda. 70 klipp är kvar i steget. Det de gav:
+Steg 3 är godkänt. 1, 2, 3, 4, 9, 10, 11, 12, 14, 15, 17, 19, 20, 21, 22, 23–31, 33, 36, 37, 38, 39, 43, 62, 69, 72, 77, 78 och 132 är byggda. 61 klipp är kvar i steget. Det de gav:
 
 - **Fler byggstenar:** `crumple.js` (skrynkligt tyg som järnet plattar till där det sätts ner), `selvedge.js` (stadkanten), `picture.js` (en ritad ruta som liggande eller stående verktyg, ovanpå bilden).
 - **Saxen** väntar utanför bilden med `far`. Är skalan större än 0,8 behövs ungefär 170, annars syns spetsarna från början.
@@ -920,3 +920,8 @@ Steg 3 är godkänt. 1, 2, 3, 4, 9, 10, 11, 12, 14, 15, 17, 19, 20, 21, 22, 33, 
 - **Provdockan** är blocket `form.js` (T7) med måttbandet, som går rakt över alla gropar. Den står i halv skala med ljuset framifrån (`light: [-.62, -.72, .62]`); med vårt vanliga ljus blir allt som står upp mörkt.
 - **Flikar mellan hack** ska vara egna tyger, annars dras tyget ut i springorna.
 - **Dra i tyg utan händer:** två tunna streck på bordet visar var kanterna låg före draget.
+- **Maskinens egna delar ritas i bläck** (`blocks/ink.js`: linjer, skuggstreck, trådar, `into` som böjer en tråd till en annan). `parts.js` har nål, tvillingnål, nålstång, spole, trådrulle och ratt; `head.js` maskinens framsida med trådens väg (`way`, `grow`).
+- **Två trådar i samma bild:** övertråden i bläck, undertråden eller den andra tråden i grått.
+- **Rattar** har en kil som växer, aldrig siffror.
+- **Byta fot:** `shoes` i `machine.js` ritar lösa fötter under hållaren, `also: 'zip'` laddar den andra foten, `lever` är spaken.
+- **Trådspänningen** visas i genomskärning, annars syns inte var trådarna möts.

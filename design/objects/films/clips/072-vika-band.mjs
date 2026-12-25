@@ -1,5 +1,5 @@
 // 72. The wrong side is up. The strip is folded in half, pressed with a gliding iron and opened: now the middle shows. Both edges are folded in to it and pressed, it is folded in half again, and the open edge is sewn.
-import { Studio, seg, mix, cl, ss } from '../engine/engine.js'; import { cloths, cotton } from '../engine/cloths.js'; import { ironing, quarter } from '../blocks/iron.js'; import { hands, loose } from '../blocks/drape.js'; import { scenes } from '../blocks/scenes.js'; import machine, { ND, ST, T as MT, needleAt, fedAt, pace } from '../blocks/machine.js';
+import { Studio, seg, mix, cl, ss } from '../engine/engine.js'; import { cloths, cotton } from '../engine/cloths.js'; import { ironing, quarter, calm } from '../blocks/iron.js'; import { hands, loose } from '../blocks/drape.js'; import { scenes } from '../blocks/scenes.js'; import machine, { ND, ST, T as MT, needleAt, fedAt, pace } from '../blocks/machine.js';
 export default async (kind = 'cotton') => {
   const MM = 210, S = new Studio({ mm: MM, sh: -.26, ky: .6, kz: 1, cx: 0, cy: 14, at: [0, 0, 0], reach: 190, soft: 40 }), c = cloths[kind](1280 / MM), T = c.t * 1.12, I = await ironing(S), W = 80, Q = W / 4 + .7, Y0 = -72, Y1 = 84, ny = 60, PI = Math.PI;
   // points along the strip's width, close together where it bends; from the middle of its left half out to both edges
@@ -7,7 +7,7 @@ export default async (kind = 'cotton') => {
   // folds: [where, how far turned, how round]
   const walk = (folds) => { const P = new Array(at.length); P[mid] = [at[mid], T / 2]; for (const dir of [1, -1]) { let x = at[mid], h = T / 2, s = at[mid]; for (let i = mid + dir; i >= 0 && i < at.length; i += dir) { const d = Math.abs(at[i] - s), m = Math.max(1, Math.ceil(d / .3)); for (let k = 0; k < m; k++) { const p = s + dir * (k + .5) / m * d; let a = 0; for (const [f, turn, r] of folds) if ((f - at[mid]) * dir > 0) { const L = PI * r; a += turn * cl(((p - f) * dir + L / 2) / L); } x += dir * Math.cos(a) * d / m; h += Math.sin(a) * d / m; } s = at[i]; P[i] = [x, h]; } } return P; };
   const dip = (u, r, gap, fl) => u * PI + ss(.7, 1, u) * Math.asin(cl((2 * r - gap) / Math.max(4, fl - PI * r / 2), 0, .9));
-  const V = quarter(S, -14), go = [I.glide({ A: 1.95, B: 3.35, x0: 50, x1: -66, y: 1, sc: 1, h0: 2 * T + .5, n: 2 }), I.glide({ A: 5.95, B: 7.4, x0: 50, x1: -66, y: 13, sc: 1, h0: 2 * T + .5, n: 2 })];
+  const V = quarter(S, -14), go = [I.glide({ A: 1.95, B: 3.35, x0: 50, x1: -66, y: 1, sc: 1, h0: 2 * T + .5, back: false }), I.glide({ A: 5.95, B: 7.4, x0: 50, x1: -66, y: 13, sc: 1, h0: 2 * T + .5 })];
   const table = (t) => { S.begin(); S.ctx.clearRect(0, 0, 1280, 960); const p1 = go[0].passed(t), p2 = go[1].passed(t), g1 = go[0].give(t), g2 = go[1].give(t), rows = [];
     for (let j = 0; j <= ny; j++) { const late = j / ny * .07, yy = mix(Y0, Y1, j / ny), f1 = p1(-yy), f2 = p2(-yy), v = j / ny, up = hands(v, seg(t, .7 + late, 1.45 + late)), open = hands(v, seg(t, 3.75 + late, 4.45 + late)), again = hands(v, seg(t, 7.8 + late, 8.7 + late)), eL = hands(v, seg(t, 4.35 + late, 5.0 + late)), eR = hands(v, seg(t, 4.75 + late, 5.4 + late));
       // once pressed the middle keeps a soft crease when it is opened
@@ -21,5 +21,5 @@ export default async (kind = 'cotton') => {
   const sew = (t) => { const k = ph(cl(t - GO, 0, STOP - GO)), feed = fedAt(k) * ST, y = (q) => ND + feed - q * ST, done = M.laid(k);
     M.draw({ needle: needleAt(k), lift: 0, cloth: (give) => { const lay = (l, x0, x1) => ms.cloth(50, 90, (i, j) => { const u = i / 50, x = mix(x0, x1, u), v = mix(-75, 75, j / 90), rim = .5 * (1 - Math.sqrt(1 - (1 - cl((x1 - x) / 1.2)) ** 2)) * (l % 2 ? -1 : 1); return [x, v, -H + .4 + l * .8 + rim - .4 * give * (l === 3) * Math.exp(-(x * x + (v - ND) ** 2) / 1.5)]; }, (i, j) => [mix(x0, x1, i / 50), mix(-75, 75, j / 90) - feed], { ...o, seed: 5 + 8 * l, flip: l === 1 || l === 2 }); lay(0, EDGE - WD, EDGE); lay(1, EDGE - WD + 1, EDGE); lay(2, EDGE - WD + 1, EDGE); lay(3, EDGE - WD, EDGE); },
       stitches: [...Array(done + 10)].map((_, i) => [[0, y(i - 10)], [0, y(i - 9)]]), last: [0, Math.min(ND + ST, y(done))] }); return ms.out; };
-  const all = scenes([[table], [sew, 9.0, 9.5]]); return { dur: 11, out: all.out, draw: (t) => all.draw(t * 1.16) };
+  const all = scenes([[table], [sew, 9.0, 9.5]]); const K = calm(12.76, [[1.5, 3.7, 1.3], [5.5, 7.9, 1.8]], 1.16); return { dur: K.dur, out: all.out, draw: (t) => all.draw(K.at(t)) };
 };

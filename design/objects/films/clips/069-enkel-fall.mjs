@@ -1,10 +1,10 @@
 // 69. (seam: the side seam is already sewn and crosses the hem.) The edge is already sewn with zigzag. It is folded up once, to the line, and the iron glides along the fold, pressed against it.
-import { Studio, seg, mix, cl, ss } from '../engine/engine.js'; import { cloths } from '../engine/cloths.js'; import { ironing, quarter } from '../blocks/iron.js'; import { samples, curve } from '../blocks/fold.js'; import { hands, loose } from '../blocks/drape.js'; import { sideseam, seamPrint, bulk } from '../blocks/sideseam.js';
+import { Studio, seg, mix, cl, ss } from '../engine/engine.js'; import { cloths } from '../engine/cloths.js'; import { ironing, quarter, calm } from '../blocks/iron.js'; import { samples, curve } from '../blocks/fold.js'; import { hands, loose } from '../blocks/drape.js'; import { sideseam, seamPrint, bulk } from '../blocks/sideseam.js';
 export default async (kind = 'cotton', { seam = false } = {}) => {
   const MM = 236, S = new Studio({ mm: MM, sh: -.26, ky: .6, kz: 1, cx: 0, cy: 20, at: [0, 0, 0], reach: 190, soft: 40 }), c = cloths[kind](1280 / MM), T = c.t * 1.1, I = await ironing(S);
   const A = 30, X1 = 88, Y0 = -92, Y1 = 92, LEN = X1 + 62, SM = samples(LEN, [A]), ny = 96, PI = Math.PI, F = [.75, 2.35], LINE = 2 * A + .6, ta = seam ? .55 * T : 0, print = seam ? seamPrint(S, [Y0, Y1], LEN, true) : undefined;
   const Q = quarter(S, 0), hem = X1 - LEN + 1.4 * A, go = I.glide({ A: 3.0, B: 5.5, x0: 66, x1: -78, y: hem + 4, sc: 1.12, h0: 2 * T + .6 }), flat = (t, y) => go.passed(t)(-y);
-  return { dur: 7.8, out: S.out, draw(t) { S.begin(); S.ctx.clearRect(0, 0, 1280, 960); const rows = [], give = go.give(t);
+  const K = calm(7.8, [[2.4, 6.2, 1.4]]); return { dur: K.dur, out: S.out, draw(q0) { const t = K.at(q0); S.begin(); S.ctx.clearRect(0, 0, 1280, 960); const rows = [], give = go.give(t);
     for (let j = 0; j <= ny; j++) { const y = mix(Y0, Y1, j / ny), v = j / ny, late = v * .22, u = hands(v, seg(t, F[0] + late, F[1] + late)), f = flat(t, y), more = 2 * ta * bulk(y), r = mix(mix(11, 3.4, ss(.5, 1, u)) * loose(v, u), .54 * T + more / 2, f), C = curve(SM, [{ s: A, r, a: u * PI + ss(.7, 1, u) * Math.asin(cl((2 * r - 1.04 * T - more) / Math.max(4, A - PI * r), 0, .9)) }], X1, T / 2); rows.push(C.map(([x, h]) => [x, y, h + give(-y, x)])); }
     Q.cloth(ny, SM.length - 1, (j, i) => rows[j][i], (j, i) => [mix(Y0, Y1, j / ny), SM[i]], { ...c, seed: 5, print, line: [LINE, .55, -1e3, -1] });
     if (seam) sideseam(Q, rows, SM, { Y0, Y1, look: c, T: c.t, ta });
