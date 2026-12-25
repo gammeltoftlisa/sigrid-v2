@@ -895,10 +895,14 @@ En bubbla i spetsen. Sömlinjen visas sluta för tvärt, den dras ut i en smal s
 
 ## Steg 4, resten av teknikerna (börjat 25 december 2026)
 
-Steg 3 är godkänt. 1, 2, 3, 9, 10, 11, 14, 15, 20, 21, 33, 38, 43, 62, 69, 77 och 132 är byggda. 80 klipp är kvar i steget. Det de gav:
+Steg 3 är godkänt. 1, 2, 3, 9, 10, 11, 14, 15, 17, 19, 20, 21, 22, 33, 36, 38, 43, 62, 69, 72, 77, 78 och 132 är byggda. 74 klipp är kvar i steget. Det de gav:
 
 - **Fler byggstenar:** `crumple.js` (skrynkligt tyg som järnet plattar till där det sätts ner), `selvedge.js` (stadkanten), `picture.js` (en ritad ruta som liggande eller stående verktyg, ovanpå bilden).
 - **Saxen** väntar utanför bilden med `far`. Är skalan större än 0,8 behövs ungefär 170, annars syns spetsarna från början.
 - **En vikt bit som vecklas ut** ska vara ett enda tyg från första rörelsen, annars syns en skarv där vikningen var.
 - **Sömsmåner som pressas åt ett håll** läggs mot oss, så att de råa kanterna syns.
 - **Mellanlägg duger inte som pressduk i bild**: limprickarna syns. Pressduken är bomull med avigan upp.
+- **Sicksacksaxen** är samma block, `kind: 'pinking'`. Tyget ligger slätt över tänderna, och `mid` säger var linjen går rakt, så att bara kanten blir taggig.
+- **Klipp ända in i ett hörn** görs med `shut: 0`, då möts bladen i spetsen.
+- **Kurvor:** tyget vrids runt stället där bladen möts, saxen står kvar i samma riktning. `sh.lift(x)` ger hur högt bladet bär tyget.
+- **Limtuben** saknar kork: `tools/glue-nozzle.cjs` ritar munstycket på rutan.
