@@ -1,0 +1,25 @@
+// 83. Pleats. The first line is lifted and laid over to the second: a pleat. Two more, all the same way. A row of stitches across the top holds them.
+// Sources: sew4home.com (knife pleats), seamwork.com (guide to pleats): each pleat has a fold line and a line it is laid to; basted across the top inside the allowance.
+import { Studio, seg, mix, cl, ss } from '../engine/engine.js'; import { cloths } from '../engine/cloths.js'; import machine, { ND, needleAt, fedAt, pace } from '../blocks/machine.js'; import { scenes } from '../blocks/scenes.js'; import { tucked, along, closer } from '../blocks/tuck.js'; import { hands } from '../blocks/drape.js'; import { dashes } from '../blocks/dart.js';
+// what lies beyond a pleat rests on the table again
+const rest = (P, F, d) => { for (const s of F) { const rise = along(P, s + d + 2.5)[1] - along(P, s - d - 2.5)[1]; for (const p of P) p[1] -= rise * ss(s + d - 1, s + d + 8, p[2]); } return P; };
+export default async (kind = 'cotton') => {
+  const PI = Math.PI, D = 9, STEP = 16, F = [38, 38 + 2 * D + STEP, 38 + 2 * (2 * D + STEP)], LEN = F[2] + D + 34, HI = 44, MM = 176, S = new Studio({ mm: MM, sh: .1, ky: .8, kz: 1, cx: 0, cy: 0, at: [0, 0, 6], reach: 180, soft: 38 }), c = { ...cloths[kind](1280 / MM), t: .95 }, T = c.t, AT = [[.8, 2.3], [2.25, 3.4], [3.35, 4.5]], SEAM = HI - 9;
+  // the fold line is broken, the line it is laid to is whole
+  const lines = (g) => { for (const f of F) { dashes(g, [[f, -HI], [f, HI]], .75); g.save(); g.globalAlpha = .55; g.lineWidth = .7; g.beginPath(); g.moveTo(f - 2 * D, -HI); g.lineTo(f - 2 * D, HI); g.stroke(); g.restore(); } }, pr = S.print([0, -HI, LEN, HI], 8, lines), cuts = F.flatMap((f) => [f - D, f, f + D]), rows = closer(LEN, cuts, 5, .4, 2.4), NY = 56;
+  const pleated = (t, open, seam) => { S.begin(); S.ctx.clearRect(0, 0, 1280, 960); const cols = []; for (let j = 0; j <= NY; j++) { const v = j / NY, loose = open * ss(.12, 1, 1 - v), P = rest(tucked(LEN, F.map((s, k) => { const u = hands(v, seg(t, ...AT[k]), .03); return { s, d: D, u: u - .12 * loose, r: mix(2.4, .56 * T, ss(.25, 1, u)) + .5 * loose }; }), { side: -1 }), F, D); cols.push(P); }
+    const W = (P) => P[P.length - 1][0], mid = W(cols[NY]) / 2, low = cols.map((P) => Math.min(...P.map((p) => p[1])));
+    S.cloth(rows.length - 1, NY, (i, j) => { const [x, h] = along(cols[j], rows[i]); return [x - mid - (W(cols[j]) - W(cols[NY])) / 2, mix(-HI, HI, j / NY), h - low[j] + T / 2]; }, (i, j) => [rows[i], mix(-HI, HI, j / NY)], { ...c, seed: 5, print: pr });
+    if (seam) { const j = Math.round((SEAM + HI) / 2 / HI * NY), P = cols[j], top = (x) => { let h = -9; for (let i = 1; i < P.length; i++) { const [a, b] = [P[i - 1], P[i]]; if ((a[0] - x) * (b[0] - x) <= 0) h = Math.max(h, a[1], b[1]); } return h - low[j] + T; }, w = W(P); for (let x = 1; x + 3.6 < w; x += 3.6) S.thread([...Array(9)].map((_, q) => { const X = x + 3.6 * (.05 + .9 * q / 8); return [X - w / 2, SEAM, top(X) + .05 + .4 * Math.sin(PI * q / 8)]; }), .32); }
+    S.render(); S.flush(); S.fade(40); return S.out; };
+  // ---- at the machine: the top edge to the right, the pleats go in under the foot one after another
+  const Z = .5, M = await machine({ zoom: Z, up: 5, left: 0, plate: false }), t0 = .7, o = { ...cloths[kind](1280 * Z / 50), t: t0 }, ST = 4.7, n = 13, GO = 5.1, STOP = 7.9, p = pace((t) => ss(-.05, .3, t) * (1 - .4 * ss(STOP - GO - .5, STOP - GO, t)), STOP - GO, n), pm = M.S.print([0, -70, LEN, 10], 8, (g) => { for (const f of F) { dashes(g, [[f, -70], [f, 10]], .75); g.save(); g.globalAlpha = .55; g.lineWidth = .7; g.beginPath(); g.moveTo(f - 2 * D, -70); g.lineTo(f - 2 * D, 10); g.stroke(); g.restore(); } });
+  const Q = rest(tucked(LEN, F.map((s) => ({ s, d: D, u: 1, r: .56 * t0 })), { side: -1, step: .15 }), F, D), topQ = (y) => { let h = 0; for (let i = 1; i < Q.length; i++) if ((Q[i - 1][0] - y) * (Q[i][0] - y) <= 0) h = Math.max(h, Q[i][1]); return h; }, fine = closer(LEN, cuts, 4, .22, 2);
+  const sew = (t) => { const k = p(cl(t - GO, 0, STOP - GO)), feed = fedAt(k) * ST, done = M.laid(k), S0 = 6, y = (i) => ND + feed - i * ST;
+    // what is sewn first is furthest away
+    const pl = (s) => along(Q, s), yy = (a) => ND + feed + S0 - a;
+    const H = (Y) => topQ(ND + feed + S0 - Y), foot = Math.max(...[-6, -3, 0, 3, 6].map((q) => H(ND + q) * (1 - Math.abs(q) / 14)));
+    M.draw({ needle: needleAt(k), lift: foot, fade: 60, cloth: (give) => M.S.cloth(fine.length - 1, 40, (i, j) => { const [a, h] = pl(fine[i]), x = mix(-68, 9, j / 40), Y = yy(a); return [x, Y, h - t0 / 2 - .4 * give * Math.exp(-(x * x + (Y - ND) ** 2) / 1.5)]; }, (i, j) => [fine[i], mix(-68, 9, j / 40)], { ...o, seed: 5, print: pm }),
+      stitches: [...Array(done + 1)].map((_, i) => [[0, y(i - 1)], [0, y(i)], .1, .12 + Math.max(H(y(i - 1)), H(y(i)))]).filter(([a]) => a[1] < 1e3), last: [0, Math.min(ND + ST, y(done))] }); return M.S.out; };
+  const all = scenes([[(t) => pleated(t, 0, false)], [sew, 4.65, 5.05], [(t) => pleated(9, seg(t, 8.45, 9.4), true), 8.05, 8.45]]); return { dur: 11.3, out: all.out, draw: all.draw };
+};

@@ -17,7 +17,8 @@ N = {'Stryka tyget före klippning':1,'Räta och aviga':2,'Hitta trådriktningen
 'Sicksack över kanten':44,'Overlockfot':45,'Sy stretchtyg':46,'Understicka':48,'Sy med tvillingnål':49,'Sy över en tjock söm':50,'Sy läder':51,'Två delar blir ett rör':52,
 'Trä nålen och knyta knut':53,'Förstygn':54,'Efterstygn':55,'Kastsöm':56,'Blindstygn i en fåll':57,'Osynlig söm':58,'Fästa tråden':59,'Använda fingerborg':60,
 'Klippa ner sömsmånen i steg':63,'Klippa hack i en inåtgående kurva':64,'Klippa kilar i en utåtgående kurva':65,'Fransk söm':67,'Fälld söm, som på jeans':68,
-'Vika ett hörn snyggt, geringshörn':71,'Vända en smal rem':75,'Pressa en kurva över pressdyna':76}
+'Vika ett hörn snyggt, geringshörn':71,'Vända en smal rem':75,'Pressa en kurva över pressdyna':76,
+'Sy ett insnitt':79,'Insnitt med två spetsar':80,'Rynka':81,'Hålla in en ärmkulle':82,'Lägga och sy veck':83,'Prinsessöm':84}
 plan = open(H + '/../FILMS.md').read()
 parts, now = {}, None
 for l in plan.split('\n'):
