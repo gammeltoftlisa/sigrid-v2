@@ -1,0 +1,9 @@
+// node tile-vals.cjs "aria-label@name[@selectors to leave out]" …   as tile-png.cjs, but it works out the tile's paths itself, so it needs no canvas runtime
+const fs = require('fs'), path = require('path'), { chromium } = require(path.join(__dirname, '../../../../node_modules/playwright'));
+const s = fs.readFileSync(path.join(__dirname, '../../canvas/Skiss.dc.html'), 'utf8'), a = s.indexOf('>', s.indexOf('data-dc-script')) + 1, code = s.slice(a, s.indexOf('</script>', a)), css = [...s.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join('\n');
+(async () => { const b = await chromium.launch({ channel: 'chrome' }), p = await b.newPage({ viewport: { width: 1920, height: 1440 } });
+  for (const q of process.argv.slice(2)) { const [label, name, hide = 'none'] = q.split('@'), i = s.indexOf(`aria-label="${label}"`), svg = s.slice(s.lastIndexOf('<svg', i), s.indexOf('</svg>', i) + 6);
+    await p.setContent(`<style>${css}</style><style>*{animation:none!important}html,body{background:transparent!important;margin:0}</style><div id="x"></div>`);
+    const n = await p.evaluate(([code, svg, hide]) => { class DCLogic { constructor(q) { this.props = q || {}; this.state = {}; } setState() {} } const C = new Function('DCLogic', code + '\nreturn Component;')(DCLogic), v = new C({}).renderVals(); document.querySelector('#x').innerHTML = svg.replace(/\{\{\s*([\w.]+)\s*\}\}/g, (_, k) => v[k] ?? ''); const e = document.querySelector('#x svg'); e.id = 'one'; e.querySelectorAll('animate,animateTransform,animateMotion,.shA,.shC').forEach((q) => q.remove()); e.querySelectorAll(hide).forEach((q) => q.remove()); e.style.cssText = 'position:fixed;left:0;top:0;width:1920px;height:1440px'; return e.querySelectorAll('path').length; }, [code, svg, hide]);
+    await p.locator('#one').screenshot({ path: path.join(__dirname, name + '.png'), omitBackground: true }); console.log(name, n); }
+  await b.close(); })();

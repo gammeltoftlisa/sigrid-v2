@@ -905,7 +905,7 @@ En bubbla i spetsen. Sömlinjen visas sluta för tvärt, den dras ut i en smal s
 
 ## Steg 4, resten av teknikerna (börjat 25 december 2026)
 
-Steg 3 är godkänt. 1, 2, 3, 4, 9, 10, 11, 12, 14, 15, 17, 19, 20, 21, 22, 23–31, 33, 36, 37, 38, 39, 43, 44, 45, 46, 48, 49, 50, 51, 52, 53–60, 62–65, 67–69, 71, 72, 75–84, 89–101 och 132 är byggda. 19 klipp är kvar i steget. Det de gav:
+Steg 3 är godkänt. 1, 2, 3, 4, 9, 10, 11, 12, 14, 15, 17, 19, 20, 21, 22, 23–31, 33, 36, 37, 38, 39, 43, 44, 45, 46, 48, 49, 50, 51, 52, 53–60, 62–65, 67–69, 71, 72, 75–84, 89–114 och 132 är byggda. 9 klipp är kvar i steget. Det de gav:
 
 - **Fler byggstenar:** `crumple.js` (skrynkligt tyg som järnet plattar till där det sätts ner), `selvedge.js` (stadkanten), `picture.js` (en ritad ruta som liggande eller stående verktyg, ovanpå bilden).
 - **Saxen** väntar utanför bilden med `far`. Är skalan större än 0,8 behövs ungefär 170, annars syns spetsarna från början.
@@ -955,3 +955,8 @@ Steg 3 är godkänt. 1, 2, 3, 4, 9, 10, 11, 12, 14, 15, 17, 19, 20, 21, 22, 23�
 - **Påsen** (100) behåller sin längd uppåt när den dras ihop, så den blir lägre och rundare ju hårdare den dras.
 - **Passpoalen** (101) sys med blixtlåsfoten, nålen på den sida som ligger mot snodden. Den ses från änden så att lagren går att räkna.
 - **Tunga filmer:** `CRF=27 node render.mjs …` när ett klipp går över 1 MB (98, resårens ribbor).
+- **Små metallsaker och knappar** (`notion.js`) är riktiga kroppar i rummet, vita med tunn bläcklinje, så att tråden går bakom och framför dem på rätt sätt. Tråden på dem är tunnare (.23–.33) än i tyg, annars döljer den dem.
+- **Rakt upp och ner** genom hål sys med `stab.js`. Tråden böjs mot oss, aldrig bakom knappen.
+- **Knapphålet** (107) visar bara maskinens nål, eftersom foten skulle skymma raderna. Varje nedslag lägger två trådar, så att raden blir tät utan att nålen går för fort. 108 delar `buttonhole.js`.
+- **Tryckknapp och kardborre** (112, 113) visas på två tygbitar där den övre viks eller rullas undan, så att båda halvorna syns samtidigt.
+- **En ritad sak ur en bricka** blir en genomskinlig bild med `tools/tile-vals.cjs` (sprättkniven).
