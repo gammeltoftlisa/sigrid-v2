@@ -905,7 +905,7 @@ En bubbla i spetsen. Sömlinjen visas sluta för tvärt, den dras ut i en smal s
 
 ## Steg 4, resten av teknikerna (börjat 25 december 2026)
 
-Steg 3 är godkänt. 1, 2, 3, 4, 9, 10, 11, 12, 14, 15, 17, 19, 20, 21, 22, 23–31, 33, 36, 37, 38, 39, 43, 44, 45, 46, 48, 49, 50, 51, 52, 62, 69, 72, 77, 78 och 132 är byggda. 53 klipp är kvar i steget. Det de gav:
+Steg 3 är godkänt. 1, 2, 3, 4, 9, 10, 11, 12, 14, 15, 17, 19, 20, 21, 22, 23–31, 33, 36, 37, 38, 39, 43, 44, 45, 46, 48, 49, 50, 51, 52, 53–60, 62, 69, 72, 77, 78 och 132 är byggda. 45 klipp är kvar i steget. Det de gav:
 
 - **Fler byggstenar:** `crumple.js` (skrynkligt tyg som järnet plattar till där det sätts ner), `selvedge.js` (stadkanten), `picture.js` (en ritad ruta som liggande eller stående verktyg, ovanpå bilden).
 - **Saxen** väntar utanför bilden med `far`. Är skalan större än 0,8 behövs ungefär 170, annars syns spetsarna från början.
@@ -931,3 +931,7 @@ Steg 3 är godkänt. 1, 2, 3, 4, 9, 10, 11, 12, 14, 15, 17, 19, 20, 21, 22, 23�
 - **En knut** (51) är två trådar som vrids tre halva varv runt varandra och dras åt, och sedan en gång åt andra hållet.
 - **Clips i maskinens rum:** blocket lutar sig själv efter bildens vinkel (`LEAN`).
 - **Ett rör** (52): tvärsnittet behåller sin längd hela vägen från platt till runt, annars ser tyget ut att krympa.
+- **Sy för hand** är blocket `hand.js`: en lista med stygn (var tråden kommer upp, var nålen går in och ut, när), och `lay` säger hur stygnet ligger när det är åtdraget. Tråden är lika lång när ett stygn börjar som när det förra drogs åt, annars hoppar den. Därför dras nålen långt ut varje gång.
+- **Trådsaxen** är `snip.js`: saxen sedd uppifrån, över bilden. Fingerborgen är `tools/thimble.png`, hämtad från rutan.
+- **Framför och bakom nålen** (53): bilden ritas i tre lager, det som ligger bakom, nålen, och det som ligger framför.
+- **Osynlig söm** (58): stygnen följer öppningens bredd, så att de försvinner av sig själva när den stängs.
