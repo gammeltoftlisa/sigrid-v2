@@ -865,3 +865,15 @@ En bubbla i spetsen. Sömlinjen visas sluta för tvärt, den dras ut i en smal s
 - **Väven** ska vara så fin och svag att den aldrig läses som ett rutnät.
 - **Saxen** har skänklarna böjda cirka 15 grader, som en riktig tygsax, så att nedre bladet kan ligga mot bordet.
 - **Längder:** 8,2, 10 och 9,4 sekunder. Alla står stilla först och sist.
+
+## Steg 2, grunden (25 december 2026)
+
+34, 40, 42, 61, 70, 73, 74 och 97 är byggda och väntar på granskning. Nästa är steg 3. Det de gav:
+
+- **Maskinen är en byggsten** (`blocks/machine.js`): plåt, fot, nål, tråd och hur nålen går ner i tyget. Klippet säger bara hur nålen, foten och tyget rör sig. `zoom`, `up` och `left` flyttar maskinen i bild. Raksömmen bygger på samma.
+- **Fler byggstenar:** `fold.js` (vika), `turn.js` (vända som ett blad), `tool.js` (ritade verktyg), `pin.js` (knappnål genom tyget). Verktygen tas ur våra egna rutor med `tools/tile-png.cjs`.
+- **Verktyg under tyget** ritas bara fram till tygets kant. Under tyget syns de som en ås i själva tyget (74, 97).
+- **Ett verktyg kommer alltid in utifrån bilden** och går ut igen. Inget dyker upp eller försvinner mitt i.
+- **Rynkor** är mjuka och ojämna, starkast vid sömmen och svagare nedåt. Hur djupa de är följer av hur mycket tyget dragits ihop.
+- **Resåren töjs** medan den dras igenom, och tyget rynkas när den går tillbaka.
+- **Sidan spelar bara filmer som syns**, så den är lätt hur många klipp det än blir.
