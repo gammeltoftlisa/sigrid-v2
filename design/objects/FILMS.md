@@ -905,7 +905,7 @@ En bubbla i spetsen. Sömlinjen visas sluta för tvärt, den dras ut i en smal s
 
 ## Steg 4, resten av teknikerna (börjat 25 december 2026)
 
-Steg 3 är godkänt. 1, 2, 3, 4, 9, 10, 11, 12, 14, 15, 17, 19, 20, 21, 22, 23–31, 33, 36, 37, 38, 39, 43, 44, 45, 46, 48, 49, 50, 51, 52, 53–60, 62–65, 67–69, 71, 72, 75–84, 89, 90 och 132 är byggda. 29 klipp är kvar i steget. Det de gav:
+Steg 3 är godkänt. 1, 2, 3, 4, 9, 10, 11, 12, 14, 15, 17, 19, 20, 21, 22, 23–31, 33, 36, 37, 38, 39, 43, 44, 45, 46, 48, 49, 50, 51, 52, 53–60, 62–65, 67–69, 71, 72, 75–84, 89–101 och 132 är byggda. 19 klipp är kvar i steget. Det de gav:
 
 - **Fler byggstenar:** `crumple.js` (skrynkligt tyg som järnet plattar till där det sätts ner), `selvedge.js` (stadkanten), `picture.js` (en ritad ruta som liggande eller stående verktyg, ovanpå bilden).
 - **Saxen** väntar utanför bilden med `far`. Är skalan större än 0,8 behövs ungefär 170, annars syns spetsarna från början.
@@ -949,3 +949,9 @@ Steg 3 är godkänt. 1, 2, 3, 4, 9, 10, 11, 12, 14, 15, 17, 19, 20, 21, 22, 23�
 - **Sömmen i 80, 83 och 84** går i tydliga steg: `check.mjs` visar matningen som små hopp, för tygets kanter syns. Det är maskinens takt.
 - **Vändningen** (73, 89, 90) är ett eget block, `bag.js`: en påse som vänds ut genom sin öppning, med valfritt tyg på varje sida. Sitter en väska inuti (`more`) kommer den ut först och fodret efter.
 - **Väskan som står** (90) är `tube.js`. Fodret viks in över kanten med sin längd kvar. Stående foder får `lift` i sitt tyg, annars ser rätan lika grå ut som avigan.
+- **Kantbandet** (91–94) är samma remsa i genomskärning, `binding.js`, med tre veck som öppnas var för sig. Rundar det en kurva ligger det på en halvcirkel, vid ett hörn viks remsan två gånger.
+- **Resåren** (98, 99) är `elastic.js`: ribbor längs ett band som får ligga hur som helst. Snodden i 100 går samma väg som resåren i 97, med `{ cord: true }`.
+- **Raka sömmar i maskinen** får sin takt från `row.js`: start, stopp och antal stygn. Fler än ungefär fyra och en halv i sekunden ser ut som hopp.
+- **Påsen** (100) behåller sin längd uppåt när den dras ihop, så den blir lägre och rundare ju hårdare den dras.
+- **Passpoalen** (101) sys med blixtlåsfoten, nålen på den sida som ligger mot snodden. Den ses från änden så att lagren går att räkna.
+- **Tunga filmer:** `CRF=27 node render.mjs …` när ett klipp går över 1 MB (98, resårens ribbor).
