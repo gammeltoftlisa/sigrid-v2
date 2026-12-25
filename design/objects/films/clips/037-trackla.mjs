@@ -1,5 +1,5 @@
 // 37. Two layers basted together. One stitch at a time beside the seam line: the needle goes down and up again, the thread is drawn through till the stitch lies flat, then the next.
-import { Studio, seg, mix, cl, ss } from '../engine/engine.js'; import { cloths } from '../engine/cloths.js'; import { needle, EYE } from '../blocks/needle.js';
+import { Studio, seg, mix, cl, ss } from '../engine/engine.js'; import { cloths } from '../engine/cloths.js'; import { needle, EYE } from '../blocks/needle.js'; import { stab } from '../blocks/stab.js';
 export default async (kind = 'cotton') => {
   const MM = 158, S = new Studio({ mm: MM, sh: .1, ky: .8, kz: 1, cx: 0, cy: -9, at: [0, 0, 0], reach: 160, soft: 30 }), c = cloths[kind](1280 / MM), T = c.t, E = -36, SEAM = E + 24, Y = E + 15, P = 14, OVER = 8.6, N = 1, K = 6, X0 = 40, LEN = 40, top = T * 2, R = .42, nx = 230, ny = 64;
   // stitch k goes over from out(k) to into(k), and under on to out(k + 1)
@@ -11,19 +11,21 @@ export default async (kind = 'cotton') => {
     // in from the side, straight through all three, and drawn on till the thread lies flat
     if (t < a1) { const u = seg(t, a0, a1), far = b ? [last + P * N - LEN * 1.9 - 2, Y + 34, 15] : [s + 60, Y - 62, 24], w = 1 - u, tip = [mix(s, far[0], w), mix(Y, far[1], w) - (b ? 30 * Math.sin(Math.PI * u) : 0), top + .4 + far[2] * w + 9 * Math.sin(Math.PI * u)], q = b ? .42 * w : -.5 * w; return { b, tip, dir: [Math.cos(q), -Math.sin(q), b ? 0 : .06 * w], run: 0, on: 0, slack: b ? ss(0, .7, u) : 1 }; }
     const run = seg(t, a1, a2, (v) => v * v * (3 - 2 * v)) * (s - last + LEN + 2), pull = seg(t, a2 - .12, a3), q = .42 * pull; return { b, tip: [s - run - pull * LEN * .9, Y + 34 * pull, top + .4 + 15 * pull], dir: [Math.cos(q), -Math.sin(q), 0], run, pull, on: 1 }; };
-  return { dur: 10, out: S.out, draw(t) { const p = pose(t), { b, tip, dir } = p, k0 = b * N, eye = [tip[0] + dir[0] * LEN, tip[1] + dir[1] * LEN, tip[2] + (dir[2] || 0) * LEN], hole = [tip[0] + dir[0] * (LEN - EYE), tip[1] + dir[1] * (LEN - EYE), eye[2]], done = p.on ? cl((into(k0) - hole[0]) / (N * P), -1, 1) : -1; S.begin(); S.ctx.clearRect(0, 0, 1280, 960);
+  return { dur: 10.85, out: S.out, draw(time) { const t = time - .85, p = pose(t), { b, tip, dir } = p, k0 = b * N, eye = [tip[0] + dir[0] * LEN, tip[1] + dir[1] * LEN, tip[2] + (dir[2] || 0) * LEN], hole = [tip[0] + dir[0] * (LEN - EYE), tip[1] + dir[1] * (LEN - EYE), eye[2]], done = p.on ? cl((into(k0) - hole[0]) / (N * P), -1, 1) : -1; S.begin(); S.ctx.clearRect(0, 0, 1280, 960);
     // the cloth rises over the needle where it is under it, and gives way where it is over
     const wave = (x) => { if (!p.on || p.pull > .35) return 0; const a = ss(tip[0] - 1, tip[0] + 5, x) * (1 - ss(eye[0] - 5, eye[0] + 1, x)); let h = 0; for (let k = k0; k < k0 + N; k++) { const m = (into(k) + out(k + 1)) / 2, w = into(k) - out(k + 1); h += Math.exp(-(((x - m) / (w * .62)) ** 2)); } return a * (1.75 * h - .35) * ss(into(k0) + 2, into(k0) - 1, x); };
-    const sewn = (x) => { let h = 0; for (let k = 0; k < K; k++) if (k < k0 || (p.on && k < k0 + N && hole[0] < out(k + 1))) h -= .38 * Math.exp(-(((x - (out(k) + into(k)) / 2) / 3.6) ** 2)); return h; };
+    const sewn = (x) => { let h = 0; for (let k = 0; k < K; k++) if ((k < k0) || (p.on && k < k0 + N && hole[0] < out(k + 1))) h -= .38 * Math.exp(-(((x - (out(k) + into(k)) / 2) / 3.6) ** 2)); return h; };
     for (const l of [0, 1]) S.cloth(nx, ny, (i, j) => { const x = mix(-150, 150, i / nx), y = mix(E - (l ? 0 : .8), 92, (j / ny) ** 1.7), g = Math.exp(-(((y - Y) / 3.4) ** 2)); return [x, y, T * (l + .5) + (wave(x) + sewn(x)) * g * (l ? 1 : .55) + (l ? 0 : .02)]; }, (i, j) => [mix(-150, 150, i / nx), mix(E, 92, (j / ny) ** 1.7)], { ...c, seed: l ? 21 : 5, flip: !!l, line: l ? [SEAM, .5, -1e3, -1] : undefined });
     // stitches that lie there, and those before the picture's edge
     const stitch = (a, z) => S.thread(Array.from({ length: 13 }, (_, i) => { const u = i / 12; return [mix(a, z, u), Y, top + .28 + .5 * Math.sin(Math.PI * u) - (u === 0 || u === 1 ? 1.4 : 0)]; }), R);
-    for (let k = -4; k < k0; k++) stitch(out(k), into(k)); for (let k = k0; k < k0 + N; k++) if (k > k0 && p.on && hole[0] < into(k)) stitch(out(k), into(k));
+    for (let k = 0; k < k0; k++) stitch(out(k), into(k)); for (let k = k0; k < k0 + N; k++) if (k > k0 && p.on && hole[0] < into(k)) stitch(out(k), into(k));
     const L = LONG[b], from = out(k0), used = Math.max(0, into(k0) - hole[0]);
-    if (!p.on || hole[0] > into(k0)) S.thread(bow([from, Y, top + .2], hole, p.on ? L : mix(Math.hypot(from - hole[0], Y - hole[1]), L, p.slack)), R);
+    // the very first thing: the needle comes up from underneath with the thread
+    const F = t < BAT[0][0] ? stab(S, [{ p: [from, Y, top], up: true, dir: [.34, -.28, .9], t: [-.45, -.45, .15, .75], rest: [tip, dir.map((v) => -v)] }], t, { rest: [tip, [0, 0, 1]], F: L, LEN, R }) : null; if (F) F.threads();
+    else if (!p.on || hole[0] > into(k0)) S.thread(bow([from, Y, top + .2], hole, p.on ? L : mix(Math.hypot(from - hole[0], Y - hole[1]), L, p.slack)), R);
     else { // it follows the needle in: the bow beside the first stitch grows smaller till the stitch lies flat
       const left = L - used - (p.pull || 0) * L, bowed = Math.max(OVER, left * (1 - seg(t, BAT[b][1] + .2, BAT[b][3] - .06))); if (bowed <= OVER + .4) stitch(from, into(k0)); else S.thread(bow([from, Y, top + .2], [into(k0), Y, top + .2], bowed), R);
       for (let k = k0 + 1; k <= k0 + N; k++) if (hole[0] < out(k) && (k === k0 + N || hole[0] > into(k))) S.thread(bow([out(k), Y, top + .1], hole, 0), R); }
     S.render(); S.flush(); const show = []; if (p.on && !(p.pull > 0 && eye[0] < out(k0 + N))) { const at = (x) => (x - tip[0]) / dir[0], parts = [[into(k0), 1e3]]; for (let k = k0 + 1; k < k0 + N; k++) parts.push([into(k), out(k)]); parts.push([-1e3, out(k0 + N)]); for (const [a, z] of parts) show.push([Math.max(-1, at(a)), Math.min(LEN + 2, at(z))]); }
-    if (t > .7) needle(S, tip, eye, { show: show.length ? show : undefined }); S.fade(36); } };
+    if (F) F.needle(); else needle(S, tip, eye, { show: show.length ? show : undefined }); S.fade(36); } };
 };

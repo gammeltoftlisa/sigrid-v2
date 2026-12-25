@@ -221,6 +221,10 @@ Ett klipp i taget, färdigt och incheckat innan nästa börjar.
 - **Strykjärnet** trycks alltid mot tyget medan det rör sig, aldrig duttar: långa, lugna drag som glider mjukt fram och
   tillbaka, både på öppet tyg och längs en söm eller fåll. Det som är struket ligger slätt bakom det. Ingen ånga. Byggstenen är `blocks/iron.js` (`strokes`, `glide`, och `calm` som saktar ner klippets tid). Klippen får hellre bli 11–12 s än stressade.
 - **Handsömnad:** alltid ett stygn i taget.
+- **Börja från noll.** Första bilden har ingen tråd när klippet handlar om att sy fast något eller om ett stygn: nålen kommer upp underifrån med tråden. Nålen går mitt i hålet varje gång, också andra varvet (`stab.js`: `pairs`, `fresh`).
+- **Det som sitter fast sitter fast på riktigt.** En säkerhetsnål sticks ner genom resåren och upp igen, och stängs (`safety.js`). Den ligger aldrig bara ovanpå.
+- **Vända ut och in** är en enda animation överallt (73, 75, 89, 90): simulerat tyg, `sim/turn.mjs`, sparat i `sim/*.bin` och ritat av `turned.js`.
+- **Flera lager** (102, 104): samma stilla vy rakt uppifrån genom hela klippet, lika långa bitar, ett lager i taget. Tyget vänds som ett blad i en bok (`page.js`), så att rätan och avigan alltid går att följa.
 - **Vikning** (`blocks/drape.js`): tyget lyfts i två punkter, hänger lite emellan, rullar över i en mjuk böj med luft i,
   sjunker ner från böjen och utåt, och ligger lite löst tills det pressas. Vågorna ska knappt märkas, annars ser det ut som gummi.
 - **Sidsömmar** syns i fållklippen när guiden redan har sytt dem (`blocks/sideseam.js`), därför finns två versioner.
@@ -673,16 +677,16 @@ Band viks om snodden, sys tätt intill. Läggs mellan två lager RR, sys. Vänds
 
 ## Del 12. Knäppningar
 
-**102. Sy i ett synligt blixtlås** · Arbete · 11 s · S1, V2, T2  
-Blixtlåset läggs RR mot kanten, sys med blixtlåsfot. Viks upp, andra sidan likadant.  
+**102. Sy i ett synligt blixtlås** · Arbete · 13 s · S1, V2, T2  
+Blixtlåset ligger stilla med rätan upp. Tyget vänds över det som ett blad, sys längs kanten, viks tillbaka. Andra sidan likadant.  
 *Poängen:* Rätan mot rätan, foten bredvid tänderna.
 
 **103. Sy i ett osynligt blixtlås** · Nära · 12 s · S1, T2  
 Tänderna rullas upp och går i fotens spår, sömmen går tätt intill. Stängs: bara en söm syns.  
 *Poängen:* Tänderna rullas undan så att sömmen går under dem.
 
-**104. Sy i ett blixtlås i en väska, mellan två lager** · Arbete · 11 s · T1, S1, T2  
-Yttertyg med rätan upp, blixtlåset med rätan ner, foder med rätan ner. Sys, viks isär, kantsticks.  
+**104. Sy i ett blixtlås i en väska, mellan två lager** · Arbete · 14 s · T1, S1, T2  
+Foder med rätan upp, blixtlåset med rätan upp, yttertyg med rätan ner. Sys, yttertyget viks tillbaka, fodret viks in under. Ett hörn lyfts och visar fodret. Kantsticks.  
 *Poängen:* Blixtlåset ligger som i en smörgås.
 
 **105. Byta sida om draget när man syr förbi det** · Nära · 9 s · S1  

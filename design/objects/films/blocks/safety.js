@@ -1,0 +1,17 @@
+// V1b: a safety pin as a real thing in the room, traced from the same photo as its tile: a coil, a back wire with the cap, and the needle's wire that goes down through what it holds and up again.
+// const P = safety(S); P.put(map, { K, open, dip, at }): map(u, v, h) puts it in the room, u from the coil to the cap (35 K long), v across, h up. open: degrees between the wires. dip(u): how far down the needle's wire is there
+import { INK, mix, ss, cl } from '../engine/engine.js'; import { notions } from './notion.js';
+export const LONG = 35, CAP = 26.5;
+export const safety = (S) => { const N = notions(S), R = 1.9; let face = null;
+  const half = (u) => { const q = cl((u - CAP) / (LONG - CAP)); return (3.5 + .5 * Math.sin(Math.PI * cl(q * 1.4))) * (q > .55 ? Math.sqrt(Math.max(0, 1 - ((q - .55) / .45) ** 2.4)) : 1) * mix(.86, 1, ss(0, .12, q)); };
+  return { put(map, { K = 1, open = 0, dip = () => 0, r = .5 } = {}) { const a = open * Math.PI / 180, co = Math.cos(a), si = Math.sin(a), turn = (u, v, h) => map(K * (u * co - v * si), K * (u * si + v * co), h * K), flat = (u, v, h) => map(K * u, K * v, h * K + dip(u * K));
+    // the coil, one turn and a half, and the needle's wire out to its point
+    const c = []; for (let i = 0; i <= 44; i++) { const q = mix(Math.PI / 2, Math.PI * 3.5, i / 44); c.push(map(K * R * Math.cos(q), K * R * Math.sin(q), K * mix(.75, -.15, i / 44))); }
+    N.wire(c, r * K, .8); const needle = []; for (let i = 0; i <= 70; i++) { const u = 29.6 * i / 70; needle.push(flat(u, mix(-R, -2.15, u / 30), 0)); }
+    N.wire(needle.slice(0, 63), r * K * .94, .8); for (let i = 60; i < 70; i++) { const q = (i - 60) / 10; S.thread([needle[i], needle[i + 1]], (r * K * .94 + N.lw(.8) * 2) * (1 - q) ** .8 + .06); }
+    const back = []; for (let i = 0; i <= 40; i++) { const u = 28.5 * i / 40; back.push(turn(u, mix(R, 2.3, u / 28.5) + .35 * Math.sin(Math.PI * i / 40), .35)); } N.wire(back, r * K, .8);
+    // the cap: a folded piece of metal with its hole
+    face ||= S.print([CAP - 1, -5, LONG + 1, 5], 60, (g) => { g.strokeStyle = g.fillStyle = INK; g.lineCap = 'round'; g.lineWidth = .32; g.beginPath(); g.moveTo(CAP + 4.6, -1.5); g.lineTo(CAP + 4.6, 1.5); g.quadraticCurveTo(CAP + 7.1, 1.3, CAP + 7.1, 0); g.quadraticCurveTo(CAP + 7.1, -1.3, CAP + 4.6, -1.5); g.closePath(); g.fillStyle = '#c3c8cc'; g.fill(); g.stroke(); for (let i = 0; i < 4; i++) { g.lineWidth = .2 - i * .03; g.beginPath(); g.moveTo(CAP + .7 + i * .2, -2.9 + i * .45); g.lineTo(CAP + 5.4 - i * .9, -3.05 + i * .45); g.stroke(); } }, 'both');
+    const top = (v) => .35 + 1.15 * Math.sqrt(Math.max(0, 1 - Math.abs(v) ** 5)), m = 44;
+    S.cloth(m, 24, (i, j) => { const u = mix(CAP, LONG - .001, 1 - (1 - i / m) ** 1.6), v = -1 + j / 12; return turn(u, half(u) * v, top(v)); }, (i, j) => [mix(CAP, LONG, 1 - (1 - i / m) ** 1.6), half(mix(CAP, LONG, 1 - (1 - i / m) ** 1.6)) * (-1 + j / 12)], { t: .06, paper: true, fray: 0, wrong: 1, micro: 0, print: face });
+    const rim = []; for (let i = 0; i <= 30; i++) { const u = mix(CAP, LONG - .001, 1 - (1 - i / 30) ** 1.8); rim.push(turn(u, half(u), .5)); } for (let i = 30; i >= 0; i--) { const u = mix(CAP, LONG - .001, 1 - (1 - i / 30) ** 1.8); rim.push(turn(u, -half(u), .5)); } S.thread(rim, N.lw(1)); const lip = []; for (let j = 0; j <= 20; j++) { const v = -1 + j / 10; lip.push(turn(CAP, half(CAP) * v, top(v))); } S.thread(lip, N.lw(1)); } }; };
