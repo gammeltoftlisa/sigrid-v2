@@ -905,7 +905,7 @@ En bubbla i spetsen. Sömlinjen visas sluta för tvärt, den dras ut i en smal s
 
 ## Steg 4, resten av teknikerna (börjat 25 december 2026)
 
-Steg 3 är godkänt. 1, 2, 3, 4, 9, 10, 11, 12, 14, 15, 17, 19, 20, 21, 22, 23–31, 33, 36, 37, 38, 39, 43, 44, 45, 46, 48, 49, 50, 51, 52, 53–60, 62–65, 67–69, 71, 72, 75–84 och 132 är byggda. 31 klipp är kvar i steget. Det de gav:
+Steg 3 är godkänt. 1, 2, 3, 4, 9, 10, 11, 12, 14, 15, 17, 19, 20, 21, 22, 23–31, 33, 36, 37, 38, 39, 43, 44, 45, 46, 48, 49, 50, 51, 52, 53–60, 62–65, 67–69, 71, 72, 75–84, 89, 90 och 132 är byggda. 29 klipp är kvar i steget. Det de gav:
 
 - **Fler byggstenar:** `crumple.js` (skrynkligt tyg som järnet plattar till där det sätts ner), `selvedge.js` (stadkanten), `picture.js` (en ritad ruta som liggande eller stående verktyg, ovanpå bilden).
 - **Saxen** väntar utanför bilden med `far`. Är skalan större än 0,8 behövs ungefär 170, annars syns spetsarna från början.
@@ -947,3 +947,5 @@ Steg 3 är godkänt. 1, 2, 3, 4, 9, 10, 11, 12, 14, 15, 17, 19, 20, 21, 22, 23�
 - **Rynkor** (81): varje rad i tyget behåller sin längd och svänger bara upp och ner, mer ju hårdare den dras. Så blir de täta vid sömmen och mjuka nertill.
 - **Ärmkullen** (82) står på ärmhålet som ett halvt rör, med kanten invikt över ärmhålets. Det är därför kanten måste bli kortare.
 - **Sömmen i 80, 83 och 84** går i tydliga steg: `check.mjs` visar matningen som små hopp, för tygets kanter syns. Det är maskinens takt.
+- **Vändningen** (73, 89, 90) är ett eget block, `bag.js`: en påse som vänds ut genom sin öppning, med valfritt tyg på varje sida. Sitter en väska inuti (`more`) kommer den ut först och fodret efter.
+- **Väskan som står** (90) är `tube.js`. Fodret viks in över kanten med sin längd kvar. Stående foder får `lift` i sitt tyg, annars ser rätan lika grå ut som avigan.

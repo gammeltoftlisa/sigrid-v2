@@ -68,7 +68,7 @@ void main(){
   float am=side<-.5?.60:.52, v=(am+(.985-am)*pow(d,.8)*(1.-.5*s))*ao*(1.-.08*s); if(e<.5) v=mix(.70,.90,d)*(1.-.16*s)*(.985+.03*ns(uv.xy*3.)); vec3 c=vec3(v)*vec3(.995,1.,1.004);
   vec3 E=normalize(vec3(-.1,-.62,.78)); float gl=max(0.,dot(reflect(-L,M),E));
   if(stuff==1 && e>.5){ // lining: smooth and fluid, light runs in soft bands along the folds
-    float k=side>0.?1.:.35, turn=1.-abs(dot(N,E)); c=vec3(mix(v*.93,.5+.5*pow(d,1.5),.5*k))*(1.-.10*s); c-=.13*k*smoothstep(.12,.6,turn); c+=k*(.13*pow(gl,5.)+.12*pow(gl,22.)); }
+    float k=side>0.?1.:.35, turn=1.-abs(dot(N,E)); c=vec3(mix(v*.93,.5+.5*pow(d,1.5),.5*k))*(1.-.10*s); c-=.13*k*smoothstep(.12,.6,turn); c+=k*(.13*pow(gl,5.)+.12*pow(gl,22.)); if(side>0.) c=mix(c,vec3(1),mat.y); }
   if(stuff==2 && e>.5){ float q=relief(uv.xy,side); if(side>0.){ c*=.95+.05*smoothstep(.1,.6,q); c+=.10*pow(gl,10.); } else c*=1.+.07*fb(uv.xy*.9); }
   if(stuff==3){ float q=relief(uv.xy,1.); v=.70+.29*pow(d*.5+.5,1.7); c=vec3(v)*(1.-.17*s)*(.985+.03*clamp(q,-1.,1.)); if(e<.5) c*=.95; }
   if(stuff==4 && e>.5){ float q=relief(uv.xy,side); c=mix(c,vec3(1),.42)*(.97+.05*q); if(side>0.){ // the glue: small shiny dots in even rows
@@ -118,7 +118,7 @@ export class Studio {
     ring.forEach(([a], r) => { const [b] = ring[(r + 1) % ring.length], x = add(a, 1, 0, outw[r]), y = add(b, 1, 0, outw[r]), z = add(a, -1, 0, outw[r]), w = add(b, -1, 0, outw[r]); I.push(x, y, z, y, w, z); });
     const R = rng(o.seed || 5), fr = o.fray ?? 1; ring.forEach(([a, , side], r) => { const [b] = ring[(r + 1) % ring.length], f = fr * (o.frays ? o.frays[side] : 1), L = Math.hypot(pos[a * 3] - pos[b * 3], pos[a * 3 + 1] - pos[b * 3 + 1], pos[a * 3 + 2] - pos[b * 3 + 2]), m = Math.max(1, Math.round((o.den || 1.1) * L)); for (let e = 0; e < m; e++) { const u = R(), z = R(), go = R(), wa = (R() - .5) * 1.1, len = f * (.25 + 2.3 * z * z * z * z) ; if (go < .35 || !f) continue; const w = o.fw || .11, d = outw[r], p = [0, 1, 2].map((c) => mix(pos[a * 3 + c], pos[b * 3 + c], u)), tn = [0, 1, 2].map((c) => (pos[b * 3 + c] - pos[a * 3 + c]) / (L || 1)); const s0 = V.length / 9, N = [nor[a * 3], nor[a * 3 + 1], nor[a * 3 + 2]].map((v) => v * (nor[a * 3 + 2] < 0 ? -1 : 1));
       for (let k = 0; k <= 3; k++) { const g = k / 3 * len, bend = wa * g * (.4 + k * .3); for (const s of [-1, 1]) V.push(...[0, 1, 2].map((c) => p[c] + d[c] * g + tn[c] * (bend + s * w * (1 - .25 * k))), ...N, 0, 0, 0); if (k) { const q0 = s0 + k * 2; I.push(q0 - 2, q0 - 1, q0, q0 - 1, q0 + 1, q0); } } } });
-    this.mesh(new Float32Array(V), new Uint32Array(I), { kind: o.paper ? 5 : 1, tex: o.print?.tex, line2: o.print?.box, cut: o.print ? (o.print.back === 'both' ? 2 : o.print.back ? -1 : 1) : 0, mat: [1 / (o.pitch || .55), 0, o.micro ?? .3, o.broad ?? 1], line: o.line || [0, 0, 0, 0], wrong: o.wrong ?? .84, seed: o.seed || 5, stuff: o.stuff });
+    this.mesh(new Float32Array(V), new Uint32Array(I), { kind: o.paper ? 5 : 1, tex: o.print?.tex, line2: o.print?.box, cut: o.print ? (o.print.back === 'both' ? 2 : o.print.back ? -1 : 1) : 0, mat: [1 / (o.pitch || .55), o.lift || 0, o.micro ?? .3, o.broad ?? 1], line: o.line || [0, 0, 0, 0], wrong: o.wrong ?? .84, seed: o.seed || 5, stuff: o.stuff });
   }
   thread(pts, r, o = {}) {
     const V = [], I = [], m = 8; let s = 0; pts.forEach((p, k) => { const a = pts[Math.max(0, k - 1)], b = pts[Math.min(pts.length - 1, k + 1)], d = [0, 1, 2].map((c) => b[c] - a[c]), l = Math.hypot(...d) || 1, T = d.map((v) => v / l); if (k) s += Math.hypot(...p.map((v, c) => v - pts[k - 1][c]));
