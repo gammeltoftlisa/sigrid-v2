@@ -47,7 +47,11 @@ float relief(vec2 q, float side){ if(stuff==2) return side<-.5?.5*fb(q*1.1):.62*
 float dashy(float d,float w){ return 1.-smoothstep(w*.6,w,abs(d)); }
 void main(){
   if(kind==3){ vec4 c=texture(img,uv.xy); if(light){ if(c.a<.5) discard; o=vec4(1); return; } if(c.a<.004) discard; o=c; return; }
+  vec4 pic=vec4(1); if(cut!=0.){ pic=texture(img,vec2((uv.x-line2.x)/line2.y,1.-(uv.y-line2.z)/line2.w)); if(pic.a<.5) discard; pic.rgb/=pic.a; if(abs(uv.z)<.5||(abs(cut)<1.5&&cut*uv.z<0.)) pic=vec4(1); }
   if(light){ o=vec4(1); return; }
+  if(kind==5){ // paper: smooth and even, what is printed on it is on its right side; shows very faintly from behind
+    vec3 M=normalize(n); float d=max(0.,dot(M,L)), s=shade(.0016,.8), v=(.72+.302*pow(d,.8))*(1.-.27*s); if(abs(uv.z)<.5) v*=.9; else if(uv.z<0.) v*=wrong;
+    o=vec4(min(vec3(v)*vec3(.996,1.,1.003)*pic.rgb,vec3(1)),1)*mat.w; return; } // mat.w under 1: clear, like tape
   if(kind==0){ float s=shade(.0012,1.); float a=mat.y*s*mat.z; o=vec4(vec3(.11,.125,.15)*a,a); return; }
   vec3 N=normalize(n);
   if(kind==2){ // thread: three plies twisted together
@@ -72,7 +76,7 @@ void main(){
   if(side<-.5) c*=wrong; // the wrong side is a tone greyer
   // chalk lines lie on the wrong side or on the side the clip says
   if(line.w!=0. && (line.w>0.)==(side>0.) && e>.5){ float q=dashy(uv.y-line.x-.08*ns(uv.xy*.3),line.y)*(.74+.3*ns(uv.xy*2.3))*step(line.z,uv.x); c=mix(c,vec3(.42,.43,.45),clamp(q,0.,.78)); }
-  o=vec4(min(c,vec3(1)),1);
+  o=vec4(min(c,vec3(1))*pic.rgb,1);
 }`;
 
 export class Studio {
@@ -114,7 +118,7 @@ export class Studio {
     ring.forEach(([a], r) => { const [b] = ring[(r + 1) % ring.length], x = add(a, 1, 0, outw[r]), y = add(b, 1, 0, outw[r]), z = add(a, -1, 0, outw[r]), w = add(b, -1, 0, outw[r]); I.push(x, y, z, y, w, z); });
     const R = rng(o.seed || 5), fr = o.fray ?? 1; ring.forEach(([a, , side], r) => { const [b] = ring[(r + 1) % ring.length], f = fr * (o.frays ? o.frays[side] : 1), L = Math.hypot(pos[a * 3] - pos[b * 3], pos[a * 3 + 1] - pos[b * 3 + 1], pos[a * 3 + 2] - pos[b * 3 + 2]), m = Math.max(1, Math.round((o.den || 1.1) * L)); for (let e = 0; e < m; e++) { const u = R(), z = R(), go = R(), wa = (R() - .5) * 1.1, len = f * (.25 + 2.3 * z * z * z * z) ; if (go < .35 || !f) continue; const w = o.fw || .11, d = outw[r], p = [0, 1, 2].map((c) => mix(pos[a * 3 + c], pos[b * 3 + c], u)), tn = [0, 1, 2].map((c) => (pos[b * 3 + c] - pos[a * 3 + c]) / (L || 1)); const s0 = V.length / 9, N = [nor[a * 3], nor[a * 3 + 1], nor[a * 3 + 2]].map((v) => v * (nor[a * 3 + 2] < 0 ? -1 : 1));
       for (let k = 0; k <= 3; k++) { const g = k / 3 * len, bend = wa * g * (.4 + k * .3); for (const s of [-1, 1]) V.push(...[0, 1, 2].map((c) => p[c] + d[c] * g + tn[c] * (bend + s * w * (1 - .25 * k))), ...N, 0, 0, 0); if (k) { const q0 = s0 + k * 2; I.push(q0 - 2, q0 - 1, q0, q0 - 1, q0 + 1, q0); } } } });
-    this.mesh(new Float32Array(V), new Uint32Array(I), { kind: 1, mat: [1 / (o.pitch || .55), 0, o.micro ?? .3, o.broad ?? 1], line: o.line || [0, 0, 0, 0], wrong: o.wrong ?? .84, seed: o.seed || 5, stuff: o.stuff });
+    this.mesh(new Float32Array(V), new Uint32Array(I), { kind: o.paper ? 5 : 1, tex: o.print?.tex, line2: o.print?.box, cut: o.print ? (o.print.back === 'both' ? 2 : o.print.back ? -1 : 1) : 0, mat: [1 / (o.pitch || .55), 0, o.micro ?? .3, o.broad ?? 1], line: o.line || [0, 0, 0, 0], wrong: o.wrong ?? .84, seed: o.seed || 5, stuff: o.stuff });
   }
   thread(pts, r, o = {}) {
     const V = [], I = [], m = 8; let s = 0; pts.forEach((p, k) => { const a = pts[Math.max(0, k - 1)], b = pts[Math.min(pts.length - 1, k + 1)], d = [0, 1, 2].map((c) => b[c] - a[c]), l = Math.hypot(...d) || 1, T = d.map((v) => v / l); if (k) s += Math.hypot(...p.map((v, c) => v - pts[k - 1][c]));
@@ -125,11 +129,16 @@ export class Studio {
   // a drawing standing in the room, facing us, at depth y: corners in mm (x, h)
   board(tex, y, [x0, h0], [x1, h1], [x2, h2], [x3, h3], o = {}) { this.mesh(new Float32Array([x0, y, h0, 0, -1, 0, 0, 0, 0, x1, y, h1, 0, -1, 0, 1, 0, 0, x2, y, h2, 0, -1, 0, 1, 1, 0, x3, y, h3, 0, -1, 0, 0, 1, 0]), new Uint32Array([0, 1, 2, 0, 2, 3]), { kind: 3, tex, ...o }); }
   texture(canvas) { const g = this.g, t = g.createTexture(); g.bindTexture(g.TEXTURE_2D, t); g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, canvas); g.generateMipmap(g.TEXTURE_2D); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR); return t; }
+  // what is printed or drawn on a cloth or paper: a canvas laid over x0–x1, y0–y1 of its own millimetres. Ink multiplies; clear parts are holes, so a piece can lie loose
+  // in its sheet. paint(g) draws in millimetres with y away from us; call again to change it. k: pixels a millimetre; back: on the wrong side
+  print([x0, y0, x1, y1], k, paint, back) { const c = document.createElement('canvas'); c.width = Math.round((x1 - x0) * k); c.height = Math.round((y1 - y0) * k); const g = c.getContext('2d'), gl = this.g, p = { box: [x0, x1 - x0, y0, y1 - y0], back, tex: null };
+    p.paint = (f) => { g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.setTransform(k, 0, 0, -k, -x0 * k, y1 * k); g.lineJoin = g.lineCap = 'round'; g.strokeStyle = g.fillStyle = INK; f(g); if (p.tex) gl.deleteTexture(p.tex); p.tex = this.texture(c); for (const w of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, w, gl.CLAMP_TO_EDGE); return p; };
+    return p.paint(paint); }
   render({ table = .24 } = {}) {
     const { g, u, view: v } = this, aspect = H / W, half = v.mm / 2;
     if (table) { const R = v.mm * 1.6, [a, b] = v.at || [0, 0]; this.items.unshift({ v: new Float32Array([[-R, -R], [R, -R], [R, R], [-R, R]].flatMap(([x, y]) => [a + x, b + y, v.floor || 0, 0, 0, 1, 0, 0, 0])), i: new Uint32Array([0, 1, 2, 0, 2, 3]), kind: 0, mat: [0, table, 1, 0], ghost: 1 }); }
     g.uniform4f(u.cam, 1, v.sh, v.ky, v.kz); g.uniform4f(u.cen, v.cx, v.cy, half, half * aspect); g.uniformMatrix4fv(u.LM, false, this.LM); g.uniform3fv(u.L, this.L); g.uniform1i(u.sh, 0); g.uniform1i(u.img, 1); g.uniform1f(u.texel, 1 / this.Z * (this.Z / 1000)); g.uniform1f(u.soft, v.soft || 14);
-    const go = (light) => { g.uniform1i(u.light, light); for (const m of this.items) { if (light && (m.ghost || m.noshadow)) continue; g.uniform1i(u.kind, m.kind); g.uniform1i(u.stuff, m.stuff || 0); g.uniform4fv(u.mat, m.mat || [0, 0, 0, 0]); g.uniform4fv(u.line, m.line || [0, 0, 0, 0]); g.uniform1f(u.wrong, m.wrong || 1); g.uniform1f(u.seed, m.seed || 0); if (m.tex) { g.activeTexture(g.TEXTURE1); g.bindTexture(g.TEXTURE_2D, m.tex); } g.depthMask(!m.ghost); g.bufferData(g.ARRAY_BUFFER, m.v, g.STREAM_DRAW); g.bufferData(g.ELEMENT_ARRAY_BUFFER, m.i, g.STREAM_DRAW); g.drawElements(g.TRIANGLES, m.i.length, g.UNSIGNED_INT, 0); } g.depthMask(true); };
+    const go = (light) => { g.uniform1i(u.light, light); for (const m of this.items) { if (light && (m.ghost || m.noshadow)) continue; g.uniform1i(u.kind, m.kind); g.uniform1i(u.stuff, m.stuff || 0); g.uniform4fv(u.mat, m.mat || [0, 0, 0, 0]); g.uniform4fv(u.line, m.line || [0, 0, 0, 0]); g.uniform1f(u.wrong, m.wrong || 1); g.uniform1f(u.cut, m.cut || 0); g.uniform4fv(u.line2, m.line2 || [0, 1, 0, 1]); g.uniform1f(u.seed, m.seed || 0); if (m.tex) { g.activeTexture(g.TEXTURE1); g.bindTexture(g.TEXTURE_2D, m.tex); } g.depthMask(!m.ghost); g.bufferData(g.ARRAY_BUFFER, m.v, g.STREAM_DRAW); g.bufferData(g.ELEMENT_ARRAY_BUFFER, m.i, g.STREAM_DRAW); g.drawElements(g.TRIANGLES, m.i.length, g.UNSIGNED_INT, 0); } g.depthMask(true); };
     g.enable(g.DEPTH_TEST); g.depthFunc(g.LEQUAL); g.disable(g.BLEND);
     g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, null); g.bindFramebuffer(g.FRAMEBUFFER, this.fb); g.viewport(0, 0, this.Z, this.Z); g.clear(g.DEPTH_BUFFER_BIT); go(true);
     g.bindFramebuffer(g.FRAMEBUFFER, null); g.viewport(0, 0, W * SS, H * SS); g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT | g.DEPTH_BUFFER_BIT); g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, this.st); go(false);

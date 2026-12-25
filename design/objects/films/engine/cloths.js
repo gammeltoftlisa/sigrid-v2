@@ -7,3 +7,5 @@ const leather = (px) => ({ t: 2.4, stiff: 1.3, wave: .02, stuff: 2, pitch: Math.
 const wadding = () => ({ t: 9, stiff: 1.35, wave: .04, stuff: 3, micro: .5, broad: .5, fray: 0, wrong: 1, round: 7 });
 const interfacing = () => ({ t: 1, stiff: 1.12, wave: .01, stuff: 4, micro: .16, broad: .25, fray: 0, wrong: .97 });
 export const cloths = { cotton: (px) => ({ t: 1.6, stiff: 1, wave: .05, ...cotton(px) }), lining, leather, wadding, interfacing };
+// the printed pattern: smooth white paper. Give it what is printed on it with S.print
+export const paper = { t: .35, paper: true, fray: 0, wrong: .97, micro: 0 };

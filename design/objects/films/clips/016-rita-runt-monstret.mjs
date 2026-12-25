@@ -1,0 +1,18 @@
+// 16. The paper piece lies on the cloth. The chalk follows its edge, close to the paper, round the corner. The paper is lifted away and the line is left.
+import { Studio, seg, mix, cl, ss } from '../engine/engine.js'; import { cotton, paper } from '../engine/cloths.js'; import { chalk, stroke } from '../blocks/chalk.js';
+export default async () => {
+  const MM = 200, S = new Studio({ mm: MM, sh: .12, ky: .78, kz: .62, cx: 0, cy: 0, at: [0, 0, 0], reach: 190, soft: 46 }), C = await chalk(S), T = 1.6, X = [-150, 150], Y = [-120, 120];
+  // the piece: its near side with a soft bow, round the corner on the right and away from us
+  const edge = []; for (let i = 0; i <= 60; i++) { const x = mix(-110, 52, i / 60); edge.push([x, -30 - 5 * Math.sin((x + 110) / 162 * Math.PI)]); } for (let i = 1; i <= 50; i++) edge.push([52 + 7 * Math.sin(i / 50 * Math.PI * .5), -30 + 160 * i / 50]);
+  const G = .9, line = edge.map((p, i) => { const a = edge[Math.max(0, i - 1)], b = edge[Math.min(edge.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [p[0] + (b[1] - a[1]) / l * G, p[1] - (b[0] - a[0]) / l * G]; }); line[60] = [52 + G, -30 - G];
+  const s = [...line].slice(12, 95), L = [0]; for (let i = 1; i < s.length; i++) L.push(L[i - 1] + Math.hypot(s[i][0] - s[i - 1][0], s[i][1] - s[i - 1][1])); const len = L[L.length - 1], CORNER = L[48] / len; const at = (u) => { const d = u * len; let k = 0; while (k < L.length - 2 && L[k + 1] < d) k++; return [0, 1].map((c) => mix(s[k][c], s[k + 1][c], cl((d - L[k]) / (L[k + 1] - L[k])))); };
+  const run = (t) => t < 4.05 ? CORNER * seg(t, 1.6, 4.0) : mix(CORNER, 1, seg(t, 4.15, 6.0)), PB = [-120, -45, 70, 135];
+  const piece = S.print(PB, 7, (g) => { g.globalCompositeOperation = 'destination-in'; g.beginPath(); edge.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](...p)); g.lineTo(-130, 140); g.closePath(); g.fill(); g.globalCompositeOperation = 'source-over'; g.lineWidth = .5; g.beginPath(); edge.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](...p)); g.stroke(); g.globalCompositeOperation = 'source-atop';
+    g.lineWidth = .45; g.setLineDash([3, 2.4]); g.beginPath(); edge.slice(0, 61).forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](Math.min(p[0], 43), p[1] + 9)); edge.slice(61).forEach((p) => p[1] > -20 && g.lineTo(p[0] - 9, p[1])); g.stroke(); g.setLineDash([]); g.lineWidth = .55; g.beginPath(); g.moveTo(-8, 0); g.lineTo(-8, 74); g.moveTo(-10.4, 5); g.lineTo(-8, 0); g.lineTo(-5.6, 5); g.moveTo(-10.4, 69); g.lineTo(-8, 74); g.lineTo(-5.6, 69); g.stroke(); });
+  let was = -1; const drawn = S.print([-90, -45, 75, 115], 8, () => {});
+  return { dur: 9.4, out: S.out, draw(t) { const x = S.ctx, u = run(t); if (u !== was) { drawn.paint((g) => stroke(g, s, u, 4)); was = u; } S.begin(); x.clearRect(0, 0, 1280, 960);
+    S.cloth(80, 60, (i, j) => [mix(X[0], X[1], i / 80), mix(Y[0], Y[1], j / 60), T / 2], (i, j) => [mix(X[0], X[1], i / 80), mix(Y[0], Y[1], j / 60)], { ...cotton(1280 / MM), t: T, seed: 5, print: drawn });
+    // the paper goes up from its near corner and away to the left
+    const f = seg(t, 6.7, 8); if (f < 1) S.cloth(60, 60, (i, j) => { const a = mix(PB[0], PB[2], i / 60), b = mix(PB[1], PB[3], j / 60), k = ss(-110, 70, a), up = Math.sin(Math.PI * Math.min(1, f * 1.25) * .5); return [a - 270 * f * f - 8 * up * k * k, b + 34 * f, T + .25 + up * (4 + 20 * k * k)]; }, (i, j) => [mix(PB[0], PB[2], i / 60), mix(PB[1], PB[3], j / 60)], { ...paper, print: piece });
+    S.render({ table: .24 }); S.flush(); const inn = seg(t, .75, 1.55), bye = seg(t, 6.05, 6.95), p = at(u); if (t > .7 && bye < 1) C([p[0] + 190 * (1 - inn) + 130 * bye, p[1] - 30 * (1 - inn) - 20 * bye, 24 * (1 - inn) + 24 * bye], T); S.fade(60); } };
+};

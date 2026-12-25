@@ -7,7 +7,7 @@ export const needleAt = (c) => UP * (.5 + .5 * Math.cos(c * 2 * Math.PI)), fedAt
 // the machine's pace as a table: speed(t) in any unit, stops at n turns
 export const pace = (speed, dur, n, M = 1200) => { const ph = [0]; for (let i = 1; i <= M; i++) ph.push(ph[i - 1] + speed((i - .5) / M * dur)); const tot = ph[M]; return (t) => { const q = cl(t / dur) * M, i = Math.min(M - 1, q | 0); return mix(ph[i], ph[i + 1], q - i) / tot * n; }; };
 // zoom: smaller shows more round the needle; up, left: moves the machine in the picture
-export default async function machine({ zoom = 1, up = 0, left = 0 } = {}) {
+export default async function machine({ zoom = 1, up = 0, left = 0, plate = true } = {}) {
   const K = 3.2, U = 8, OX = 86, OY = 84, S = new Studio({ mm: 50 / zoom, sh: -.42, ky: .5, kz: 1, cx: -(OX - left - 80) / K, cy: (OY - up - 60) / K, at: [0, 0, 0], reach: 62 / Math.min(1, zoom), floor: -.9, soft: 26 });
   const [f, p] = await Promise.all(['foot', 'plate'].map(async (k) => (await fetch(`/tools/${k}.json`)).json())), path = (d) => new Path2D(d), G = { bar: f.bar, front: f.front, needle: f.needle }; for (const g of Object.values(G)) g.forEach((q) => { q.p = path(q.d); if (q.clip) q.c = path(q.clip); }); const PL = Object.fromEntries(['all', 'ink', 'seams'].map((k) => [k, new Path2D(p[k])]));
   // the foot and the needle are the ones of the tile "Pressarfot och nål", which is drawn in units of 5/6 mm round (80, 75.8)
@@ -26,9 +26,9 @@ export default async function machine({ zoom = 1, up = 0, left = 0 } = {}) {
   const draw = ({ needle, lift, cloth, stitches = [], last, over: on, fade = 46, top = 0 }) => { const x = S.ctx; S.begin(); x.clearRect(0, 0, 1280, 960);
     x.save(); lens(x);
     // the needle plate with its lines
-    x.save(); x.shadowColor = 'rgba(28,32,38,.22)'; x.shadowBlur = 26; x.shadowOffsetX = 12; x.shadowOffsetY = 16; x.fillStyle = '#fff'; x.fill(PL.all); x.restore(); x.fillStyle = INK; x.fill(PL.ink); x.strokeStyle = INK; x.lineWidth = .5; x.save(); x.clip(PL.all); x.stroke(PL.seams); x.restore(); if (zoom < 1) x.stroke(PL.all); x.restore();
+    if (plate) { x.save(); x.shadowColor = 'rgba(28,32,38,.22)'; x.shadowBlur = 26; x.shadowOffsetX = 12; x.shadowOffsetY = 16; x.fillStyle = '#fff'; x.fill(PL.all); x.restore(); x.fillStyle = INK; x.fill(PL.ink); x.strokeStyle = INK; x.lineWidth = .5; x.save(); x.clip(PL.all); x.stroke(PL.seams); x.restore(); if (zoom < 1) x.stroke(PL.all); } x.restore();
     const into = cl((TIPY - needle * K - HY) / K / 1.2); cloth(into);
-    for (const [a, b, lap = 0] of stitches) { const pt = []; for (let i = 0; i <= 14; i++) { const u = i / 14, w = .05 + .9 * u, e = Math.sin(Math.PI * u); pt.push([mix(a[0], b[0], w), mix(a[1], b[1], w), -.42 + (.56 + lap) * Math.pow(e, .45)]); } S.thread(pt, .27); }
+    for (const [a, b, lap = 0, up = 0] of stitches) { const pt = []; for (let i = 0; i <= 14; i++) { const u = i / 14, w = .05 + .9 * u, e = Math.sin(Math.PI * u); pt.push([mix(a[0], b[0], w), mix(a[1], b[1], w), up - .42 + (.56 + lap) * Math.pow(e, .45)]); } S.thread(pt, .27); }
     S.render({ table: .2 }); S.flush(); if (on) { x.save(); lens(x); on(x, (X, Y, h = 0) => [OX + (X + S.view.sh * (Y - 0)) * K, OY - (S.view.ky * Y + h) * K], K); x.restore(); }
     x.save(); lens(x);
     // the foot's shadow on the cloth, softer and further away while it is up
