@@ -933,7 +933,7 @@ En bubbla i spetsen. Sömlinjen visas sluta för tvärt, den dras ut i en smal s
 - **Ett verktyg kommer alltid in utifrån bilden** och går ut igen. Inget dyker upp eller försvinner mitt i.
 - **Rynkor** är mjuka och ojämna, starkast vid sömmen och svagare nedåt. Hur djupa de är följer av hur mycket tyget dragits ihop.
 - **Resåren töjs** medan den dras igenom, och tyget rynkas när den går tillbaka.
-- **Sidan spelar bara filmer som syns**, så den är lätt hur många klipp det än blir.
+- **En film spelar i taget**, när pekaren är på dess kort eller man trycker på dess knapp. I vila visas en stillbild och inget laddas, så sidan är lätt hur många klipp det än blir. Stillbilderna görs med `canvas/posters.mjs`; en ny film utan stillbild visar sin första bild.
 
 ## Steg 3, väskor och blixtlås (25 december 2026)
 
