@@ -417,7 +417,7 @@ Clipset öppnas, skjuts in över båda lagren med platta sidan under, och stäng
 En tunn limsträng inom sömsmånen, lagret läggs på och trycks. Sedan samma sak med tejp.  
 *Poängen:* Limmet ligger i sömsmånen, inte där nålen går.
 
-**37. Tråckla ihop två lager** · Arbete · 10 s · S2  
+**37. Tråckla ihop två lager** · Arbete · 19 s · S2  
 Långa stygn bredvid sömlinjen, ett i taget: nålen ner och upp, tråden dras igenom tills stygnet ligger platt, sedan nästa.  
 *Poängen:* Ett stygn i taget.
 
@@ -489,35 +489,35 @@ Två delar RR. Ena sidan sys, sedan den andra. Röret öppnas och blir runt.
 
 ## Del 6. Sy för hand
 
-**53. Trä nålen och knyta knut** · Nära · 10 s · S3  
+**53. Trä nålen och knyta knut** · Nära · 16 s · S3  
 Tråden snedklipps, går genom ögat. Änden läggs runt spetsen tre varv, varven dras ner till en knut.  
 *Poängen:* Knuten görs runt nålen.
 
-**54. Förstygn** · Nära · 8 s · S2  
+**54. Förstygn** · Nära · 16 s · S2  
 Nålen går in och ut, in och ut, tråden dras igenom. Jämna streck.  
 *Poängen:* Lika långt över som under.
 
-**55. Efterstygn** · Nära · 9 s · S2  
+**55. Efterstygn** · Nära · 16 s · S2  
 Nålen kommer upp ett stygn fram, går ner i slutet av förra, upp fram igen. Raden blir hel.  
 *Poängen:* Bakåt ovanpå, framåt under.
 
-**56. Kastsöm** · Nära · 8 s · S2  
+**56. Kastsöm** · Nära · 17 s · S2  
 Nålen går in bakifrån, tråden lägger sig om kanten, nästa stygn bredvid.  
 *Poängen:* Tråden går om kanten, lika snett varje gång.
 
-**57. Blindstygn i en fåll** · Nära · 10 s · S2, T2  
+**57. Blindstygn i en fåll** · Nära · 21 s · S2, T2  
 Fållen viks undan. Nålen tar en enda tråd i yttertyget, sedan ett stygn i fållen. Rätan visas: nästan inget syns.  
 *Poängen:* Bara en tråd tas i yttertyget.
 
-**58. Osynlig söm som stänger en öppning** · Nära · 10 s · S2  
+**58. Osynlig söm som stänger en öppning** · Nära · 24 s · S2  
 Nålen löper inne i ena vikningen, rakt över, in i den andra. Tråden dras och öppningen sluter sig.  
 *Poängen:* Stygnen går rakt över och försvinner när tråden dras.
 
-**59. Fästa tråden** · Nära · 8 s · S2, S3  
+**59. Fästa tråden** · Nära · 17 s · S2, S3  
 Ett litet stygn, nålen genom öglan, dras åt, en gång till. Nålen gömmer änden mellan lagren, tråden klipps.  
 *Poängen:* Nålen går genom sin egen ögla.
 
-**60. Använda fingerborg** · Nära · 6 s · S2  
+**60. Använda fingerborg** · Nära · 14 s · S2  
 Fingerborgen trycker på nålens öga, nålen går genom flera lager.  
 *Poängen:* Trycket kommer bakifrån, rakt på ögat.
 
@@ -719,7 +719,7 @@ Foder med rätan upp, blixtlåset med rätan upp, yttertyg med rätan ner. Sys, 
 Sömmen närmar sig draget. Nålen ner, foten upp, draget dras förbi, foten ner, vidare.  
 *Poängen:* Nålen är nere när draget flyttas.
 
-**106. Korta ett blixtlås** · Nära · 8 s · S2, T3, V1  
+**106. Korta ett blixtlås** · Nära · 21 s · S2, T3, V1  
 Flera stygn över tänderna på nya längden, sedan klipps det en bit nedanför.  
 *Poängen:* Stoppet sys först, klipps sedan.
 
@@ -731,19 +731,19 @@ Längden märks efter knappen. Vänster rad, tvärstygn, höger rad, tvärstygn.
 En nål sätts tvärs i änden. Sprättkniven går in vid andra änden och skär fram till nålen.  
 *Poängen:* Nålen hindrar kniven från att gå för långt.
 
-**109. Sy i en knapp med hål** · Nära · 11 s · S2, S3  
+**109. Sy i en knapp med hål** · Nära · 23 s · S2, S3  
 Upp och ner genom hålen med en nål under knappen. Den tas bort, tråden lindas under, fästs.  
 *Poängen:* Lite luft under knappen ger plats för tyget.
 
-**110. Sy i en knapp med ögla** · Nära · 9 s · S2  
+**110. Sy i en knapp med ögla** · Nära · 16 s · S2  
 Nålen går genom tyget och öglan, några gånger, tätt. Fästs under.  
 *Poängen:* Öglan ligger längs knapphålet.
 
-**111. Sy fast hake och hyska** · Nära · 10 s · S2  
+**111. Sy fast hake och hyska** · Nära · 31 s · S2  
 Haken nära kanten, stygn i öglorna och under kroken. Hyskan mitt emot. De knäpps.  
 *Poängen:* Haken innanför kanten, hyskan mitt emot.
 
-**112. Sätta i en tryckknapp** · Nära · 11 s · S2  
+**112. Sätta i en tryckknapp** · Nära · 29 s · S2  
 Kuldelen sys i varje hål. Kulan märker andra sidan, hålldelen sys där. Klick.  
 *Poängen:* Delarna möts exakt.
 
@@ -751,14 +751,14 @@ Kuldelen sys i varje hål. Kulan märker andra sidan, hålldelen sys där. Klick
 Mjuka sidan sys runt i en fyrkant, hårda på den andra delen. Trycks ihop, dras isär.  
 *Poängen:* Mjuka sidan mot kroppen, söm runt om.
 
-**114. Sy en knappögla** · Nära · 10 s · S2  
+**114. Sy en knappögla** · Nära · 29 s · S2  
 Några lösa trådar läggs som en båge efter knappens storlek, täta stygn runt dem. Knappen går igenom.  
 *Poängen:* Bågen mäts mot knappen.
 
 
 ## Del 13. Sätta ihop
 
-*Fjorton principer som räcker till allt som sys. En guide väljer princip och byter form, mått och material. Filmerna följer
+*Femton principer som räcker till allt som sys. En guide väljer princip och byter form, mått och material. Filmerna följer
 "Verkligheten först" och har två vyer.*
 
 **115. Två delar längs en kant** · Bord + bubbla · 22 s · `desk`  
@@ -817,13 +817,13 @@ Fickdelen nålas RR på den sneda kanten, sys, viks ut och sedan in under, press
 Sömmen slutar vid märket och kanterna är pressade in. Blixtlåset skjuts in under, nålas på båda sidor, sys ner, tvärs över och upp. Dras upp och igen.  
 *Används till:* blixtlås i kjol, byxa, väska, kudde.
 
+**127. Gren mellan två rör** · Bord + bubbla · 24 s · `desk`  
+Ena benet med rätan ut går ner i det andra med avigan ut. Innersömmarna nålas först, sedan ändarna, sedan emellan. En enda böjd söm, och kurvan sys en gång till. Det inre benet dras upp.  
+*Används till:* byxa, shorts, pyjamas, body, allt där två rör möts i en båge.
+
 ## Del 13b. Fler delar på ett plagg
 
 *Exempel på principerna i ett helt plagg. De har kvar det äldre utseendet och görs om en i taget.*
-
-**127. Sy en gren** · Bord · 11 s · T4, T7, S1  
-Ena benet med rätan ut in i det andra med avigan ut. Grensömmen sys runt i en båge, två gånger.  
-*Poängen:* Ett ben i det andra, en enda böjd söm.
 
 **128. Sy hällor** · Arbete · 9 s · T2, S1, T3  
 En lång remsa viks, sticks, klipps i lika bitar, sätts fast i linningen upp- och nertill.  
@@ -978,6 +978,7 @@ Steg 3 är godkänt. 1, 2, 3, 4, 9, 10, 11, 12, 14, 15, 17, 19, 20, 21, 22, 23�
 - **En knut** (51) är två trådar som vrids tre halva varv runt varandra och dras åt, och sedan en gång åt andra hållet.
 - **Clips i maskinens rum:** blocket lutar sig själv efter bildens vinkel (`LEAN`).
 - **Ett rör** (52): tvärsnittet behåller sin längd hela vägen från platt till runt, annars ser tyget ut att krympa.
+- **Nålen är lugn**: ungefär 3 s per stygn. Den går i en enda mjuk båge (`glide` i `hand.js`), stannar aldrig tvärt, vänder aldrig på fläcken och hoppar aldrig. Många stygn visas med en övertoning, aldrig genom att nålen surrar.
 - **Sy för hand** är blocket `hand.js`: en lista med stygn (var tråden kommer upp, var nålen går in och ut, när), och `lay` säger hur stygnet ligger när det är åtdraget. Tråden är lika lång när ett stygn börjar som när det förra drogs åt, annars hoppar den. Därför dras nålen långt ut varje gång.
 - **Trådsaxen** är `snip.js`: saxen sedd uppifrån, över bilden. Fingerborgen är `tools/thimble.png`, hämtad från rutan.
 - **En pressad vikning** är ett gångjärn: `hinge` i `turn.js` vrider allt framför linjen, och lagren följer med som ett. Vik in hörnet en aning innanför skärningen (`.85 * T`), annars glipar geringen.

@@ -37,5 +37,5 @@ export default async () => {
     const mixL = past > 0 ? ss(0, 16, past) : 0, hang = past > 0 && mixL < 1 && loop2 ? bow([kx + wide / 2, -.2, lv], [kx + wide / 2, .2, lv], rest, [0, -1], loop2.length - 1).map((p, i, P) => [p[0], p[1], mix(p[2], .5, Math.sin(PI * i / (P.length - 1)))]) : null, lp = hang ? hang.map((p, i) => p.map((v, c) => mix(v, loop2[i][c], mixL))) : loop2;
     layers(B, () => { for (const r of back) B.thread(r, R); if (loop) B.thread(loop.slice(0), R); if (lp) B.thread(lp, R); if (strand) B.thread(strand, R); }, () => needle(B, [tip, 0, HH], [tip + LEN, 0, HH], { w: 1.7 }), () => { for (const r of front) B.thread(r, R); B.thread(tail, R); if (loop) B.thread(loop.slice(-9), R); if (loop && n > .01 && frontOf(last)) B.thread(loop.slice(0, 7), R); });
     B.fade(30); return B.out; };
-  const sc = scenes([[one], [two, 4.05, 4.5]]); return { dur: 10, out: sc.out, draw: sc.draw };
+  const sc = scenes([[one], [two, 4.05, 4.5]]); return { dur: 7.6 + 4.6 / .6 + 1.2, out: sc.out, draw: (t) => sc.draw(t < 4.8 ? t * .5 : t < 7.6 ? 2.4 + (t - 4.8) * .75 : 4.5 + (t - 7.6) * .6) };
 };
