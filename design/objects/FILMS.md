@@ -758,7 +758,7 @@ Några lösa trådar läggs som en båge efter knappens storlek, täta stygn run
 
 ## Del 13. Sätta ihop
 
-*Tio principer som räcker till allt som sys. En guide väljer princip och byter form, mått och material. Filmerna följer
+*Tolv principer som räcker till allt som sys. En guide väljer princip och byter form, mått och material. Filmerna följer
 "Verkligheten först" och har två vyer.*
 
 **115. Två delar längs en kant** · Bord + bubbla · 22 s · `desk`  
@@ -785,6 +785,14 @@ Mitt mot mitt först, sedan sidornas märken och ändarna, sedan mellanrummen. S
 Röret med rätan ut förs in i öppningen med avigan ut. Sömmar och märken nålas först, sedan 16 nålar medan arbetet vrids. Sys runt, vänds.  
 *Används till:* ärm, ben, botten på en rund väska, huva.
 
+**120. Kurva mot kurva** · Bord + bubbla · 24 s · `desk`  
+En kant som buktar ut mot en som buktar in. RR böjer de sig ifrån varandra, så mitten nålas först, sedan dras ändarna ner till sina, sedan märkena och mellanrummen. Sys, viks ut från sömmen, sömsmånen pressas mot den isatta delen.  
+*Används till:* ärm på ett plagg som ligger platt, ok, prinsessöm, rundad panel.
+
+**120b. Lång söm runt ett hörn** · Bord + bubbla · 18 s · `desk`  
+Arbetet viks RR. Där två sömmar möts nålas först, sedan ändarna, sedan mellanrummen. Sys i ett svep, tre hack i hörnet, vänds.  
+*Används till:* sida och ärm i ett, innerben, väska med sidstycke.
+
 **121. Kant som viks in** · Rör + bubbla · 21 s · klipp 070c  
 Pressas in en gång, viks en gång till, nålas, sys från avigan. Rak kant finns som 069 och 070.  
 *Används till:* fåll på allt, väskans överkant, gardin, servett.
@@ -804,10 +812,6 @@ Sömmen slutar vid märket och kanterna är pressade in. Blixtlåset skjuts in u
 ## Del 13b. Fler delar på ett plagg
 
 *Exempel på principerna i ett helt plagg. De har kvar det äldre utseendet och görs om en i taget.*
-
-**120. Sy en ärm platt, före sidsömmen** · Bord · 11 s · T7, V2, S1  
-Plagget ligger öppet. Ärmkullen nålas mot ärmhålet, sys. Sedan ärm och sida i en enda söm.  
-*Poängen:* En lång söm från ärm till fåll.
 
 **124. Sy en ficka i sidsömmen** · Bord · 12 s · S1, T1, T7  
 En fickdel RR på varje sida, viks ut. Delarna läggs ihop och sys i ett: sida, runt fickan, sida.  
@@ -1026,3 +1030,4 @@ Steg 3 är godkänt. 1, 2, 3, 4, 9, 10, 11, 12, 14, 15, 17, 19, 20, 21, 22, 23�
 - **Ljuset följer med**: flyttas `view.at` måste `sun()` köras, annars hamnar närbilden utanför skuggkartan och blir mörk.
 - **`tone`** (118b): ett tyg blir en nyans gråare på rätan, 0.1 räcker, så att det som läggs på syns mot det.
 - **Vända en del ut och in i stor bild** (118): vikningen vandrar från sömmen till öppningen, och det som passerat den går på inuti. Räknas i ett snitt, ingen simulering behövs när delen är nästan rak.
+- **Vika ut en isydd del** (120): sömsmånen ligger kvar i sin söm och vikningen går från bortre änden in till sömmen. Vik aldrig hela delen runt en rak linje, då släpper den sydda kanten.
