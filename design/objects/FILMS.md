@@ -571,8 +571,8 @@ Smal vikning, järnet glider längs den; en vikning till, järnet igen. Sedan n�
 Båda fållarna ligger pressade och öppnas. Hörnet viks in snett, pressas, klipps, sidorna viks tillbaka och möts i en diagonal.  
 *Poängen:* Diagonalen går från hörn till hörn.
 
-**72. Vika och pressa ett band eller en slejf** · Arbete · 10 s · T2, V3, S1  
-Mitten pressas, öppnas. Kanterna viks in till mitten, allt viks ihop, kanten sticks.  
+**72. Vika och pressa ett band eller en slejf** · Stor bild och bubbla · 31 s · T2, V3, S1  
+Mitten pressas, öppnas. Kanterna viks in till mitten och pressas, allt viks ihop. Den öppna kanten sticks från ände till ände, med foten i bubblan.  
 *Poängen:* Kanterna in till mitten, sedan dubbelt.
 
 **73. Vända ut och in genom en öppning** · Bord · 10 s · T4  
@@ -602,24 +602,24 @@ Till vänster dras järnet hårt fram och tillbaka och ränderna blir sneda. Til
 
 ## Del 9. Forma plagget
 
-**79. Sy ett insnitt** · Arbete · 11 s · T2, S1, V3  
-Linjerna läggs mot varandra, sömmen går från kanten ut till spetsen. Öppnas: tyget bildar en kupa.  
+**79. Sy ett insnitt** · Stor bild och bubbla · 17 s · T2, S1, V3  
+Linjerna läggs mot varandra. Sömmen går från den breda änden ut över vikningen i spetsen, med foten i bubblan i samma takt. Öppnas: tyget bildar en kupa.  
 *Poängen:* Sömmen smalnar av till ingenting i spetsen.
 
-**80. Sy ett insnitt med två spetsar** · Arbete · 11 s · T2, S1  
-Viks på mitten, sys från mitten mot ena spetsen, sedan mot andra. Ett litet hack i mitten.  
+**80. Sy ett insnitt med två spetsar** · Stor bild och bubbla · 19 s · T2, S1  
+Viks på mitten, sys från mitten till ena spetsen, vänds i bubblan och sys från mitten till den andra. Ett litet hack i mitten. Öppnas.  
 *Poängen:* Från mitten och utåt, två gånger.
 
-**81. Rynka: två trådar, dra ihop och fördela** · Arbete · 11 s · S1, T5  
-Två rader långa stygn. Undertrådarna dras, tyget samlas, rynkorna jämnas ut mot en kortare kant.  
+**81. Rynka: två trådar, dra ihop och fördela** · Stor bild och bubbla · 26 s · S1, T5  
+Två rader långa stygn sys på rätan, en i taget, med foten i bubblan. Tyget vänds. Undertrådarna dras, tyget samlas, rynkorna jämnas ut mot en kortare kant.  
 *Poängen:* Två trådar dras, sedan fördelas rynkorna jämnt.
 
 **82. Hålla in en ärmkulle** · Arbete · 11 s · T5, T7, V2  
 Tråden dras lite så att kullen blir rund, utan rynkor. Den nålas mot det kortare ärmhålet.  
 *Poängen:* Rundning, inte rynkor.
 
-**83. Lägga och sy veck** · Arbete · 10 s · T2, V2, S1  
-Första linjen viks till andra, ett veck läggs. Två till. En söm håller dem i överkanten.  
+**83. Lägga och sy veck** · Stor bild och bubbla · 18 s · T2, V2, S1  
+Första linjen viks till andra, ett veck läggs. Två till. En söm längs överkanten håller dem; i bubblan klättrar foten mjukt över vecken.  
 *Poängen:* Linje möter linje, alla åt samma håll.
 
 **84. Prinsessöm: två olika kurvor mot varandra** · Arbete · 12 s · T7, V1, V2, S1  
