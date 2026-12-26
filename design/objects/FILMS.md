@@ -758,7 +758,7 @@ Några lösa trådar läggs som en båge efter knappens storlek, täta stygn run
 
 ## Del 13. Sätta ihop
 
-*Tolv principer som räcker till allt som sys. En guide väljer princip och byter form, mått och material. Filmerna följer
+*Tretton principer som räcker till allt som sys. En guide väljer princip och byter form, mått och material. Filmerna följer
 "Verkligheten först" och har två vyer.*
 
 **115. Två delar längs en kant** · Bord + bubbla · 22 s · `desk`  
@@ -805,6 +805,10 @@ Bandet nålas RR mot kanten och sys. Fälls upp, viks i hälften in över sömme
 Kanterna är redan pressade in. Delen vänds över på märkena, hörnen nålas först, sys nära kanten på tre sidor. Överkanten är öppen.  
 *Används till:* ficka, lapp, etikett, förstärkning.
 
+**124. Ficka i en söm** · Bord + bubbla · 31 s · `desk`  
+Fickdelen nålas RR på kanten, sys, viks ut från sömmen och understickas så att påsen inte kryper fram. Andra sidan, med sin egen fickdel, läggs på RR. De två innerhörnen nålas först, sedan botten, sedan mellanrummen. En söm: sida, runt påsen, sida, med nålen nere i hörnen. Vänds, och sömmen öppnar sig där fickan är.  
+*Används till:* kjol, byxa, klänning, kappa, väskans sida.
+
 **126. Öppning som går att stänga** · Bord + bubbla · 20 s · `desk`  
 Sömmen slutar vid märket och kanterna är pressade in. Blixtlåset skjuts in under, nålas på båda sidor, sys ner, tvärs över och upp. Dras upp och igen.  
 *Används till:* blixtlås i kjol, byxa, väska, kudde.
@@ -812,10 +816,6 @@ Sömmen slutar vid märket och kanterna är pressade in. Blixtlåset skjuts in u
 ## Del 13b. Fler delar på ett plagg
 
 *Exempel på principerna i ett helt plagg. De har kvar det äldre utseendet och görs om en i taget.*
-
-**124. Sy en ficka i sidsömmen** · Bord · 12 s · S1, T1, T7  
-En fickdel RR på varje sida, viks ut. Delarna läggs ihop och sys i ett: sida, runt fickan, sida.  
-*Poängen:* En söm går runt fickan i stället för rakt ner.
 
 **125. Sy en snedficka** · Bord · 12 s · S1, T4, T1  
 Fickpåsen sys mot den sneda kanten, viks in, sticks. Bakre delen läggs under och påsen sys.  
@@ -1031,3 +1031,4 @@ Steg 3 är godkänt. 1, 2, 3, 4, 9, 10, 11, 12, 14, 15, 17, 19, 20, 21, 22, 23�
 - **`tone`** (118b): ett tyg blir en nyans gråare på rätan, 0.1 räcker, så att det som läggs på syns mot det.
 - **Vända en del ut och in i stor bild** (118): vikningen vandrar från sömmen till öppningen, och det som passerat den går på inuti. Räknas i ett snitt, ingen simulering behövs när delen är nästan rak.
 - **Vika ut en isydd del** (120): sömsmånen ligger kvar i sin söm och vikningen går från bortre änden in till sömmen. Vik aldrig hela delen runt en rak linje, då släpper den sydda kanten.
+- **Lägga på en hel sida** (124): den vänds som ett blad, med viklinjen utanför bilden, så att bara den fria kanten sveper in. Det som redan är sytt på den följer med genom samma `put()`.
