@@ -1,7 +1,7 @@
 // 117. A ring stretched on an opening: ribbing, elastic, a cuff. The ring is shorter. Right sides together, quarter marks first, so the longer edge ripples evenly between them; then the gaps. Sewn while the ring is stretched just there, and turned up.
 import { seg, mix, cl, ss } from '../engine/engine.js'; import { LIN, PI, even, roll, pinning, hinge, near, tube, rowsAt } from '../blocks/flow.js';
 export default async (kind = 'cotton') => { const T = 1.6, L = 250, wd = (d) => 1 + .75 * ss(-20, 190, d), hg = (d) => mix(1, .2, ss(0, 220, d)), F = tube(kind, { a: 76, b: 31, T, wide: wd, high: hg }), SA = 7, RW = 30, N = 12, ST = 62;
-  const pins = pinning({ N, t0: 3.4, d0: .68, d1: .42 }), SEW = [pins.end + .9, pins.end + 5.3], sew = even(SEW), rot = roll([...pins.keys, [SEW[0] - .1, -pins.turns - .5]]), turn = (t) => t < SEW[0] - .1 ? rot(t) : -pins.turns - .5 - 1.03 * sew(t), UP = [SEW[1] + .5, SEW[1] + 1.9], foot = await near('046-stretch', kind, [.2, .46]);
+  const pins = pinning({ N, t0: 3.4, d0: .68, d1: .42 }), SEW = [pins.end + .9, pins.end + 5.3], sew = even(SEW), rot = roll([...pins.keys, [SEW[0] - .1, -pins.turns - .5]]), turn = (t) => t < SEW[0] - .1 ? rot(t) : -pins.turns - .5 - 1.03 * sew(t), UP = [SEW[1] + .5, SEW[1] + 1.9], foot = await near('046-stretch-nara', kind, [.2, .46]);
   const sAt = (n) => ((n / N - .5) + 1) % 1, gone = (n) => SEW[0] + (SEW[1] - SEW[0]) * (.03 + .93 * sAt(n) / 1.03) - .4;
   const ribs = (S, long) => S.print([0, -2, long, RW + 4], 5, (g) => { g.globalAlpha = .16; for (let x = 0; x < long; x += 3.1) g.fillRect(x, -2, 1.1, RW + 6); }, 'both'), print = new Map();
   // the opening is drawn in to the ring's size; what is over ripples between the pins and is gone where the ring is stretched

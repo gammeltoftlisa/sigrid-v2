@@ -454,12 +454,12 @@ Tyget styrs mjukt medan det matas, kanten möter linjen precis vid foten. Sömme
 Sömmen växer längs hela kanten, från höger till vänster. I bubblan går nålen ner i tyget, sedan precis utanför kanten, så att tråden lägger sig om den.  
 *Poängen:* Vartannat stygn går precis utanför kanten.
 
-**45. Sy med overlockfot** · Nära · 7 s · S1  
-Tygkanten ligger mot fotens styrkant. Stygnen läggs över stiftet och omsluter kanten.  
+**45. Sy med overlockfot** · Stor bild och bubbla · 14 s · S1  
+Ett lager, den råa kanten närmast. I bubblan ligger kanten mot fotens styrkant och stygnen omsluter den. Raden växer från höger till vänster.  
 *Poängen:* Kanten mot styrningen.
 
-**46. Sy stretchtyg** · Arbete · 9 s · S1, T6  
-Smal sicksack sys utan att tyget dras. Sedan töjs sömmen: den följer med och går tillbaka.  
+**46. Sy stretchtyg** · Stor bild och bubbla · 18 s · S1, T6  
+Två lager nålade tätt. Smal sicksack från kant till kant utan att tyget dras, nålarna ut före foten. Sedan töjs sömmen från båda ändar: bubblan visar hur sicksacken öppnar sig och går tillbaka. Två tunna streck visar längden från början.  
 *Poängen:* Sömmen töjer sig med tyget.
 
 **47. Kantsticka från rätsidan** · Stor bild och bubbla · 14 s · S1, V3  
@@ -470,8 +470,8 @@ Pressad söm, rätan upp. Fotens kant följer sömmen, en jämn stickning läggs
 Sömsmånen viks mot fodret. En söm genom fodret och sömsmånen. Fodret viks in och kanten rullar lite inåt.  
 *Poängen:* Sömmen går genom foder och sömsmån, inte yttertyget.
 
-**49. Sy med tvillingnål** · Nära · 8 s · S1, T1  
-Två nålar ger två raka rader på rätan. Hörnet lyfts: en sicksack på avigan.  
+**49. Sy med tvillingnål** · Stor bild och bubbla · 19 s · S1, T1  
+Två raka rader på rätan samtidigt. Sedan lyfts hörnet, och bubblan visar undertråden i sicksack på avigan.  
 *Poängen:* Två rader ovanpå, en sicksack under.
 
 **50. Sy över en tjock söm** · Nära · 9 s · S1  
@@ -548,12 +548,12 @@ Små kilar klipps bort. Delen vänds, kanterna möts där kilarna satt.
 Hörnet klipps av snett nära sömmen, sidorna lite snett. Vänds: skarpt hörn.  
 *Poängen:* Nära sömmen, aldrig genom den.
 
-**67. Fransk söm** · Nära · 12 s · S1, T2, T3  
-Aviga mot aviga, smal söm, klipps ner, viks RR och pressas, andra sömmen. Från sidan: kanten är innesluten.  
+**67. Fransk söm** · Stor bild och bubbla · 30 s · S1, T2, T3  
+Aviga mot aviga, smal söm som redan är sydd. Sömsmånen klipps ner, tyget öppnas, viks räta mot räta och pressas, andra sömmen sys. Bubblan visar ändan: kanten är innesluten. Sist öppnat, med en smal ås på avigan.  
 *Poängen:* Den råa kanten hamnar inuti.
 
-**68. Fälld söm, som på jeans** · Nära · 12 s · S1, T2, T3  
-Söm. Ena sömsmånen klipps smal, den breda viks runt den, läggs platt och sticks ner.  
+**68. Fälld söm, som på jeans** · Stor bild och bubbla · 31 s · S1, T2, T3  
+Ena sömsmånen klipps smal. Öppnat viks den breda runt den, läggs platt, pressas och sticks ner längs vikningen. Bubblan visar ändan.  
 *Poängen:* Den breda viks runt den smala.
 
 

@@ -1,6 +1,6 @@
 // 44. One layer, along its raw edge: the row grows from end to end, every other stitch just outside the edge, so that the thread lies round it. Right to left, as the edge lies to the right of the foot.
 import { seg, mix, cl, ss } from '../engine/engine.js'; import { LIN, even, near, desk } from '../blocks/flow.js';
-export default async (kind = 'cotton') => { const T = 1.6, X = 165, D = 190, F = desk(kind, { mm: 430, cx: 26, cy: 40, at: [0, 60, 0] }), foot = await near('044-sicksack-kant-nara', kind, [0, .67], undefined, { fresh: true }), SEW = [2.7, 9.7], run = even(SEW, .08), at = (t) => mix(X + 1, -X - 1, run(t));
+export default async (kind = 'cotton', { close = '044-sicksack-kant-nara' } = {}) => { const T = 1.6, X = 165, D = 190, F = desk(kind, { mm: 430, cx: 26, cy: 40, at: [0, 60, 0] }), foot = await near(close, kind, [0, .67], undefined, { fresh: true }), SEW = [2.7, 9.7], run = even(SEW, .08), at = (t) => mix(X + 1, -X - 1, run(t));
   const side = (y) => 14 * ss(20, D, y) + 5 * Math.sin(y / 60), P = 3.2, IN = 5.2;
   const lay = (t) => (S, look) => { const n = 150, m = 80, ys = (j) => (j / m) ** 1.3 * D, place = (i, j) => { const y = ys(j), x = mix(-1, 1, i / n) * (X - side(y)); return [x, y + 9 * Math.cos(x / 70) * ss(40, D, y)]; };
     S.cloth(n, m, (i, j) => [...place(i, j), T / 2], (i, j) => place(i, j), { ...look, seed: 21, flip: false });
