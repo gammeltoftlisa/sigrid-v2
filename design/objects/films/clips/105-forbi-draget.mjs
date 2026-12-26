@@ -1,13 +1,12 @@
-// 105. The seam along a zip nears the pull. The machine stops with the needle down, the foot goes up, the pull is drawn past, the foot goes down and the seam goes on.
-import { seg, mix, cl, ss } from '../engine/engine.js'; import { cotton } from '../engine/cloths.js'; import machine, { ND, ST, needleAt, fedAt, pace } from '../blocks/machine.js'; import { zip } from '../blocks/zip.js';
-export default async () => {
-  const zoom = .74, M = await machine({ zoom, up: 3, left: -2, plate: false, foot: 'zip' }), { S } = M, DUR = 9.2, A = [.8, 3.1], B = [5.75, 7.6], N1 = 7.5, N2 = 5.5, X = 7.4, E = 2.4, px = 1280 / 68, o = { t: .6, ...cotton(px) };
-  const p1 = pace((t) => ss(0, .3, t) * (1 - .75 * ss(1.5, 2.25, t)), A[1] - A[0], N1), p2 = pace((t) => (.25 + .75 * ss(.1, .5, t)) * (1 - .6 * ss(1.3, 1.85, t)), B[1] - B[0], N2);
-  const near = -120, far = 130, nx = 70, ny = 60, Z = zip(S, { from: near - 60, to: far, px });
-  return { dur: DUR, out: S.out, draw(t) { const c = p1(cl(t - A[0], 0, A[1] - A[0])) + p2(cl(t - B[0], 0, B[1] - B[0])), feed = fedAt(c) * ST, done = M.laid(c), y = (k) => ND + feed - k * ST;
-    const lift = 5.2 * (seg(t, 3.3, 3.75) - seg(t, 5.2, 5.6)), at = mix(-52, ND + 14, seg(t, 3.85, 5.1)), map = (u, v, h) => [X + u, v + feed, -1 + h];
-    M.draw({ needle: needleAt(c), lift, fade: 60, cloth: (give) => { Z.tape(map); Z.teeth(map, [1]); Z.slider(map, at);
-      // on each side a cloth with its folded edge along the teeth: this side is being sewn, the other is done
-      for (const s of [-1, 1]) S.cloth(nx, ny, (i, j) => { const w = Math.pow(i / nx, 1.8) * 95, x = X + s * (X - E + w), py = mix(near, far, j / ny); return [x, py, -.05 - .55 * Math.pow(1 - cl(w / .9), 2) - (s < 0 ? .5 * give * Math.exp(-(x * x + (py - ND) ** 2) / 1.5) : 0)]; }, (i, j) => [s * Math.pow(i / nx, 1.8) * 95 + s * 200, mix(near, far, j / ny) - feed], { ...o, seed: 21 + s, flip: s < 0 }); },
-      stitches: [...Array(done + 22)].map((_, i) => [[0, y(i - 22)], [0, y(i - 21)], 0, .32]).concat([...Array(60)].map((_, i) => [[2 * X, y(i - 24)], [2 * X, y(i - 23)], 0, .32])), last: [0, Math.min(ND + ST, y(done))] }); } };
+// 105. The zip is open a little way. The seam along it nears the pull: it stops with the needle down, the foot goes up, the pull is drawn past the needle, the foot goes down and the seam goes on. The other side is already sewn.
+import { Studio, mix, cl, ss } from '../engine/engine.js'; import { cloths } from '../engine/cloths.js'; import { bubble, after } from '../blocks/bubble.js'; import { zip } from '../blocks/zip.js'; import close from './105-forbi-draget-nara.mjs';
+export default async (kind = 'cotton') => {
+  // x from the middle of the zip, s along it from the top. open: how far each side lies from the middle above the pull
+  const MM = 134, LEN = 108, X = 7.4, E = 5, WIDE = 42, open = (s, sl) => 3.1 * (1 - Math.exp(-(Math.max(0, sl - s - 3) ** 2) / 700)), S = new Studio({ mm: MM, sh: 0, ky: .82, kz: .7, cx: 19, cy: -45, at: [0, -54, 0], reach: 150, soft: 30, light: [-.5, -.45, 1.1] }), c = { ...cloths[kind](1280 / MM), t: .8 }, V = zip(S, { from: -LEN - 3, to: 3, px: 1280 / MM });
+  const M = await close(kind, { LEN, X, E, open, SL: [62, 5], WIDE }), A0 = .7, END = after(M, A0);
+  return { dur: END + 1.5, out: S.out, draw(t) { const { w, sl } = M.state(Math.max(0, t - A0)), gap = (s) => 2 * open(s, sl), map = (u, v, h) => [u + (u > 0 ? gap(-v) : 0), v, .5 + h * .9]; S.begin(); S.ctx.clearRect(0, 0, 1280, 960);
+    for (const s of [-1, 1]) { V.halfTape(map, s); V.halfTeeth(map, s); } V.slider((u, v, h) => [u, v, .5 + h * .9], -sl);
+    for (const s of [-1, 1]) S.cloth(70, 90, (i, j) => { const d = (i / 70) ** 1.6 * WIDE, a = LEN * j / 90; return [s * (E + d) + (s > 0 ? gap(a) * (1 - d / WIDE) : 0), -a, 1.5 - .7 * (1 - cl(d / 1.1)) ** 2]; }, (i, j) => [s * (i / 70) ** 1.6 * WIDE + s * 200, -LEN * j / 90], { ...c, seed: 21 + s, flip: s < 0 });
+    const row = (x, to) => { for (let k = 0; k < M.n; k++) { const a = (k + .06) * M.st, b = Math.min(to, (k + .94) * M.st); if (b < a + .5) break; S.thread([...Array(8)].map((_, i) => { const e = i / 7, s = .5 + mix(a, b, e); return [x(s), -s, 1.95 + .45 * Math.sin(Math.PI * e) ** .45]; }), .34); } }; row(() => -X, w); row((s) => X + gap(s) * (1 - (X - E) / WIDE), 999);
+    S.render(); S.flush(); S.fade(44); bubble(S, M, t, A0, [-X, -.5 - w, 2]); return S.out; } };
 };

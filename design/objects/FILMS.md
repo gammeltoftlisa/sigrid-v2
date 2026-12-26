@@ -684,19 +684,19 @@ En smal vikning, en bredare. Krita märker öppningen, sedan söm längs inre vi
 Nålen sitter i resåren, går in i öppningen, syns som en rygg, kommer ut. Tyget samlas bakom.  
 *Poängen:* Tyget skjuts över nålen, lite i taget; andra änden är fäst.
 
-**98. Sy ihop resårens ändar** · Nära · 8 s · S1  
-Ändarna läggs om varandra utan att vridas, sys i en ruta. Kanalens öppning stängs.  
+**98. Sy ihop resårens ändar** · Stor bild och bubbla · 19 s · S1  
+Ändarna läggs om varandra utan att vridas, sys i en ruta. De glider in i kanalen och öppningen sys igen.  
 *Poängen:* Omlott och utan vridning.
 
-**99. Sy fast resår direkt, utsträckt** · Arbete · 10 s · T6, S1, V2  
-Resår och tyg nålas i fyra punkter. Resåren sträcks mellan dem medan den sys. Släpps: tyget rynkas jämnt.  
+**99. Sy fast resår direkt, utsträckt** · Stor bild och bubbla · 17 s · T6, S1, V2  
+Resår och tyg nålas i fyra punkter. Resåren hålls utsträckt hela vägen medan den sys, nålarna dras ut före foten. Släpps: tyget rynkas jämnt.  
 *Poängen:* Resåren sträcks, inte tyget.
 
 **100. Dra en snodd genom en kanal** · Arbete · 9 s · V5, T5  
 Snodden förs genom kanalen, kommer ut i andra hålet. Båda ändar dras och öppningen sluts.  
 *Poängen:* In i det ena hålet, ut i det andra.
 
-**101. Göra och sätta i passpoal** · Nära · 12 s · T2, S1  
+**101. Göra och sätta i passpoal** · Stor bild och bubbla · 25 s · T2, S1  
 Band viks om snodden, sys tätt intill. Läggs mellan två lager RR, sys. Vänds: en rund kant.  
 *Poängen:* Sömmen går tätt intill snodden.
 
@@ -707,7 +707,7 @@ Band viks om snodden, sys tätt intill. Läggs mellan två lager RR, sys. Vänds
 Blixtlåset ligger stilla med rätan upp. Tyget vänds över det som ett blad, sys längs kanten, viks tillbaka. Andra sidan likadant.  
 *Poängen:* Rätan mot rätan, foten bredvid tänderna.
 
-**103. Sy i ett osynligt blixtlås** · Nära · 12 s · S1, T2  
+**103. Sy i ett osynligt blixtlås** · Stor bild och bubbla · 19 s · S1, T2  
 Tänderna rullas upp och går i fotens spår, sömmen går tätt intill. Stängs: bara en söm syns.  
 *Poängen:* Tänderna rullas undan så att sömmen går under dem.
 
@@ -715,7 +715,7 @@ Tänderna rullas upp och går i fotens spår, sömmen går tätt intill. Stängs
 Foder med rätan upp, blixtlåset med rätan upp, yttertyg med rätan ner. Sys, yttertyget viks tillbaka, fodret viks in under. Ett hörn lyfts och visar fodret. Kantsticks.  
 *Poängen:* Blixtlåset ligger som i en smörgås.
 
-**105. Byta sida om draget när man syr förbi det** · Nära · 9 s · S1  
+**105. Byta sida om draget när man syr förbi det** · Stor bild och bubbla · 15 s · S1  
 Sömmen närmar sig draget. Nålen ner, foten upp, draget dras förbi, foten ner, vidare.  
 *Poängen:* Nålen är nere när draget flyttas.
 
@@ -723,7 +723,7 @@ Sömmen närmar sig draget. Nålen ner, foten upp, draget dras förbi, foten ner
 Flera stygn över tänderna på nya längden, sedan klipps det en bit nedanför.  
 *Poängen:* Stoppet sys först, klipps sedan.
 
-**107. Markera och sy ett knapphål** · Nära · 12 s · V4, S1  
+**107. Markera och sy ett knapphål** · Stor bild och bubbla · 15 s · V4, S1  
 Längden märks efter knappen. Vänster rad, tvärstygn, höger rad, tvärstygn.  
 *Poängen:* Fyra delar runt en mittlinje.
 
@@ -747,7 +747,7 @@ Haken nära kanten, stygn i öglorna och under kroken. Hyskan mitt emot. De knä
 Kuldelen sys i varje hål. Kulan märker andra sidan, hålldelen sys där. Klick.  
 *Poängen:* Delarna möts exakt.
 
-**113. Sy fast kardborreband** · Arbete · 9 s · S1  
+**113. Sy fast kardborreband** · Stor bild och bubbla · 15 s · S1  
 Mjuka sidan sys runt i en fyrkant, hårda på den andra delen. Trycks ihop, dras isär.  
 *Poängen:* Mjuka sidan mot kroppen, söm runt om.
 

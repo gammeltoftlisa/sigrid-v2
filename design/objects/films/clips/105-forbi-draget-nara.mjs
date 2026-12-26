@@ -1,0 +1,13 @@
+// The close-up only: shown in the bubble of the clip with the same number, which reads how far it has come from it, so that both keep the same time.
+import { seg, mix, cl, ss } from '../engine/engine.js'; import { cloths } from '../engine/cloths.js'; import machine, { ND, needleAt, softAt, pace } from '../blocks/machine.js'; import { footAt } from '../blocks/bubble.js'; import { zip } from '../blocks/zip.js';
+// the seam runs beside the zip. It stops with the needle down, the foot goes up, the pull is drawn past, the foot goes down and the seam goes on. X: from the seam to the middle of the zip, E: from there to the fold
+export default async (kind = 'cotton', { LEN, X, E, open, SL: [s0, s1], WIDE, n1 = 13, n2 = 19 }) => {
+  const Z = .74, M = await machine({ zoom: Z, up: 3, left: -2, plate: false, foot: 'zip' }), S = M.S, px = 1280 * Z / 50, o = { t: .6, ...cloths[kind](px) }, st = (LEN - 1) / (n1 + n2), R = 4.4, hem = 1 - (X - E) / WIDE, D1 = (n1 + .5) / R, D2 = (n2 - .5) / R, GO = 1.2, S1 = GO + D1, G2 = S1 + 2.7, STOP = G2 + D2, slow = (D) => (t) => ss(-.05, .3, t) * (1 - .55 * ss(D - .6, D, t)), p1 = pace(slow(D1), D1, n1 + .5), p2 = pace(slow(D2), D2, n2 - .5);
+  const state = (t) => { const c = p1(cl(t - GO, 0, D1)) + p2(cl(t - G2, 0, D2)); return { c, w: softAt(c + 1e-7) * st, sl: mix(s0, s1, seg(t, S1 + .65, G2 - .7)), up: 5.4 * (seg(t, S1 + .1, S1 + .6) - seg(t, G2 - .6, G2 - .15)) }; };
+  const V = zip(S, { from: -LEN - 3, to: 3, px });
+  const draw = (t) => { const { c, w, sl, up } = state(t), y0 = ND + w + .5, done = M.laid(c), gap = (s) => 2 * open(s, sl), map = (u, v, h) => [X + u + (u > 0 ? gap(-v) : 0), v + y0, -1 + h], y = (k) => y0 - .5 - k * st, sees = (q) => q.filter(([a]) => Math.abs(a[1]) < 95);
+    M.draw({ needle: needleAt(c), lift: footAt(t, GO, STOP) + up, fade: 60, cloth: (give) => { for (const s of [-1, 1]) { V.halfTape(map, s); V.halfTeeth(map, s); } V.slider((u, v, h) => [X + u, v + y0, -1 + h], -sl);
+      for (const s of [-1, 1]) S.cloth(70, 80, (i, j) => { const a = mix(0, LEN, j / 80), d = (i / 70) ** 1.8 * WIDE, x = X + s * (E + d) + (s > 0 ? gap(a) * (1 - d / WIDE) : 0), py = y0 - a; return [x, py, -.05 - .55 * (1 - cl(d / .9)) ** 2 - (s < 0 ? .5 * give * Math.exp(-(x * x + (py - ND) ** 2) / 1.5) : 0)]; }, (i, j) => [s * (i / 70) ** 1.8 * WIDE + s * 200, -mix(0, LEN, j / 80)], { ...o, seed: 21 + s, flip: s < 0 }); },
+      stitches: sees([...[...Array(done)].map((_, i) => [[0, y(i)], [0, y(i + 1)], 0, .32]), ...[...Array(n1 + n2)].map((_, i) => { const a = .5 + i * st; return [[2 * X + gap(a) * hem, y(i)], [2 * X + gap(a + st) * hem, y(i + 1)], 0, .32]; })]), last: [0, y(done)] }); return S.out; };
+  return { dur: STOP + .6, GO, STOP, n: n1 + n2, st, out: S.out, draw, state };
+};

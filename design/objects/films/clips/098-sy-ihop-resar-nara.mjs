@@ -1,0 +1,14 @@
+// The close-up only: shown in the bubble of the clip with the same number, which reads how far it has come from it, so that both keep the same time.
+import { seg, mix, cl, ss } from '../engine/engine.js'; import { cloths } from '../engine/cloths.js'; import machine, { ND, needleAt, softAt, pace } from '../blocks/machine.js'; import { footAt } from '../blocks/bubble.js'; import { elastic } from '../blocks/elastic.js'; import { box } from '../blocks/box.js'; import { run, dent } from '../blocks/row.js';
+// first the box through both ends of the elastic
+export default async (kind = 'cotton', { B, N, st }) => {
+  const Z = .92, M = await machine({ zoom: Z, up: 8, left: -4, plate: false }), om = { ...cloths[kind](1280 * Z / 50), t: .8 }, GO = 1.2, Q = box(M, { GO, N, st }), mid = -Q.L / 2, lap = Q.L / 2 + 3;
+  const draw = (t) => { const { w, draw: d } = Q.at(t); M.draw({ ...d, stitches: d.stitches.map(([a, b]) => [a, b, .1, .3]), fade: 54, cloth: (give) => { const far = 90; for (const [l, y0, y1] of [[0, mid - far, mid + lap], [1, mid - lap, mid + far]]) elastic(M.S, om, (s, v) => { const [x, y] = w([mid + (v - .5) * B, s]), over = l ? ss(mid + lap + 4, mid + lap - .5, s) : 1; return [x, y, (l ? mix(-1.45, -.45, over) : -1.6) - dent(give, x, y) * l]; }, { from: y0, to: y1, b: B, ribs: 7, rib: .13, t: 1.05, seed: 9 + l * 3, flip: true }); } }); return M.S.out; };
+  return { dur: Q.STOP + .6, STOP: Q.STOP, out: M.S.out, draw, sewn: Q.sewn };
+};
+// then the opening, sewn shut along the inner fold of the casing, from the seam's end on one side to where it goes on
+export const shutting = async (kind = 'cotton', { LEN, n }) => {
+  const st = LEN / n, M = await machine({ zoom: .74, up: 8, left: 6, plate: false }), tm = .75, oc = { ...cloths[kind](1280 * .74 / 50), t: tm }, GO = 1.2, STOP = GO + n / 4.3, at = run(M, { go: GO, stop: STOP, n, st, pre: 0, fed: softAt }), W = 27, IN = 2.4;
+  const draw = (t) => { const s = at(t), y0 = ND + s.feed, old = (a) => [[0, y0 - a], [0, y0 - a - st], .1, .12]; M.draw({ ...s.draw, stitches: [...[...Array(16)].map((_, i) => old(-(i + 1) * st)), ...[...Array(16)].map((_, i) => old(LEN + i * st)), ...s.draw.stitches].filter(([a]) => Math.abs(a[1]) < 90), lift: footAt(t, GO, STOP), fade: 54, cloth: (give) => { const lay = (x0, x1, l) => M.S.cloth(90, 100, (i, j) => { const x = mix(x0, x1, i / 90), y = mix(-110, 110, j / 100), e = 1 - (1 - cl((x - x0) / 1)), rim = l ? .5 * (1 - Math.sqrt(1 - (1 - e) ** 2)) : 0, puff = l ? 2.1 * Math.sqrt(Math.max(0, 1 - Math.abs((x - 14.5) / 11.5) ** 3)) : 0, wv = ss(7, 16, Math.abs(x)) * .9 * (1 + Math.sin((y - s.feed) * .62)); return [x, y, (l ? -.5 : -1.5) * tm - rim + puff + wv - dent(give, x, y) * l]; }, (i, j) => [mix(x0, x1, i / 90), mix(-110, 110, j / 100) - s.feed], { ...oc, seed: 5 + 16 * l, flip: !l }); lay(-80, W, 0); lay(-IN, W, 1); } }); return M.S.out; };
+  return { dur: STOP + .6, STOP, n, st, out: M.S.out, draw, sewn: (t) => at(t).feed };
+};

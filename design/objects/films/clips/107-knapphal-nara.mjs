@@ -1,0 +1,11 @@
+// The close-up only: shown in the bubble of the clip with the same number, which reads how far it has come from it, so that both keep the same time.
+import { seg, mix, cl, ss } from '../engine/engine.js'; import { cloths } from '../engine/cloths.js'; import machine, { ND, needleAt, softAt, pace } from '../blocks/machine.js'; import { footAt } from '../blocks/bubble.js'; import { sideAt } from '../blocks/zigzag.js'; import { satin } from '../blocks/buttonhole.js'; import { dent } from '../blocks/row.js';
+// just the needle, since the foot would hide the columns: the cloth is fed away while the first column is sewn, and back for the second. EDGE: the cloth's edge, that far away from the middle
+export default async (kind = 'cotton', { B, marks, EDGE }) => {
+  const Z = 1.9, M = await machine({ zoom: Z, up: 6, left: 2, plate: false }), om = { ...cloths[kind](1280 * Z / 50), t: .7 }, n = B.n, GO = .9, STOP = GO + n / 4.8, D = STOP - GO, p = pace((t) => ss(-.05, .3, t) * (1 - .55 * ss(D - .4, D, t)), D, n), pr = M.S.print([-5, -16, 5, 16], 44, (g) => { g.save(); g.transform(0, 1, 1, 0, 0, 0); marks(g, 1, 1); g.restore(); }), side = (q) => B.hole(q)[1];
+  // done: how many drops lie in the cloth; at: where the needle is, [along, across]
+  const state = (t) => { const k = Math.min(n, p(cl(t - GO, 0, D))), i = Math.floor(k + 1e-6), f = cl(softAt(k + 1e-7) - i); return { k, done: k >= n ? n : M.laid(k), at: [mix(B.hole(i)[0], B.hole(i + 1)[0], f), sideAt(k, side)] }; };
+  const draw = (t) => { const { k, done, at: [a, b] } = state(t), e = Math.min(B.P.length - 1, 2 * done), high = 5 * (1 - seg(t, GO - .6, GO)) + 5 * seg(t, STOP, STOP + .5);
+    M.draw({ needle: needleAt(k), high, lift: 0, fade: 54, only: [b, ND, -.25], cloth: (give) => { M.S.cloth(110, 150, (i, j) => { const x = mix(-45, 45, i / 110), y = mix(-60, EDGE, j / 150) - a; return [x, y + ND, -.6 - dent(give, x - b, y + ND) * .6]; }, (i, j) => [mix(-45, 45, i / 110), mix(-60, EDGE, j / 150)], { ...om, seed: 5, print: pr }); for (const q of B.legs(done)) satin(M.S, (A, b2) => [b2, A - a + ND, -.25], q, .22); }, stitches: [], last: [B.P[e][1], B.P[e][0] - a + ND] }); return M.S.out; };
+  return { dur: STOP + .6, GO, STOP, out: M.S.out, draw, state };
+};
