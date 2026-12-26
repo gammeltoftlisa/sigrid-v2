@@ -31,6 +31,32 @@ verktyget rör sig själva, men precis som om en hand höll dem: tyget lyfts i e
 
 **Pilar bara när rörelsen inte syns av sig själv** (trådriktning, töjning). En tunn bläckpil, högst en i taget.
 
+### Verkligheten först (gäller alla klipp, beslutat 26 december 2026)
+
+Klippen är grunden för **varje syguide i appen**, vad man än syr. Ett klipp visar en princip, aldrig ett visst plagg.
+Guiden byter delarnas form, mått och material, men rörelsen är densamma.
+
+1. **Skriv hur det går till på riktigt innan något ritas:** hur tyget ligger, var man håller, vad som nålas i vilken
+   ordning, hur arbetet vrids och vilka fel som är vanliga. Kontrollera mot riktiga sömnadskällor. Inget steg hoppas
+   över: nåla, vrid, ta ut nålarna, pressa.
+2. **Rimligt med nålar.** Märken och sömmar nålas först, sedan mellanrummen. Nålen ligger tvärs över kanten och tas ut
+   strax innan maskinen når den. Avstånden är Sigrids riktvärden och en guide kan ändra dem:
+
+| Kant | Avstånd |
+| --- | --- |
+| Rak | 5–7 cm |
+| Kurva, inhållning, stretch | 2–3 cm |
+| Ärm i ärmhål | 2–3 cm, omkring 16–20 nålar |
+| Läder, tjocka lager | clips, inga nålar |
+
+3. **Två vyer när arbetet är större än handgreppet.** Den stora bilden visar hela arbetet, utan symaskin. Bubblan uppe
+   till höger visar handgreppet på nära håll, vid samma tid och på samma plats. En ring och ett streck visar var.
+   Är hela klippet redan ett handgrepp på nära håll behövs ingen bubbla.
+4. **Runt är runt.** Ett rör ritas som ett rör med öppningen mot oss. Man arbetar högst upp på kanten och vrider
+   arbetet, precis som på riktigt.
+
+Klipp med två vyer får vara upp till 22 s.
+
 ## 2. Bilden
 
 **Format:** 4:3, samma i alla klipp. Ritas för 340 px bredd (mobil) och ska vara skarp i 1280 px.
@@ -538,7 +564,7 @@ Kanten är sicksackad, viks en gång till linjen, och järnet glider längs vikn
 *Poängen:* Järnet trycks mot tyget medan det rör sig.
 
 **70. Vika en dubbel fåll** · Arbete · 11 s · T2, V3  
-Smal vikning, järnet glider längs den; en vikning till, järnet igen. Lagren syns i änden. Två versioner: utan sidsöm (070) och med (070b).  
+Smal vikning, järnet glider längs den; en vikning till, järnet igen. Lagren syns i änden. Tre versioner: utan sidsöm (070), med (070b) och runt om med bubbla (070c, 21 s).  
 *Poängen:* Den råa kanten ligger gömd inuti.
 
 **71. Vika ett hörn snyggt (geringshörn)** · Nära · 12 s · T2, T3, V3  
@@ -732,6 +758,10 @@ Några lösa trådar läggs som en båge efter knappens storlek, täta stygn run
 
 ## Del 13. Plaggets delar
 
+*Görs om till "Sätta ihop" när provfilmerna 070c, 119 och 137 är godkända. Åtta principer som räcker till allt: två delar
+längs en kant · rör i en öppning · ring som sträcks på en öppning · band som omsluter en kant · del ovanpå en annan ·
+kant som viks in, rak eller runt om · kant som får en insida · öppning som går att stänga.*
+
 **115. Sy axelsöm och sidsöm** · Bord · 10 s · T1, S1, T7  
 Fram och bak RR. Axlarna sys, sedan sidorna. Vänds: ett plagg.  
 *Poängen:* Axlar först, sidor sedan.
@@ -748,9 +778,9 @@ Mudden viks dubbel till en ring, fästs i fyra punkter, sträcks lika mellan dem
 Kragens två delar sys, hörnen klipps, vänds. Den nålas från mitt bak och sys mot halsen.  
 *Poängen:* Mitt bak först, sedan utåt.
 
-**119. Sätta i en ärm i ett ärmhål** · Bord · 12 s · T7, T5, V2, S1  
-Ärmen med rätan ut in i plagget med avigan ut. Sömmar och hack möts, nålas, sys runt. Vänds.  
-*Poängen:* Ärmen ligger inuti, räta mot räta.
+**119. Sätta i en ärm i ett ärmhål** · Bord + bubbla · 20 s · T7, T5, V2, S1  
+Plagget med avigan ut, ärmen med rätan ut. Ärmen förs in, sömmar och hack möts och nålas först, sedan 16 nålar emellan medan arbetet vrids. Sys runt, nålarna tas ut en i taget. Vänds.  
+*Poängen:* Räta mot räta, nålat runt hela.
 
 **120. Sy en ärm platt, före sidsömmen** · Bord · 11 s · T7, V2, S1  
 Plagget ligger öppet. Ärmkullen nålas mot ärmhålet, sys. Sedan ärm och sida i en enda söm.  
@@ -983,3 +1013,7 @@ Steg 3 är godkänt. 1, 2, 3, 4, 9, 10, 11, 12, 14, 15, 17, 19, 20, 21, 22, 23�
 - **Fler än sex stygn i sekunden** går inte att följa: nålen hinner då upp och ner mellan två bildrutor och flimrar. `atelier.js` låter den i stället glida längs sömmen och doppa sig lugnt.
 - **Så ska det se ut** (142–147): `twice.js` löser upp felet i det rätta två gånger och slutar på det rätta. Samma tyg och samma plats, bara formen ändras. 145 visar i stället insidan en gång: klumpen, vad som ligger i den, borta, skarpt.
 - **Canvasen** har en rund paus- och startknapp längst ner till vänster som följer med när man scrollar.
+- **Rör** (070c, 119): `blocks/mouth.js` ritar vilket sytt rör som helst med öppningen mot oss. `turn` vrider arbetet, `pin` och `seam` följer med, `twofold` viker in kanten två gånger.
+- **Bubblan**: `blocks/lens.js`. Den tar flera bilder efter varandra och tonar mellan dem, så att den ligger kvar när handgreppet byts.
+- **Sprättkniven på nära håll** (137) ritas direkt i klippet: lång spets, kort arm med kula, vass skåra. Stygnet som skärs ritas ovanpå spetsen.
+- **`deep`** på ett tyg i `engine.js` gör det mörkare längre in i en öppning.
