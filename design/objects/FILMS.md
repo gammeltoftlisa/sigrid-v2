@@ -758,7 +758,7 @@ Några lösa trådar läggs som en båge efter knappens storlek, täta stygn run
 
 ## Del 13. Sätta ihop
 
-*Åtta principer som räcker till allt som sys. En guide väljer princip och byter form, mått och material. Filmerna följer
+*Tio principer som räcker till allt som sys. En guide väljer princip och byter form, mått och material. Filmerna följer
 "Verkligheten först" och har två vyer.*
 
 **115. Två delar längs en kant** · Bord + bubbla · 22 s · `desk`  
@@ -772,6 +772,14 @@ En ring av infodring läggs utanpå, RR. Nålas tätt, sys runt, får hack till 
 **117. Ring på en öppning** · Rör + bubbla · 19 s · `tube`  
 Ringen är kortare än öppningen. Fyra märken möts först, sedan två nålar i varje mellanrum. Sys medan ringen sträcks, fälls ut.  
 *Används till:* mudd, ribbad halskant, resår i midjan.
+
+**118. Dubbel del med hörn** · Bord + bubbla · 30 s · `desk`  
+Två lager RR. Mitten och hörnen nålas först, sedan mellanrummen. Sys på tre sidor med nålen nere i varje hörn, den fjärde är öppen. Hörnen klipps snett, delen vänds genom öppningen, hörnen petas ut, kanten pressas.  
+*Används till:* krage, väsklock, ficklock, flärp, slejf.
+
+**118b. Dubbel del på en kant** · Rör + bubbla · 23 s · `tube`  
+Mitt mot mitt först, sedan sidornas märken och ändarna, sedan mellanrummen. Sys genom alla lager. Sömsmånen viks in över kanten och pressas. Den råa kanten täcks som i 116 eller kantas.  
+*Används till:* krage på en halsringning, lock på en väska, volang med foder.
 
 **119. Rör i en öppning** · Rör + bubbla · 20 s · `mouth`  
 Röret med rätan ut förs in i öppningen med avigan ut. Sömmar och märken nålas först, sedan 16 nålar medan arbetet vrids. Sys runt, vänds.  
@@ -796,10 +804,6 @@ Sömmen slutar vid märket och kanterna är pressade in. Blixtlåset skjuts in u
 ## Del 13b. Fler delar på ett plagg
 
 *Exempel på principerna i ett helt plagg. De har kvar det äldre utseendet och görs om en i taget.*
-
-**118. Sy en krage och sätta fast den** · Bord · 12 s · S1, T3, T4, V2  
-Kragens två delar sys, hörnen klipps, vänds. Den nålas från mitt bak och sys mot halsen.  
-*Poängen:* Mitt bak först, sedan utåt.
 
 **120. Sy en ärm platt, före sidsömmen** · Bord · 11 s · T7, V2, S1  
 Plagget ligger öppet. Ärmkullen nålas mot ärmhålet, sys. Sedan ärm och sida i en enda söm.  
@@ -1008,7 +1012,6 @@ Steg 3 är godkänt. 1, 2, 3, 4, 9, 10, 11, 12, 14, 15, 17, 19, 20, 21, 22, 23�
 - **Trådtrassel** (141): nålen byts före trädningen, annars måste maskinen träs två gånger.
 - **Provningen** (140): vecken i sidorna är tyg som blev över, lika djupa som plagget var för vitt.
 - **Plaggets delar** (115–128, 130) bygger på `atelier.js`: platta delar i egna mm, sömmar som nålen följer från punkt till punkt, nålar över en kant, sax längs en rad klipp. `place()` säger var delen är just då, så söm, tyg och nål följer med i samma vikning.
-- **Runt en halsringning** (116–118) vrids infodring, mudd och krage om sömmens cirkel med `round().swing`. Sömsmånen är egna bitar och viks för sig.
 - **Lager som viks om en kant**: höjderna räknas i tyglager. Radien är halva avståndet mellan lagren, annars går tyget genom sig självt.
 - **Maskinens nål** kan ritas större än kameran (`size`), så att den syns när bilden visar ett helt plagg. Pressarfoten visas inte, den skulle dölja sömmen.
 - **Resultatet är en egen scen**: ett plagg som vänds rätt (115, 119, 127) tonas över i stället för att vrängas.
@@ -1021,3 +1024,5 @@ Steg 3 är godkänt. 1, 2, 3, 4, 9, 10, 11, 12, 14, 15, 17, 19, 20, 21, 22, 23�
 - **`deep`** på ett tyg i `engine.js` gör det mörkare längre in i en öppning.
 - **Regin** (115–117, 122, 123, 126): `blocks/flow.js`. `pinning` ger ordningen (märken, sedan mellanrum), `roll` vrider, `tube` och `desk` ger stor bild och bubbla för rör och för platt arbete, `near` lånar en närbild ur ett annat klipp.
 - **Ljuset följer med**: flyttas `view.at` måste `sun()` köras, annars hamnar närbilden utanför skuggkartan och blir mörk.
+- **`tone`** (118b): ett tyg blir en nyans gråare på rätan, 0.1 räcker, så att det som läggs på syns mot det.
+- **Vända en del ut och in i stor bild** (118): vikningen vandrar från sömmen till öppningen, och det som passerat den går på inuti. Räknas i ett snitt, ingen simulering behövs när delen är nästan rak.
