@@ -93,11 +93,15 @@ export class Studio {
     const Z = this.Z = 4096, t = this.st = g.createTexture(); g.bindTexture(g.TEXTURE_2D, t); g.texImage2D(g.TEXTURE_2D, 0, g.DEPTH_COMPONENT32F, Z, Z, 0, g.DEPTH_COMPONENT, g.FLOAT, null);
     for (const k of [g.TEXTURE_MIN_FILTER, g.TEXTURE_MAG_FILTER]) g.texParameteri(g.TEXTURE_2D, k, g.NEAREST); for (const k of [g.TEXTURE_WRAP_S, g.TEXTURE_WRAP_T]) g.texParameteri(g.TEXTURE_2D, k, g.CLAMP_TO_EDGE);
     this.fb = g.createFramebuffer(); g.bindFramebuffer(g.FRAMEBUFFER, this.fb); g.framebufferTexture2D(g.FRAMEBUFFER, g.DEPTH_ATTACHMENT, g.TEXTURE_2D, t, 0); g.drawBuffers([g.NONE]); g.bindFramebuffer(g.FRAMEBUFFER, null);
+    this.sun();
+    this.k = 1; this.items = [];
+  }
+  // the light, round view.at; call again when the picture has moved
+  sun() { const { view } = this;
     // light from the top left, away from us
     const L = view.light || [-.5, .42, .95], n = Math.hypot(...L); this.L = L.map((v) => v / n);
     const [lx, ly, lz] = this.L, r = Math.hypot(lx, ly), X = [-ly / r, lx / r, 0], Y = [-lz * lx / r, -lz * ly / r, r], S = 1 / (view.reach || view.mm * .95), C = view.at || [0, 0, 0], D = 1 / 400;
     this.LM = new Float32Array([X[0] * S, Y[0] * S, -lx * D, 0, X[1] * S, Y[1] * S, -ly * D, 0, X[2] * S, Y[2] * S, -lz * D, 0, -S * (X[0] * C[0] + X[1] * C[1]), -S * (Y[0] * C[0] + Y[1] * C[1]), D * (lx * C[0] + ly * C[1]), 1]);
-    this.k = 1; this.items = [];
   }
   // where a point in the room lands in the picture, in pixels
   at(x, y, h) { const v = this.view, q = W / v.mm; return [W / 2 + (x + v.sh * y - v.cx) * q, H / 2 - (v.ky * y + v.kz * h - v.cy) * q]; }

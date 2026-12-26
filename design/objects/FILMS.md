@@ -55,7 +55,7 @@ Guiden byter delarnas form, mått och material, men rörelsen är densamma.
 4. **Runt är runt.** Ett rör ritas som ett rör med öppningen mot oss. Man arbetar högst upp på kanten och vrider
    arbetet, precis som på riktigt.
 
-Klipp med två vyer får vara upp till 22 s.
+Klipp med två vyer får vara upp till 22 s, och upp till 30 s när arbetet nålas eller sys i två omgångar.
 
 ## 2. Bilden
 
@@ -395,7 +395,7 @@ Två trådar löper från två rullar, delar sig vid spännaren och går i var s
 *Poängen:* En tråd per nål, utan att de tvinnas.
 
 
-## Del 4. Sätta ihop delarna
+## Del 4. Nåla och passa ihop
 
 **32. Lägga två delar räta mot räta** · Bord · 6 s · T1  
 Två delar med rätan upp. Den ena lyfts i kanten, vänds och läggs på den andra. Kanterna möts.  
@@ -756,47 +756,54 @@ Några lösa trådar läggs som en båge efter knappens storlek, täta stygn run
 *Poängen:* Bågen mäts mot knappen.
 
 
-## Del 13. Plaggets delar
+## Del 13. Sätta ihop
 
-*Görs om till "Sätta ihop" när provfilmerna 070c, 119 och 137 är godkända. Åtta principer som räcker till allt: två delar
-längs en kant · rör i en öppning · ring som sträcks på en öppning · band som omsluter en kant · del ovanpå en annan ·
-kant som viks in, rak eller runt om · kant som får en insida · öppning som går att stänga.*
+*Åtta principer som räcker till allt som sys. En guide väljer princip och byter form, mått och material. Filmerna följer
+"Verkligheten först" och har två vyer.*
 
-**115. Sy axelsöm och sidsöm** · Bord · 10 s · T1, S1, T7  
-Fram och bak RR. Axlarna sys, sedan sidorna. Vänds: ett plagg.  
-*Poängen:* Axlar först, sidor sedan.
+**115. Två delar längs en kant** · Bord + bubbla · 22 s · `desk`  
+Delarna läggs RR som en sida som vänds. Ändarna nålas, sedan märkena, sedan mellanrummen. Sys, varje nål ut strax före nålen. Öppnas, sömsmånerna pressas isär. Rätan med en ren söm.  
+*Används till:* sidor, axlar, tygstycken, väskans delar, kuddar.
 
-**116. Sy en halsringning med infodring** · Arbete · 12 s · T1, S1, V1, T4  
-Infodringen RR mot halsen, sys, får hack, viks in, sticks i sömsmånen. Ren kant.  
-*Poängen:* Infodringen viks in och försvinner.
+**116. Kant som får en insida** · Rör + bubbla · 28 s · `tube`  
+En ring av infodring läggs utanpå, RR. Nålas tätt, sys runt, får hack till sömmen, viks in över kanten och pressas hela varvet.  
+*Används till:* halsringning, foder i en väska, ärmhål utan ärm, linning med infodring.
 
-**117. Sy på en mudd i halsen** · Arbete · 12 s · T6, V2, S1  
-Mudden viks dubbel till en ring, fästs i fyra punkter, sträcks lika mellan dem och sys.  
-*Poängen:* Mudden är kortare och sträcks jämnt.
+**117. Ring på en öppning** · Rör + bubbla · 19 s · `tube`  
+Ringen är kortare än öppningen. Fyra märken möts först, sedan två nålar i varje mellanrum. Sys medan ringen sträcks, fälls ut.  
+*Används till:* mudd, ribbad halskant, resår i midjan.
+
+**119. Rör i en öppning** · Rör + bubbla · 20 s · `mouth`  
+Röret med rätan ut förs in i öppningen med avigan ut. Sömmar och märken nålas först, sedan 16 nålar medan arbetet vrids. Sys runt, vänds.  
+*Används till:* ärm, ben, botten på en rund väska, huva.
+
+**121. Kant som viks in** · Rör + bubbla · 21 s · klipp 070c  
+Pressas in en gång, viks en gång till, nålas, sys från avigan. Rak kant finns som 069 och 070.  
+*Används till:* fåll på allt, väskans överkant, gardin, servett.
+
+**122. Band om en kant** · Rör + bubbla · 29 s · `tube`  
+Bandet nålas RR mot kanten och sys. Fälls upp, viks i hälften in över sömmen, nålas igen och sticks från rätan.  
+*Används till:* linning, manschett, bred kantning.
+
+**123. Del ovanpå en annan** · Bord + bubbla · 17 s · `desk`  
+Kanterna är redan pressade in. Delen vänds över på märkena, hörnen nålas först, sys nära kanten på tre sidor. Överkanten är öppen.  
+*Används till:* ficka, lapp, etikett, förstärkning.
+
+**126. Öppning som går att stänga** · Bord + bubbla · 20 s · `desk`  
+Sömmen slutar vid märket och kanterna är pressade in. Blixtlåset skjuts in under, nålas på båda sidor, sys ner, tvärs över och upp. Dras upp och igen.  
+*Används till:* blixtlås i kjol, byxa, väska, kudde.
+
+## Del 13b. Fler delar på ett plagg
+
+*Exempel på principerna i ett helt plagg. De har kvar det äldre utseendet och görs om en i taget.*
 
 **118. Sy en krage och sätta fast den** · Bord · 12 s · S1, T3, T4, V2  
 Kragens två delar sys, hörnen klipps, vänds. Den nålas från mitt bak och sys mot halsen.  
 *Poängen:* Mitt bak först, sedan utåt.
 
-**119. Sätta i en ärm i ett ärmhål** · Bord + bubbla · 20 s · T7, T5, V2, S1  
-Plagget med avigan ut, ärmen med rätan ut. Ärmen förs in, sömmar och hack möts och nålas först, sedan 16 nålar emellan medan arbetet vrids. Sys runt, nålarna tas ut en i taget. Vänds.  
-*Poängen:* Räta mot räta, nålat runt hela.
-
 **120. Sy en ärm platt, före sidsömmen** · Bord · 11 s · T7, V2, S1  
 Plagget ligger öppet. Ärmkullen nålas mot ärmhålet, sys. Sedan ärm och sida i en enda söm.  
 *Poängen:* En lång söm från ärm till fåll.
-
-**121. Sy en manschett och en ärmsprund** · Arbete · 12 s · T2, S1, T4  
-Öppningen kantas, vecken läggs, manschetten sys på, viks över och sticks.  
-*Poängen:* Manschetten omsluter ärmens kant.
-
-**122. Sy en linning** · Arbete · 12 s · S1, T2, V3  
-Linningen RR mot midjan, sys, viks upp och över, sticks från rätan.  
-*Poängen:* Linningen viks över kanten och gömmer den.
-
-**123. Sy en påsydd ficka** · Arbete · 11 s · T2, V3, S1  
-Överkanten fållas, sidorna pressas in, fickan läggs på märkena, sys på tre sidor.  
-*Poängen:* Tre sidor sys; hörnen förstärks.
 
 **124. Sy en ficka i sidsömmen** · Bord · 12 s · S1, T1, T7  
 En fickdel RR på varje sida, viks ut. Delarna läggs ihop och sys i ett: sida, runt fickan, sida.  
@@ -805,10 +812,6 @@ En fickdel RR på varje sida, viks ut. Delarna läggs ihop och sys i ett: sida, 
 **125. Sy en snedficka** · Bord · 12 s · S1, T4, T1  
 Fickpåsen sys mot den sneda kanten, viks in, sticks. Bakre delen läggs under och påsen sys.  
 *Poängen:* Den sneda kanten blir öppningen.
-
-**126. Sy en gylf** · Arbete · 12 s · S1, T2, V2  
-Två klipp: först höger sida mot blixtlåset, sedan vänster som läggs över och sticks i en båge.  
-*Poängen:* Vänster sida täcker blixtlåset.
 
 **127. Sy en gren** · Bord · 11 s · T4, T7, S1  
 Ena benet med rätan ut in i det andra med avigan ut. Grensömmen sys runt i en båge, två gånger.  
@@ -825,7 +828,6 @@ Bandets ände viks in, läggs på. En fyrkant sys, sedan ett kryss, utan att lyf
 **130. Sy en slits** · Arbete · 11 s · S1, T2, V3  
 Sidsömmen slutar vid märket, sömsmånerna pressas isär hela vägen, sticks runt öppningen.  
 *Poängen:* Sömmen stannar och fästs vid märket.
-
 
 ## Del 14. Fålla och avsluta
 
@@ -1007,7 +1009,7 @@ Steg 3 är godkänt. 1, 2, 3, 4, 9, 10, 11, 12, 14, 15, 17, 19, 20, 21, 22, 23�
 - **Provningen** (140): vecken i sidorna är tyg som blev över, lika djupa som plagget var för vitt.
 - **Plaggets delar** (115–128, 130) bygger på `atelier.js`: platta delar i egna mm, sömmar som nålen följer från punkt till punkt, nålar över en kant, sax längs en rad klipp. `place()` säger var delen är just då, så söm, tyg och nål följer med i samma vikning.
 - **Runt en halsringning** (116–118) vrids infodring, mudd och krage om sömmens cirkel med `round().swing`. Sömsmånen är egna bitar och viks för sig.
-- **Linning och manschett** (121, 122) är samma vikning, `edging`. Höjderna räknas i tyglager: radien är halva avståndet mellan lagren, annars går tyget genom sig självt.
+- **Lager som viks om en kant**: höjderna räknas i tyglager. Radien är halva avståndet mellan lagren, annars går tyget genom sig självt.
 - **Maskinens nål** kan ritas större än kameran (`size`), så att den syns när bilden visar ett helt plagg. Pressarfoten visas inte, den skulle dölja sömmen.
 - **Resultatet är en egen scen**: ett plagg som vänds rätt (115, 119, 127) tonas över i stället för att vrängas.
 - **Fler än sex stygn i sekunden** går inte att följa: nålen hinner då upp och ner mellan två bildrutor och flimrar. `atelier.js` låter den i stället glida längs sömmen och doppa sig lugnt.
@@ -1017,3 +1019,5 @@ Steg 3 är godkänt. 1, 2, 3, 4, 9, 10, 11, 12, 14, 15, 17, 19, 20, 21, 22, 23�
 - **Bubblan**: `blocks/lens.js`. Den tar flera bilder efter varandra och tonar mellan dem, så att den ligger kvar när handgreppet byts.
 - **Sprättkniven på nära håll** (137) ritas direkt i klippet: lång spets, kort arm med kula, vass skåra. Stygnet som skärs ritas ovanpå spetsen.
 - **`deep`** på ett tyg i `engine.js` gör det mörkare längre in i en öppning.
+- **Regin** (115–117, 122, 123, 126): `blocks/flow.js`. `pinning` ger ordningen (märken, sedan mellanrum), `roll` vrider, `tube` och `desk` ger stor bild och bubbla för rör och för platt arbete, `near` lånar en närbild ur ett annat klipp.
+- **Ljuset följer med**: flyttas `view.at` måste `sun()` köras, annars hamnar närbilden utanför skuggkartan och blir mörk.
