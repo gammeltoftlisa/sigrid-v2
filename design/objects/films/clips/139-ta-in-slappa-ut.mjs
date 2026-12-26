@@ -12,7 +12,7 @@ export default async (kind = 'cotton') => {
         // the old seam: whole until the ripper has been there, then short ends that fall away
         for (let q = -3; q < N + 3; q++) { const y0 = FAR - q * ST, gone = t < R0 ? 0 : cl((at + 34 * seg(t, R1 - .1, R1 + .3) - (y0 - ST / 2)) / 14); if (gone <= 0) row(OLD, y0); else if (gone < 1) { row(OLD, y0, 0, .45, gone); row(OLD, y0, 1, .55, gone); } } } });
       const inn = seg(t, T0 + .05, L0), out = seg(t, L1, L1 + .4); if (inn > 0 && out < 1) CH([NX + 34 * (1 - inn) + 40 * out, mix(FAR + 6, NEAR - 6, u) + 10 * (1 - inn) - 10 * out, 6 * (1 - inn) + 6 * out], -.2, 0, 15);
-      if (t > R0 - .3 && t < R1 + .25) { const e = seg(t, R0 - .3, R0), f = seg(t, R1 - .05, R1 + .25); R([OLD + 22 * (1 - e) - .42 * 40 * f, at - 34 * (1 - e) + 40 * f, H + .3], 130); }
+      if (t > R0 - .3 && t < R1 + .4) { const e = seg(t, R0 - .3, R0), f = seg(t, R1 - .05, R1 + .4); R([OLD + 22 * (1 - e) - .42 * 72 * f, at - 34 * (1 - e) + 72 * f, H + .3], 130); }
       S.fade(50); return S.out; }; };
   const a = half(.05, -6), b = half(5.5, 5.5); return { dur: 12, ...scenes([[(t) => a(t)], [b, 5.55, 5.85]]) };
 };

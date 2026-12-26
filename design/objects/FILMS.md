@@ -809,7 +809,7 @@ Kanterna är redan pressade in. Delen vänds över på märkena, hörnen nålas 
 Fickdelen nålas RR på kanten, sys, viks ut från sömmen och understickas så att påsen inte kryper fram. Andra sidan, med sin egen fickdel, läggs på RR. De två innerhörnen nålas först, sedan botten, sedan mellanrummen. En söm: sida, runt påsen, sida, med nålen nere i hörnen. Vänds, och sömmen öppnar sig där fickan är.  
 *Används till:* kjol, byxa, klänning, kappa, väskans sida.
 
-**125. Ficka med sned öppning** · Bord + bubbla · 32 s · `desk`  
+**125. Ficka med sned öppning** · Bord + bubbla · 39 s · `desk`  
 Fickdelen nålas RR på den sneda kanten, sys, viks ut och sedan in under, pressas och kantstickas. Bakre delen skjuts in under och fyller hörnet. Framstycket viks undan över öppningen, så att bara de två fickdelarna nålas och sys ihop. Tillbaka igen, och överkanten och sidan fästs inom sömsmånen.  
 *Används till:* byxa, shorts, kjol, kappa, väska. Kanten kan vara rak, sned eller rundad.
 
@@ -821,15 +821,15 @@ Sömmen slutar vid märket och kanterna är pressade in. Blixtlåset skjuts in u
 Ena benet med rätan ut går ner i det andra med avigan ut. Innersömmarna nålas först, sedan ändarna, sedan emellan. En enda böjd söm, och kurvan sys en gång till. Det inre benet dras upp.  
 *Används till:* byxa, shorts, pyjamas, body, allt där två rör möts i en båge.
 
-**128. Öglor av en remsa** · Bord + bubbla · 36 s · `desk`  
+**128. Öglor av en remsa** · Bord + bubbla · 40 s · `desk`  
 En remsa viks med kanterna mot mitten och dubbelt, pressas och sticks längs båda sidor. Den klipps i lika bitar. Ändarna viks in, öglan nålas och sys tvärs över upptill och nertill, fram och tillbaka. Den ligger med lite luft, så att bandet går igenom.  
 *Används till:* hällor för skärp, ögla till knytband, D-ring, rem, något att hänga i.
 
-**129. Band med kryss** · Bord + bubbla · 25 s · `desk`  
+**129. Band med kryss** · Bord + bubbla · 27 s · `desk`  
 Bandets ände viks in. Bandet vänds, läggs vid märkena och nålas. Fyrkanten och krysset sys i en enda följd: runt fyrkanten, över ena diagonalen, längs överkanten och tillbaka över den andra. Sist dras det i banden, och de sitter.  
 *Används till:* väskhandtag, axelband, förklädesband, remmar.
 
-**130. Söm till en öppning** · Bord + bubbla · 30 s · `desk`  
+**130. Söm till en öppning** · Bord + bubbla · 32 s · `desk`  
 Delarna nålas räta mot räta. Sömmen går till märket och fästs där, fram och tillbaka. Sömsmånerna pressas isär hela vägen, även längs öppningen. Från rätsidan sys en enda söm runt öppningen: upp längs ena sidan, tvärs över strax ovanför märket och ner längs den andra.  
 *Används till:* slits i kjol, klänning eller tunika, ärmslut, öppning för ett knytband.
 
@@ -862,7 +862,7 @@ Trådändar klipps tätt, järnet landar längs sömmarna. Det färdiga ligger s
 
 ## Del 15. Rätta till
 
-**137. Sprätta upp en söm** · Nära · 10 s · V6, T1  
+**137. Sprätta upp en söm** · Nära · 19 s · V6, T1  
 Spetsen under vart fjärde stygn, skär. Tyget öppnas, tråden på andra sidan dras ut i ett stycke.  
 *Poängen:* Skär några få stygn, dra sedan ut tråden.
 
@@ -975,6 +975,10 @@ Steg 3 är godkänt. 1, 2, 3, 4, 9, 10, 11, 12, 14, 15, 17, 19, 20, 21, 22, 23�
 - **Clips i maskinens rum:** blocket lutar sig själv efter bildens vinkel (`LEAN`).
 - **Ett rör** (52): tvärsnittet behåller sin längd hela vägen från platt till runt, annars ser tyget ut att krympa.
 - **Allt är lugnt, mjukt och flyter**: inget startar eller stannar tvärt. `node pace.mjs <klipp>` mäter var bilden rör sig fort i den färdiga filmen och skriver i `pace.json` hur klippet saktar ner just där, med mjuka övergångar (`pace.js`); rendera sedan igen. Takten ligger utanför klippet, så klippets egna tider ändras aldrig. Saxens väg är avrundad i `shears.js`. En film får bli 10–20 s hellre än att rusa, och högst omkring 35 s.
+- **Ändras klippets egen längd** måste dess rad i `pace.json` bort först, annars används den gamla längden. Sedan: `DRAFT=1 GRAY=1 CRF=18 node render.mjs <klipp> film out/<klipp>` (snabbt utkast), `node pace.mjs <klipp>`, och till sist den riktiga renderingen `GRAY=1 CRF=27 …`. Högst tre åt gången.
+- **Inget verktyg försvinner på fläcken**: det går hela vägen ut ur bilden innan det släcks. `check.mjs` pekar ut hopp; titta på fyra bilder runt varje.
+- **Ringen följer arbetet**, men stannar vid det bubblan visar (på sidsömmen i 069b och 070b), och hinner glida mellan nålarna, minst en halv sekund.
+- **`061-pressa-isar-nara` med `zig`** visar sicksackade sömsmåner i bubblan. En film som hämtar sin bubbla från en annan hämtar alltid `-nara`, aldrig en film som själv har bubbla.
 - **Nålen är lugn**: ungefär 3 s per stygn. Den går i en enda mjuk båge (`glide` i `hand.js`), stannar aldrig tvärt, vänder aldrig på fläcken och hoppar aldrig. Många stygn visas med en övertoning, aldrig genom att nålen surrar.
 - **Sy för hand** är blocket `hand.js`: en lista med stygn (var tråden kommer upp, var nålen går in och ut, när), och `lay` säger hur stygnet ligger när det är åtdraget. Tråden är lika lång när ett stygn börjar som när det förra drogs åt, annars hoppar den. Därför dras nålen långt ut varje gång.
 - **Trådsaxen** är `snip.js`: saxen sedd uppifrån, över bilden. Fingerborgen är `tools/thimble.png`, hämtad från rutan.

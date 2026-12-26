@@ -8,7 +8,7 @@ export default async () => {
     const uv = (a, b) => (i, j) => [mix(-X, X, i / nx), mix(a, b, j / 40)];
     S.cloth(nx, 40, (i, j) => [mix(-X, X, i / nx), mix(0, Y1, j / 40), T / 2], uv(0, Y1), { ...o, seed: 5 });
     S.cloth(nx, 40, (i, j) => { const a = mix(-X, X, i / nx), b = a - x; return [a + 3 * off, mix(Y0, 0, j / 40) - .04 - mix(b > 0 ? 4.4 * ss(0, 50, b) + .7 * ss(0, 2, b) : 0, 5.1, off) - 15 * off, T / 2]; }, uv(Y0, 0), { ...o, seed: 5 });
-    S.render(); S.flush(); if (t > .65 && ro < 1) R.put([-90 + 6 * inn, .5 + 130 * (inn + ro)], 0, T + 10 * Math.min(1, 3 * (inn + ro)));
+    S.render(); S.flush(); if (t > .65 && ro < 1) R.put([-90 + 6 * inn, .5 + 152 * (inn + ro)], 0, T + 10 * Math.min(1, 3 * (inn + ro)));
     if (t > 1.5 && ko < 1) { const h = 34 * ki + 40 * ko - .5 * seg(t, 2.4, 2.65), at = [x + 170 * ki - 190 * ko, -.3, h + r], lean = -5 + 5 * ki, spin = (X + 6 - x) / r;
       back.stand(at, HUB, SC, lean); blade.stand(at, HUB, SC, spin * 180 / Math.PI);
       // marks in the steel, so that it shows that it rolls

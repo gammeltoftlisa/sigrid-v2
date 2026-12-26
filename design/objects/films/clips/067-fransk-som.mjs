@@ -10,7 +10,7 @@ export default async (kind = 'cotton') => {
   const fold = (t, end) => { const u = seg(t, F0, F1), fl = gl.passed(t), give = gl.give(t); B.begin(); B.ctx.clearRect(0, 0, W, H); Object.assign(B.view, end ? { mm: 36, sh: .42, ky: .34, cx: 13, cy: 5.5 } : { mm: M2, sh: .22, ky: .6, cx: 0, cy: 14 });
     const go = ([x, y, h]) => { const p = fl(x), r = mix(mix(7.5, 3.3, ss(.45, 1, u)), 2 * T, p), f = mix(-D - 6, PI * r / 2, u), q = drape([x, y, h], [0, 1], f, r, { u, v0: X0, v1: X1, lead: 7, T, sink: 0, sway: 1 - p });
       // past the raw edges the two layers come down on each other
-      const top = ss(.96, 1, u) * ss(2 * T, 2.6 * T, q[2]), down = ss(w, w + 16, q[1]) * ss(.8, 1, u); return [q[0], q[1], q[2] - Math.max(0, h < 2 * T && y < 0 ? down * Math.max(0, 2 * r - 2 * T) * (top || ss(.8, 1, u)) : 0) + give(q[0], q[1]) * .5]; };
+      const top = mix(1, ss(2 * T, 2.6 * T, q[2]), ss(.96, 1, u)), down = ss(w, w + 16, q[1]) * ss(.8, 1, u); return [q[0], q[1], q[2] - Math.max(0, h < 2 * T && y < 0 ? down * Math.max(0, 2 * r - 2 * T) * top : 0) + give(q[0], q[1]) * .5]; };
     const E = end ? quarterEnd(B, X1) : B, lk = end ? { ...cloths[kind](1280 / 36), t: .88, micro: .035 } : look, nx = 90, X = (i) => mix(X0, X1, i / nx);
     // the finished section, seen from the end: each piece turns in at the fold and ends in its allowance; past the raw edges they lie on each other
     if (end) { const r = .52 * T, P = trace([D, T / 2], PI, [[D - r, 0], [PI * r, -PI], [w, 0]]), n = P.length - 1, side = (up) => P.map(([y, h]) => { const sink = up ? T * 2.1 * ss(w + .6, w + 5, y) : 0; return [y, (up ? 4.2 * T - h : h) - sink]; });

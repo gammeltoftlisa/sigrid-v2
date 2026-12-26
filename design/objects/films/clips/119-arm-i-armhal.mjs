@@ -18,7 +18,7 @@ export default async (kind = 'cotton') => { const LIN = (v) => v, T = 1.6, V = {
     for (const s of [.25, .75, .765]) { M.line([[s, -.2], [s, 3], [s, 6]], fine ? .3 : .6, T * .5, r); M.line([[s, -.2], [s, 3], [s, 6]], fine ? .3 : .6, inn < .8 ? T * .4 : -T * .4, r + tw, pose); }
     if (t > SEW[0]) M.seam({ d: 11, s0: .5, n: ST, done: sew(t) * 1.03 * ST, off: T * .5 + .1, turn: r, r: fine ? .38 : .62, h: (s) => 1.5 * Math.max(...[0, .5, 1, 1.5].map((q) => 1 - ss(6, 10, Math.abs(s - q) * M.long))) }); };
   const pins = (M, t, k) => { const r = turn(t); for (let n = 0; n < N; n++) { const u = seg(t, when[n] - .42, when[n] + .1, LIN) * (1 - seg(t, gone(n), gone(n) + .4, LIN)); M.pin(n / N, u, r, { off: T * .5 + (n % 10 ? 0 : 1.2), k }); } };
-  const { default: sewn } = await import('./034-nala-kant.mjs'), F = await sewn(kind);
+  const { default: sewn } = await import('./034-nala-kant-nara.mjs'), F = await sewn(kind);
   const cam = (t) => { const k = seg(t, 2.6, 3.4) * (1 - seg(t, SEW[1] + .1, SEW[1] + .8)); Object.assign(S.view, { mm: mix(440, 404, k), cy: mix(26, 52, k), cx: mix(10, 16, k) }); };
   const work = (t) => { cam(t); S.begin(); S.ctx.clearRect(0, 0, W, H); lay(S, A, c, t); S.render(); S.flush(); pins(A, t, 1.25); S.fade(50);
     const open = seg(t, 2.6, 3.1) * (1 - seg(t, SEW[1] - .1, SEW[1] + .3)), to = seg(t, SEW[0] - .75, SEW[0] - .25), spot = S.at(...A.at(0, 6, 1, 0)), shows = [];
