@@ -10,7 +10,7 @@ export const pinning = ({ N, marks = 4, t0, d0 = .62, t1, d1 = .34, from = 0 }) 
 // a layer turned round the line D0: e outwards from it, q the distance to the pivot
 export const hinge = (e, q, a) => [e * Math.cos(a) - q * Math.sin(a), e * Math.sin(a) + q * Math.cos(a)];
 // a close-up from another film, played between two moments of it
-export const near = async (name, kind, [a, b] = [0, 1], from) => { const F = await (await import(`../clips/${name}.mjs`)).default(kind); return (u, k = 1) => { F.draw(mix(F.dur * a, F.dur * b, cl(u))); return [F.out, from, k]; }; };
+export const near = async (name, kind, [a, b] = [0, 1], from, o) => { const F = await (await import(`../clips/${name}.mjs`)).default(kind, o); return (u, k = 1) => { F.draw(mix(F.dur * a, F.dur * b, cl(u))); return [F.out, from, k]; }; };
 const V = { sh: -.2, ky: .56, kz: 1, soft: 20 };
 // the round of it: a tube with its opening towards us, big and close up at once
 export const tube = (kind, o, { mm = 420, cx = 12, cy = 50, zmm = 58, zup = -2 } = {}) => { const S = new Studio({ mm, cx, cy, at: [0, 40, 0], reach: 320, ...V }), Z = new Studio({ mm: zmm, cx: 0, cy: 0, at: [0, 0, 60], reach: 90, ...V }), c = cloths[kind](1280 / mm), cz = cloths[kind](1280 / zmm), A = mouth(S, o), B = mouth(Z, o);

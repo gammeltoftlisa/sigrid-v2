@@ -405,8 +405,8 @@ Två delar med rätan upp. Den ena lyfts i kanten, vänds och läggs på den and
 Samma rörelse som 32, men första delen ligger med avigan upp. Till sist syns rätan utåt.  
 *Poängen:* Samma vändning, motsatt resultat.
 
-**34. Nåla längs en kant och ta ut nålarna medan man syr** · Arbete · 10 s · V2, S1  
-Nålar går i tvärs mot kanten, en i taget. Vid maskinen dras varje nål ut strax före foten.  
+**34. Nåla längs en kant och ta ut nålarna medan man syr** · Stor bild och bubbla · 14 s · V2, S1  
+Nålar går i tvärs mot kanten: ändarna, mitten, sedan emellan, 5 cm isär. Vid maskinen dras varje nål ut strax före foten.  
 *Poängen:* Nålen är tvärs mot kanten och ute innan foten når den.
 
 **35. Fästa med tygclips** · Arbete · 7 s · V2  
@@ -436,8 +436,8 @@ Rak kant får små klipp och böjs längs den runda. Nålar: mitten, ändarna, s
 Tre stygn framåt, tre bakåt i samma spår, sedan framåt. Samma sak i slutet.  
 *Poängen:* Stygnen går bakåt i samma spår.
 
-**41. Sy en raksöm längs sömlinjen** · Arbete · 8 s · S1  
-Foten sänks. Nålen går ner och upp, tyget matas när den är uppe. Kanten följer linjen på plåten.  
+**41. Sy en raksöm längs sömlinjen** · Stor bild och bubbla · 13 s · S1  
+Foten sänks vid kantens början och sömmen går hela vägen till slutet. I bubblan matas tyget när nålen är uppe och kanten följer linjen på plåten.  
 *Poängen:* Titta på kanten mot linjen, inte på nålen.
 Ingen ritad sömlinje på tyget: ögat ska följa kanten. Nålen har spets, går ner mitt i fotens öppning med tyg synligt runt om,
 och tyget ger efter lite där den går in. Gäller alla maskinsömmar.
@@ -524,8 +524,8 @@ Fingerborgen trycker på nålens öga, nålen går genom flera lager.
 
 ## Del 7. Sömsmån och kanter
 
-**61. Pressa isär en sömsmån** · Arbete · 8 s · T2, V3  
-Sömsmånerna står upp. Järnets spets öppnar dem åt var sitt håll, landar och lyfts. Vänds: rätan är slät.  
+**61. Pressa isär en sömsmån** · Stor bild och bubbla · 11 s · T2, V3  
+Sömsmånerna står upp. Järnets spets går längs sömmen och öppnar dem åt var sitt håll, ända ut i ändarna. Sist rätan: slät.  
 *Poängen:* En sömsmån åt varje håll.
 
 **62. Pressa sömsmånen åt ett håll** · Arbete · 7 s · T2, V3  
@@ -559,12 +559,12 @@ Söm. Ena sömsmånen klipps smal, den breda viks runt den, läggs platt och sti
 
 ## Del 8. Vika, pressa och vända
 
-**69. Vika en enkel fåll** · Arbete · 8 s · T2, V3  
-Kanten är sicksackad, viks en gång till linjen, och järnet glider längs vikningen. Två versioner: utan sidsöm (069) och med sidsömmen redan sydd (069b).  
+**69. Vika en enkel fåll** · Stor bild och bubbla · 15 s · T2, V3, V2  
+Kanten är sicksackad, viks en gång till linjen, järnet glider längs vikningen, och fållen nålas tvärs över. Två versioner: utan sidsöm (069) och med sidsömmen redan sydd (069b).  
 *Poängen:* Järnet trycks mot tyget medan det rör sig.
 
-**70. Vika en dubbel fåll** · Arbete · 11 s · T2, V3  
-Smal vikning, järnet glider längs den; en vikning till, järnet igen. Lagren syns i änden. Tre versioner: utan sidsöm (070), med (070b) och runt om med bubbla (070c, 21 s).  
+**70. Vika en dubbel fåll** · Stor bild och bubbla · 21 s · T2, V3, V2  
+Smal vikning, järnet glider längs den; en vikning till, järnet igen. Sedan nålas fållen tvärs över. Tre versioner: utan sidsöm (070), med (070b) och runt om med bubbla (070c, 21 s).  
 *Poängen:* Den råa kanten ligger gömd inuti.
 
 **71. Vika ett hörn snyggt (geringshörn)** · Nära · 12 s · T2, T3, V3  
@@ -1034,3 +1034,6 @@ Steg 3 är godkänt. 1, 2, 3, 4, 9, 10, 11, 12, 14, 15, 17, 19, 20, 21, 22, 23�
 - **Vika undan det som inte ska sys med** (125): visa det alltid. Att framstycket råkar följa med i påsens söm är det vanligaste felet.
 - **En sned kant som viks** (125): låt en kolumn i nätet ligga precis i viklinjen, även där kanten byter riktning, annars blir änden taggig.
 - **Lånade närbilder** (`near`): ta en kortare bit av klippet när sömmen är kort, annars går nålen för fort och flimrar.
+- **Stor bild och bubbla för grunderna** (34, 41, 61, 69, 70): 34, 41 och 61 är sträckor av samma arbete. `part` i 115 ger nåla, sy eller pressa, och `blocks/hem.js` ger fållar på en platt bit (`folds`, `seam`). De gamla närbilderna heter `…-nara.mjs` och är bara källor till bubblor.
+- **Järnet går åt samma håll i bubblan som i den stora bilden**, och bubblan slutar när järnet nått kanten, innan det vänder tillbaka.
+- **Nålar i en fåll** tar bara ett kort tag, över fållens övre kant. Huvudet pekar ut mot vikningen.

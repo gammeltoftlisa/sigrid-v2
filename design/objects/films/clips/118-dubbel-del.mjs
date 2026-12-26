@@ -1,7 +1,7 @@
 // 118. A double piece with corners: a collar, a flap, a tab, a pocket's lid. Right sides together, pinned at the middle and the corners first, sewn round three sides with the needle down in each corner, the corners cut off aslant, turned right side out through the open edge, the corners pushed out, the edge pressed.
 import { seg, mix, cl, ss, W as PW, H as PH } from '../engine/engine.js'; import { LIN, PI, even, near, desk, flatPin, stitches } from '../blocks/flow.js'; import { drape } from '../blocks/drape.js';
 export default async (kind = 'cotton') => { const T = 1.6, W = 122, SA = 10, Ds = W - SA, CUT = 17, F = desk(kind, { mm: 432, cx: 24, cy: 20, at: [0, -40, 0] });
-  const [foot, pivot, snip, poke, iron] = await Promise.all([near('034-nala-kant', kind, [.42, .82]), near('042-svanga-horn', kind, [.3, .62]), near('066-snedklippa-horn', kind, [.08, .68]), near('074-peta-ut-horn', kind, [.24, .8]), near('070-dubbel-fall', kind, [.17, .4], [640, 585, 275])]);
+  const [foot, pivot, snip, poke, iron] = await Promise.all([near('034-nala-kant-nara', kind, [.42, .82]), near('042-svanga-horn', kind, [.3, .62]), near('066-snedklippa-horn', kind, [.08, .68]), near('074-peta-ut-horn', kind, [.24, .8]), near('070-dubbel-fall-nara', kind, [.17, .4], [640, 585, 275])]);
   // the first corner's close-up is kept as a picture of its own, so that the second can take over softly
   const back = Object.assign(document.createElement('canvas'), { width: PW, height: PH }), bg = back.getContext('2d'), keep = ([c, from, k], flip) => { bg.setTransform(flip ? -1 : 1, 0, 0, 1, flip ? PW : 0, 0); bg.clearRect(0, 0, PW, PH); bg.drawImage(c, 0, 0); return [back, from, k]; };
   // d: in from the open edge, which lies away from us; x: along it
