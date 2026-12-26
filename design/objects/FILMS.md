@@ -191,7 +191,7 @@ plaggdelar: framstycke, bakstycke, ärm, krage, linning, ficka, manschett.
 4. **Rörelsen grovt**, utan finish. Rätt ordning och tempo.
 5. **Finishen:** tyngd, tygets eftersläp, tråd, skuggor.
 6. **Granskning** enligt del 7. Rätta och granska igen tills allt stämmer.
-7. **In i katalogen** (`films/catalogue.json`) med engelskt namn, grupp och en kort text, sedan `canvas/films.py`. Commit.
+7. **In i katalogen** (`lib/films/catalogue.json`) med engelskt namn, grupp och en kort text, sedan `canvas/films.py`. Commit.
 
 ## 7. Godkänt eller inte
 
@@ -227,7 +227,7 @@ flesta byggstenarna.
 
 **Klippen är allmänna.** Vart och ett visar en teknik på en neutral tygbit och ska kunna användas i vilket mönster som helst,
 alla framtida mönster inräknade. Ett mönster väljer bland klippen, inget klipp görs för ett visst mönster. På sidan ligger de
-i den ordning man syr, i 16 grupper efter teknik (`films/catalogue.json`), aldrig efter mönster eller steg.
+i den ordning man syr, i 16 grupper efter teknik (`lib/films/catalogue.json`), aldrig efter mönster eller steg.
 
 **Steg 3: väskor och blixtlås**, tekniker som bland annat vårt första mönster behöver: 5–8, 13, 16, 35, 47, 66, 85–88, 102, 104, 105, 129.
 
@@ -258,8 +258,8 @@ Ett klipp i taget, färdigt och incheckat innan nästa börjar.
 
 ## 9. Alla 147 klipp
 
-**Namnen i appen och på sidan står i `films/catalogue.json`** (engelska: verbet först, brittiska ord), med grupp, ordning och text. `plan` är numret i
-listan här nedanför, `id` är namnet på klippets fil i `films/clips/` och filmen i `films/out/`; närbilden i bubblan heter `…-close`. Sidan byggs ur
+**Namnen i appen och på sidan står i `lib/films/catalogue.json`** (engelska: verbet först, brittiska ord), med grupp, ordning och text. `plan` är numret i
+listan här nedanför, `id` är namnet på klippets fil i `films/clips/` och filmen i `public/films/`; närbilden i bubblan heter `…-close`. Sidan byggs ur
 katalogen med `canvas/films.py`. En ny film läggs till där först, aldrig direkt på sidan.
 
 Varje rad: **nummer, namn** · avstånd · längd · byggstenar. Sedan vad som händer, och *Poängen*: det enda man måste se.
@@ -920,7 +920,7 @@ En bubbla i spetsen. Sömlinjen visas sluta för tvärt, den dras ut i en smal s
 32, 18 och 41 är byggda och väntar på granskning. Det de avgjorde:
 
 - **Kommandon** (från `films/`): `node render.mjs <klipp> sheet ut.png [t,…]` ger ett kontaktark, `node render.mjs <klipp> film ut` ger MP4, `WEBM=1` framför ger WebM med genomskinlig bakgrund, `node check.mjs *.mp4` mäter.
-- **Filerna** ligger i `films/out/`. MP4 går på cirka en halv minut per klipp; bilderna skickas som JPEG, för PNG tog tio gånger längre än att rita.
+- **Filerna** ligger i `public/films/`. MP4 går på cirka en halv minut per klipp; bilderna skickas som JPEG, för PNG tog tio gånger längre än att rita.
 - **Lite mer perfekt än verkligheten.** Klippen ska kännas trygga och sköna att titta på. Tyget rör sig i en enda jämn, mjuk båge: inga skrynklor, inga fransar, rena kanter, inga skuggor från verktyg som fläckar tyget. Rörelsen är formler, inte fysiksimulering. Handgreppen är fortfarande de riktiga.
 - **Tyget är skilt från rörelsen** (`engine/cloths.js`): ett klipp säger vilket tyg och hur det flyttas. Bomull, foder, läder, vadd och mellanlägg finns, vart och ett med egen yta, tjocklek och mjukhet. Materialet skrivs efter klippets namn: `GRAY=1 node render.mjs place-right-sides-together:lining film ut` (`cotton`, `lining`, `leather`, `wadding`, `interfacing`; `GRAY=1` håller vita tyger helt neutrala, för klipp utan bläck). Vadd och mellanlägg har ingen räta: de läggs på tygets aviga, mellanlägget med limmet ner.
 - **Väven** ska vara så fin och svag att den aldrig läses som ett rutnät.

@@ -359,6 +359,7 @@ Every control is a shadcn component in `components/ui`, built the shadcn way: it
 | Started projects | `ProjectGrid` (cards: `ProjectCard`, data: `projectCardData()`): `tiles` decides how many fit a row. Only the photo, name, next step, progress and one button |
 | A pattern maker | `MakerCard`, the same tile as a product: up to three of their patterns as one picture, then a white container with avatar, name, bio and count; their page is built like You: the same `ProfileHeader` in the side column, their patterns beside it |
 | A person's card | `ProfileHeader`, on You and on a maker's page alike: a big round photo, the name, a line under it, a label pill, bio, facts, one action |
+| A film of a sewing technique | `FilmTile`; all of them in their groups, `FilmLibrary`. The films are data in `lib/films.ts` (`getFilm(id)`), see Guide films |
 | A label on a photo | `PhotoLabel` |
 | A small white label | `Pill` |
 | Pick a size | `SizePicker`; in a guide, Before you start (`GuideSetup`), then `SizeSheet` to change it |
@@ -479,6 +480,13 @@ Each main page answers one question. **Home:** what am I sewing and how is it go
 The one exception is the login, the first thing anyone sees: first the mat fades in from the bottom left to the top right, then the form rises from the bottom edge, and only then do the pieces start coming onto the mat: a piece of cloth with a garment drawn on it, then a photo of a garment filling its square, in turn. Once, and not at all with reduced motion.
 
 ## Guide films
+
+**The film library** (`lib/films.ts`, in the Storybook under Film library) is where a guide's films come from: 155 techniques in 16 groups, in the order you sew. A film shows one technique on a plain piece of cloth, never a certain garment, so any pattern's step can use it by its id.
+
+- **One source.** Names, texts, groups and order are written only in `lib/films/catalogue.json`; the film is `public/films/<id>.mp4`, its still `<id>.webp`. How to make one: `design/objects/FILMS.md`.
+- **Names** start with the verb and use the app's words: Sew a dart, Press a seam open. The id is the name in lower case with hyphens.
+- **Playing** (`FilmTile`): a still at rest and nothing loaded. The film plays while the pointer is on it, or from its round button or a tap; only one on the page at a time, and it stops out of sight. With reduced motion only the button starts it.
+- The guides don't use the library yet; what follows describes the films they still draw themselves (`components/sewing/stage/`).
 
 Every step of a guide that has them plays as a short film straight on the page beside the step card (`components/sewing/stage/`): **what you do, the whole way along, then the result**, which rests, then it plays again. A step's film is written as data (`Scene` in `scene.ts`, one file per pattern, such as `toiletry-bag.ts`), measured in centimetres from the pattern, in the size being sewn. Viewing another step plays that step's film.
 

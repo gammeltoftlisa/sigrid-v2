@@ -1,8 +1,8 @@
-# The films on the canvas, straight from films/catalogue.json: its names, its texts, its groups and its order. Never edit them in the page.
+# The films on the canvas, straight from the app's lib/films/catalogue.json: its names, its texts, its groups and its order. Never edit them in the page.
 # A new or changed film: add it to the catalogue (asset = its uploaded id), run this, then posters.mjs for its still.
 import json, os, re, html
 H = os.path.dirname(os.path.abspath(__file__)); P = H + '/Skiss.dc.html'
-films = json.load(open(H + '/../films/catalogue.json', encoding='utf-8'))
+films = json.load(open(H + '/../../../lib/films/catalogue.json', encoding='utf-8'))
 s = open(P, encoding='utf-8').read(); A, B = '<!-- films -->', '<!-- /films -->'
 a, b = s.index(A) + len(A), s.index(B); f = s[a:b]
 fig = re.search(r'<figure data-film.*?</figure>', f, re.S).group(0)  # any figure is the pattern for them all
