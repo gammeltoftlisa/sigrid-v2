@@ -843,16 +843,16 @@ Plagget hänger på dockan. Samma höjd från golvet märks runt om, linjen klip
 Vikt, pressad och nålad fåll, avigan upp. Sömmen går nära inre vikningen, varje nål tas ut strax innan. Rätan visas.  
 *Poängen:* Nära den inre kanten.
 
-**133. Fålla med blindsömsfot** · Nära · 11 s · S1, T2  
+**133. Fålla med blindsömsfot** · Stor bild och bubbla · 16 s · S1, T2  
 Fållen viks tillbaka så att en kant sticker ut. Raka stygn i den, vart femte tar en tråd i vikningen. Vecklas ut.  
 *Poängen:* Bara vart femte stygn når yttertyget.
 
-**134. Rullfåll med rullfållsfot** · Nära · 9 s · S1, T2  
+**134. Rullfåll med rullfållsfot** · Stor bild och bubbla · 13 s · S1, T2  
 Kanten förs in i fotens snäcka, rullas två varv och sys i samma stund.  
 *Poängen:* Foten rullar kanten åt dig.
 
-**135. Fålla stretch** · Nära · 9 s · S1, T6  
-En vikning, tvillingnål från rätan. Töjs: sömmen håller och går tillbaka.  
+**135. Fålla stretch** · Stor bild och bubbla · 18 s · S1, T6  
+En vikning. Tyget vänds och tvillingnålen syr från rätan. Vänds tillbaka och töjs: sömmen håller och går tillbaka.  
 *Poängen:* Fållen töjer sig utan att brista.
 
 **136. Klippa trådar och slutpressa** · Arbete · 8 s · V1, V3  
@@ -866,11 +866,11 @@ Trådändar klipps tätt, järnet landar längs sömmarna. Det färdiga ligger s
 Spetsen under vart fjärde stygn, skär. Tyget öppnas, tråden på andra sidan dras ut i ett stycke.  
 *Poängen:* Skär några få stygn, dra sedan ut tråden.
 
-**138. Laga en söm som gått upp** · Nära · 9 s · S1, V2  
+**138. Laga en söm som gått upp** · Stor bild och bubbla · 11 s · S1, V2  
 En öppning i sömmen. Nålas, ny söm börjar en bit före och slutar en bit efter.  
 *Poängen:* Den nya sömmen går över den gamla i båda ändar.
 
-**139. Ta in eller släppa ut en sidsöm** · Arbete · 11 s · V4, S1, V6  
+**139. Ta in eller släppa ut en sidsöm** · Stor bild och bubbla · 30 s · V4, S1, V6  
 Ny linje innanför, söm längs den, gamla sprättas. Sedan tvärtom: linjen utanför.  
 *Poängen:* Sy den nya innan den gamla sprättas när man tar in.
 
@@ -878,7 +878,7 @@ Ny linje innanför, söm längs den, gamla sprättas. Sedan tvärtom: linjen uta
 Plagget på dockan är för vitt. En fåra nålas i sidan, lika mycket på båda sidor.  
 *Poängen:* Lika mycket på varje sida.
 
-**141. Rätta trådtrassel och hoppstygn** · Nära · 11 s · M1, S3  
+**141. Rätta trådtrassel och hoppstygn** · Stor bild och bubbla · 17 s · M1, S3  
 Ett trassel under tyget. Tråden klipps, foten upp, tråden träs om, ny nål. Ny söm: jämn.  
 *Poängen:* Börja med att trä om med foten uppe.
 
