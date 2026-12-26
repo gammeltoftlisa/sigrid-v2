@@ -1,6 +1,6 @@
 // 123. A piece on top of another: a pocket, a patch, a label, a strap's end. Its edges are already folded in and pressed. It is turned over onto the marks, pinned at the corners first and then between, and sewn close to its edge; one side is left open.
 import { seg, mix, cl, ss } from '../engine/engine.js'; import { LIN, PI, even, near, desk, flatPin, stitches } from '../blocks/flow.js'; import { drape } from '../blocks/drape.js';
-export default async (kind = 'cotton') => { const T = 1.6, F = desk(kind, { mm: 440, cx: 14, cy: -4, at: [0, 0, 0] }), edge = await near('047-kantsticka', kind, [.16, .74]), A = -128, B = 12, Y0 = -98, Y1 = 52, FO = 13, IN = 3.2, EDGE = 24;
+export default async (kind = 'cotton') => { const T = 1.6, F = desk(kind, { mm: 440, cx: 14, cy: -4, at: [0, 0, 0] }), edge = await near('047-kantsticka-nara', kind, [.16, .74]), A = -128, B = 12, Y0 = -98, Y1 = 52, FO = 13, IN = 3.2, EDGE = 24;
   // round the three sides, from the top left corner, down, along and up. The way in from the edge comes with it
   const LX = B - A, LY = Y1 - Y0, way = (s, d = 0) => s < LY ? [A + d, Y1 - s] : s < LY + LX ? [A + s - LY, Y0 + d] : [B - d, Y0 + s - LY - LX], inn = (s) => s < LY ? [1, 0] : s < LY + LX ? [0, 1] : [-1, 0], ALL = 2 * LY + LX;
   const spots = [6, LY - 7, LY + LX + 7, ALL - 6, LY / 2, LY + LX / 2, LY + LX + LY / 2], when = spots.map((_, i) => 3.7 + i * .55 + (i > 3 ? .25 : 0)), E = when[6] + .5, SEW = [E + .7, E + 6.3], sew = even(SEW, .07);

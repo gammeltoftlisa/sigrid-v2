@@ -1,7 +1,7 @@
 // 120b. One long seam round an inner corner: side and sleeve in one go, a trouser's inside leg, a tote with a side. The work is folded right sides together; where two seams meet is pinned first, then the ends, then the gaps. Sewn without a stop from end to end, snipped in the corner, turned.
 import { seg, mix, cl, ss } from '../engine/engine.js'; import { LIN, PI, even, near, desk, flatPin, stitches } from '../blocks/flow.js'; import { drape } from '../blocks/drape.js'; import { scenes } from '../blocks/scenes.js';
 export default async (kind = 'cotton') => { const T = 1.6, SA = 10, HEM = 205, UA = 82, SX = -186, F = desk(kind, { mm: 440, cx: 8, cy: -8, at: [0, 0, 0] });
-  const [foot, bend, snip] = await Promise.all([near('034-nala-kant-nara', kind, [.42, .82]), near('043-kurva', kind, [.3, .8]), near('064-hack-i-kurva', kind, [.14, .52])]);
+  const [foot, bend, snip] = await Promise.all([near('034-nala-kant-nara', kind, [.42, .82]), near('043-kurva-nara', kind, [.3, .8]), near('064-hack-i-kurva', kind, [.14, .52])]);
   // d: from the fold at the shoulder. The body's left edge is the armhole's seam and then its side; the sleeve goes out to the left
   const L = (d) => d < UA ? -58 - 26 * ss(0, UA, d) + 9 * Math.sin(PI * d / UA) ** 2 : mix(-84, -74, (d - UA) / (HEM - UA)), low = (x) => mix(UA - 16, UA, cl((x - SX) / (-84 - SX)));
   // the seam's way, with a soft bend under the arm

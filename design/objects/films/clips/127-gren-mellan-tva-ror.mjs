@@ -1,7 +1,7 @@
 // 127. Two tubes joined by one curved seam: trousers, shorts, pyjamas, a jumpsuit. One leg is right side out and goes down into the other, which is wrong side out, so the right sides meet. The seams at the bottom of the curve are pinned first, then the two ends at the top, then the gaps. One seam from the top, down through the curve and up; the curve is sewn once more. The inner leg is pulled out, and there are two.
 import { seg, mix, cl, ss } from '../engine/engine.js'; import { LIN, PI, even, near, desk, flatPin, stitches } from '../blocks/flow.js'; import { scenes } from '../blocks/scenes.js';
 export default async (kind = 'cotton') => { const T = 1.6, SA = 10, TOP = 178, HEM = -205, W = 106, WH = 84, U = 76, LOW = -28, BULGE = 17, F = desk(kind, { mm: 430, cx: 76, cy: -6, at: [40, -10, 0], sh: -.03 });
-  const [foot, bend] = await Promise.all([near('034-nala-kant-nara', kind, [.42, .82]), near('043-kurva', kind, [.2, .92])]);
+  const [foot, bend] = await Promise.all([near('034-nala-kant-nara', kind, [.42, .82]), near('043-kurva-nara', kind, [.2, .92])]);
   const half = (y) => mix(WH, W, cl((y - HEM) / (TOP - HEM), 0, 1.2)), high = (x, y, w = half(y)) => Math.sqrt(Math.max(0, 1 - (x / w) ** 2)) ** .8;
   // the curved edge: straight down, round and up again. a from -1 to 1
   const PW = 2.5, edge = (a) => { const t = Math.abs(a) * PI / 2, x = Math.sin(t) ** (2 / PW), y = Math.cos(t) ** (2 / PW); return [Math.sign(a) * U * x, TOP - (TOP - LOW) * y]; };

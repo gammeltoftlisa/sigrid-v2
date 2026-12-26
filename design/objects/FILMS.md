@@ -442,11 +442,11 @@ Foten sänks vid kantens början och sömmen går hela vägen till slutet. I bub
 Ingen ritad sömlinje på tyget: ögat ska följa kanten. Nålen har spets, går ner mitt i fotens öppning med tyg synligt runt om,
 och tyget ger efter lite där den går in. Gäller alla maskinsömmar.
 
-**42. Svänga runt ett hörn med nålen nere** · Arbete · 9 s · S1  
-Sömmen når hörnet, nålen stannar nere, foten upp, tyget vrids, foten ner, vidare.  
+**42. Svänga runt ett hörn med nålen nere** · Stor bild och bubbla · 20 s · S1, V2  
+Sömmen går längs kanten och saktar in. Vid hörnet visar bubblan hur nålen stannar nere, foten går upp, tyget vrids och foten går ner. Sedan vidare längs nästa kant.  
 *Poängen:* Nålen är kvar i tyget när det vrids.
 
-**43. Sy en kurva** · Arbete · 8 s · S1, T7  
+**43. Sy en kurva** · Stor bild och bubbla · 15 s · S1, T7, V2  
 Tyget styrs mjukt medan det matas, kanten möter linjen precis vid foten. Sömmen blir en jämn båge.  
 *Poängen:* Tyget vrids lite hela tiden, aldrig i ryck.
 
@@ -462,7 +462,7 @@ Tygkanten ligger mot fotens styrkant. Stygnen läggs över stiftet och omsluter 
 Smal sicksack sys utan att tyget dras. Sedan töjs sömmen: den följer med och går tillbaka.  
 *Poängen:* Sömmen töjer sig med tyget.
 
-**47. Kantsticka från rätsidan** · Nära · 8 s · S1, V3  
+**47. Kantsticka från rätsidan** · Stor bild och bubbla · 14 s · S1, V3  
 Pressad söm, rätan upp. Fotens kant följer sömmen, en jämn stickning läggs bredvid.  
 *Poängen:* Samma avstånd till sömmen hela vägen.
 
@@ -977,7 +977,7 @@ Steg 3 är godkänt. 1, 2, 3, 4, 9, 10, 11, 12, 14, 15, 17, 19, 20, 21, 22, 23�
 - **Allt är lugnt, mjukt och flyter**: inget startar eller stannar tvärt. `node pace.mjs <klipp>` mäter var bilden rör sig fort i den färdiga filmen och skriver i `pace.json` hur klippet saktar ner just där, med mjuka övergångar (`pace.js`); rendera sedan igen. Takten ligger utanför klippet, så klippets egna tider ändras aldrig. Saxens väg är avrundad i `shears.js`. En film får bli 10–20 s hellre än att rusa, och högst omkring 35 s.
 - **Ändras klippets egen längd** måste dess rad i `pace.json` bort först, annars används den gamla längden. Sedan: `DRAFT=1 GRAY=1 CRF=18 node render.mjs <klipp> film out/<klipp>` (snabbt utkast), `node pace.mjs <klipp>`, och till sist den riktiga renderingen `GRAY=1 CRF=27 …`. Högst tre åt gången.
 - **Inget verktyg försvinner på fläcken**: det går hela vägen ut ur bilden innan det släcks. `check.mjs` pekar ut hopp; titta på fyra bilder runt varje.
-- **Bubblan börjar där ringen börjar.** Startar sömmen i tygets ände visar närbilden också änden, utan stygn bakom foten (`{ fresh: true }` i 044-nara och 132-nara), och matar så mycket att änden lämnat bubblan när ringen är halvvägs.
+- **Bubblan börjar där ringen börjar.** Startar sömmen i tygets ände visar närbilden också änden, utan stygn bakom foten (`{ fresh: true }` i 043-, 044-, 047- och 132-nara), och matar så mycket att änden lämnat bubblan när ringen är halvvägs.
 - **Kanten till höger om foten** ger en söm från höger till vänster i den stora bilden, när kanten ligger mot oss (044, 132).
 - **Ringen följer arbetet**, men stannar vid det bubblan visar (på sidsömmen i 069b och 070b), och hinner glida mellan nålarna, minst en halv sekund.
 - **`061-pressa-isar-nara` med `zig`** visar sicksackade sömsmåner i bubblan. En film som hämtar sin bubbla från en annan hämtar alltid `-nara`, aldrig en film som själv har bubbla.

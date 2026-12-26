@@ -5,7 +5,7 @@ export default async (kind = 'cotton') => { const T = 1.6, L = 250, SA = 10, W =
   const rot1 = roll([...p1.keys, [S1[0] - .1, -p1.turns - .5]]), rot2 = roll([[PIN2, -v2], ...w2.slice(1).map((t, i) => [t, -v2 - (i + 1) / M2]), [E2, -v2 - 1], [S2[0] - .1, -v2 - 1.5]]);
   const turn = (t) => t < S1[0] - .1 ? rot1(t) : t < PIN2 ? -p1.turns - .5 - 1.03 * s1(t) - over_(t) : t < S2[0] - .1 ? rot2(t) : -v2 - 1.5 - 1.03 * s2(t);
   const frac = (v) => ((v % 1) + 1) % 1, st2 = frac(v2 + 1.5), off1 = (n) => S1[0] + (S1[1] - S1[0]) * (.03 + .93 * frac(n / N - .5) / 1.03) - .4, at2 = (i) => frac(v2 + i / M2), off2 = (i) => S2[0] + (S2[1] - S2[0]) * (.03 + .93 * frac(at2(i) - st2) / 1.03) - .4;
-  const foot = await near('034-nala-kant-nara', kind, [.42, .82]), edge = await near('047-kantsticka', kind, [.16, .74]);
+  const foot = await near('034-nala-kant-nara', kind, [.42, .82]), edge = await near('047-kantsticka-nara', kind, [.16, .74]);
   const lay = (t) => (M, look, fine) => { const r = turn(t), on = seg(t, .7, 2.3), n = fine ? 560 : 300, up = seg(t, ...UP), th = PI * up, ov = over_(t), st = frac(v1), half = (s) => PI * Math.max(ss(0, .27, ov * 1.28 - frac(s - st)), ss(0, .27, ov * 1.28) * ss(.76, 1, frac(s - st)));
     M.layer({ ...look, seed: 5, flip: false, deep: -160 }, { turn: r, n, rows: rowsAt(0, 40, [SA], 18).concat([...Array(44)].map((_, i) => mix(42, L, (i / 43) ** 1.3))) });
     const pose = on < 1 ? { k: mix(.98, 1, on), y: -190 * (1 - on), flat: mix(.7, 1, on), wide: (d) => mix(1, o.wide(d), on), high: (d) => mix(1, o.high(d), on), soft: on } : {};
