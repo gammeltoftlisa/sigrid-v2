@@ -758,7 +758,7 @@ Några lösa trådar läggs som en båge efter knappens storlek, täta stygn run
 
 ## Del 13. Sätta ihop
 
-*Femton principer som räcker till allt som sys. En guide väljer princip och byter form, mått och material. Filmerna följer
+*Arton principer som räcker till allt som sys. En guide väljer princip och byter form, mått och material. Filmerna följer
 "Verkligheten först" och har två vyer.*
 
 **115. Två delar längs en kant** · Bord + bubbla · 22 s · `desk`  
@@ -821,21 +821,17 @@ Sömmen slutar vid märket och kanterna är pressade in. Blixtlåset skjuts in u
 Ena benet med rätan ut går ner i det andra med avigan ut. Innersömmarna nålas först, sedan ändarna, sedan emellan. En enda böjd söm, och kurvan sys en gång till. Det inre benet dras upp.  
 *Används till:* byxa, shorts, pyjamas, body, allt där två rör möts i en båge.
 
-## Del 13b. Fler delar på ett plagg
+**128. Öglor av en remsa** · Bord + bubbla · 36 s · `desk`  
+En remsa viks med kanterna mot mitten och dubbelt, pressas och sticks längs båda sidor. Den klipps i lika bitar. Ändarna viks in, öglan nålas och sys tvärs över upptill och nertill, fram och tillbaka. Den ligger med lite luft, så att bandet går igenom.  
+*Används till:* hällor för skärp, ögla till knytband, D-ring, rem, något att hänga i.
 
-*Exempel på principerna i ett helt plagg. De har kvar det äldre utseendet och görs om en i taget.*
+**129. Band med kryss** · Bord + bubbla · 25 s · `desk`  
+Bandets ände viks in. Bandet vänds, läggs vid märkena och nålas. Fyrkanten och krysset sys i en enda följd: runt fyrkanten, över ena diagonalen, längs överkanten och tillbaka över den andra. Sist dras det i banden, och de sitter.  
+*Används till:* väskhandtag, axelband, förklädesband, remmar.
 
-**128. Sy hällor** · Arbete · 9 s · T2, S1, T3  
-En lång remsa viks, sticks, klipps i lika bitar, sätts fast i linningen upp- och nertill.  
-*Poängen:* En remsa blir alla hällor.
-
-**129. Sy handtag och axelband och fästa dem med kryss** · Nära · 10 s · T2, S1  
-Bandets ände viks in, läggs på. En fyrkant sys, sedan ett kryss, utan att lyfta nålen.  
-*Poängen:* Fyrkant och kryss i en följd.
-
-**130. Sy en slits** · Arbete · 11 s · S1, T2, V3  
-Sidsömmen slutar vid märket, sömsmånerna pressas isär hela vägen, sticks runt öppningen.  
-*Poängen:* Sömmen stannar och fästs vid märket.
+**130. Söm till en öppning** · Bord + bubbla · 30 s · `desk`  
+Delarna nålas räta mot räta. Sömmen går till märket och fästs där, fram och tillbaka. Sömsmånerna pressas isär hela vägen, även längs öppningen. Från rätsidan sys en enda söm runt öppningen: upp längs ena sidan, tvärs över strax ovanför märket och ner längs den andra.  
+*Används till:* slits i kjol, klänning eller tunika, ärmslut, öppning för ett knytband.
 
 ## Del 14. Fålla och avsluta
 
@@ -978,6 +974,7 @@ Steg 3 är godkänt. 1, 2, 3, 4, 9, 10, 11, 12, 14, 15, 17, 19, 20, 21, 22, 23�
 - **En knut** (51) är två trådar som vrids tre halva varv runt varandra och dras åt, och sedan en gång åt andra hållet.
 - **Clips i maskinens rum:** blocket lutar sig själv efter bildens vinkel (`LEAN`).
 - **Ett rör** (52): tvärsnittet behåller sin längd hela vägen från platt till runt, annars ser tyget ut att krympa.
+- **Allt är lugnt, mjukt och flyter**: inget startar eller stannar tvärt. `node pace.mjs <klipp>` mäter var bilden rör sig fort i den färdiga filmen och skriver i `pace.json` hur klippet saktar ner just där, med mjuka övergångar (`pace.js`); rendera sedan igen. Takten ligger utanför klippet, så klippets egna tider ändras aldrig. Saxens väg är avrundad i `shears.js`. En film får bli 10–20 s hellre än att rusa, och högst omkring 35 s.
 - **Nålen är lugn**: ungefär 3 s per stygn. Den går i en enda mjuk båge (`glide` i `hand.js`), stannar aldrig tvärt, vänder aldrig på fläcken och hoppar aldrig. Många stygn visas med en övertoning, aldrig genom att nålen surrar.
 - **Sy för hand** är blocket `hand.js`: en lista med stygn (var tråden kommer upp, var nålen går in och ut, när), och `lay` säger hur stygnet ligger när det är åtdraget. Tråden är lika lång när ett stygn börjar som när det förra drogs åt, annars hoppar den. Därför dras nålen långt ut varje gång.
 - **Trådsaxen** är `snip.js`: saxen sedd uppifrån, över bilden. Fingerborgen är `tools/thimble.png`, hämtad från rutan.
