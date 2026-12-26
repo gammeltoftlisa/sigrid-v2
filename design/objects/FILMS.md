@@ -660,24 +660,24 @@ Väskan med rätan ut förs ner i fodret med avigan ut. Kanten sys runt, allt v�
 En snedskuren remsa. Mitten pressas, kanterna in mot mitten, viks igen.  
 *Poängen:* Fyra lager, råa kanter inuti.
 
-**92. Sy kantband längs en rak kant** · Nära · 12 s · T2, S1  
+**92. Sy kantband längs en rak kant** · Stor bild och bubbla · 21 s · T2, S1  
 Bandet öppnas, läggs RR mot kanten, sys i vecket. Viks runt kanten och sticks från rätan.  
 *Poängen:* Första sömmen går i bandets veck.
 
-**93. Sy kantband runt en kurva** · Nära · 10 s · T2, T6, S1  
+**93. Sy kantband runt en kurva** · Stor bild och bubbla · 19 s · T2, T6, S1  
 Bandet ger efter och formas längs kurvan, sys, viks runt. Det ligger slätt.  
 *Poängen:* Snedskuret band kan böjas.
 
-**94. Sy kantband runt ett hörn** · Nära · 12 s · T2, S1  
-Sömmen slutar en sömsmån före hörnet. Bandet viks rakt upp, sedan ner längs nästa sida. Ett diagonalt hörn.  
+**94. Sy kantband runt ett hörn** · Stor bild och bubbla · 23 s · T2, S1  
+Sömmen slutar en sömsmån före hörnet. Bandet viks rakt ut från nästa sida, sedan tillbaka längs den, och sys från kanten. Ett diagonalt hörn.  
 *Poängen:* Upp, ner, och ny söm från kanten.
 
-**95. Skarva kantband** · Nära · 10 s · T2, S1, T3  
+**95. Skarva kantband** · Stor bild och bubbla · 17 s · T2, S1, T3  
 Två ändar läggs i rät vinkel RR, sys diagonalt, klipps, öppnas: skarven är sned.  
 *Poängen:* Rät vinkel och sned söm ger ett rakt band.
 
-**96. Sy en kanal** · Arbete · 9 s · T2, V3, S1  
-En smal vikning, en bredare, söm längs nedre kanten med en öppning kvar.  
+**96. Sy en kanal** · Stor bild och bubbla · 28 s · T2, V3, S1  
+En smal vikning, en bredare. Krita märker öppningen, sedan söm längs inre vikningen från märke till märke, med öppningen kvar.  
 *Poängen:* Lämna en öppning.
 
 **97. Dra resår genom kanalen med trädnål eller säkerhetsnål** · Arbete · 10 s · V5, T5  
