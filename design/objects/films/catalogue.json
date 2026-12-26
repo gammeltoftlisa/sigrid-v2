@@ -1,0 +1,1397 @@
+[
+ {
+  "id": "press-the-fabric-before-cutting",
+  "name": "Press the fabric before cutting",
+  "text": "Long, calm strokes with the iron pressed to the fabric, right out to the edges. Afterwards everything lies flat.",
+  "group": "Prepare fabric and pattern",
+  "plan": "1",
+  "clip": "press-the-fabric-before-cutting",
+  "asset": "2f49707eb25fc4ac24abfe0ac1d80a78"
+ },
+ {
+  "id": "find-the-right-side",
+  "name": "Find the right side",
+  "text": "One corner is folded over. The right side is lighter and clearer, the wrong side is duller.",
+  "group": "Prepare fabric and pattern",
+  "plan": "2",
+  "clip": "find-the-right-side",
+  "asset": "792df415714b204b6b3c24f6f582e090"
+ },
+ {
+  "id": "find-the-grainline",
+  "name": "Find the grainline",
+  "text": "The grainline runs along the selvedge, the fabric’s firm outer edge.",
+  "group": "Prepare fabric and pattern",
+  "plan": "3",
+  "clip": "find-the-grainline",
+  "asset": "b56d05f254632e3cbb005a868920bb89"
+ },
+ {
+  "id": "feel-how-the-fabric-stretches",
+  "name": "Feel how the fabric stretches",
+  "text": "Along the selvedge the fabric hardly gives at all. Across it, the fabric stretches and springs back.",
+  "group": "Prepare fabric and pattern",
+  "plan": "4",
+  "clip": "feel-how-the-fabric-stretches",
+  "asset": "66fe3e557bc467c8c65dbd6fb6ff4ac5"
+ },
+ {
+  "id": "measure-the-test-square",
+  "name": "Measure the test square",
+  "text": "Lay the ruler against the square on the printed page. If it measures right, the pattern is printed right.",
+  "group": "Prepare fabric and pattern",
+  "plan": "5",
+  "clip": "measure-the-test-square",
+  "asset": "331da05c7d1d5b16b296f9e6574d2299"
+ },
+ {
+  "id": "tape-the-pages-together",
+  "name": "Tape the pages together",
+  "text": "Cut the margin off one page. Lay the pages together so the marks meet, then tape them.",
+  "group": "Prepare fabric and pattern",
+  "plan": "6",
+  "clip": "tape-the-pages-together",
+  "asset": "268cbed4c906ed4b48bfd35cf7158be8"
+ },
+ {
+  "id": "cut-out-the-pattern-piece",
+  "name": "Cut out the pattern piece",
+  "text": "The scissors follow the line in long, calm cuts.",
+  "group": "Prepare fabric and pattern",
+  "plan": "7",
+  "clip": "cut-out-the-pattern-piece",
+  "asset": "10906195939d5ba609e3e4f6fbda1bb7"
+ },
+ {
+  "id": "fold-the-fabric-in-half",
+  "name": "Fold the fabric in half",
+  "text": "Edge to edge, so two matching pieces can be cut at once.",
+  "group": "Prepare fabric and pattern",
+  "plan": "8",
+  "clip": "fold-the-fabric-in-half",
+  "asset": "147478ced582fd857156ff2e016eb8ec"
+ },
+ {
+  "id": "line-up-the-grainline",
+  "name": "Line up the grainline",
+  "text": "The arrow lies the same distance from the selvedge at both ends. Turn the piece until it does.",
+  "group": "Prepare fabric and pattern",
+  "plan": "9",
+  "clip": "line-up-the-grainline",
+  "asset": "6442578025353eb8c490f25987a08007"
+ },
+ {
+  "id": "place-a-piece-on-the-fold",
+  "name": "Place a piece on the fold",
+  "text": "The straight side lies on the fold and is never cut. Opened out, the piece is whole.",
+  "group": "Prepare fabric and pattern",
+  "plan": "10",
+  "clip": "place-a-piece-on-the-fold",
+  "asset": "77bdab2d0491ae5c570a7332253d49f6"
+ },
+ {
+  "id": "match-stripes",
+  "name": "Match stripes",
+  "text": "Move the top layer until the stripes meet. They then run straight across the seam.",
+  "group": "Prepare fabric and pattern",
+  "plan": "11",
+  "clip": "match-stripes",
+  "asset": "9463d494e5645c393293a832544fa2df"
+ },
+ {
+  "id": "measure-your-body",
+  "name": "Measure your body",
+  "text": "Bust, waist and hips. The tape lies level all the way round, at the back too, without pulling.",
+  "group": "Measure, mark and cut",
+  "plan": "12",
+  "clip": "measure-your-body",
+  "asset": "28bc3fc7e0305c08975e8acccee864f9"
+ },
+ {
+  "id": "draw-a-line-with-a-ruler",
+  "name": "Draw a line with a ruler",
+  "text": "Make two marks first. Lay the ruler against them and draw along its edge.",
+  "group": "Measure, mark and cut",
+  "plan": "13",
+  "clip": "draw-a-line-with-a-ruler",
+  "asset": "4a093b46571230c3dd98f7293cc626bb"
+ },
+ {
+  "id": "mark-the-seam-allowance",
+  "name": "Mark the seam allowance",
+  "text": "Hold the gauge against the edge and mark at the notch. Move it along and mark again.",
+  "group": "Measure, mark and cut",
+  "plan": "14",
+  "clip": "mark-the-seam-allowance",
+  "asset": "a257f19a446f68263c345a6d24a01133"
+ },
+ {
+  "id": "pin-or-weigh-down-the-pattern",
+  "name": "Pin or weigh down the pattern",
+  "text": "Pins go in the corners, inside the line. Weights hold just as well and leave no holes.",
+  "group": "Measure, mark and cut",
+  "plan": "15",
+  "clip": "pin-or-weigh-down-the-pattern",
+  "asset": "19d37ab52e7c38ec4b6e7f36ce6d9a57"
+ },
+ {
+  "id": "trace-around-the-pattern",
+  "name": "Trace around the pattern",
+  "text": "The chalk follows the edge of the paper. Lift the paper away and the shape stays on the fabric.",
+  "group": "Measure, mark and cut",
+  "plan": "16",
+  "clip": "trace-around-the-pattern",
+  "asset": "dc53bed424f2a07b125cff13d2860358"
+ },
+ {
+  "id": "cut-with-scissors",
+  "name": "Cut with scissors",
+  "text": "The lower blade slides under the fabric and follows the table. Make long cuts along the line.",
+  "group": "Measure, mark and cut",
+  "plan": "18",
+  "clip": "cut-with-scissors",
+  "asset": "cd7e304989901ac6edf89f05552d59d2"
+ },
+ {
+  "id": "cut-curves-and-corners",
+  "name": "Cut curves and corners",
+  "text": "On a curve, turn the fabric, not the scissors. At a corner, stop exactly in the corner and cut in from the other side.",
+  "group": "Measure, mark and cut",
+  "plan": "19",
+  "clip": "cut-curves-and-corners",
+  "asset": "d361e028c03574317aef265503efebe1"
+ },
+ {
+  "id": "cut-with-a-rotary-cutter",
+  "name": "Cut with a rotary cutter",
+  "text": "The blade rolls close along the ruler, away from you.",
+  "group": "Measure, mark and cut",
+  "plan": "20",
+  "clip": "cut-with-a-rotary-cutter",
+  "asset": "f2d4a5cd0e51af278b73eb83492f2346"
+ },
+ {
+  "id": "cut-two-layers-at-once",
+  "name": "Cut two layers at once",
+  "text": "Two layers are cut together and become two matching pieces.",
+  "group": "Measure, mark and cut",
+  "plan": "21",
+  "clip": "cut-two-layers-at-once",
+  "asset": "2fe365ff5998ff5da51ae5c45f5522c0"
+ },
+ {
+  "id": "cut-with-pinking-shears",
+  "name": "Cut with pinking shears",
+  "text": "Start each cut in the last tooth, so the edge stays even all the way.",
+  "group": "Measure, mark and cut",
+  "plan": "22",
+  "clip": "cut-with-pinking-shears",
+  "asset": "e23f264fdab75e54e06ee093e685481f"
+ },
+ {
+  "id": "transfer-the-markings",
+  "name": "Transfer the markings",
+  "text": "Make a small snip at each mark on the edge and push a pin straight through the point. With the paper gone, the pin shows where to mark with chalk.",
+  "group": "Measure, mark and cut",
+  "plan": "17",
+  "clip": "transfer-the-markings",
+  "asset": "3917b8b0650d69323206e7fdbcd95b2f"
+ },
+ {
+  "id": "change-the-needle",
+  "name": "Change the needle",
+  "text": "Flat side to the back, all the way up to the stop. Then tighten the screw.",
+  "group": "Set up the machine",
+  "plan": "23",
+  "clip": "change-the-needle",
+  "asset": "31abf86fdfb802d212195152040562c4"
+ },
+ {
+  "id": "change-the-presser-foot",
+  "name": "Change the presser foot",
+  "text": "The pin on the foot sits right under the slot in the holder.",
+  "group": "Set up the machine",
+  "plan": "28",
+  "clip": "change-the-presser-foot",
+  "asset": "ba0407ef82b6585132e9ca7f69e47293"
+ },
+ {
+  "id": "wind-the-bobbin",
+  "name": "Wind the bobbin",
+  "text": "The thread goes round the small tension disc and up through the hole in the bobbin.",
+  "group": "Set up the machine",
+  "plan": "24",
+  "clip": "wind-the-bobbin",
+  "asset": "b7381fb9cbbdec640a70e6b4d427e5a0"
+ },
+ {
+  "id": "insert-the-bobbin",
+  "name": "Insert the bobbin",
+  "text": "The thread leaves the bobbin to the left, slides into the slot and under the spring.",
+  "group": "Set up the machine",
+  "plan": "25",
+  "clip": "insert-the-bobbin",
+  "asset": "34b3bbe157a68a28428345cb761df20e"
+ },
+ {
+  "id": "thread-the-machine",
+  "name": "Thread the machine",
+  "text": "With the foot up, one point at a time. Go through the needle from the front.",
+  "group": "Set up the machine",
+  "plan": "26",
+  "clip": "thread-the-machine",
+  "asset": "c233bd783759a4fe9885fcddd13452e0"
+ },
+ {
+  "id": "thread-a-twin-needle",
+  "name": "Thread a twin needle",
+  "text": "Two spools, one thread on each side of the tension disc and one in each needle.",
+  "group": "Set up the machine",
+  "plan": "31",
+  "clip": "thread-a-twin-needle",
+  "asset": "9bf134091af64bfe1de9995767382a5b"
+ },
+ {
+  "id": "bring-up-the-bobbin-thread",
+  "name": "Bring up the bobbin thread",
+  "text": "The bobbin thread comes up as a loop. Lay both threads back under the foot.",
+  "group": "Set up the machine",
+  "plan": "27",
+  "clip": "bring-up-the-bobbin-thread",
+  "asset": "a3d1ac87f6a600424bb1e2007661b86e"
+ },
+ {
+  "id": "choose-the-stitch-length-and-width",
+  "name": "Choose the stitch, length and width",
+  "text": "One dial makes the stitches longer, the other makes them wider.",
+  "group": "Set up the machine",
+  "plan": "29",
+  "clip": "choose-the-stitch-length-and-width",
+  "asset": "90a629c24b42df4337f9eebef8bc002a"
+ },
+ {
+  "id": "adjust-the-thread-tension",
+  "name": "Adjust the thread tension",
+  "text": "Loops on top: turn the dial a little. The threads should meet in the middle of the fabric.",
+  "group": "Set up the machine",
+  "plan": "30",
+  "clip": "adjust-the-thread-tension",
+  "asset": "afbd31cf5e84f863df9836758fbf258d"
+ },
+ {
+  "id": "place-right-sides-together",
+  "name": "Place right sides together",
+  "text": "Turn one piece over and lay it on the other, edge to edge. The wrong sides face out.",
+  "group": "Pin and match",
+  "plan": "32",
+  "clip": "place-right-sides-together",
+  "asset": "93849ec0dd6576462a480fbf26422828"
+ },
+ {
+  "id": "place-right-sides-together-lining",
+  "name": "Place right sides together: lining",
+  "text": "Thin, smooth and flowing, with a soft sheen on the right side.",
+  "group": "Pin and match",
+  "plan": "32",
+  "clip": "place-right-sides-together:lining",
+  "asset": "a6b3ec24fb9577cbcdb337d3d145fc85"
+ },
+ {
+  "id": "place-right-sides-together-leather",
+  "name": "Place right sides together: leather",
+  "text": "Firm and a little stiff, so it bends in a wide curve. The back is matt suede.",
+  "group": "Pin and match",
+  "plan": "32",
+  "clip": "place-right-sides-together:leather",
+  "asset": "489950d7d964e1fddafad16b7495815d"
+ },
+ {
+  "id": "place-wrong-sides-together",
+  "name": "Place wrong sides together",
+  "text": "The duller sides face each other. The right side shows on both sides.",
+  "group": "Pin and match",
+  "plan": "33",
+  "clip": "place-wrong-sides-together",
+  "asset": "f89e1677839f466e3995646f9fa339eb"
+ },
+ {
+  "id": "pin-an-edge",
+  "name": "Pin an edge",
+  "text": "Pins sit across the edge with their heads outside it. Take each one out just before the foot reaches it.",
+  "group": "Pin and match",
+  "plan": "34",
+  "clip": "pin-an-edge",
+  "asset": "50e86c67fcbbd043cc776cf67df7e29f"
+ },
+ {
+  "id": "hold-an-edge-with-clips",
+  "name": "Hold an edge with clips",
+  "text": "The clips sit over the edge and hold the layers without making holes.",
+  "group": "Pin and match",
+  "plan": "35",
+  "clip": "hold-an-edge-with-clips",
+  "asset": "9474f1e3444c43c673b8e077568f5cf9"
+ },
+ {
+  "id": "hold-layers-with-glue-or-tape",
+  "name": "Hold layers with glue or tape",
+  "text": "A thin line of glue just inside the edge keeps the layers in place. Double-sided tape does the same.",
+  "group": "Pin and match",
+  "plan": "36",
+  "clip": "hold-layers-with-glue-or-tape",
+  "asset": "80560e92114eca114dfcbbf7ee1a27da"
+ },
+ {
+  "id": "baste-two-layers-together",
+  "name": "Baste two layers together",
+  "text": "Long, loose stitches beside the seam line, one at a time. Pull the thread through before the next.",
+  "group": "Pin and match",
+  "plan": "37",
+  "clip": "baste-two-layers-together",
+  "asset": "02a326c63ed7d7d61311ce4cedad38bb"
+ },
+ {
+  "id": "match-the-notches",
+  "name": "Match the notches",
+  "text": "Lay the notches exactly on each other and pin them first. The rest of the edge comes after.",
+  "group": "Pin and match",
+  "plan": "38",
+  "clip": "match-the-notches",
+  "asset": "a875e10c4d1d82c8a1bf44ad7f792fe1"
+ },
+ {
+  "id": "pin-a-curved-edge-to-a-straight-one",
+  "name": "Pin a curved edge to a straight one",
+  "text": "Small snips let the straight edge open as it bends. Pin the middle first, then the ends, then in between.",
+  "group": "Pin and match",
+  "plan": "39",
+  "clip": "pin-a-curved-edge-to-a-straight-one",
+  "asset": "a853043d7a4ce506e377c40387feb22a"
+ },
+ {
+  "id": "sew-a-straight-seam",
+  "name": "Sew a straight seam",
+  "text": "The fabric only moves while the needle is up. Watch the edge against the line on the plate, not the needle.",
+  "group": "Sew by machine",
+  "plan": "41",
+  "clip": "sew-a-straight-seam",
+  "asset": "a2a0a155c9877b47e1030d8905df97a5"
+ },
+ {
+  "id": "backstitch-the-ends-of-a-seam",
+  "name": "Backstitch the ends of a seam",
+  "text": "Three stitches forward, three back in the same line, then forward again. Do the same at the end.",
+  "group": "Sew by machine",
+  "plan": "40",
+  "clip": "backstitch-the-ends-of-a-seam",
+  "asset": "9aa3ae6b7d84c2a5ace0979daf2dc15f"
+ },
+ {
+  "id": "turn-a-corner",
+  "name": "Turn a corner",
+  "text": "Stop at the corner with the needle down in the fabric. Foot up, turn the fabric, foot down, and sew on along the next edge.",
+  "group": "Sew by machine",
+  "plan": "42",
+  "clip": "turn-a-corner",
+  "asset": "726aa2fcbafe2a2d2b579c15850df565"
+ },
+ {
+  "id": "sew-a-curve",
+  "name": "Sew a curve",
+  "text": "Turn the fabric a little all the time, so the seam keeps the same distance from the edge.",
+  "group": "Sew by machine",
+  "plan": "43",
+  "clip": "sew-a-curve",
+  "asset": "e4a83c26c96a0747ed4653a068ad696d"
+ },
+ {
+  "id": "sew-stretch-fabric",
+  "name": "Sew stretch fabric",
+  "text": "Use a narrow zigzag and don’t pull the fabric. The seam can stretch and spring back.",
+  "group": "Sew by machine",
+  "plan": "46",
+  "clip": "sew-stretch-fabric",
+  "asset": "1bce9a7a9f53231b750696aa9c7526f9"
+ },
+ {
+  "id": "sew-with-a-twin-needle",
+  "name": "Sew with a twin needle",
+  "text": "Two straight rows on the right side. On the wrong side the bobbin thread zigzags between them.",
+  "group": "Sew by machine",
+  "plan": "49",
+  "clip": "sew-with-a-twin-needle",
+  "asset": "6d9d3476ae4f862195b66deea89d04ac"
+ },
+ {
+  "id": "sew-over-a-thick-seam",
+  "name": "Sew over a thick seam",
+  "text": "The foot tilts when it reaches the thick seam. A folded scrap under its heel makes it level again.",
+  "group": "Sew by machine",
+  "plan": "50",
+  "clip": "sew-over-a-thick-seam",
+  "asset": "221cd52df863c8e10e9ebc81c5365384"
+ },
+ {
+  "id": "sew-leather",
+  "name": "Sew leather",
+  "text": "Clips instead of pins, and long stitches. Tie the threads on the wrong side instead of sewing back.",
+  "group": "Sew by machine",
+  "plan": "51",
+  "clip": "sew-leather",
+  "asset": "2ac31a9b5fc9ef4e581bd9b793a1bb2f"
+ },
+ {
+  "id": "topstitch-along-a-seam",
+  "name": "Topstitch along a seam",
+  "text": "An even row beside the pressed seam, the same distance away from end to end.",
+  "group": "Sew by machine",
+  "plan": "47",
+  "clip": "topstitch-along-a-seam",
+  "asset": "d966960c67cda05c988aaf23228e26af"
+ },
+ {
+  "id": "understitch-a-lining",
+  "name": "Understitch a lining",
+  "text": "Lay the seam allowances towards the lining and sew them to it. Turned in, the edge rolls slightly to the inside.",
+  "group": "Sew by machine",
+  "plan": "48",
+  "clip": "understitch-a-lining",
+  "asset": "e03ed5a7f3a870322803cce6b4934ad5"
+ },
+ {
+  "id": "thread-a-needle-and-tie-a-knot",
+  "name": "Thread a needle and tie a knot",
+  "text": "Cut the thread at an angle and put it through the eye. Wrap the end three times round the needle and slide the wraps down into a knot.",
+  "group": "Sew by hand",
+  "plan": "53",
+  "clip": "thread-a-needle-and-tie-a-knot",
+  "asset": "02d67704f82ee51895b916be72920851"
+ },
+ {
+  "id": "use-a-thimble",
+  "name": "Use a thimble",
+  "text": "The thimble pushes straight on the eye of the needle, so it goes through several layers.",
+  "group": "Sew by hand",
+  "plan": "60",
+  "clip": "use-a-thimble",
+  "asset": "6b8ad07604728f5483dabd17ebd771ac"
+ },
+ {
+  "id": "sew-a-running-stitch",
+  "name": "Sew a running stitch",
+  "text": "One stitch at a time: down, up again, and pull the thread through. The same length on top as underneath.",
+  "group": "Sew by hand",
+  "plan": "54",
+  "clip": "sew-a-running-stitch",
+  "asset": "9cd6122337634e35e259f68335af65ae"
+ },
+ {
+  "id": "sew-a-backstitch-by-hand",
+  "name": "Sew a backstitch by hand",
+  "text": "The needle goes down where the last stitch ended and comes up one stitch ahead. The row has no gaps.",
+  "group": "Sew by hand",
+  "plan": "55",
+  "clip": "sew-a-backstitch-by-hand",
+  "asset": "fb5ec271340dbe32339a0ac7a18d6b8a"
+ },
+ {
+  "id": "sew-a-whipstitch",
+  "name": "Sew a whipstitch",
+  "text": "The needle goes in from underneath and the thread wraps round the edge, at the same slant every time.",
+  "group": "Sew by hand",
+  "plan": "56",
+  "clip": "sew-a-whipstitch",
+  "asset": "ee68864709c0e5c6975f5017cf5be804"
+ },
+ {
+  "id": "sew-a-blind-hem-by-hand",
+  "name": "Sew a blind hem by hand",
+  "text": "The needle picks up a single thread of the outer fabric, then a stitch in the hem. Almost nothing shows on the right side.",
+  "group": "Sew by hand",
+  "plan": "57",
+  "clip": "sew-a-blind-hem-by-hand",
+  "asset": "3fcbe35110e54ee12c004c6a42615174"
+ },
+ {
+  "id": "close-an-opening-with-a-ladder-stitch",
+  "name": "Close an opening with a ladder stitch",
+  "text": "The needle runs inside one fold, straight across and into the other. Pull the thread and the opening closes.",
+  "group": "Sew by hand",
+  "plan": "58",
+  "clip": "close-an-opening-with-a-ladder-stitch",
+  "asset": "aae9557696bc098797fac15ec480660a"
+ },
+ {
+  "id": "fasten-off-the-thread",
+  "name": "Fasten off the thread",
+  "text": "A small stitch, the needle through its own loop, then once more. Hide the end between the layers before you cut it.",
+  "group": "Sew by hand",
+  "plan": "59",
+  "clip": "fasten-off-the-thread",
+  "asset": "7a08c5836be30642f392301aaf78c516"
+ },
+ {
+  "id": "grade-the-seam-allowances",
+  "name": "Grade the seam allowances",
+  "text": "Trim the top layer narrowest and the next a little wider. The edges end in different places, so the seam is thin.",
+  "group": "Trim and finish seams",
+  "plan": "63",
+  "clip": "grade-the-seam-allowances",
+  "asset": "12f741fcc6eedf12508802a719c1613f"
+ },
+ {
+  "id": "clip-an-inward-curve",
+  "name": "Clip an inward curve",
+  "text": "Straight snips that stop just before the seam. Turned in, they open and the curve lies flat.",
+  "group": "Trim and finish seams",
+  "plan": "64",
+  "clip": "clip-an-inward-curve",
+  "asset": "691b969c32883d055903137cb39efef7"
+ },
+ {
+  "id": "notch-an-outward-curve",
+  "name": "Notch an outward curve",
+  "text": "Cut out small wedges. Turned in, the edges meet instead of the fabric doubling up.",
+  "group": "Trim and finish seams",
+  "plan": "65",
+  "clip": "notch-an-outward-curve",
+  "asset": "3cdaab09922129be46a8de019c3918b2"
+ },
+ {
+  "id": "trim-a-corner",
+  "name": "Trim a corner",
+  "text": "Cut close to the seam but never through it. The corner is sharp when you turn it.",
+  "group": "Trim and finish seams",
+  "plan": "66",
+  "clip": "trim-a-corner",
+  "asset": "0daead84854b3e3313003dee8be1b69a"
+ },
+ {
+  "id": "zigzag-a-raw-edge",
+  "name": "Zigzag a raw edge",
+  "text": "Sew along the whole edge. Every other stitch lands just outside it, so the thread wraps round it.",
+  "group": "Trim and finish seams",
+  "plan": "44",
+  "clip": "zigzag-a-raw-edge",
+  "asset": "5a7480b2924b63c316458ccc0436f63e"
+ },
+ {
+  "id": "finish-an-edge-with-an-overcasting-foot",
+  "name": "Finish an edge with an overcasting foot",
+  "text": "The edge follows the guide on the foot, and the stitches wrap evenly round it.",
+  "group": "Trim and finish seams",
+  "plan": "45",
+  "clip": "finish-an-edge-with-an-overcasting-foot",
+  "asset": "cdad39fedcd20b469a21a5fe60eaea46"
+ },
+ {
+  "id": "sew-a-french-seam",
+  "name": "Sew a French seam",
+  "text": "Trim the seam allowance narrow, fold the fabric the other way and sew again. The raw edges are closed in between the seams.",
+  "group": "Trim and finish seams",
+  "plan": "67",
+  "clip": "sew-a-french-seam",
+  "asset": "16f1ebac592bee2d555d99363cc8e9f4"
+ },
+ {
+  "id": "sew-a-flat-felled-seam",
+  "name": "Sew a flat-felled seam",
+  "text": "Trim one seam allowance narrow. Fold the wide one round it, lay it flat and sew it down, as on jeans.",
+  "group": "Trim and finish seams",
+  "plan": "68",
+  "clip": "sew-a-flat-felled-seam",
+  "asset": "ef18c1172461a5c397674e3ad759f7ba"
+ },
+ {
+  "id": "press-without-pulling",
+  "name": "Press without pulling",
+  "text": "Pull the iron hard back and forth and the fabric is smooth but skewed. Long, calm strokes keep it straight.",
+  "group": "Press, fold and turn",
+  "plan": "78",
+  "clip": "press-without-pulling",
+  "asset": "5d7033d50827308ade7f33450c6c6fc1"
+ },
+ {
+  "id": "press-a-seam-open",
+  "name": "Press a seam open",
+  "text": "The tip of the iron lays one seam allowance to each side, and the soleplate presses them flat on the way back.",
+  "group": "Press, fold and turn",
+  "plan": "61",
+  "clip": "press-a-seam-open",
+  "asset": "f126753f3758f453bf51c59d89a0621c"
+ },
+ {
+  "id": "press-a-seam-to-one-side",
+  "name": "Press a seam to one side",
+  "text": "The tip of the iron lays both seam allowances the same way along the whole seam. The right side comes last.",
+  "group": "Press, fold and turn",
+  "plan": "62",
+  "clip": "press-a-seam-to-one-side",
+  "asset": "03ac2ce09ae105c6907669c7a4110570"
+ },
+ {
+  "id": "press-a-curved-seam-over-a-ham",
+  "name": "Press a curved seam over a ham",
+  "text": "The curved seam lies over something round while the iron opens it, so the fabric keeps its shape.",
+  "group": "Press, fold and turn",
+  "plan": "76",
+  "clip": "press-a-curved-seam-over-a-ham",
+  "asset": "cda2f143ef8ae320956ad1ef81dcf44b"
+ },
+ {
+  "id": "press-with-a-pressing-cloth",
+  "name": "Press with a pressing cloth",
+  "text": "A thin cloth between the iron and the fabric protects the surface.",
+  "group": "Press, fold and turn",
+  "plan": "77",
+  "clip": "press-with-a-pressing-cloth",
+  "asset": "45768092d9faa1c2aed6331136a79e39"
+ },
+ {
+  "id": "fold-and-sew-a-strap",
+  "name": "Fold and sew a strap",
+  "text": "Press the middle first. Fold the edges in to it, fold the strap in half and sew the edge.",
+  "group": "Press, fold and turn",
+  "plan": "72",
+  "clip": "fold-and-sew-a-strap",
+  "asset": "f16444ebdf49cfb0c178efc7e95eb233"
+ },
+ {
+  "id": "turn-right-side-out",
+  "name": "Turn right side out",
+  "text": "Pull the whole bag out through the small opening. Push out the corners one at a time and smooth it flat.",
+  "group": "Press, fold and turn",
+  "plan": "73",
+  "clip": "turn-right-side-out",
+  "asset": "b876ae9f0a3c3248097a9284578914dc"
+ },
+ {
+  "id": "push-out-a-corner",
+  "name": "Push out a corner",
+  "text": "The point turner goes in between the layers and pushes gently, so the corner is sharp.",
+  "group": "Press, fold and turn",
+  "plan": "74",
+  "clip": "push-out-a-corner",
+  "asset": "0f3a8715b4a57845dc62d0f76f1d3877"
+ },
+ {
+  "id": "turn-a-narrow-tube",
+  "name": "Turn a narrow tube",
+  "text": "Fasten a safety pin to the end of the tube and work it along inside, bit by bit. The end follows and the tube turns through itself.",
+  "group": "Press, fold and turn",
+  "plan": "75",
+  "clip": "turn-a-narrow-tube",
+  "asset": "2c34dffc15587b653187ba799de9e5da"
+ },
+ {
+  "id": "sew-a-dart",
+  "name": "Sew a dart",
+  "text": "Lay the lines on each other. Sew from the edge towards the fold, narrowing to nothing at the point.",
+  "group": "Shape the pieces",
+  "plan": "79",
+  "clip": "sew-a-dart",
+  "asset": "8ec8948e9fb18d3918940a5e76fcd777"
+ },
+ {
+  "id": "sew-a-double-pointed-dart",
+  "name": "Sew a double-pointed dart",
+  "text": "Sew from the middle to one point, turn, and sew from the middle to the other. A small snip in the middle lets the fabric lie flat.",
+  "group": "Shape the pieces",
+  "plan": "80",
+  "clip": "sew-a-double-pointed-dart",
+  "asset": "0d4819658c94abec502f9eebc82de1f9"
+ },
+ {
+  "id": "gather-an-edge",
+  "name": "Gather an edge",
+  "text": "Two rows of long stitches. Pull the threads together, then spread the gathers evenly to the length of the shorter edge.",
+  "group": "Shape the pieces",
+  "plan": "81",
+  "clip": "gather-an-edge",
+  "asset": "53c00d4dc637044fbab7bef97008db7c"
+ },
+ {
+  "id": "ease-a-sleeve-cap",
+  "name": "Ease a sleeve cap",
+  "text": "Pull the threads only a little, so the cap curves without gathers. Pin it into the armhole from the middle outwards.",
+  "group": "Shape the pieces",
+  "plan": "82",
+  "clip": "ease-a-sleeve-cap",
+  "asset": "b3622a3458ea911a7894c029977ebfb1"
+ },
+ {
+  "id": "fold-and-sew-pleats",
+  "name": "Fold and sew pleats",
+  "text": "Fold the dashed line to the solid one, every pleat the same way. A seam along the top holds them.",
+  "group": "Shape the pieces",
+  "plan": "83",
+  "clip": "fold-and-sew-pleats",
+  "asset": "edc2d831cc6ed95d9f570009fc02f24b"
+ },
+ {
+  "id": "sew-a-princess-seam",
+  "name": "Sew a princess seam",
+  "text": "Clip the inward curve, bend it along the outward one and pin from the middle. Opened out, it makes a rounded shape.",
+  "group": "Shape the pieces",
+  "plan": "84",
+  "clip": "sew-a-princess-seam",
+  "asset": "52bd733db04acac4a8eeb45eed4a2a1a"
+ },
+ {
+  "id": "box-a-corner",
+  "name": "Box a corner",
+  "text": "Flatten the corner so seam meets seam, sew straight across and trim. Turned out, the bag has a base.",
+  "group": "Shape the pieces",
+  "plan": "85",
+  "clip": "box-a-corner",
+  "asset": "e980c43d738abea2d60d969a82b41d70"
+ },
+ {
+  "id": "place-interfacing-on-the-fabric",
+  "name": "Place interfacing on the fabric",
+  "text": "The glue dots face down on the wrong side of the fabric.",
+  "group": "Interfacing, lining and wadding",
+  "plan": "32",
+  "clip": "place-right-sides-together:interfacing",
+  "asset": "8cefe4b62b29e397492a1d185c394688"
+ },
+ {
+  "id": "fuse-the-interfacing",
+  "name": "Fuse the interfacing",
+  "text": "Press the iron down and lift it. Don’t slide it.",
+  "group": "Interfacing, lining and wadding",
+  "plan": "86",
+  "clip": "fuse-the-interfacing",
+  "asset": "8b7141dfa0dbe2b313e73bd92c8c99b8"
+ },
+ {
+  "id": "place-wadding-on-the-fabric",
+  "name": "Place wadding on the fabric",
+  "text": "It lies on the wrong side of the fabric. Thick and fluffy, the same on both sides.",
+  "group": "Interfacing, lining and wadding",
+  "plan": "32",
+  "clip": "place-right-sides-together:wadding",
+  "asset": "ad82dc3258a4a93d4d9e71f46425d58e"
+ },
+ {
+  "id": "layer-lining-wadding-and-outer-fabric",
+  "name": "Layer lining, wadding and outer fabric",
+  "text": "The three layers lie on each other, edge to edge.",
+  "group": "Interfacing, lining and wadding",
+  "plan": "87",
+  "clip": "layer-lining-wadding-and-outer-fabric",
+  "asset": "c870f17748312f64b198f75b8f02d24a"
+ },
+ {
+  "id": "quilt-the-layers",
+  "name": "Quilt the layers",
+  "text": "Straight seams through every layer hold the wadding in place.",
+  "group": "Interfacing, lining and wadding",
+  "plan": "88",
+  "clip": "quilt-the-layers",
+  "asset": "2492e2a956997509660f1cfe9dcadba2"
+ },
+ {
+  "id": "sew-a-lining-and-turn-it-out",
+  "name": "Sew a lining and turn it out",
+  "text": "Sew fabric and lining right sides together all round, but not between the marks. Turn everything out through the opening and press.",
+  "group": "Interfacing, lining and wadding",
+  "plan": "89",
+  "clip": "sew-a-lining-and-turn-it-out",
+  "asset": "10f42f683747fe41f670592cb4742f29"
+ },
+ {
+  "id": "put-a-lining-in-a-bag",
+  "name": "Put a lining in a bag",
+  "text": "Lower the bag, right side out, into the lining, wrong side out. Sew the edge, pull it all through the gap in the lining and push the lining into the bag.",
+  "group": "Interfacing, lining and wadding",
+  "plan": "90",
+  "clip": "put-a-lining-in-a-bag",
+  "asset": "f3f7e76d97eccec054d04df641c2de9b"
+ },
+ {
+  "id": "fold-and-press-binding",
+  "name": "Fold and press binding",
+  "text": "Press the strip in half. Fold both edges in to the crease and press again, into four layers.",
+  "group": "Binding, elastic and cord",
+  "plan": "91",
+  "clip": "fold-and-press-binding",
+  "asset": "f5ea64c3c478144724252b6d65ffae05"
+ },
+ {
+  "id": "bind-a-straight-edge",
+  "name": "Bind a straight edge",
+  "text": "Sew the binding on in its first crease, right sides together. Fold it round the edge and sew from the right side.",
+  "group": "Binding, elastic and cord",
+  "plan": "92",
+  "clip": "bind-a-straight-edge",
+  "asset": "441704ca486418f3cbf6899b9914fe12"
+ },
+ {
+  "id": "bind-a-curve",
+  "name": "Bind a curve",
+  "text": "Shape the bias strip along the curve and sew it on. Folded round the edge, it lies flat.",
+  "group": "Binding, elastic and cord",
+  "plan": "93",
+  "clip": "bind-a-curve",
+  "asset": "f7e899a0ca2cff3c9cd966c289418219"
+ },
+ {
+  "id": "bind-a-corner",
+  "name": "Bind a corner",
+  "text": "Stop the seam before the corner. Fold the binding straight out and back along the next side, then sew from the edge. Turned, the corner has a slanting fold.",
+  "group": "Binding, elastic and cord",
+  "plan": "94",
+  "clip": "bind-a-corner",
+  "asset": "a3c50576a441d592bdac086fd26c4e25"
+ },
+ {
+  "id": "join-binding-strips",
+  "name": "Join binding strips",
+  "text": "Lay two strips at a right angle, right sides together, and sew diagonally across. Trim the corner and open the strip out.",
+  "group": "Binding, elastic and cord",
+  "plan": "95",
+  "clip": "join-binding-strips",
+  "asset": "c73730529b17e34941f66604d14b6789"
+ },
+ {
+  "id": "make-and-insert-piping",
+  "name": "Make and insert piping",
+  "text": "Fold a strip round the cord and sew close to it. Lay it between two layers, sew again and turn it to a rounded edge.",
+  "group": "Binding, elastic and cord",
+  "plan": "101",
+  "clip": "make-and-insert-piping",
+  "asset": "a673a701be05af0db05b4cc40997a147"
+ },
+ {
+  "id": "sew-a-casing",
+  "name": "Sew a casing",
+  "text": "Fold and press the edge twice and sew along the fold. Leave an opening for the elastic.",
+  "group": "Binding, elastic and cord",
+  "plan": "96",
+  "clip": "sew-a-casing",
+  "asset": "991f37563915c9ed2432ee0d9dc69f99"
+ },
+ {
+  "id": "thread-elastic-through-a-casing",
+  "name": "Thread elastic through a casing",
+  "text": "Push the safety pin through the elastic and close it. Ease the fabric over it a little at a time. A pin across the other end stops the elastic at the opening.",
+  "group": "Binding, elastic and cord",
+  "plan": "97",
+  "clip": "thread-elastic-through-a-casing",
+  "asset": "fac9ea0d77c7156bbca3f578a9a29443"
+ },
+ {
+  "id": "join-the-elastic-ends",
+  "name": "Join the elastic ends",
+  "text": "Overlap the ends and sew a square. The elastic slips into the casing and the opening is sewn shut.",
+  "group": "Binding, elastic and cord",
+  "plan": "98",
+  "clip": "join-the-elastic-ends",
+  "asset": "93ac93db495b038ad62bf99147ca61d8"
+ },
+ {
+  "id": "sew-elastic-straight-onto-fabric",
+  "name": "Sew elastic straight onto fabric",
+  "text": "Pin the elastic in equal parts, stretch it until the fabric lies flat and sew with a zigzag. Let go and it gathers the fabric.",
+  "group": "Binding, elastic and cord",
+  "plan": "99",
+  "clip": "sew-elastic-straight-onto-fabric",
+  "asset": "a2b6f6dc8d54a3a6cf92af18e857ede4"
+ },
+ {
+  "id": "thread-a-cord-through-a-casing",
+  "name": "Thread a cord through a casing",
+  "text": "Fasten the safety pin to the cord and take it in through one hole and out of the other. Pull both ends and the opening closes.",
+  "group": "Binding, elastic and cord",
+  "plan": "100",
+  "clip": "thread-a-cord-through-a-casing",
+  "asset": "d4151a9a348b89d9330b7d50c284b55f"
+ },
+ {
+  "id": "sew-in-a-visible-zip",
+  "name": "Sew in a visible zip",
+  "text": "Lay the fabric right sides together on the zip, sew along the edge and fold it back. Do the same on the other side.",
+  "group": "Fastenings",
+  "plan": "102",
+  "clip": "sew-in-a-visible-zip",
+  "asset": "9ec835a1954b874c06631bda6c60f38c"
+ },
+ {
+  "id": "sew-in-an-invisible-zip",
+  "name": "Sew in an invisible zip",
+  "text": "The teeth roll up and run in the grooves of the foot, so the seam sits close to them. Closed, the zip looks like a seam.",
+  "group": "Fastenings",
+  "plan": "103",
+  "clip": "sew-in-an-invisible-zip",
+  "asset": "c8065ac60c0cefdc00e01388bd3cac52"
+ },
+ {
+  "id": "sew-a-zip-between-outer-and-lining",
+  "name": "Sew a zip between outer and lining",
+  "text": "Lining at the bottom, zip on it and outer fabric on top, right sides together. Sew the edge and fold both fabrics away from the teeth.",
+  "group": "Fastenings",
+  "plan": "104",
+  "clip": "sew-a-zip-between-outer-and-lining",
+  "asset": "f181f4bd16435caa133d818b51f76e7a"
+ },
+ {
+  "id": "sew-a-zip-into-a-seam-opening",
+  "name": "Sew a zip into a seam opening",
+  "text": "The seam stops at the mark. Lay the zip underneath, pin it and sew round it.",
+  "group": "Fastenings",
+  "plan": "126",
+  "clip": "sew-a-zip-into-a-seam-opening",
+  "asset": "69b58b26f9e44225d02a54ae913940dc"
+ },
+ {
+  "id": "sew-past-the-zip-pull",
+  "name": "Sew past the zip pull",
+  "text": "Leave the needle down in the fabric and lift the foot. Move the pull past it, then put the foot down again.",
+  "group": "Fastenings",
+  "plan": "105",
+  "clip": "sew-past-the-zip-pull",
+  "asset": "ed15a030bd6dc403d3169a88dc197dcc"
+ },
+ {
+  "id": "shorten-a-zip",
+  "name": "Shorten a zip",
+  "text": "A few tight stitches over the teeth make the new stop. Cut the zip a little below them.",
+  "group": "Fastenings",
+  "plan": "106",
+  "clip": "shorten-a-zip",
+  "asset": "74f2b423d5ad37a9f332c08f0a388052"
+ },
+ {
+  "id": "mark-and-sew-a-buttonhole",
+  "name": "Mark and sew a buttonhole",
+  "text": "Mark the length from the button. Left row, bar, right row, bar, round a centre line that stays clear.",
+  "group": "Fastenings",
+  "plan": "107",
+  "clip": "mark-and-sew-a-buttonhole",
+  "asset": "16686a01fffa4e8886f5a97981c951df"
+ },
+ {
+  "id": "open-a-buttonhole",
+  "name": "Open a buttonhole",
+  "text": "Put a pin across one end. The seam ripper goes in at the other and cuts up to the pin, which stops it.",
+  "group": "Fastenings",
+  "plan": "108",
+  "clip": "open-a-buttonhole",
+  "asset": "d3429fab7d0f79aa25de5f47cf62306e"
+ },
+ {
+  "id": "sew-on-a-flat-button",
+  "name": "Sew on a flat button",
+  "text": "Up through one hole and down through the next, twice. A pin under the stitches leaves some slack. Take it out, wrap the thread under the button and fasten off.",
+  "group": "Fastenings",
+  "plan": "109",
+  "clip": "sew-on-a-flat-button",
+  "asset": "dcdec83d5e1386a4135734f3991823ae"
+ },
+ {
+  "id": "sew-on-a-shank-button",
+  "name": "Sew on a shank button",
+  "text": "The shank lies along the buttonhole. The needle goes through the fabric and the shank a few times, close together.",
+  "group": "Fastenings",
+  "plan": "110",
+  "clip": "sew-on-a-shank-button",
+  "asset": "29bca357b2f6821e05db6889ea8ee5cd"
+ },
+ {
+  "id": "sew-on-a-hook-and-eye",
+  "name": "Sew on a hook and eye",
+  "text": "The hook sits just inside the edge, with stitches in its loops and under its bend. The eye sits opposite, so the edges meet.",
+  "group": "Fastenings",
+  "plan": "111",
+  "clip": "sew-on-a-hook-and-eye",
+  "asset": "d3fd2b091c6b47356ea61caa9181a33d"
+ },
+ {
+  "id": "sew-on-a-press-stud",
+  "name": "Sew on a press stud",
+  "text": "Sew the ball half on first. Pressed against the other side, the ball marks where the socket goes.",
+  "group": "Fastenings",
+  "plan": "112",
+  "clip": "sew-on-a-press-stud",
+  "asset": "1c55ab45e455ceeb8e149f5eab33e620"
+ },
+ {
+  "id": "sew-on-hook-and-loop-tape",
+  "name": "Sew on hook-and-loop tape",
+  "text": "Sew the soft side all round in a rectangle, and the rough side on the other piece. They press together and pull apart.",
+  "group": "Fastenings",
+  "plan": "113",
+  "clip": "sew-on-hook-and-loop-tape",
+  "asset": "a9917568dc1e4ec3c8191f82335702e3"
+ },
+ {
+  "id": "sew-a-thread-button-loop",
+  "name": "Sew a thread button loop",
+  "text": "Lay a few loose threads in an arc, measured against the button. Cover them with close stitches, and the button goes through.",
+  "group": "Fastenings",
+  "plan": "114",
+  "clip": "sew-a-thread-button-loop",
+  "asset": "dccf2951be9e605f504297b6a80fc511"
+ },
+ {
+  "id": "join-two-pieces-along-an-edge",
+  "name": "Join two pieces along an edge",
+  "text": "Right sides together. Pin the ends and notches first, then in between. Press the seam open.",
+  "group": "Put the pieces together",
+  "plan": "115",
+  "clip": "join-two-pieces-along-an-edge",
+  "asset": "d6bb6bfa66881ac81ba6312c0617df2e"
+ },
+ {
+  "id": "join-two-pieces-into-a-tube",
+  "name": "Join two pieces into a tube",
+  "text": "Right sides together. Sew one side, then the other, and open the flat pieces into a tube.",
+  "group": "Put the pieces together",
+  "plan": "52",
+  "clip": "join-two-pieces-into-a-tube",
+  "asset": "ccdeac0e96b469ecee10ba0236f2d92f"
+ },
+ {
+  "id": "join-two-opposite-curves",
+  "name": "Join two opposite curves",
+  "text": "Here a sleeve on a flat garment. Pin the middle first, then the ends. Sew, fold out and press.",
+  "group": "Put the pieces together",
+  "plan": "120",
+  "clip": "join-two-opposite-curves",
+  "asset": "12aadb1071306c56a70ea90c3aacfa08"
+ },
+ {
+  "id": "sew-a-long-seam-round-a-corner",
+  "name": "Sew a long seam round a corner",
+  "text": "Here side and sleeve in one seam. Pin the corner first, and clip it before you turn the work.",
+  "group": "Put the pieces together",
+  "plan": "120b",
+  "clip": "sew-a-long-seam-round-a-corner",
+  "asset": "1e36e325b68e8b0fd5636681458a9b7f"
+ },
+ {
+  "id": "set-a-tube-into-an-opening",
+  "name": "Set a tube into an opening",
+  "text": "Here a sleeve. Right sides together, pinned all the way round. Sew round and turn.",
+  "group": "Put the pieces together",
+  "plan": "119",
+  "clip": "set-a-tube-into-an-opening",
+  "asset": "3f44b2c5b66627e1f780a0093db5fc82"
+ },
+ {
+  "id": "join-two-tubes-with-a-crotch-seam",
+  "name": "Join two tubes with a crotch seam",
+  "text": "One leg inside the other, one single curved seam.",
+  "group": "Put the pieces together",
+  "plan": "127",
+  "clip": "join-two-tubes-with-a-crotch-seam",
+  "asset": "0b66ed7abf0c852e04bb80ddfb5ce319"
+ },
+ {
+  "id": "face-an-edge",
+  "name": "Face an edge",
+  "text": "A facing or a lining. Pin, sew, clip, fold in and press.",
+  "group": "Put the pieces together",
+  "plan": "116",
+  "clip": "face-an-edge",
+  "asset": "966ce56a1a9e8bbab8e2eff73f1a87b6"
+ },
+ {
+  "id": "attach-a-stretch-band-to-an-opening",
+  "name": "Attach a stretch band to an opening",
+  "text": "A cuff, a neckband or elastic. The band is shorter, so the opening is shared out between four marks.",
+  "group": "Put the pieces together",
+  "plan": "117",
+  "clip": "attach-a-stretch-band-to-an-opening",
+  "asset": "3d638a3627f9a725b44d83c3197b78c3"
+ },
+ {
+  "id": "fold-a-band-over-an-edge",
+  "name": "Fold a band over an edge",
+  "text": "A waistband, a cuff or a wide edge. Sew it on, fold it over the seam and topstitch.",
+  "group": "Put the pieces together",
+  "plan": "122",
+  "clip": "fold-a-band-over-an-edge",
+  "asset": "d2516789e014199c29f18399f171e2f0"
+ },
+ {
+  "id": "make-a-double-piece-with-corners",
+  "name": "Make a double piece with corners",
+  "text": "A collar, a flap or a tab. Sew three sides, trim the corners, turn and press.",
+  "group": "Put the pieces together",
+  "plan": "118",
+  "clip": "make-a-double-piece-with-corners",
+  "asset": "68d5d9678518b7bbc2251d6099979c5f"
+ },
+ {
+  "id": "attach-a-double-piece-to-an-edge",
+  "name": "Attach a double piece to an edge",
+  "text": "Here a collar. Pin the middle first, then the ends and in between. Sew and press.",
+  "group": "Put the pieces together",
+  "plan": "118b",
+  "clip": "attach-a-double-piece-to-an-edge",
+  "asset": "c23e36cda1cb78300abc0f951288a405"
+ },
+ {
+  "id": "sew-a-piece-on-top-of-another",
+  "name": "Sew a piece on top of another",
+  "text": "A pocket, a patch or a label. Pin the corners first. Leave one side open for a pocket.",
+  "group": "Put the pieces together",
+  "plan": "123",
+  "clip": "sew-a-piece-on-top-of-another",
+  "asset": "26d53124d80688692eb0b3d522fdadf9"
+ },
+ {
+  "id": "sew-a-pocket-into-a-seam",
+  "name": "Sew a pocket into a seam",
+  "text": "Sew the pocket piece to the edge and understitch it. Then one seam down the side, round the pocket and on.",
+  "group": "Put the pieces together",
+  "plan": "124",
+  "clip": "sew-a-pocket-into-a-seam",
+  "asset": "fc4a33a7c873610f2f548886a52d5158"
+ },
+ {
+  "id": "sew-a-slanted-pocket",
+  "name": "Sew a slanted pocket",
+  "text": "Fold the pocket piece in under the slanted edge. Keep the front out of the way while you sew the pocket together.",
+  "group": "Put the pieces together",
+  "plan": "125",
+  "clip": "sew-a-slanted-pocket",
+  "asset": "f5761a2891ae3c671886d2dbc4c1a333"
+ },
+ {
+  "id": "make-loops-from-a-strip",
+  "name": "Make loops from a strip",
+  "text": "One strip makes all the loops.",
+  "group": "Put the pieces together",
+  "plan": "128",
+  "clip": "make-loops-from-a-strip",
+  "asset": "85896dbb5803537dc89d2e83a22f3482"
+ },
+ {
+  "id": "attach-a-strap-with-a-box-and-cross",
+  "name": "Attach a strap with a box and cross",
+  "text": "Fold the end in. Sew a square, then a cross, without cutting the threads in between.",
+  "group": "Put the pieces together",
+  "plan": "129",
+  "clip": "attach-a-strap-with-a-box-and-cross",
+  "asset": "e79580d0f69f2e2c473d731c45f54f1e"
+ },
+ {
+  "id": "sew-a-slit-into-a-seam",
+  "name": "Sew a slit into a seam",
+  "text": "Stop the seam at the mark and backstitch. Press it open and sew round the slit.",
+  "group": "Put the pieces together",
+  "plan": "130",
+  "clip": "sew-a-slit-into-a-seam",
+  "asset": "23204d6da61db9079cbd26c070ecc154"
+ },
+ {
+  "id": "mark-and-level-the-hem",
+  "name": "Mark and level the hem",
+  "text": "Mark the same height from the floor all round while the dress form turns. Then cut along the line.",
+  "group": "Hem and finish",
+  "plan": "131",
+  "clip": "mark-and-level-the-hem",
+  "asset": "be9f6c54e2b8e7da0523dbcc69bc6f76"
+ },
+ {
+  "id": "fold-a-single-hem",
+  "name": "Fold a single hem",
+  "text": "The edge is zigzagged. Fold it once to the line and glide the iron along the fold.",
+  "group": "Hem and finish",
+  "plan": "69",
+  "clip": "fold-a-single-hem",
+  "asset": "4a83f31ed5975146bb4833e02481ec5c"
+ },
+ {
+  "id": "fold-a-single-hem-over-a-side-seam",
+  "name": "Fold a single hem over a side seam",
+  "text": "The side seam is already sewn. Its seam allowances lie open and fold up with the hem.",
+  "group": "Hem and finish",
+  "plan": "69b",
+  "clip": "fold-a-single-hem-over-a-side-seam",
+  "asset": "f6f104caefb64918e8e9774e86abf844"
+ },
+ {
+  "id": "fold-a-double-hem",
+  "name": "Fold a double hem",
+  "text": "Fold narrow and press, fold again and press. The raw edge is hidden inside.",
+  "group": "Hem and finish",
+  "plan": "70",
+  "clip": "fold-a-double-hem",
+  "asset": "8465c11da944ac7344c60f7b031e064c"
+ },
+ {
+  "id": "fold-a-double-hem-over-a-side-seam",
+  "name": "Fold a double hem over a side seam",
+  "text": "The side seam is already sewn and folds in with the hem both times. It is a little thicker just there.",
+  "group": "Hem and finish",
+  "plan": "70b",
+  "clip": "fold-a-double-hem-over-a-side-seam",
+  "asset": "d870bad8e38102c26f6a356c909e4fa2"
+ },
+ {
+  "id": "fold-a-mitred-corner",
+  "name": "Fold a mitred corner",
+  "text": "Open the hems, fold the corner in at an angle, press and trim. Fold the sides back and they meet in a diagonal.",
+  "group": "Hem and finish",
+  "plan": "71",
+  "clip": "fold-a-mitred-corner",
+  "asset": "d87b31e779b23485b6be32064078bc29"
+ },
+ {
+  "id": "sew-a-hem-by-machine",
+  "name": "Sew a hem by machine",
+  "text": "Sew the pinned hem close to the inner fold. Take each pin out just before you reach it. The right side comes last.",
+  "group": "Hem and finish",
+  "plan": "132",
+  "clip": "sew-a-hem-by-machine",
+  "asset": "2c76c05d536022747623c26028fbdc38"
+ },
+ {
+  "id": "sew-a-double-hem-in-the-round",
+  "name": "Sew a double hem in the round",
+  "text": "Press, fold once more, pin and sew all the way round.",
+  "group": "Hem and finish",
+  "plan": "70c",
+  "clip": "sew-a-double-hem-in-the-round",
+  "asset": "c4fdc66bfdb7470cdfce50f08effa34f"
+ },
+ {
+  "id": "sew-a-blind-hem-by-machine",
+  "name": "Sew a blind hem by machine",
+  "text": "The stitches run beside the fold and only every fifth one catches it. Almost nothing shows on the right side.",
+  "group": "Hem and finish",
+  "plan": "133",
+  "clip": "sew-a-blind-hem-by-machine",
+  "asset": "1399c9098f23dc1315f05da7d34381c4"
+ },
+ {
+  "id": "sew-a-rolled-hem",
+  "name": "Sew a rolled hem",
+  "text": "Feed the edge into the curl of the rolled hem foot, which rolls it as you sew.",
+  "group": "Hem and finish",
+  "plan": "134",
+  "clip": "sew-a-rolled-hem",
+  "asset": "ecd86499e600e16dc3093a7334ee4771"
+ },
+ {
+  "id": "hem-stretch-fabric",
+  "name": "Hem stretch fabric",
+  "text": "A twin needle sews two rows from the right side. On the wrong side the zigzag stretches with the fabric.",
+  "group": "Hem and finish",
+  "plan": "135",
+  "clip": "hem-stretch-fabric",
+  "asset": "9602707de595288cccfcdbc7dbfb55b5"
+ },
+ {
+  "id": "trim-the-threads-and-press",
+  "name": "Trim the threads and press",
+  "text": "Cut the thread ends close, then glide the iron along the seam.",
+  "group": "Hem and finish",
+  "plan": "136",
+  "clip": "trim-the-threads-and-press",
+  "asset": "889e376cd0de5ec2921364cba8459999"
+ },
+ {
+  "id": "unpick-a-seam",
+  "name": "Unpick a seam",
+  "text": "The point goes in under the stitch and the blade cuts the thread. Do this at every fourth stitch, then pull the thread out from the other side.",
+  "group": "Fix and adjust",
+  "plan": "137",
+  "clip": "unpick-a-seam",
+  "asset": "3f2400b3c50a19a8f66243ba8335f305"
+ },
+ {
+  "id": "mend-an-open-seam",
+  "name": "Mend an open seam",
+  "text": "The new seam starts a little before the gap and ends a little after it.",
+  "group": "Fix and adjust",
+  "plan": "138",
+  "clip": "mend-an-open-seam",
+  "asset": "029578840243bdeed07430988b85f10f"
+ },
+ {
+  "id": "fix-tangles-and-skipped-stitches",
+  "name": "Fix tangles and skipped stitches",
+  "text": "Cut the tangle away, change the needle and rethread with the foot up.",
+  "group": "Fix and adjust",
+  "plan": "141",
+  "clip": "fix-tangles-and-skipped-stitches",
+  "asset": "d28d7a82b8cf973fede97e9a7345e7d9"
+ },
+ {
+  "id": "try-it-on-and-pin-the-fit",
+  "name": "Try it on and pin the fit",
+  "text": "Pin in the same amount on both sides.",
+  "group": "Fix and adjust",
+  "plan": "140",
+  "clip": "try-it-on-and-pin-the-fit",
+  "asset": "c10ee37f30f77b9bc237766ccd75ecbc"
+ },
+ {
+  "id": "take-in-or-let-out-a-side-seam",
+  "name": "Take in or let out a side seam",
+  "text": "Taking in: sew the new seam first, then unpick the old one.",
+  "group": "Fix and adjust",
+  "plan": "139",
+  "clip": "take-in-or-let-out-a-side-seam",
+  "asset": "548283b6d7d90babdd7a80dc776f19e8"
+ },
+ {
+  "id": "compare-good-and-bad-tension",
+  "name": "Compare good and bad tension",
+  "text": "The threads should meet in the middle of the fabric.",
+  "group": "Compare the result",
+  "plan": "142",
+  "clip": "compare-good-and-bad-tension",
+  "asset": "bbe21a8f37651e51bb9d9a53c07042e5"
+ },
+ {
+  "id": "compare-even-and-uneven-gathers",
+  "name": "Compare even and uneven gathers",
+  "text": "The gathers should be evenly spaced.",
+  "group": "Compare the result",
+  "plan": "143",
+  "clip": "compare-even-and-uneven-gathers",
+  "asset": "fd1df867724444c055b774e2036652a9"
+ },
+ {
+  "id": "compare-a-pressed-and-an-unpressed-seam",
+  "name": "Compare a pressed and an unpressed seam",
+  "text": "The same seam, only pressed.",
+  "group": "Compare the result",
+  "plan": "144",
+  "clip": "compare-a-pressed-and-an-unpressed-seam",
+  "asset": "4323c62344f3d8e5b1dc2b824fa7302b"
+ },
+ {
+  "id": "compare-a-trimmed-and-an-untrimmed-corner",
+  "name": "Compare a trimmed and an untrimmed corner",
+  "text": "The lump is the fabric inside.",
+  "group": "Compare the result",
+  "plan": "145",
+  "clip": "compare-a-trimmed-and-an-untrimmed-corner",
+  "asset": "c0fbfd961aaa09fd7c4195e0622bf6cc"
+ },
+ {
+  "id": "compare-a-flat-and-a-wavy-zip",
+  "name": "Compare a flat and a wavy zip",
+  "text": "The fabric was pulled while it was sewn.",
+  "group": "Compare the result",
+  "plan": "146",
+  "clip": "compare-a-flat-and-a-wavy-zip",
+  "asset": "d2f6140a37b6b766070f85469d903f2e"
+ },
+ {
+  "id": "compare-a-smooth-and-a-puckered-dart",
+  "name": "Compare a smooth and a puckered dart",
+  "text": "The last stretch runs almost along the fold.",
+  "group": "Compare the result",
+  "plan": "147",
+  "clip": "compare-a-smooth-and-a-puckered-dart",
+  "asset": "55af3bbeb58cc854cc2bc207ab76a44c"
+ }
+]

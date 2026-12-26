@@ -142,7 +142,7 @@ films/
   engine/     rum, kamera, tyg, ljus, tråd, verktyg, export
   tools/      ett verktyg per fil, taget från Skiss
   blocks/     byggstenarna i del 5
-  clips/      ett klipp per fil: 041-raksom.mjs
+  clips/      ett klipp per fil: sew-a-straight-seam.mjs
   check.mjs   kontrollerna i del 7
 ```
 
@@ -191,7 +191,7 @@ plaggdelar: framstycke, bakstycke, ärm, krage, linning, ficka, manschett.
 4. **Rörelsen grovt**, utan finish. Rätt ordning och tempo.
 5. **Finishen:** tyngd, tygets eftersläp, tråd, skuggor.
 6. **Granskning** enligt del 7. Rätta och granska igen tills allt stämmer.
-7. **In i artefakten** under "Föremål och videor", med namn och en kort mening. Commit.
+7. **In i katalogen** (`films/catalogue.json`) med engelskt namn, grupp och en kort text, sedan `canvas/films.py`. Commit.
 
 ## 7. Godkänt eller inte
 
@@ -227,7 +227,7 @@ flesta byggstenarna.
 
 **Klippen är allmänna.** Vart och ett visar en teknik på en neutral tygbit och ska kunna användas i vilket mönster som helst,
 alla framtida mönster inräknade. Ett mönster väljer bland klippen, inget klipp görs för ett visst mönster. På sidan ligger de
-efter teknik (delarna i avsnitt 9), aldrig efter mönster eller steg: `canvas/films.py` sorterar dem.
+i den ordning man syr, i 16 grupper efter teknik (`films/catalogue.json`), aldrig efter mönster eller steg.
 
 **Steg 3: väskor och blixtlås**, tekniker som bland annat vårt första mönster behöver: 5–8, 13, 16, 35, 47, 66, 85–88, 102, 104, 105, 129.
 
@@ -257,6 +257,10 @@ Ett klipp i taget, färdigt och incheckat innan nästa börjar.
 - **Linjalen** har fast avstånd mellan strecken (`every`), inga streck växer fram när bilden zoomar.
 
 ## 9. Alla 147 klipp
+
+**Namnen i appen och på sidan står i `films/catalogue.json`** (engelska: verbet först, brittiska ord), med grupp, ordning och text. `plan` är numret i
+listan här nedanför, `id` är namnet på klippets fil i `films/clips/` och filmen i `films/out/`; närbilden i bubblan heter `…-close`. Sidan byggs ur
+katalogen med `canvas/films.py`. En ny film läggs till där först, aldrig direkt på sidan.
 
 Varje rad: **nummer, namn** · avstånd · längd · byggstenar. Sedan vad som händer, och *Poängen*: det enda man måste se.
 "RR" = rätorna mot varandra. "Sömsmån" är 1,5 cm om inget annat sägs.
@@ -918,7 +922,7 @@ En bubbla i spetsen. Sömlinjen visas sluta för tvärt, den dras ut i en smal s
 - **Kommandon** (från `films/`): `node render.mjs <klipp> sheet ut.png [t,…]` ger ett kontaktark, `node render.mjs <klipp> film ut` ger MP4, `WEBM=1` framför ger WebM med genomskinlig bakgrund, `node check.mjs *.mp4` mäter.
 - **Filerna** ligger i `films/out/`. MP4 går på cirka en halv minut per klipp; bilderna skickas som JPEG, för PNG tog tio gånger längre än att rita.
 - **Lite mer perfekt än verkligheten.** Klippen ska kännas trygga och sköna att titta på. Tyget rör sig i en enda jämn, mjuk båge: inga skrynklor, inga fransar, rena kanter, inga skuggor från verktyg som fläckar tyget. Rörelsen är formler, inte fysiksimulering. Handgreppen är fortfarande de riktiga.
-- **Tyget är skilt från rörelsen** (`engine/cloths.js`): ett klipp säger vilket tyg och hur det flyttas. Bomull, foder, läder, vadd och mellanlägg finns, vart och ett med egen yta, tjocklek och mjukhet. Materialet skrivs efter klippets namn: `GRAY=1 node render.mjs 032-rata-mot-rata:lining film ut` (`cotton`, `lining`, `leather`, `wadding`, `interfacing`; `GRAY=1` håller vita tyger helt neutrala, för klipp utan bläck). Vadd och mellanlägg har ingen räta: de läggs på tygets aviga, mellanlägget med limmet ner.
+- **Tyget är skilt från rörelsen** (`engine/cloths.js`): ett klipp säger vilket tyg och hur det flyttas. Bomull, foder, läder, vadd och mellanlägg finns, vart och ett med egen yta, tjocklek och mjukhet. Materialet skrivs efter klippets namn: `GRAY=1 node render.mjs place-right-sides-together:lining film ut` (`cotton`, `lining`, `leather`, `wadding`, `interfacing`; `GRAY=1` håller vita tyger helt neutrala, för klipp utan bläck). Vadd och mellanlägg har ingen räta: de läggs på tygets aviga, mellanlägget med limmet ner.
 - **Väven** ska vara så fin och svag att den aldrig läses som ett rutnät.
 - **Saxen** har skänklarna böjda cirka 15 grader, som en riktig tygsax, så att nedre bladet kan ligga mot bordet.
 - **Längder:** 8,2, 10 och 9,4 sekunder. Alla står stilla först och sist.
@@ -977,10 +981,10 @@ Steg 3 är godkänt. 1, 2, 3, 4, 9, 10, 11, 12, 14, 15, 17, 19, 20, 21, 22, 23�
 - **Allt är lugnt, mjukt och flyter**: inget startar eller stannar tvärt. `node pace.mjs <klipp>` mäter var bilden rör sig fort i den färdiga filmen och skriver i `pace.json` hur klippet saktar ner just där, med mjuka övergångar (`pace.js`); rendera sedan igen. Takten ligger utanför klippet, så klippets egna tider ändras aldrig. Saxens väg är avrundad i `shears.js`. En film får bli 10–20 s hellre än att rusa, och högst omkring 35 s.
 - **Ändras klippets egen längd** måste dess rad i `pace.json` bort först, annars används den gamla längden. Sedan: `DRAFT=1 GRAY=1 CRF=18 node render.mjs <klipp> film out/<klipp>` (snabbt utkast), `node pace.mjs <klipp>`, och till sist den riktiga renderingen `GRAY=1 CRF=27 …`. Högst tre åt gången.
 - **Inget verktyg försvinner på fläcken**: det går hela vägen ut ur bilden innan det släcks. `check.mjs` pekar ut hopp; titta på fyra bilder runt varje.
-- **Bubblan börjar där ringen börjar.** Startar sömmen i tygets ände visar närbilden också änden, utan stygn bakom foten (`{ fresh: true }` i 043-, 044-, 047- och 132-nara), och matar så mycket att änden lämnat bubblan när ringen är halvvägs.
+- **Bubblan börjar där ringen börjar.** Startar sömmen i tygets ände visar närbilden också änden, utan stygn bakom foten (`{ fresh: true }` i 043-, 044-, 047- och 132-närbilderna), och matar så mycket att änden lämnat bubblan när ringen är halvvägs.
 - **Kanten till höger om foten** ger en söm från höger till vänster i den stora bilden, när kanten ligger mot oss (044, 132).
 - **Ringen följer arbetet**, men stannar vid det bubblan visar (på sidsömmen i 069b och 070b), och hinner glida mellan nålarna, minst en halv sekund.
-- **`061-pressa-isar-nara` med `zig`** visar sicksackade sömsmåner i bubblan. En film som hämtar sin bubbla från en annan hämtar alltid `-nara`, aldrig en film som själv har bubbla.
+- **`press-a-seam-open-close` med `zig`** visar sicksackade sömsmåner i bubblan. En film som hämtar sin bubbla från en annan hämtar alltid `-nara`, aldrig en film som själv har bubbla.
 - **Nålen är lugn**: ungefär 3 s per stygn. Den går i en enda mjuk båge (`glide` i `hand.js`), stannar aldrig tvärt, vänder aldrig på fläcken och hoppar aldrig. Många stygn visas med en övertoning, aldrig genom att nålen surrar.
 - **Sy för hand** är blocket `hand.js`: en lista med stygn (var tråden kommer upp, var nålen går in och ut, när), och `lay` säger hur stygnet ligger när det är åtdraget. Tråden är lika lång när ett stygn börjar som när det förra drogs åt, annars hoppar den. Därför dras nålen långt ut varje gång.
 - **Trådsaxen** är `snip.js`: saxen sedd uppifrån, över bilden. Fingerborgen är `tools/thimble.png`, hämtad från rutan.

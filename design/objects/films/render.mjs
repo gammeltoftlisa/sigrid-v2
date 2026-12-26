@@ -1,5 +1,5 @@
 // node render.mjs <clip> sheet out.png [t0,t1,…]   a contact sheet to look at
-// <clip> may name a material after a colon: 032-rata-mot-rata:lining (cotton, lining, leather, wadding, interfacing)
+// <clip> may name a material after a colon: place-right-sides-together:lining (cotton, lining, leather, wadding, interfacing)
 // a clip in pace.json runs at its calm pace (pace.mjs); times are always film times
 // node render.mjs <clip> film out-without-ending   MP4 on white; GRAY=1 keeps a film with only cloth free of colour casts; WEBM=1 adds a WebM with a clear background for the app (slower)
 // DRAFT=1 makes a small, quick film, only for pace.mjs to measure; render again without it

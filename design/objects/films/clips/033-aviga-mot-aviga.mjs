@@ -1,3 +1,0 @@
-// 33. The same turning as clip 32, but both pieces start wrong side up: the wrong sides meet and the right side shows.
-import pair from './032-rata-mot-rata.mjs';
-export default async (kind = 'cotton') => pair(kind, true);
