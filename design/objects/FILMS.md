@@ -450,8 +450,8 @@ Sömmen når hörnet, nålen stannar nere, foten upp, tyget vrids, foten ner, vi
 Tyget styrs mjukt medan det matas, kanten möter linjen precis vid foten. Sömmen blir en jämn båge.  
 *Poängen:* Tyget vrids lite hela tiden, aldrig i ryck.
 
-**44. Sy sicksack över en kant** · Nära · 7 s · S1  
-Nålen går ner i tyget, sedan precis utanför kanten. Tråden lägger sig om den.  
+**44. Sy sicksack över en kant** · Stor bild och bubbla · 14 s · S1  
+Sömmen växer längs hela kanten, från höger till vänster. I bubblan går nålen ner i tyget, sedan precis utanför kanten, så att tråden lägger sig om den.  
 *Poängen:* Vartannat stygn går precis utanför kanten.
 
 **45. Sy med overlockfot** · Nära · 7 s · S1  
@@ -528,8 +528,8 @@ Fingerborgen trycker på nålens öga, nålen går genom flera lager.
 Sömsmånerna står upp. Järnets spets går längs sömmen och öppnar dem åt var sitt håll, ända ut i ändarna. Sist rätan: slät.  
 *Poängen:* En sömsmån åt varje håll.
 
-**62. Pressa sömsmånen åt ett håll** · Arbete · 7 s · T2, V3  
-Båda sömsmånerna läggs åt samma håll och pressas.  
+**62. Pressa sömsmånen åt ett håll** · Stor bild och bubbla · 11 s · T2, V3  
+Järnets spets går längs hela sömmen och lägger båda sömsmånerna åt samma håll. Sist visas rätan.  
 *Poängen:* Båda åt samma håll.
 
 **63. Klippa ner sömsmånen i steg** · Nära · 9 s · T3, V1  
@@ -839,8 +839,8 @@ Delarna nålas räta mot räta. Sömmen går till märket och fästs där, fram 
 Plagget hänger på dockan. Samma höjd från golvet märks runt om, linjen klipps jämn.  
 *Poängen:* Måttet tas från golvet, inte från midjan.
 
-**132. Fålla med raksöm** · Arbete · 8 s · S1  
-Vikt och pressad fåll, avigan upp. Sömmen går nära inre vikningen. Rätan visas.  
+**132. Fålla med raksöm** · Stor bild och bubbla · 15 s · S1, V2  
+Vikt, pressad och nålad fåll, avigan upp. Sömmen går nära inre vikningen, varje nål tas ut strax innan. Rätan visas.  
 *Poängen:* Nära den inre kanten.
 
 **133. Fålla med blindsömsfot** · Nära · 11 s · S1, T2  
@@ -977,6 +977,8 @@ Steg 3 är godkänt. 1, 2, 3, 4, 9, 10, 11, 12, 14, 15, 17, 19, 20, 21, 22, 23�
 - **Allt är lugnt, mjukt och flyter**: inget startar eller stannar tvärt. `node pace.mjs <klipp>` mäter var bilden rör sig fort i den färdiga filmen och skriver i `pace.json` hur klippet saktar ner just där, med mjuka övergångar (`pace.js`); rendera sedan igen. Takten ligger utanför klippet, så klippets egna tider ändras aldrig. Saxens väg är avrundad i `shears.js`. En film får bli 10–20 s hellre än att rusa, och högst omkring 35 s.
 - **Ändras klippets egen längd** måste dess rad i `pace.json` bort först, annars används den gamla längden. Sedan: `DRAFT=1 GRAY=1 CRF=18 node render.mjs <klipp> film out/<klipp>` (snabbt utkast), `node pace.mjs <klipp>`, och till sist den riktiga renderingen `GRAY=1 CRF=27 …`. Högst tre åt gången.
 - **Inget verktyg försvinner på fläcken**: det går hela vägen ut ur bilden innan det släcks. `check.mjs` pekar ut hopp; titta på fyra bilder runt varje.
+- **Bubblan börjar där ringen börjar.** Startar sömmen i tygets ände visar närbilden också änden, utan stygn bakom foten (`{ fresh: true }` i 044-nara och 132-nara), och matar så mycket att änden lämnat bubblan när ringen är halvvägs.
+- **Kanten till höger om foten** ger en söm från höger till vänster i den stora bilden, när kanten ligger mot oss (044, 132).
 - **Ringen följer arbetet**, men stannar vid det bubblan visar (på sidsömmen i 069b och 070b), och hinner glida mellan nålarna, minst en halv sekund.
 - **`061-pressa-isar-nara` med `zig`** visar sicksackade sömsmåner i bubblan. En film som hämtar sin bubbla från en annan hämtar alltid `-nara`, aldrig en film som själv har bubbla.
 - **Nålen är lugn**: ungefär 3 s per stygn. Den går i en enda mjuk båge (`glide` i `hand.js`), stannar aldrig tvärt, vänder aldrig på fläcken och hoppar aldrig. Många stygn visas med en övertoning, aldrig genom att nålen surrar.

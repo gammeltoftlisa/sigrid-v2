@@ -1,9 +1,9 @@
-// 44. The needle goes down in the cloth, then just outside its edge, so that the thread lies round the edge. Last the cloth is drawn towards us and shows the even row.
-import { seg, mix, ss } from '../engine/engine.js'; import { cotton } from '../engine/cloths.js'; import machine, { ND, T, needleAt, fedAt, pace } from '../blocks/machine.js'; import { sideAt, leg } from '../blocks/zigzag.js';
-export default async () => {
-  const M = await machine({  }), { S } = M, N = 15, L = 1.75, GO = 1.2, STOP = 5.6, DUR = 8.2, EDGE = 1.7, IN = -2.3, OUT = 2.35, near = -90, far = 120, ny = 120, nx = 130, o = { t: T, ...cotton(1280 / 50) };
-  const side = (k) => k % 2 ? OUT : IN, phase = pace((t) => (.4 + .6 * ss(GO + .9, GO + 2, t)) * ss(GO - .05, GO + .25, t) * (1 - .7 * ss(STOP - .7, STOP - .05, t)) * (t < STOP), DUR, N);
-  return { dur: DUR, out: S.out, draw(t) { const c = phase(t), feed = fedAt(c) * L, done = M.laid(c), off = 19 * seg(t, 5.95, 7), y = (k) => ND + feed - k * L - off, sw = sideAt(c, side), hole = (k) => [k % 2 ? EDGE + .3 : IN, y(k)], into = side(Math.floor(c)) === IN;
-    M.draw({ needle: needleAt(c), swing: sw, deep: into ? 0 : -T, lift: 5.2 * (1 - seg(t, .35, .9) + seg(t, 5.6, 6)), cloth: (give) => S.cloth(nx, ny, (i, j) => { const x = mix(EDGE, -60, (i / nx) ** 1.5), v = mix(near, far, j / ny), p = v + feed - off; return [x, p, -T / 2 - (into ? .5 * give * Math.exp(-((x - IN) ** 2 + (p - ND) ** 2) / 1.5) : 0)]; }, (i, j) => [mix(EDGE, -60, (i / nx) ** 1.5), mix(near, far, j / ny)], { ...o, seed: 21, flip: true }),
-      stitches: [...Array(done + 24)].map((_, i) => leg(hole(i - 24), hole(i - 23), EDGE)), last: hole(done).concat(done % 2 ? -.3 : 0) }); } };
-};
+// 44. One layer, along its raw edge: the row grows from end to end, every other stitch just outside the edge, so that the thread lies round it. Right to left, as the edge lies to the right of the foot.
+import { seg, mix, cl, ss } from '../engine/engine.js'; import { LIN, even, near, desk } from '../blocks/flow.js';
+export default async (kind = 'cotton') => { const T = 1.6, X = 165, D = 190, F = desk(kind, { mm: 430, cx: 26, cy: 40, at: [0, 60, 0] }), foot = await near('044-sicksack-kant-nara', kind, [0, .67], undefined, { fresh: true }), SEW = [2.7, 9.7], run = even(SEW, .08), at = (t) => mix(X + 1, -X - 1, run(t));
+  const side = (y) => 14 * ss(20, D, y) + 5 * Math.sin(y / 60), P = 3.2, IN = 5.2;
+  const lay = (t) => (S, look) => { const n = 150, m = 80, ys = (j) => (j / m) ** 1.3 * D, place = (i, j) => { const y = ys(j), x = mix(-1, 1, i / n) * (X - side(y)); return [x, y + 9 * Math.cos(x / 70) * ss(40, D, y)]; };
+    S.cloth(n, m, (i, j) => [...place(i, j), T / 2], (i, j) => place(i, j), { ...look, seed: 21, flip: false });
+    // in the cloth, over the edge, round it and back
+    if (t > SEW[0]) for (let x = X - 1, k = 0; x - P > Math.max(at(t), -X); x -= P, k++) { const a = k % 2 ? -.7 : IN, b = k % 2 ? IN : -.7; S.thread([0, 1, 2, 3, 4].map((e) => { const y = mix(a, b, e / 4); return [x - P * e / 4, y, T * mix(.55, 1.12, ss(-.8, 1, y))]; }), .55); } };
+  return { dur: SEW[1] + 3.2, out: F.S.out, draw(t) { const open = seg(t, .7, 1.2) * (1 - seg(t, SEW[1] + .4, SEW[1] + .9)); return F.frame({ draw: lay(t), open, spot: [cl(at(t), -X + 6, X - 6), 2, T], shows: [foot(.21 * seg(t, 1.3, SEW[0], LIN) + .79 * run(t), 1)] }); } }; };

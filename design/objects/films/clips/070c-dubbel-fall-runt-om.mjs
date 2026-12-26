@@ -2,7 +2,7 @@
 import { Studio, seg, mix, cl, ss, W, H } from '../engine/engine.js'; import { cloths } from '../engine/cloths.js'; import { mouth, twofold } from '../blocks/mouth.js'; import { lens } from '../blocks/lens.js'; import { scenes } from '../blocks/scenes.js';
 export default async (kind = 'cotton') => { const LIN = (v) => v, T = 1.6, V = { sh: -.2, ky: .56, kz: 1, soft: 20 }, F1 = 10, F2 = 40, LEN = 300, view = { mm: 404, cx: 14, cy: 74, at: [0, 60, 0], reach: 320, ...V };
   const S = new Studio(view), Z = new Studio({ mm: 78, cx: 0, cy: 0, at: [0, 60, 60], reach: 110, ...V }), c = cloths[kind](1280 / 404), cz = cloths[kind](1280 / 78), o = { a: 92, b: 31, T, wide: (d) => 1 + .3 * ss(-20, LEN, d), high: (d) => mix(1, .22, ss(60, LEN, d)) }, A = mouth(S, o), B = mouth(Z, o);
-  const [hem, foot] = await Promise.all(['070-dubbel-fall-nara', '132-falla-med-raksom'].map(async (f) => (await import(`./${f}.mjs`)).default(kind)));
+  const [hem, foot] = await Promise.all(['070-dubbel-fall-nara', '132-falla-med-raksom-nara'].map(async (f) => (await import(`./${f}.mjs`)).default(kind)));
   // once round for each: fold, fold, pins, needle. Everything starts at the seam
   const ONE = [1.5, 4.9], TWO = [5.5, 9.1], PIN = [9.9, 13.0], SEW = [14.0, 18.2], N = 8, ST = 58, even = ([a, b], e = .12) => (t) => { const u = cl((t - a) / (b - a)); return u < e ? u * u / (2 * e * (1 - e)) : u > 1 - e ? 1 - (1 - u) ** 2 / (2 * e * (1 - e)) : (u - e / 2) / (1 - e); };
   const g1 = even(ONE), g2 = even(TWO), sew = even(SEW, .08), pinned = (t) => { const u = cl((t - PIN[0]) / (PIN[1] - PIN[0]) * N, 0, N), i = Math.floor(u); return (i + ss(.35, .95, u - i)) / N; };
