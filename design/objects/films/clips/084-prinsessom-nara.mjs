@@ -1,0 +1,16 @@
+// The close-up only: shown in the bubble of the clip with the same number. sewn(t): how far the seam has come, mm, so that the big view keeps the same time.
+import { seg, mix, cl, ss } from '../engine/engine.js'; import { cloths } from '../engine/cloths.js'; import machine, { ND, needleAt, softAt as fedAt, pace } from '../blocks/machine.js'; import { pin } from '../blocks/pin.js';
+export default async (kind = 'cotton', PINS = []) => {
+  // the pieces turn under the foot, the snipped one on top
+  const Z = .5, M = await machine({ zoom: Z, up: 6, left: 0, plate: false }), tm = .7, om = { ...cloths[kind](1280 * Z / 50), t: tm }, RM = 84, WM = 11, LEN = 168, n = 34, ST = (LEN - 1) / n, GO = 1.2, STOP = 8.8, S0 = .5, p = pace((t) => ss(-.05, .3, t) * (1 - .4 * ss(STOP - GO - .5, STOP - GO, t)), STOP - GO, n), fed = (t) => fedAt(p(cl(t - GO, 0, STOP - GO))) * ST;
+  // a pin is drawn out just before the foot reaches it, the first before the seam starts
+  const gone = (s, t) => s < 30 ? seg(t, .35, 1.05) : seg(fed(t), s - 36, s - 15);
+  const draw = (time) => { const k = p(cl(time - GO, 0, STOP - GO)), feed = fedAt(k) * ST, done = M.laid(k), Q = M.S, put = (r, s, h) => { const a = (feed + S0 - s) / RM; return [r * Math.cos(a) - RM, ND + r * Math.sin(a), h]; }, TW = LEN / 9;
+    M.draw({ needle: needleAt(k), lift: 5 * (1 - seg(time, .6, 1.1) + seg(time, STOP + .1, STOP + .5)), fade: 60, cloth: (give) => { const dip = (q) => { q[2] -= .4 * give * Math.exp(-(q[0] ** 2 + (q[1] - ND) ** 2) / 1.5); return q; }; Q.cloth(90, 90, (i, j) => put(mix(6, RM + WM, i / 90), mix(0, LEN, j / 90), -1.5 * tm), (i, j) => [mix(6, RM + WM, i / 90), mix(0, LEN, j / 90)], { ...om, seed: 5 });
+      for (let m = 0; m < 9; m++) { const s0 = m * TW, sm = s0 + TW / 2; Q.cloth(12, 14, (i, j) => { const w = i / 12, e = (j / 14 - .5) * (TW - .16) * mix(1, RM / (RM + WM * w), ss(0, .5, w)); return dip(put(RM + WM * w, sm + e, -tm / 2)); }, (i, j) => [200 + i / 12 * WM, s0 + j / 14 * TW], { ...om, seed: 21, flip: false }); }
+      Q.cloth(44, 110, (i, j) => { const w = (1 - i / 44) * 27, a = 1.25, B = 9, r = 8, f = a * cl((w - B) / r), x = Math.min(w, B) + r / a * Math.sin(f) + Math.max(0, w - B - r) * Math.cos(a), h = r / a * (1 - Math.cos(f)) + Math.max(0, w - B - r) * Math.sin(a); return dip(put(RM - x, mix(0, LEN, j / 110), h - tm / 2)); }, (i, j) => [200 - (1 - i / 44) * 27, mix(0, LEN, j / 110)], { ...om, seed: 21, flip: false }); },
+      stitches: [...Array(done)].map((_, i) => [put(RM, S0 + i * ST, 0), put(RM, S0 + (i + 1) * ST, 0)]).map(([a, b]) => [[a[0], a[1]], [b[0], b[1]], .1, .12]), last: [0, Math.min(ND + ST, ND + (fedAt(k) - done) * ST)] });
+    const x = Q.ctx, K = 1280 / Q.view.mm; for (const s of PINS) { const u = gone(s, time), O = Q.at(...put(RM, s, .3)), D = Q.at(...put(RM + 1, s, .3)), dx = D[0] - O[0], dy = D[1] - O[1], l = Math.hypot(dx, dy) / K; if (u >= 1 || Math.abs(s - feed) > 110) continue; x.save(); x.translate(...O); x.rotate(Math.atan2(dy, dx)); pin(x, (X, Y) => [X * K * l, -Y * K], K, { at: .8 + 95 * u, y: 0, into: 7.6, up: 3.8 }); x.restore(); }
+    return Q.out; };
+  return { dur: STOP + .6, GO, STOP, out: M.S.out, draw, gone, sewn: fed, ST, n };
+};

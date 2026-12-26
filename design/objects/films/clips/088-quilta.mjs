@@ -1,21 +1,14 @@
 // 88. Outer cloth, wadding and lining under the foot. The first seam runs down the middle, the next beside it, and so outwards: the cloth between them puffs up.
-import { seg, mix, cl, ss } from '../engine/engine.js'; import { cotton } from '../engine/cloths.js'; import machine, { ND, ST, needleAt, fedAt, pace } from '../blocks/machine.js';
+import { Studio, seg, mix, cl, ss } from '../engine/engine.js'; import { cotton } from '../engine/cloths.js'; import { lens } from '../blocks/lens.js'; import close from './088-quilta-nara.mjs';
 export default async () => {
-  const zoom = .66, M = await machine({ zoom, up: 6, plate: false }), { S } = M, GAP = 21, N = 8, H = 3.9, DUR = 10, o = { t: .5, ...cotton(1280 / 76) };
-  // each seam: when it starts and stops, and which way over it lies
-  const RUN = [{ x: 0, a: .95, b: 2.75 }, { x: GAP, a: 3.95, b: 5.6 }, { x: -GAP, a: 6.8, b: 8.4 }], ph = RUN.map((r) => pace((t) => ss(0, .25, t) * (1 - .6 * ss(r.b - r.a - .6, r.b - r.a, t)), r.b - r.a, N));
-  const xs = [], nx = 230, X = 96; for (let i = 0; i <= nx; i++) xs.push(mix(-X, X, i / nx)); const near = -120, far = 6, ny = 150;
-  return { dur: DUR, out: S.out, draw(t0) { const t = t0 * 1.04; let k = 0; while (k < 2 && t > RUN[k + 1].a - .9) k++; const c = cl((t - RUN[k].a) / (RUN[k].b - RUN[k].a)) ; const turns = ph[k](c * (RUN[k].b - RUN[k].a)), feed = fedAt(turns) * ST;
-    // between seams the foot goes up and the cloth is moved: back to where the seam starts, and sideways
-    const mv = RUN.slice(1).map((r, i) => seg(t, RUN[i].b + .25, r.a - .25)), sx = -RUN.reduce((s, r, i) => i ? mix(s, r.x, mv[i - 1]) : r.x, 0), out = 24 * seg(t, 8.65, 9.4);
-    // how far down the cloth each seam has come, on the cloth
-    const len = N * ST, sy = -out + (t < RUN[k].a && k ? len * (1 - mv[k - 1]) : t > RUN[k].b ? len * (1 - (k < 2 ? mv[k] : 0)) : feed); const done = RUN.map((r, i) => i < k ? M.laid(N) : i === k ? M.laid(turns) : 0);
-    const sewn = (i, cy) => { const e = -(done[i]) * ST; return done[i] ? ss(e - 8, e - .5, cy) : 0; };
-    const lift = 5.2 * (1 - seg(t, .4, .95) + RUN.slice(1).reduce((s, r, i) => s + seg(t, RUN[i].b + .1, RUN[i].b + .45) - seg(t, r.a - .4, r.a - .05), 0) + seg(t, 8.4, 8.75));
-    const puff = (cx, cy) => { let h = H; RUN.forEach((r, i) => { const d = Math.abs(cx - r.x), w = sewn(i, cy); h -= (H - .5) * w * Math.exp(-Math.pow(d / 4.6, 1.3)); }); return Math.max(.4, .9 + (h - .9) * ss(far + .5, far - 4, cy)); };
-    const down = 1 - lift / 5.2, top = (x, y, cx, cy) => { const h = puff(cx, cy); // the foot holds the cloth down round the needle
-      const f = down * (1 - ss(6, 13, Math.abs(x + .5))) * (1 - ss(6, 15, Math.abs(y - ND - 3))); return mix(h, .55, f); };
-    const W = (cx, cy) => [cx + sx, cy + ND + sy];
-    M.draw({ needle: needleAt(t > RUN[k].b ? 0 : turns), lift, fade: 60, cloth: (give) => { S.cloth(nx, ny, (i, j) => { const cx = xs[i], cy = mix(near, far, j / ny), [x, y] = W(cx, cy); return [x, y, top(x, y, cx, cy) - .5 - .5 * give * Math.exp(-(x * x + (y - ND) ** 2) / 1.5)]; }, (i, j) => [xs[i], mix(near, far, j / ny)], { ...o, seed: 21 }); },
-      stitches: RUN.flatMap((r, i) => [...Array(done[i])].map((_, q) => { const a = W(r.x, -q * ST), b = W(r.x, -(q + 1) * ST); return [a, b, .1, .3]; })), last: t < RUN[k].b + .2 && t > (k ? RUN[k].a - .3 : 0) || k === 2 && t > RUN[k].b ? W(RUN[k].x, -done[k] * ST) : null }); } };
+  const PI = Math.PI, M = await close(), A0 = .5, END = A0 + M.STOP + .9, L = M.N * M.ST + 3, HI = 43, MM = 205, S = new Studio({ mm: MM, sh: .1, ky: .76, kz: 1, cx: 6, cy: 33, at: [0, 0, 0], reach: 170, soft: 36 }), o = { ...cotton(1280 / MM), t: .8 }, NX = 150, NY = 150, X0 = L / 2 - 1.5;
+  // every seam runs from right to left: the first in the middle, the next nearer us, the last beyond the first. The bubble keeps the same time
+  const ROW = [0, -M.GAP, M.GAP];
+  const draw = (t) => { const m = t - A0, q = M.state(Math.max(0, m)); S.begin(); S.ctx.clearRect(0, 0, 1280, 960);
+    const puff = (x, y) => { let h = M.H; ROW.forEach((r, i) => { const d = Math.abs(y - r), front = X0 - q.done[i], w = q.done[i] ? ss(front - 8, front - .5, x) : 0; h -= (M.H - .5) * w * Math.exp(-Math.pow(d / 4.6, 1.3)); }); const e = Math.min(L / 2 - Math.abs(x), HI - Math.abs(y)); return 1.3 + Math.max(.2, h) * Math.sqrt(1 - (1 - cl(e / 5)) ** 2 * .96); };
+    S.cloth(60, 40, (i, j) => [mix(-L / 2, L / 2, i / 60), mix(-HI, HI, j / 40), .4], (i, j) => [i / 60 * L, 300 + j / 40 * 2 * HI], { ...o, seed: 9 });
+    S.cloth(NX, NY, (i, j) => { const x = mix(-L / 2, L / 2, i / NX), y = mix(-HI, HI, j / NY); return [x, y, puff(x, y)]; }, (i, j) => [i / NX * L, j / NY * 2 * HI], { ...o, seed: 21 });
+    ROW.forEach((y, i) => { for (let k = 0; k < M.N; k++) { const a = k * M.ST, b = Math.min(q.done[i], a + M.ST * .92); if (b < a + .6) break; S.thread([...Array(8)].map((_, e) => { const x = X0 - mix(a + .3, b, e / 7); return [x, y, puff(x, y) + .5 + .3 * Math.sin(PI * e / 7)]; }), .42); } });
+    S.render(); S.flush(); S.fade(40); const k = seg(m, .1, .6) * (1 - seg(m, M.STOP + .35, M.STOP + .85)); if (k > 0) { M.draw(cl(m, 0, M.dur)); lens(S.ctx, [[M.out]], { spot: S.at(X0 - q.at, -q.x, 1.8), k }); } return S.out; };
+  return { dur: END + 1.6, out: S.out, draw };
 };

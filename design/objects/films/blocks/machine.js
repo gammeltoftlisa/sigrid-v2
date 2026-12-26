@@ -4,6 +4,8 @@ import { Studio, INK, mix, cl, ss } from '../engine/engine.js'; import { cotton 
 export const ND = -5 / 3, ST = 3.4, UP = 9, EDGE = 10.75, T = .45;
 // the needle over one turn, up at whole numbers and down at halves; the cloth is fed while it is out of the cloth
 export const needleAt = (c) => UP * (.5 + .5 * Math.cos(c * 2 * Math.PI)), fedAt = (c) => { const k = Math.floor(c); return k + ss(.74, 1, c - k); };
+// the same, drawn along more softly: from the moment the point is out of the cloth. For quick seams, where the short pull looks jerky
+export const softAt = (c) => { const k = Math.floor(c); return k + ss(.6, 1, c - k); };
 // the machine's pace as a table: speed(t) in any unit, stops at n turns
 export const pace = (speed, dur, n, M = 1200) => { const ph = [0]; for (let i = 1; i <= M; i++) ph.push(ph[i - 1] + speed((i - .5) / M * dur)); const tot = ph[M]; return (t) => { const q = cl(t / dur) * M, i = Math.min(M - 1, q | 0); return mix(ph[i], ph[i + 1], q - i) / tot * n; }; };
 // zoom: smaller shows more round the needle; up, left: moves the machine in the picture

@@ -622,12 +622,12 @@ Tråden dras lite så att kullen blir rund, utan rynkor. Den nålas mot det kort
 Första linjen viks till andra, ett veck läggs. Två till. En söm längs överkanten håller dem; i bubblan klättrar foten mjukt över vecken.  
 *Poängen:* Linje möter linje, alla åt samma håll.
 
-**84. Prinsessöm: två olika kurvor mot varandra** · Arbete · 12 s · T7, V1, V2, S1  
+**84. Prinsessöm: två olika kurvor mot varandra** · Stor bild och bubbla · 20 s · T7, V1, V2, S1  
 Den ena kurvan får hack och böjs mot den andra. Nålas från hacken, sys, öppnas: en kupig form.  
 *Poängen:* Kanterna möts fast kurvorna är motsatta.
 
-**85. Botten på en väska (boxhörn)** · Bord · 10 s · T7, S1, T4  
-Hörnet plattas så att sidsöm möter bottensöm, sys tvärs över, klipps, vänds: väskan har en botten.  
+**85. Botten på en väska (boxhörn)** · Stor bild och bubbla · 19 s · T7, S1, T4  
+Hörnet plattas så att sidsöm möter bottensöm, sys från kant till kant tvärs över, klipps, vänds: väskan har en botten.  
 *Poängen:* Söm mot söm, sedan rakt över.
 
 
@@ -641,15 +641,15 @@ Limsidan läggs mot avigan. Järnet landar, står, lyfts, landar bredvid. Hörne
 Foder med avigan upp, vadd, yttertyg med rätan upp, ett i taget. Kanten visar tre lager.  
 *Poängen:* Ordningen på lagren.
 
-**88. Quilta genom lagren** · Arbete · 10 s · S1  
-Första sömmen i mitten, nästa bredvid, utåt. Ytan blir kuddar mellan sömmarna.  
+**88. Quilta genom lagren** · Stor bild och bubbla · 23 s · S1  
+Hela biten syns. Första sömmen i mitten, nästa bredvid, utåt, varje söm från kant till kant. Ytan blir kuddar mellan sömmarna.  
 *Poängen:* Från mitten och utåt.
 
-**89. Sy ett foder och vända det rätt** · Bord · 11 s · T1, S1, T4  
-Yttertyg och foder RR, sys runt med en öppning, vänds ut genom den, pressas.  
+**89. Sy ett foder och vända det rätt** · Stor bild och bubbla · 37 s · T1, S1, T4  
+Yttertyg och foder RR, öppningen är märkt med krita. Sys runt från det ena märket till det andra, vänds ut genom den, pressas.  
 *Poängen:* En öppning lämnas att vända genom.
 
-**90. Sätta foder i en väska eller jacka** · Bord · 12 s · T4, S1  
+**90. Sätta foder i en väska eller jacka** · Stor bild och bubbla · 22 s · T4, S1  
 Väskan med rätan ut förs ner i fodret med avigan ut. Kanten sys runt, allt vänds genom hålet i fodret.  
 *Poängen:* Rätorna möts när den ena sitter i den andra.
 
