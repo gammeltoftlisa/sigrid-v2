@@ -84,6 +84,7 @@ Glass is **one material, whatever its size and whatever is behind it**: white an
 - **No `mix-blend-mode` anywhere, including on `::before`/`::after` and in shadcn parts.** One blended element on screen stops every glass surface from blurring, even a tiny avatar border, so glass changes as you scroll. Texture goes inside `Atmosphere`, behind the content.
 - Light and dark use the same glass recipe; only the tokens differ.
 - Popovers render in portals at the root (Base UI does this), so `backdrop-filter` stacking contexts never trap them.
+- **Marked text never marks a picture.** Only words get the ink when text is selected; without that rule (`::selection` in `globals.css`) the browser lays black over every image, film and drawing in between.
 - Product photos and reading text are never glass. Labels on photos use `PhotoLabel`.
 - Reduced transparency turns glass solid and hides the atmosphere.
 

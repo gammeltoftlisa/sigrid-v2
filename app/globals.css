@@ -319,6 +319,8 @@
 /* Type */
 :root body { font-size: var(--text-sm); line-height: var(--text-sm--line-height); letter-spacing: -0.004em; font-feature-settings: "ss01", "cv01"; }
 ::selection { background: rgb(var(--tri-primary)); color: var(--primary-foreground); }
+/* Marked text never marks the pictures beside it: the browser would lay the ink over them and turn them black */
+:is(img, svg, video, canvas)::selection { background: transparent; }
 /* ─── Type: one look per level, everywhere (the table is in DESIGN.md §5) ──────────
    Display face (Fraunces), 400 except the page title:
      h1                 the page title, one per screen, 360
@@ -1978,7 +1980,7 @@ body:has(.auth-shell) .atmosphere { display: none; }
 .guide-picture-parts { height: 34svh; }
 @media (min-width: 768px) { .guide-picture { height: auto; min-height: 0; } }
 /* The parts, over the film: small squares with their names. White holds a part; dashed with a faint picture is this step's, on the table or still to make */
-.parts-shelf { --part: 2.75rem; position: relative; display: flex; flex-shrink: 0; gap: 0.5rem; min-height: calc(var(--part) + 1.25rem); }
+.parts-shelf { --part: 2.75rem; user-select: none; position: relative; display: flex; flex-shrink: 0; gap: 0.5rem; min-height: calc(var(--part) + 1.25rem); }
 .parts-shelf li { position: relative; z-index: 1; display: flex; flex-shrink: 0; flex-direction: column; align-items: center; gap: 0.25rem; min-width: var(--part); font-size: var(--text-2xs); line-height: 1rem; color: var(--muted-foreground); }
 .part-tile { display: grid; place-items: center; width: var(--part); height: var(--part); padding: 0.375rem; border: 1px solid transparent; border-radius: var(--thumb-radius); background-color: var(--app-bg); isolation: isolate; position: relative; }
 /* Two faces, one over the other, so one fades into the other: the edge of a part that isn't in its square (an ink line: you're
