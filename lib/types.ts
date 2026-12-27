@@ -166,6 +166,11 @@ export interface FilmMeasure {
   text: string
   from: [x: number, y: number]
   to: [x: number, y: number]
+  /**
+   * Where the number stands. Left out: to the left of a line down, under a line across. For a line down also `right`, `below`
+   * (a short line close to the picture's edge), or `cloth`: to the right of it on the cloth, where there's no room outside
+   */
+  label?: 'right' | 'below' | 'cloth'
   /** From when to when, in the film's seconds */
   at: [from: number, to: number]
 }

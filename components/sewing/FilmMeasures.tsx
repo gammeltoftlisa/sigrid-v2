@@ -25,11 +25,12 @@ export function FilmMeasures({ ref, measures, hidden }: { ref: Ref<FilmMeasuresH
   return (
     <div className="film-measures" data-hidden={hidden || undefined} aria-hidden>
       <div ref={box}>
-        {measures.map(({ text, from: [x, y], to: [x2, y2], at }) => (
+        {measures.map(({ text, from: [x, y], to: [x2, y2], at, label }) => (
           <span
             key={`${at[0]}-${x}-${y}`}
             className="film-measure text-xs font-medium tabular-nums"
             data-way={x === x2 ? 'up' : 'across'}
+            data-label={label}
             style={{ '--x': x / 1280, '--y': y / 960, '--w': (x2 - x) / 1280, '--h': (y2 - y) / 960 } as CSSProperties}
           >
             <span>{text}</span>

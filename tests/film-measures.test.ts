@@ -11,7 +11,12 @@ const sized = garmentGuides.flatMap((g) => (Object.keys(g.values ?? {}) as Stand
 describe('the measurements over a film', () => {
   it('are the size’s own, and the same as in the step’s text', () => {
     expect(sized.length).toBeGreaterThan(0)
-    for (const s of sized) for (const m of s.measures!) expect(s.instruction, `${s.title} ${s.size}`).toContain(`**${m.text}**`)
+    for (const s of sized) for (const m of s.measures!) {
+      // "31.8 cm" is there as "**31.8 cm**", or as one side of "**31.8 × 21.6 cm**"
+      const [number, unit] = m.text.split(' ')
+      const sides = [...s.instruction.matchAll(/\*\*([\d.]+)(?: × ([\d.]+))? (cm|mm)\*\*/g)].flatMap(([, a, b, u]) => [`${a} ${u}`, `${b} ${u}`])
+      expect(sides, `${s.title} ${s.size}`).toContain(`${number} ${unit}`)
+    }
   })
 
   it('lie inside the picture, straight, and never more than two at once', () => {

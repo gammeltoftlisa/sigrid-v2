@@ -2025,6 +2025,11 @@ body:has(.auth-shell) .atmosphere { display: none; }
 .film-measure[data-way="across"]::before { inset: -3px 0 auto; height: 7px; background: linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat, linear-gradient(currentColor, currentColor) left / 1px 100% no-repeat, linear-gradient(currentColor, currentColor) right / 1px 100% no-repeat; scale: 0 1; }
 .film-measure > span { position: absolute; white-space: nowrap; opacity: 0; transition: opacity 0.2s var(--ease-out-soft); }
 .film-measure[data-way="up"] > span { right: calc(100% + 0.5rem); top: 50%; translate: 0 -50%; }
+.film-measure:is([data-label="right"], [data-label="cloth"]) > span { right: auto; left: calc(100% + 0.5rem); }
+.film-measure[data-label="below"] > span { right: auto; top: calc(100% + 0.5rem); left: -0.25rem; translate: none; }
+/* On the cloth, which is light in dark mode too, so its number stays dark */
+.film-measure[data-label="cloth"] > span { left: calc(100% + min(100cqw, 100cqh * 4 / 3) * 0.066); }
+:root[data-theme="dark"] .film-measure[data-label="cloth"] > span { color: var(--background); }
 .film-measure[data-way="across"] > span { top: calc(100% + 0.5rem); left: 50%; translate: -50% 0; }
 .film-measure[data-on]::before { scale: 1; opacity: 1; }
 .film-measure[data-on] > span { opacity: 1; transition-delay: 0.15s; }
