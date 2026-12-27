@@ -36,8 +36,8 @@ export const shelfAt = (steps: SewingStep2D[], index: number, parts?: Part[]) =>
 
 /**
  * A square on the shelf. `kept`: the part lies in it. `out`: dashed with a faint picture, since the part is on the
- * table now, or is what this step makes (`goal`). On the way: `ready`, white and empty for the part that's about to
- * land, and `join`, white with the faint picture, about to become one with another.
+ * table now, or is what this step makes (`goal`). On the way: `ready`, fading to white while the part
+ * is in the air, and `join`, about to become one with another.
  */
 export interface Square extends PartState {
   state: 'kept' | 'out' | 'ready' | 'join'
@@ -87,7 +87,7 @@ export function partSrc(step: SewingStep2D, id: string, { dark, near }: { dark?:
   return `/films/${guide}/parts/${film}-${id}${near && drawing(step, id)?.near ? '-near' : ''}${dark ? '-dark' : ''}.webp`
 }
 export const partSize = (step: SewingStep2D, id: string) => drawing(step, id)?.size ?? [1, 1]
-/** Where the part lies when the step's film ends, and when it begins. Nothing when it isn't in the picture then */
+/** Where the part lies when the step's film ends (every film ends with all the step made), and when it begins. Nothing when it isn't in the picture then */
 export const partEnd = (step: SewingStep2D, id: string) => drawing(step, id)?.box
 export const partStart = (step: SewingStep2D, id: string): PartBox | undefined => films[step.films?.[0] ?? '']?.starts[id]
 /** Where the part lies when a step begins. A film that says nothing of its own begins just as the step before ended */

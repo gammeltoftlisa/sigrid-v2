@@ -205,6 +205,7 @@ plaggdelar: framstycke, bakstycke, ärm, krage, linning, ficka, manschett.
 - Tygets yta ändras mindre än 1 % (utom stretch).
 - Inget går igenom något annat.
 - Inget hoppar mellan två bilder. Början och slut går ihop.
+- En guides egen film slutar med allt som steget gjort, färdigt och i rätt storlek mot varandra, och vilar där. Gör steget flera saker läggs de bredvid varandra (`blocks/finished.js`). `parts.mjs` läser sedan var varje del ligger i sista bilden.
 - Verktyget tar 30–50 % av bredden och arbetspunkten ligger nära mitten.
 - Rätt längd, filstorlek under 1 MB.
 

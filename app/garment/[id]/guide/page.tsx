@@ -45,6 +45,8 @@ export default function GuidePage({ params }: { params: Promise<{ id: string }> 
   const again = useRef<boolean | null>(null)
   const [sizeSheetOpen, setSizeSheetOpen] = useState(false)
   const [doneOpen, setDoneOpen] = useState(false)
+  // The last step is done: its film winds on to the finished thing before the celebration opens
+  const [finishing, setFinishing] = useState(false)
   // The whole guide, on demand: the step card shows one step at a time
   const [stepsOpen, setStepsOpen] = useState(false)
   // Before you start, again, from inside the guide: the size, what you need, the pattern
@@ -183,9 +185,10 @@ export default function GuidePage({ params }: { params: Promise<{ id: string }> 
     // Remember when each step was done, for streaks and the dashboard on Home
     logStepDone({ garmentId: id, step: completedUntil, action: steps[completedUntil].action })
     if (isLast) {
-      // Last step: everything is done — celebrate over the guide
+      // Last step: everything is done. The film shows it finished, then the celebration opens over the guide
       setCompletedUntil(steps.length)
-      setDoneOpen(true)
+      if (hasPicture && !stage) setFinishing(true)
+      else setDoneOpen(true)
       // Made with what was ordered: next time it's asked for fresh
       clearNeedsOrder(id)
     } else {
@@ -294,7 +297,7 @@ export default function GuidePage({ params }: { params: Promise<{ id: string }> 
             {stage ? (
               <GuideStage scene={stage} label={`${shown.title}: how it's done`} />
             ) : (
-              <GuideBench key={runId} steps={steps} parts={guide.parts} viewStep={Math.min(viewStep, steps.length - 1)} still={!!setup} onPick={preview} />
+              <GuideBench key={runId} steps={steps} parts={guide.parts} viewStep={Math.min(viewStep, steps.length - 1)} still={!!setup} finishing={finishing && viewStep >= steps.length - 1} onFinished={() => { setFinishing(false); setDoneOpen(true) }} onPick={preview} />
             )}
           </div>
         )}

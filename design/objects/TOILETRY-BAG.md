@@ -51,8 +51,8 @@ Numren är stegens id i `lib/guides.ts`. De börjar på 2 sedan pappersdelen tog
 
 | Steg | PDF | Före | Vad som händer | Efter |
 | --- | --- | --- | --- | --- |
-| 2 Cut what comes in pairs | mått, 5 | Yttertyg och slejftyg ligger utbredda | Viks räta mot räta. En rektangel mäts och ritas i hörnet mot tygets egna kanter, klipps genom två lager | Två ytterdelar, två slejfbitar |
-| 3 Cut what comes once | mått | Foder, vadd och kantbandstyg | En rektangel var, bara innersidorna klipps. Remsan klipps med linjal | Foder och vadd, lite större än ytterdelen; en lång remsa |
+| 2 Cut what comes in pairs | mått, 5 | Yttertyg och slejftyg ligger utbredda | Viks räta mot räta. En rektangel mäts och ritas i hörnet mot tygets egna kanter, klipps genom två lager. Sist läggs alla fyra tillsammans | Två ytterdelar, två slejfbitar |
+| 3 Cut what comes once | mått | Foder, vadd och kantbandstyg | En rektangel var, bara innersidorna klipps. Remsan klipps med linjal. Sist läggs alla tre tillsammans | Foder och vadd, lite större än ytterdelen; en lång remsa |
 | 4 Join the outer pieces | 1, A | Två ytterdelar med rätan upp, ena vrids 180° | Läggs räta mot räta, nålas längs långsidan, sys 6 mm in | Två delar i en söm |
 | 5 Press the seam open | 1, A | Delarna fälls upp, avigan mot oss | Sömsmånen öppnas, järnet glider längs sömmen, sedan över allt | En plan hel del med söm över mitten |
 | 6 Cut the side notches | 2, B | Hopsydd del, rätan upp | Linjalen mäter banden från kanten, krita ritar fyra hack, saxen klipper in, runt hörnen och ut | Kroppens form: tre breda band, två smala midjor |
@@ -67,7 +67,7 @@ Numren är stegens id i `lib/guides.ts`. De börjar på 2 sedan pappersdelen tog
 | 15 Attach the tabs | 5, F | Röret plant, dragkedjan mitt på och uppåt | En ögla över varje ände av dragkedjan, vikningen inåt, råkanterna i linje. Sys genom ett lager; undre lagret viks undan | Öglorna sitter, ändarna är öppna |
 | 16 Turn it wrong side out | 5 | Som F | Vänds genom änden | Fodret ut, öglorna inuti |
 | 17 Press the binding | 6 | Remsan, avigan upp | Viks aviga mot aviga på längden, järnet glider hela vägen | Dubbel remsa, 2,9 cm |
-| 18 Bind the short sides | 6, G | Väskan plan, fodret ut, dragkedjan mitt på och lite öppen | Två bitar klipps. Råkant mot råkant på kortsidorna, nålas, sys genom alla lager | Ändarna är stängda, bandet ligger inåt |
+| 18 Bind the short sides | 6, G | Väskan plan, fodret ut, dragkedjan mitt på och lite öppen | Två bitar klipps. Råkant mot råkant på kortsidorna, nålas, sys genom alla lager. Resten av remsan läggs tillbaka bredvid | Ändarna är stängda, bandet ligger inåt; resten sparas till hörnen |
 | 19 Stitch the binding by hand | 6, H | Väskan vänds på andra sidan | Bandet viks runt kanten, sys ner ett stygn i taget | Två klädda kortsidor |
 | 20 Box the corners | 7, I | Ett öppet hack i hörnet | Öppnas så att de två korta kanterna möts, kantsömmen mitt på. Sys rakt över, 6 mm. Alla fyra | Väskan har djup och står, avigan ut |
 | 21 Bind the corners | 7, J, K | Fyra råa hörnsömmar | Bandets ändar viks in, sys på, viks över, sys ner för hand | Alla kanter inuti klädda, som figur K |

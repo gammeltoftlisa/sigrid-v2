@@ -25,6 +25,8 @@ type Shown = {
   joining?: Record<string, number>
   landed: string[]
   settled?: boolean
+  /** The step before was wound on to its end and has rested there */
+  rushed?: boolean
 }
 
 const FILM = { w: 1280, h: 960 }
@@ -58,19 +60,24 @@ const fit = ([w, h]: [number, number], r: Rect) => {
 /**
  * The sewing table beside the step card: the parts you've put aside (PartsShelf) over the film of what you're doing.
  *
- * Going to another step moves the parts the way you would, one thing at a time. First what's done for now is put
- * aside: its dashed square turns white and the part hops into it from where it lies in the film, the same hop as a photo
- * into the bag. What was put together becomes one first: the squares slide into one, and the new part hops into that.
+ * Going on to the next step first winds the film on to its end, where everything the step made lies finished, however far
+ * it had come. Then the parts move the way you would move them, one thing at a time. First what's done for now is put
+ * aside: the part hops into its square from where it lies in the film, the same hop as a photo into the bag, and while
+ * it's in the air the dashed square fades to white with a whole line. What was put together becomes one first: the
+ * squares slide into one, and the new part hops into that.
  * Only then is what's needed taken out: it leaves its square dashed, comes down and lands where the film begins with it.
  * When a step puts several together they come down together, so you see what becomes one: to their places in the
  * film's first picture, or side by side when the film brings some of them in itself. Then the film plays.
  * It's the difference between two steps that moves, so it works in both directions. Nothing flies with reduced motion.
  *
+ * `finishing`: the last step is done. Its film winds on to the finished thing, and then `onFinished`.
+ *
  * A guide that doesn't say what its parts are has just the film.
  */
-export function GuideBench({ steps, parts, viewStep, still = false, onPick }: { steps: SewingStep2D[]; parts?: GarmentGuide['parts']; viewStep: number; still?: boolean; onPick: (step: number) => void }) {
+export function GuideBench({ steps, parts, viewStep, still = false, finishing = false, onFinished, onPick }: { steps: SewingStep2D[]; parts?: GarmentGuide['parts']; viewStep: number; still?: boolean; finishing?: boolean; onFinished?: () => void; onPick: (step: number) => void }) {
   const root = useRef<HTMLDivElement>(null)
   const stage = useRef<HTMLDivElement>(null)
+  const last = useRef<HTMLCanvasElement>(null)
   const calm = useMediaQuery('(prefers-reduced-motion: reduce)')
   const dark = useDark()
   // The step that's drawn, and the way there from the one before
@@ -80,8 +87,28 @@ export function GuideBench({ steps, parts, viewStep, still = false, onPick }: { 
   const row = shown.row ?? rowAt(steps, now, parts)
   const flying = shown.flights.length > 0
 
+  // On to the very next step: the film shows what's finished before anything moves
+  const winds = !!parts && !calm && !still
+  const rushing = (viewStep === now + 1 || (finishing && viewStep === now)) && !shown.rushed && !flying && winds
+  // Nothing to wind on: straight there
+  useEffect(() => {
+    if (finishing && !winds) onFinished?.()
+  }, [finishing, winds, onFinished])
+  // The film's last picture stands until the parts, or the next film, are there: nothing blinks in between
+  const hold = () => {
+    const video = stage.current?.querySelector('video')
+    const el = last.current
+    if (!video?.videoWidth || !el) return
+    const { x, y, w, h } = inside(video)
+    el.getContext('2d')?.drawImage(video, 0, 0, FILM.w, FILM.h)
+    Object.assign(el.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px`, visibility: 'visible' })
+  }
+  const letGo = () => {
+    if (last.current) last.current.style.visibility = 'hidden'
+  }
+
   // A new step: what goes up, what comes down
-  if (viewStep !== now) {
+  if (viewStep !== now && !rushing) {
     const plan = (): Partial<Shown> & { flights: Flight[] } => {
       if (!parts || calm || still) return { flights: [] }
       const done = steps[now]
@@ -102,18 +129,19 @@ export function GuideBench({ steps, parts, viewStep, still = false, onPick }: { 
       const stays = up.length ? used.filter(({ id }) => startAt(steps, viewStep, id)) : []
       const down = (used.some(({ id }) => shelved(id)) ? used : stays).map(({ id, step }): Flight => ({ id, step, to: 'film', shelved: shelved(id) }))
       if (!up.length && !down.length) return { flights: [] }
-      const then = after.map((s): Square => ({ ...s, state: rising(s.id) ? 'ready' : kept(s.id) ? 'kept' : 'out' }))
+      const then = after.map((s): Square => ({ ...s, state: rising(s.id) ? 'out' : kept(s.id) ? 'kept' : 'out' }))
       if (!joined) return { flights: [...up, ...down], row: then }
-      return { flights: [...up, ...down], row: before.map((s) => (s.id === joined.into ? { ...s, state: 'ready' } : joined.from.includes(s.id) ? { ...s, state: 'join' } : s)), after: then }
+      return { flights: [...up, ...down], row: before.map((s) => (joined.from.includes(s.id) ? { ...s, state: 'join' } : s)), after: then }
     }
-    setShown({ step: viewStep, landed: [], ...plan() })
+    setShown({ step: viewStep, landed: [], rushed: shown.rushed, ...plan() })
   }
 
-  const { flights, after } = shown
+  const { flights, after, rushed } = shown
   useLayoutEffect(() => {
     const at = stage.current
     const box = root.current
     if (!flights.length || !at || !box) return
+    const picture = last.current
     let off = false
     const running: { stop: () => void }[] = []
 
@@ -157,16 +185,17 @@ export function GuideBench({ steps, parts, viewStep, still = false, onPick }: { 
       const show = (list: Flight[]) => list.forEach((f) => { const node = el(f); if (node) node.style.visibility = 'visible' })
       // What waits on the shelf stays in its square until it's its turn
       show(flights.filter((f) => !f.shelved))
+      if (picture) picture.style.visibility = 'hidden'
 
-      // 1. What you made shows for a moment while its square turns white. What was put together becomes one square
-      if (ups.length) await wait(500)
+      // 1. What you made shows for a moment, unless the film has just done that. What was put together becomes one square
+      if (ups.length && !rushed) await wait(500)
       if (off) return
       if (after) {
         setShown((s) => ({ ...s, row: after, joining: joinTo(box, after) }))
         await wait(JOIN * 1000 + 150)
         if (off) return
       }
-      // Then it hops in, one after another
+      // Then it hops in, one after another, and its square fades to white on the way
       await Promise.all(ups.map(async (f, i) => {
         const node = el(f)
         const tile = box.querySelector<HTMLElement>(`[data-part="${f.id}"]`)
@@ -178,6 +207,7 @@ export function GuideBench({ steps, parts, viewStep, still = false, onPick }: { 
         const from = fit(size(f), spread || !end ? beside(ups.indexOf(f), ups.length) : place(end))
         const [, h] = size(f)
         const { keyframes, transition } = hop(from, fit(size(f), padded(t)), { height: h * from.scale, middle: box.getBoundingClientRect().y + from.y + h / 2 })
+        setShown((s) => ({ ...s, row: s.row?.map((q) => (q.id === f.id ? { ...q, state: 'ready' } : q)) }))
         const a = animate(node, keyframes, transition)
         running.push(a)
         await a
@@ -225,14 +255,15 @@ export function GuideBench({ steps, parts, viewStep, still = false, onPick }: { 
         running.push(a)
         await a
       }
-      if (!off) setShown((s) => ({ ...s, flights: [], settled: false }))
+      if (!off) setShown((s) => ({ ...s, flights: [], settled: false, rushed: false }))
     }
     void go()
     return () => {
       off = true
       running.forEach((a) => a.stop())
     }
-  }, [flights, after, now, steps])
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `after` and `rushed` belong to the flights
+  }, [flights, now, steps])
 
   // The pictures the next move needs, before it's asked for
   useEffect(() => {
@@ -247,8 +278,9 @@ export function GuideBench({ steps, parts, viewStep, still = false, onPick }: { 
     <div ref={root} className="relative flex h-full min-h-0 flex-col gap-3">
       {parts && <PartsShelf steps={steps} parts={parts} row={row} landed={shown.landed} joining={shown.joining} onPick={onPick} />}
       <div ref={stage} className="flex min-h-0 flex-1 flex-col">
-        <GuideFilm key={step.id} films={films} still={still} waiting={flying && !shown.settled} />
+        <GuideFilm key={step.id} films={films} still={still} waiting={flying && !shown.settled} rushing={rushing} onRushed={() => { if (finishing) { onFinished?.(); return } hold(); setShown((s) => ({ ...s, rushed: true })) }} onReady={() => { if (!flying) { letGo(); setShown((s) => (s.rushed && s.step === viewStep ? { ...s, rushed: false } : s)) } }} />
       </div>
+      <canvas ref={last} aria-hidden width={FILM.w} height={FILM.h} className="film-last film-on-page" />
       {shown.flights.map((f) => {
         const [w, h] = partSize(steps[f.step], f.id)
         return (

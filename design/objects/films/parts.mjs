@@ -8,12 +8,13 @@ import { createRequire } from 'node:module'
 const sharp = createRequire(import.meta.url)('sharp')
 const root = new URL('../../../', import.meta.url).pathname, W = 1280, H = 960, SIZE = 800
 
-// leaves: what the step's film leaves you with. true = its last frame. Otherwise the film and second where the part is
-// seen on its own; `lies: true` when it still lies in the last frame too. starts: the parts that lie in the first frame.
+// leaves: what the step's film leaves you with. true, or a place as below = cut from its last frame. Otherwise the film and second where the part is
+// seen best; `lies` says where in the last frame it lies too. Every film ends with all the step made in the picture, so
+// each part has its place there: `true` all of it, or the pieces whose middle is inside [left, top, right, bottom]. starts: the parts that lie in the first frame.
 const guides = {
   'toiletry-bag': {
-    'cut-what-comes-in-pairs': { leaves: { outer: ['join-the-outer-pieces', 0], tabs: ['fold-the-tabs', 0, { lies: true }] } },
-    'cut-what-comes-once': { leaves: { lining: ['layer-the-sandwich', 0], wadding: ['layer-the-sandwich', 3], binding: true } },
+    'cut-what-comes-in-pairs': { leaves: { outer: ['join-the-outer-pieces', 0, { lies: [0, 0, 720, H] }], tabs: ['fold-the-tabs', 0, { lies: [720, 0, W, H] }] } },
+    'cut-what-comes-once': { leaves: { lining: ['layer-the-sandwich', 0, { lies: [0, 0, W / 2, 740] }], wadding: ['layer-the-sandwich', 3, { lies: [W / 2, 0, W, 740] }], binding: ['press-the-binding', 0, { lies: [0, 740, W, H] }] } },
     'join-the-outer-pieces': { starts: ['outer'], leaves: { outer: true } },
     'press-the-seam-open': { leaves: { outer: true } },
     'cut-the-side-notches': { leaves: { outer: true } },
@@ -28,8 +29,8 @@ const guides = {
     'attach-the-tabs': { starts: ['bag'], leaves: { bag: true } },
     'turn-it-wrong-side-out': { leaves: { bag: true } },
     'press-the-binding': { starts: ['binding'], leaves: { binding: true } },
-    'bind-the-short-sides': { starts: ['bag'], leaves: { bag: true, binding: ['press-the-binding', 'end'] } },
-    'stitch-the-binding-by-hand': { leaves: { bag: true } },
+    'bind-the-short-sides': { starts: ['bag'], leaves: { bag: [0, 0, W, 740], binding: [0, 740, W, H] } },
+    'stitch-the-binding-by-hand': { starts: ['bag'], leaves: { bag: true } },
     'box-the-corners': { leaves: { bag: true } },
     'bind-the-corners': { starts: ['bag'], leaves: { bag: true } },
     'turn-and-press': { leaves: { bag: true } },
@@ -42,15 +43,16 @@ const frame = (file, at) => {
   if (!frames.has(key)) frames.set(key, execFileSync('ffmpeg', ['-nostdin', '-v', 'error', ...(at === 'end' ? ['-sseof', '-0.1'] : ['-ss', String(at)]), '-i', file, '-frames:v', '1', '-pix_fmt', 'rgb24', '-f', 'rawvideo', '-'], { maxBuffer: 1e8 }))
   return frames.get(key)
 }
-/** What isn't ground in the dark film, holes filled in and crumbs left out: the parts' own shape, and the box round it */
-function shape(dark) {
+/** What isn't ground in the dark film, holes filled in and crumbs left out: the parts' own shape, and the box round it. `within`: only the pieces whose middle is there */
+function shape(dark, within = [0, 0, W, H]) {
   const lum = (i) => (dark[i * 3] + dark[i * 3 + 1] + dark[i * 3 + 2]) / 3, ground = lum(5 * W + 5), n = W * H
   const cloth = new Uint8Array(n), out = new Uint8Array(n), found = []
   for (let i = 0; i < n; i++) cloth[i] = lum(i) > ground + 25 ? 1 : 0
   const flood = (start, seen, ok) => { const st = [start], all = []; seen[start] = 1; while (st.length) { const p = st.pop(), x = p % W; all.push(p); for (const q of [x ? p - 1 : -1, x < W - 1 ? p + 1 : -1, p - W, p + W]) if (q >= 0 && q < n && !seen[q] && ok(q)) { seen[q] = 1; st.push(q) } } return all }
   const outside = new Uint8Array(n); flood(0, outside, (q) => !cloth[q])
+  const middle = (all) => { let x = 0, y = 0; for (const p of all) { x += p % W; y += (p / W) | 0 } x /= all.length; y /= all.length; return x >= within[0] && y >= within[1] && x < within[2] && y < within[3] }
   const seen = new Uint8Array(n)
-  for (let i = 0; i < n; i++) if (!outside[i] && !seen[i]) { const all = flood(i, seen, (q) => !outside[q]); if (all.length > 4000) found.push(all) }
+  for (let i = 0; i < n; i++) if (!outside[i] && !seen[i]) { const all = flood(i, seen, (q) => !outside[q]); if (all.length > 4000 && middle(all)) found.push(all) }
   const box = [W, H, 0, 0]
   for (const all of found) for (const p of all) { out[p] = 255; const x = p % W, y = (p / W) | 0; box[0] = Math.min(box[0], x); box[1] = Math.min(box[1], y); box[2] = Math.max(box[2], x + 1); box[3] = Math.max(box[3], y + 1) }
   // Separate pieces, left to right
@@ -66,8 +68,8 @@ for (const [guide, films] of Object.entries(guides)) {
     const entry = (parts[`${guide}/${film}`] = { starts: {}, leaves: {} })
     for (const part of starts) entry.starts[part] = shape(frame(file(film, true), 0)).box
     for (const [part, from] of Object.entries(leaves)) {
-      const [source, at, { lies } = {}] = from === true ? [film, 'end'] : from
-      const { mask, pieces, box: [left, top, width, height] } = shape(frame(file(source, true), at))
+      const own = from === true || typeof from[0] === 'number', all = [0, 0, W, H], [source, at, { lies } = {}] = own ? [film, 'end'] : from
+      const { mask, pieces, box: [left, top, width, height] } = shape(frame(file(source, true), at), from === true ? all : own ? from : undefined)
       // Something long and thin would be a hairline on the shelf: there it shows one of the pieces, or the strip's end
       const thin = width / height > 6, near = pieces.length > 1 ? { left: pieces[0][0], width: pieces[0][1] - pieces[0][0] } : { left: left + width - height * 4, width: height * 4 }
       // A hair inside the edge and softened, so no ground comes along
@@ -77,8 +79,8 @@ for (const [guide, films] of Object.entries(guides)) {
         await sharp(cut).extract({ left, top, width, height }).resize(SIZE, SIZE, { fit: 'inside', withoutEnlargement: true }).webp({ quality: 82 }).toFile(`${dir}/parts/${film}-${part}${dark ? '-dark' : ''}.webp`)
         if (thin) await sharp(cut).extract({ top, height, ...near }).resize(240, 240, { fit: 'inside' }).webp({ quality: 82 }).toFile(`${dir}/parts/${film}-${part}-near${dark ? '-dark' : ''}.webp`)
       }
-      const lying = from === true ? [left, top, width, height] : lies ? shape(frame(file(film, true), 'end')).box : null
-      entry.leaves[part] = { size: [width, height], ...(thin && { near: true }), ...(lying && { box: lying }) }
+      const lying = own ? [left, top, width, height] : shape(frame(file(film, true), 'end'), lies).box
+      entry.leaves[part] = { size: [width, height], ...(thin && { near: true }), box: lying }
     }
   }
 }

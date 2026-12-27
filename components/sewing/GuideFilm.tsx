@@ -11,6 +11,12 @@ import { useDark } from '@/hooks/use-dark'
 import { useMediaQuery } from '@/hooks/use-media-query'
 import { filmSrc, filmStill, type Film } from '@/lib/films'
 
+/**
+ * Winding on to the end: the film plays all the way there, only faster. How many times the normal speed at least and at
+ * most (browsers stop at 16), about how many seconds the fast part takes, and the rest on what's finished, in seconds
+ */
+const RUSH = { slowest: 3, fastest: 14, takes: 2.5, rest: 0.7 }
+
 /** 0:08 */
 const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`
 
@@ -21,8 +27,10 @@ const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.fl
  * that one again; phones name the one that's on and skip to the next. With reduced motion nothing plays by itself.
  *
  * `waiting`: the parts are still on their way to the picture (GuideBench). The film is loaded but not shown or started.
+ * `rushing`: on to the next step in the middle of the film. It plays on to its end, fast, where everything the step makes lies
+ * finished, rests there for a moment and then says so (`onRushed`).
  */
-export function GuideFilm({ films, still = false, waiting = false }: { films: Film[]; still?: boolean; waiting?: boolean }) {
+export function GuideFilm({ films, still = false, waiting = false, rushing = false, onRushed, onReady }: { films: Film[]; still?: boolean; waiting?: boolean; rushing?: boolean; onRushed?: () => void; onReady?: () => void }) {
   const video = useRef<HTMLVideoElement>(null)
   const calm = useMediaQuery('(prefers-reduced-motion: reduce)')
   const dark = useDark()
@@ -57,11 +65,65 @@ export function GuideFilm({ films, still = false, waiting = false }: { films: Fi
   // …and plays it, unless it's held, motion is reduced or the parts aren't there yet
   useEffect(() => {
     const el = video.current
-    if (!el || dark === undefined || rest || waiting || held.current) return
+    if (!el || dark === undefined || rest || waiting || rushing || held.current) return
     el.play().catch((e: DOMException) => {
       if (e.name === 'NotAllowedError') el.poster = filmStill(film.id, dark)
     })
-  }, [film.id, dark, rest, waiting])
+  }, [film.id, dark, rest, waiting, rushing])
+
+  // Winds on to the end by playing fast, so everything that's left is seen: softly up to speed, and down again as what's
+  // finished comes into the picture
+  const done = useRef(onRushed)
+  useEffect(() => {
+    done.current = onRushed
+  })
+  useEffect(() => {
+    const el = video.current
+    if (!rushing || !el) return
+    // A hair before the end: the very end can be an empty picture
+    const end = el.duration - 0.05
+    if (!(end > 0)) {
+      done.current?.()
+      return
+    }
+    let frame = 0
+    let rested: ReturnType<typeof setTimeout> | undefined
+    const loops = el.loop
+    el.loop = false
+    wanted.current = null
+    const top = Math.min(RUSH.fastest, Math.max(RUSH.slowest, (end - el.currentTime) / RUSH.takes))
+    let there = false
+    const finish = () => {
+      there = true
+      el.pause()
+      setTime(el.currentTime)
+      rested = setTimeout(() => done.current?.(), RUSH.rest * 1000)
+    }
+    const start = performance.now()
+    let moved = { at: el.currentTime, when: start }
+    if (el.currentTime < end) el.play().catch(() => {})
+    frame = requestAnimationFrame(function tick(now) {
+      const left = end - el.currentTime
+      if (left <= 0 || el.ended) return finish()
+      if (el.currentTime !== moved.at) moved = { at: el.currentTime, when: now }
+      // A film that has stopped loading, or may not play, doesn't hold the step up
+      if (now - moved.when > 1500) {
+        el.currentTime = end
+        return finish()
+      }
+      const up = 1 + (top - 1) * Math.min(1, Math.max(0, now - start) / 400)
+      el.playbackRate = Math.min(up, 1 + left * 3)
+      frame = requestAnimationFrame(tick)
+    })
+    return () => {
+      cancelAnimationFrame(frame)
+      clearTimeout(rested)
+      el.playbackRate = 1
+      el.loop = loops
+      // Back to this step before it got there: its film starts over, as whenever you come to a step
+      if (!there) el.currentTime = 0
+    }
+  }, [rushing])
 
   // The line moves with the picture, not four times a second
   useEffect(() => {
@@ -76,7 +138,7 @@ export function GuideFilm({ films, still = false, waiting = false }: { films: Fi
 
   const toggle = () => {
     const el = video.current
-    if (!el) return
+    if (!el || rushing) return
     held.current = !el.paused
     if (el.paused) el.play().catch(() => {})
     else el.pause()
@@ -85,7 +147,7 @@ export function GuideFilm({ films, still = false, waiting = false }: { films: Fi
   // One jump at a time: a new one waits until the picture of the last is there, so dragging never lags behind
   const seek = (to: number) => {
     const el = video.current
-    if (!el || !length) return
+    if (!el || !length || rushing) return
     const at = Math.max(0, Math.min(to, length))
     setTime(at)
     if (el.seeking) wanted.current = at
@@ -129,14 +191,15 @@ export function GuideFilm({ films, still = false, waiting = false }: { films: Fi
           setLength(e.currentTarget.duration)
           setTime(e.currentTarget.currentTime)
         }}
+        onLoadedData={onReady}
         onSeeked={seeked}
         onEnded={() => {
-          if (!drag.current) setIndex((i) => (i + 1) % films.length)
+          if (!drag.current && !rushing) setIndex((i) => (i + 1) % films.length)
         }}
       />
       <div className="flex shrink-0 items-center gap-3">
-        <Button variant="outline" size="icon" className="shrink-0" aria-label={`${on ? 'Pause' : 'Play'}: ${film.name}`} onClick={toggle}>
-          {on ? <IconPlayerPauseFilled aria-hidden /> : <IconPlayerPlayFilled aria-hidden />}
+        <Button variant="outline" size="icon" className="shrink-0" aria-label={`${on || rushing ? 'Pause' : 'Play'}: ${film.name}`} onClick={toggle}>
+          {on || rushing ? <IconPlayerPauseFilled aria-hidden /> : <IconPlayerPlayFilled aria-hidden />}
         </Button>
         {/* The arrow keys move two seconds: the line's own steps are too fine to notice */}
         <div
