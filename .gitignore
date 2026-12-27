@@ -44,3 +44,6 @@ design/objects/canvas/foremal-och-videor.html
 design/objects/canvas/_ref.png
 design/objects/canvas/_grid.html
 design/objects/canvas/_ref2.webp
+
+# Guide films while they are being made (make.sh moves them in when whole)
+/public/films/.making-*
