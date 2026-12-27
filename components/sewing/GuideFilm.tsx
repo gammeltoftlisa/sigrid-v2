@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button'
 import { Slider } from '@/components/ui/slider'
 import { useDark } from '@/hooks/use-dark'
 import { useMediaQuery } from '@/hooks/use-media-query'
-import { FAST, filmFast, filmSrc, filmStill, type Film } from '@/lib/films'
+import { FAST, fetchAhead, filmFast, filmSrc, filmStill, type Film } from '@/lib/films'
 
 /** Winding on to the end takes just as long whatever is left of the film, and then rests on what's finished. In seconds */
 const RUSH = { takes: 1.5, rest: 0.5 }
@@ -37,15 +37,26 @@ const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.fl
  * `waiting`: the parts are still on their way to the picture (GuideBench). The film is loaded but not shown or started.
  * `rushing`: on to the next step in the middle of the film. It plays on to its end, fast, where everything the step makes lies
  * finished, rests there for a moment and then says so (`onRushed`).
+ * `then`: the next step's film. It's fetched last, once this step has all it needs.
  */
-export function GuideFilm({ films, still = false, waiting = false, rushing = false, onRushed, onReady }: { films: Film[]; still?: boolean; waiting?: boolean; rushing?: boolean; onRushed?: () => void; onReady?: () => void }) {
+export function GuideFilm({ films, still = false, waiting = false, rushing = false, then, onRushed, onReady }: { films: Film[]; then?: Film; still?: boolean; waiting?: boolean; rushing?: boolean; onRushed?: () => void; onReady?: () => void }) {
   const video = useRef<HTMLVideoElement>(null)
   const fast = useRef<HTMLVideoElement>(null)
   const calm = useMediaQuery('(prefers-reduced-motion: reduce)')
   const dark = useDark()
   const [index, setIndex] = useState(0)
   const [on, setOn] = useState(false)
+  // To the second, for the clock. The line itself moves with every picture, without the player being drawn again
   const [time, setTime] = useState(0)
+  const line = useRef<HTMLDivElement>(null)
+  const second = useRef(0)
+  const move = (to: number) => {
+    const whole = video.current?.duration
+    if (whole) line.current?.style.setProperty('--at', (Math.min(to, whole) / whole).toFixed(4))
+    if (Math.floor(to) === second.current) return
+    second.current = Math.floor(to)
+    setTime(to)
+  }
   const [length, setLength] = useState(0)
   // Paused by the person: the next film waits too
   const held = useRef(false)
@@ -113,7 +124,7 @@ export function GuideFilm({ films, still = false, waiting = false, rushing = fal
       by.pause()
       el.pause()
       if (Math.abs(el.currentTime - end) > 0.02) el.currentTime = end
-      setTime(end)
+      move(end)
       rested = setTimeout(() => done.current?.(), RUSH.rest * 1000)
     }
     let slow: ReturnType<typeof setTimeout> | undefined
@@ -137,7 +148,7 @@ export function GuideFilm({ films, still = false, waiting = false, rushing = fal
         // Aims at where it should be a moment from now, so it keeps to the time
         const ahead = (at(now + 100) / speed - by.currentTime) / 0.1
         by.playbackRate = Math.min(16, Math.max(0.0625, ahead))
-        setTime(Math.min(end, by.currentTime * speed))
+        move(Math.min(end, by.currentTime * speed))
         frame = requestAnimationFrame(tick)
       })
     }
@@ -163,15 +174,21 @@ export function GuideFilm({ films, still = false, waiting = false, rushing = fal
     }
   }, [rushing])
 
-  // The line moves with the picture, not four times a second
+  // The line moves with the film's own pictures: not four times a second, and no more often than there's something new
   useEffect(() => {
-    if (!on) return
-    let frame = requestAnimationFrame(function tick() {
-      const el = video.current
-      if (el && !el.paused && !drag.current) setTime(el.currentTime)
-      frame = requestAnimationFrame(tick)
-    })
-    return () => cancelAnimationFrame(frame)
+    const el = video.current
+    if (!on || !el) return
+    const pictures = 'requestVideoFrameCallback' in el
+    let frame = 0
+    const wait = () => {
+      frame = pictures ? el.requestVideoFrameCallback(tick) : requestAnimationFrame(tick)
+    }
+    const tick = () => {
+      if (!el.paused && !drag.current) move(el.currentTime)
+      wait()
+    }
+    wait()
+    return () => (pictures ? el.cancelVideoFrameCallback(frame) : cancelAnimationFrame(frame))
   }, [on])
 
   const toggle = () => {
@@ -187,6 +204,8 @@ export function GuideFilm({ films, still = false, waiting = false, rushing = fal
     const el = video.current
     if (!el || !length || rushing) return
     const at = Math.max(0, Math.min(to, length))
+    move(at)
+    // What the slider says it's at, exactly
     setTime(at)
     if (el.seeking) wanted.current = at
     else el.currentTime = at
@@ -212,7 +231,13 @@ export function GuideFilm({ films, still = false, waiting = false, rushing = fal
     }
   }
 
-  const quick = !rest && dark !== undefined ? filmFast(film.id, dark) : undefined
+  // One thing at a time, so a slow line gives the film itself first: then its fast version, and last the next step's film
+  const [canPlay, setCanPlay] = useState('')
+  const [canRush, setCanRush] = useState('')
+  const quick = !rest && dark !== undefined && canPlay === film.id ? filmFast(film.id, dark) : undefined
+  const ahead = !rest && then && dark !== undefined && canPlay === film.id && (!quick || canRush === film.id) ? filmSrc(then.id, dark) : undefined
+  useEffect(() => (ahead ? fetchAhead(ahead) : undefined), [ahead])
+
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
       <video
@@ -228,31 +253,34 @@ export function GuideFilm({ films, still = false, waiting = false, rushing = fal
         onPause={() => setOn(false)}
         onLoadedMetadata={(e) => {
           setLength(e.currentTarget.duration)
-          setTime(e.currentTarget.currentTime)
+          move(e.currentTarget.currentTime)
         }}
         onLoadedData={onReady}
+        onCanPlayThrough={() => setCanPlay(film.id)}
         onSeeked={seeked}
         onEnded={() => {
           if (!drag.current && !rushing) setIndex((i) => (i + 1) % films.length)
         }}
       />
-      {quick && <video ref={fast} src={quick} aria-hidden tabIndex={-1} muted playsInline preload="auto" className="film-last film-on-page" />}
+      {quick && <video ref={fast} src={quick} aria-hidden tabIndex={-1} muted playsInline preload="auto" className="film-last film-on-page" onCanPlayThrough={() => setCanRush(film.id)} />}
       <div className="flex shrink-0 items-center gap-3">
         <Button variant="outline" size="icon" className="shrink-0" aria-label={`${on || rushing ? 'Pause' : 'Play'}: ${film.name}`} onClick={toggle}>
           {on || rushing ? <IconPlayerPauseFilled aria-hidden /> : <IconPlayerPlayFilled aria-hidden />}
         </Button>
         {/* The arrow keys move two seconds: the line's own steps are too fine to notice */}
         <div
+          ref={line}
           className="min-w-0 flex-1"
           onKeyDownCapture={(e) => {
             const by = { ArrowRight: 2, ArrowUp: 2, ArrowLeft: -2, ArrowDown: -2 }[e.key]
             if (!by) return
             e.preventDefault()
             e.stopPropagation()
-            seek(time + by)
+            seek((video.current?.currentTime ?? 0) + by)
           }}
         >
           <Slider
+            live
             aria-label="Where in the film"
             valueText={(value) => `${clock(value)} of ${clock(length)}`}
             min={0}

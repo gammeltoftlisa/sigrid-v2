@@ -9,18 +9,26 @@ function Slider({
   max = 100,
   thumbLabels,
   valueText,
+  live = false,
   ...props
 }: SliderPrimitive.Root.Props & {
   /** Accessible name for each thumb, e.g. ["Lowest price", "Highest price"] */
   thumbLabels?: string[]
   /** How a value is read out, e.g. "0:08 of 0:29" */
   valueText?: (value: number) => string
+  /**
+   * For a handle that moves by itself, such as a film's: it stands at `--at` (0–1), set on any element around the slider,
+   * so it can move with every picture without the slider being drawn again. `value` then only needs to follow now and then
+   */
+  live?: boolean
 }) {
   const _values = Array.isArray(value)
     ? value
     : Array.isArray(defaultValue)
       ? defaultValue
       : [min, max]
+  // Half a handle in from each end, as thumbAlignment="edge" places it
+  const at = "calc(0.625rem + (100% - 1.25rem) * var(--at, 0))"
 
   return (
     <SliderPrimitive.Root
@@ -40,12 +48,14 @@ function Slider({
         >
           <SliderPrimitive.Indicator
             data-slot="slider-range"
+            style={live ? { width: at } : undefined}
             className="bg-primary select-none data-horizontal:h-full data-vertical:w-full"
           />
         </SliderPrimitive.Track>
         {Array.from({ length: _values.length }, (_, index) => (
           <SliderPrimitive.Thumb
             data-slot="slider-thumb"
+            style={live ? { insetInlineStart: at } : undefined}
             key={index}
             // A single slider can be named with aria-label on the root; the thumb is what gets focus
             aria-label={thumbLabels?.[index] ?? props["aria-label"]}

@@ -74,4 +74,13 @@ export const FAST = 8
 const own = new Set(guideFilms.map((film) => film.id))
 /** The library's films have none: they are only stand-ins in a guide */
 export const filmFast = (id: string, dark?: boolean) => (own.has(id) ? `${file(id, dark)}-fast.mp4` : undefined)
+/** Fetches a film ahead, so the step it belongs to starts at once. Not for someone who saves data or has a slow line. Returns how to stop it */
+export function fetchAhead(src: string) {
+  const line = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection
+  if (line?.saveData || line?.effectiveType?.includes('2g')) return
+  const stop = new AbortController()
+  // Read to its end, so the whole film lies in the browser's cache
+  fetch(src, { signal: stop.signal, priority: 'low' }).then((r) => r.blob()).catch(() => {})
+  return () => stop.abort()
+}
 export const filmStill = (id: string, dark?: boolean) => `${file(id, dark)}.webp`

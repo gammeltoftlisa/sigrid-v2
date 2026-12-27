@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, use, useEffect, useRef } from 'react'
+import { lazy, Suspense, useState, use, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { cn } from 'cn'
 import { useRouter } from 'next/navigation'
@@ -21,12 +21,12 @@ import { PanelSheet } from '@/components/patterns/panel-sheet'
 import { PageBreadcrumbs } from '@/components/patterns/page-breadcrumbs'
 import CompletionDialog from '@/components/sewing/CompletionDialog'
 import { clearNeedsOrder } from '@/lib/needs-order'
-import { GuideStage } from '@/components/sewing/stage/GuideStage'
-import { filmsFor } from '@/components/sewing/stage/films'
 import { GuideBench } from '@/components/sewing/GuideBench'
 import { getFilms } from '@/lib/films'
 import GuideSetup, { GuideDetails } from '@/components/sewing/GuideSetup'
 import { fillSteps } from '@/lib/guide-values'
+
+const DrawnStep = lazy(() => import('@/components/sewing/stage/DrawnStep'))
 
 export default function GuidePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params)
@@ -167,16 +167,15 @@ export default function GuidePage({ params }: { params: Promise<{ id: string }> 
     )
   }
 
-  // The bag's older drawn scenes, for its steps the film library has no film for yet
-  const scenes = filmsFor(id, size ?? setup?.size ?? null, garment.photo)
   // This size's numbers written into the steps
   // Before you start shows the guide behind it, in the size being chosen
   const steps = fillSteps(guide, size ?? setup?.size ?? null)
   const isLast = completedUntil === steps.length - 1
   const shown = steps[Math.min(viewStep, steps.length - 1)]
   const films = getFilms(shown?.films)
-  const stage = scenes && shown && films.length === 0 ? scenes[shown.id] ?? null : null
-  const hasPicture = films.length > 0 || !!stage
+  // The bag's older drawn scenes, only for a step of it without a film
+  const drawn = id === 'toiletry-bag' && !!shown && films.length === 0
+  const hasPicture = films.length > 0 || drawn
   const allDone = completedUntil >= steps.length
 
   // Mark current step done and advance
@@ -187,7 +186,7 @@ export default function GuidePage({ params }: { params: Promise<{ id: string }> 
     if (isLast) {
       // Last step: everything is done. The film shows it finished, then the celebration opens over the guide
       setCompletedUntil(steps.length)
-      if (hasPicture && !stage) setFinishing(true)
+      if (films.length > 0) setFinishing(true)
       else setDoneOpen(true)
       // Made with what was ordered: next time it's asked for fresh
       clearNeedsOrder(id)
@@ -294,8 +293,10 @@ export default function GuidePage({ params }: { params: Promise<{ id: string }> 
         {/* Beside the card: the parts put aside, and under them the step's film: what you do, the whole way along, then the result */}
         {(size || setup) && hasPicture && (
           <div inert={!!setup} className={cn("guide-picture md:col-span-6 lg:col-span-7 xl:col-span-8", guide.parts && "guide-picture-parts")}>
-            {stage ? (
-              <GuideStage scene={stage} label={`${shown.title}: how it's done`} />
+            {drawn ? (
+              <Suspense>
+                <DrawnStep garmentId={id} size={size ?? setup?.size ?? null} photo={garment.photo} stepId={shown.id} label={`${shown.title}: how it's done`} />
+              </Suspense>
             ) : (
               <GuideBench key={runId} steps={steps} parts={guide.parts} viewStep={Math.min(viewStep, steps.length - 1)} still={!!setup} finishing={finishing && viewStep >= steps.length - 1} onFinished={() => { setFinishing(false); setDoneOpen(true) }} onPick={preview} />
             )}
