@@ -1,0 +1,9 @@
+// Toiletry bag, step 2 (Tilda's measurements). The outer fabric is folded in half, right sides together. One piece is measured and drawn in the corner, against the fabric's own edges, and cut through both layers; the two open like a book, their print the same way up, and are laid one above the other, as step 4 takes them.
+import { seg, mix } from '../../engine/engine.js'; import { cloths } from '../../engine/cloths.js'; import { table } from '../../blocks/finished.js'; import { cutout } from '../../blocks/cutout.js'; import { scenes } from '../../blocks/scenes.js'; import { BAG, sprig, sprigs } from '../../blocks/toiletry-bag.js';
+export default async (size = 'M') => { const { w, h } = BAG[size], Q = w / 318, GAP = 26;
+  // 397: both pieces get their print from the same place in its repeat, so that they are alike
+  const cut = await cutout({ w, h, CW: 397 * Q, CH: 285 * Q, pair: true, print: (g, x, y) => sprig(g, x, y), mm: 900 * Q, mm2: 520 * Q, mm3: 800 * Q, scale: 1.75 * Q }); console.log('>', JSON.stringify(cut.marks));
+  // first apart, up and down, then in under each other, so that neither goes over the other
+  const two = w + 2 * 520 * Q * .015, E = cut.dur - .5, GO = [E + .3, E + 2.9], end = table({ from: { mm: 800 * Q, cx: two / 2, cy: 0 }, to: { mm: 640 * Q, cx: two / 2, cy: 0 }, lay: (S) => { const o = { ...cloths.cotton(1280 / (640 * Q)), t: 1.6 * Math.sqrt(Q), print: sprigs(S, w, h, 4 / Q) };
+    return (u) => { const up = seg(u, 0, .64), side = seg(u, .46, 1); [1, -1].forEach((e, n) => { const cx = mix(n ? two : 0, two / 2, side), cy = e * (h + GAP) / 2 * up; S.cloth(100, 70, (i, j) => [cx + (i / 100 - .5) * w, cy + (j / 70 - .5) * h, .8], (i, j) => [i / 100 * w, j / 70 * h], { ...o, seed: n ? 21 : 5 }); }); }; } });
+  const all = scenes([[cut.draw], [(t) => end.draw(Math.min(1, Math.max(0, (t - GO[0]) / (GO[1] - GO[0])))), E, E + .3]]); return { dur: GO[1] + 1.8, out: all.out, draw: all.draw }; };

@@ -1,6 +1,9 @@
 {
-  "toiletry-bag/cut-what-comes-in-pairs": {"starts":{},"leaves":{"outer":{"size":[637,737],"box":[165,151,567,655]},"tabs":{"size":[1024,319],"box":[816,431,300,95]}}},
-  "toiletry-bag/cut-what-comes-once": {"starts":{},"leaves":{"lining":{"size":[660,694],"box":[134,168,480,505]},"wadding":{"size":[661,705],"box":[666,161,481,508]},"binding":{"size":[1116,85],"near":true,"box":[178,721,925,70]}}},
+  "toiletry-bag/cut-the-outer-pieces": {"starts":{},"leaves":{"outer":{"size":[637,737],"box":[322,110,637,737]}}},
+  "toiletry-bag/cut-the-lining": {"starts":{},"leaves":{"lining":{"size":[660,694],"box":[310,132,660,694]}}},
+  "toiletry-bag/cut-the-wadding": {"starts":{},"leaves":{"wadding":{"size":[661,701],"box":[310,121,661,701]}}},
+  "toiletry-bag/cut-the-tabs": {"starts":{},"leaves":{"tabs":{"size":[1025,324],"box":[128,338,1025,324]}}},
+  "toiletry-bag/cut-the-binding": {"starts":{},"leaves":{"binding":{"size":[1115,85],"near":true,"box":[83,436,1115,85]}}},
   "toiletry-bag/join-the-outer-pieces": {"starts":{"outer":[322,39,637,737]},"leaves":{"outer":{"size":[927,514],"box":[113,206,927,514]}}},
   "toiletry-bag/press-the-seam-open": {"starts":{},"leaves":{"outer":{"size":[591,637],"box":[345,164,591,637]}}},
   "toiletry-bag/cut-the-side-notches": {"starts":{},"leaves":{"outer":{"size":[591,628],"box":[345,171,591,628]}}},

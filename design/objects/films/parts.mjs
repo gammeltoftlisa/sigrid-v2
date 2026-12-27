@@ -13,8 +13,11 @@ const root = new URL('../../../', import.meta.url).pathname, W = 1280, H = 960, 
 // each part has its place there: `true` all of it, or the pieces whose middle is inside [left, top, right, bottom]. starts: the parts that lie in the first frame.
 const guides = {
   'toiletry-bag': {
-    'cut-what-comes-in-pairs': { leaves: { outer: ['join-the-outer-pieces', 0, { lies: [0, 0, 720, H] }], tabs: ['fold-the-tabs', 0, { lies: [720, 0, W, H] }] } },
-    'cut-what-comes-once': { leaves: { lining: ['layer-the-sandwich', 0, { lies: [0, 0, W / 2, 740] }], wadding: ['layer-the-sandwich', 3, { lies: [W / 2, 0, W, 740] }], binding: ['press-the-binding', 0, { lies: [0, 740, W, H] }] } },
+    'cut-the-outer-pieces': { leaves: { outer: true } },
+    'cut-the-lining': { leaves: { lining: true } },
+    'cut-the-wadding': { leaves: { wadding: true } },
+    'cut-the-tabs': { leaves: { tabs: true } },
+    'cut-the-binding': { leaves: { binding: true } },
     'join-the-outer-pieces': { starts: ['outer'], leaves: { outer: true } },
     'press-the-seam-open': { leaves: { outer: true } },
     'cut-the-side-notches': { leaves: { outer: true } },

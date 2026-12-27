@@ -25,8 +25,11 @@ export const films: Film[] = catalogue.map(({ id, name, text, group }) => ({ id,
  * the library. The id is the pattern's folder in `public/films`, then the film: "toiletry-bag/join-the-outer-pieces".
  */
 export const guideFilms: Film[] = [
-  { id: 'toiletry-bag/cut-what-comes-in-pairs', name: 'Cut what comes in pairs', text: 'The outer fabric folded in half, one rectangle drawn in the corner and cut through both layers. Then the tabs, the same way.', group: 'Toiletry bag' },
-  { id: 'toiletry-bag/cut-what-comes-once', name: 'Cut what comes once', text: 'One rectangle of lining, one of wadding and a long strip for the binding, each cut against the fabric’s own edges.', group: 'Toiletry bag' },
+  { id: 'toiletry-bag/cut-the-outer-pieces', name: 'Cut the outer pieces', text: 'The outer fabric folded in half, one rectangle drawn in the corner and cut through both layers: two pieces, alike.', group: 'Toiletry bag' },
+  { id: 'toiletry-bag/cut-the-lining', name: 'Cut the lining', text: 'One rectangle of lining, drawn on the wrong side and cut against the fabric’s own edges.', group: 'Toiletry bag' },
+  { id: 'toiletry-bag/cut-the-wadding', name: 'Cut the wadding', text: 'One rectangle of wadding, the same size as the lining.', group: 'Toiletry bag' },
+  { id: 'toiletry-bag/cut-the-tabs', name: 'Cut the tabs', text: 'The tab fabric folded in half, one small rectangle drawn and cut through both layers.', group: 'Toiletry bag' },
+  { id: 'toiletry-bag/cut-the-binding', name: 'Cut the binding', text: 'One long strip for the binding, drawn along the fabric’s edge and cut in one piece.', group: 'Toiletry bag' },
   { id: 'toiletry-bag/join-the-outer-pieces', name: 'Join the outer pieces', text: 'One piece turned half way round, laid right sides together with the other, pinned and sewn 6 mm from the edge.', group: 'Toiletry bag' },
   { id: 'toiletry-bag/press-the-seam-open', name: 'Press the seam open', text: 'The pieces opened out and turned over, the seam opened and pressed in long, calm strokes.', group: 'Toiletry bag' },
   { id: 'toiletry-bag/cut-the-side-notches', name: 'Cut the side notches', text: 'The four notches measured and drawn on the fabric, then cut out along the lines.', group: 'Toiletry bag' },

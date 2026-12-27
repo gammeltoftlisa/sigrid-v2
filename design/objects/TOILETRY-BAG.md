@@ -51,8 +51,11 @@ Numren är stegens id i `lib/guides.ts`. De börjar på 2 sedan pappersdelen tog
 
 | Steg | PDF | Före | Vad som händer | Efter |
 | --- | --- | --- | --- | --- |
-| 2 Cut what comes in pairs | mått, 5 | Yttertyg och slejftyg ligger utbredda | Viks räta mot räta. En rektangel mäts och ritas i hörnet mot tygets egna kanter, klipps genom två lager. Sist läggs alla fyra tillsammans | Två ytterdelar, två slejfbitar |
-| 3 Cut what comes once | mått | Foder, vadd och kantbandstyg | En rektangel var, bara innersidorna klipps. Remsan klipps med linjal. Sist läggs alla tre tillsammans | Foder och vadd, lite större än ytterdelen; en lång remsa |
+| 2 Cut the outer pieces | mått, 5 | Yttertyget ligger utbrett, rätan upp | Viks räta mot räta. En rektangel mäts och ritas i hörnet mot tygets egna kanter, klipps genom två lager. Delarna öppnas som en bok och läggs under varandra | Två ytterdelar |
+| 3 Cut the lining | mått | Fodertyget, avigan upp | En rektangel, bara innersidorna klipps | Fodret, lite större än ytterdelen |
+| 23 Cut the wadding | mått | Vadden | Som fodret, samma mått | Vadden |
+| 24 Cut the tabs | mått, 5 | Slejftyget ligger utbrett | Viks räta mot räta, en rektangel klipps genom två lager, delarna öppnas och vänds med avigan upp | Två slejfbitar |
+| 25 Cut the binding | mått | Kantbandstyget, avigan upp | En lång remsa längs tygets kant | En lång remsa |
 | 4 Join the outer pieces | 1, A | Två ytterdelar med rätan upp, ena vrids 180° | Läggs räta mot räta, nålas längs långsidan, sys 6 mm in | Två delar i en söm |
 | 5 Press the seam open | 1, A | Delarna fälls upp, avigan mot oss | Sömsmånen öppnas, järnet glider längs sömmen, sedan över allt | En plan hel del med söm över mitten |
 | 6 Cut the side notches | 2, B | Hopsydd del, rätan upp | Linjalen mäter banden från kanten, krita ritar fyra hack, saxen klipper in, runt hörnen och ut | Kroppens form: tre breda band, två smala midjor |
@@ -87,4 +90,4 @@ Numren är stegens id i `lib/guides.ts`. De börjar på 2 sedan pappersdelen tog
    `boxturn.js` + `sim/box.bin` (vändningen genom dragkedjan, simulerad av `node sim/box.mjs`, ca 20 s).
 7. **Rendera:** `./make.sh toiletry-bag/<klipp> [stillbildens läge]` gör ljus och mörk film ur samma ritning.
 
-**Klara:** alla steg, 2–22.
+**Klara:** alla steg, 2–25 (23–25 är klippningens senare steg och kommer efter 3 i guiden).
