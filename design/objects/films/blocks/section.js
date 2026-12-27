@@ -3,6 +3,7 @@
 import { mix, cl } from '../engine/engine.js';
 export const trace = ([y, h], a, segs, step = .3) => { const P = [[y, h, 0]]; let s = 0; for (const [L, turn] of segs) { if (L <= 0) { a += turn; continue; } const m = Math.max(1, Math.round(L / step)); for (let i = 0; i < m; i++) { a += turn / m / 2; y += Math.cos(a) * L / m; h += Math.sin(a) * L / m; a += turn / m / 2; s += L / m; P.push([y, h, s]); } } return P; };
 export const at = (P, s) => { const S = P[P.length - 1][2]; s = cl(s, 0, S); let a = 0, b = P.length - 1; while (b - a > 1) { const m = (a + b) >> 1; P[m][2] <= s ? a = m : b = m; } const u = (s - P[a][2]) / (P[b][2] - P[a][2] || 1); return P[a].map((v, c) => mix(v, P[b][c], u)); };
+export const even = (P, n) => { const S = P[P.length - 1][2]; return [...Array(n + 1)].map((_, i) => at(P, S * i / n)); };
 // the row of stitches along x at (y, h) of the cloth's face
 export const row = (S, X0, X1, st, place, r = .3) => { for (let x = X0 + .4; x < X1 - st; x += st) S.thread([...Array(9)].map((_, i) => { const u = i / 8, X = x + st * (.05 + .9 * u); return place(X, .02 + .42 * Math.pow(Math.sin(Math.PI * u), .45)); }), r); };
 

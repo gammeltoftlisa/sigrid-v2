@@ -256,6 +256,20 @@ Ett klipp i taget, färdigt och incheckat innan nästa börjar.
 - **Sidsömmar** syns i fållklippen när guiden redan har sytt dem (`blocks/sideseam.js`), därför finns två versioner.
 - **Linjalen** har fast avstånd mellan strecken (`every`), inga streck växer fram när bilden zoomar.
 
+## 8b. Steg som saknar film
+
+Guidernas steg pekar på filmer med id i `lib/guides.ts` (`films`). Necessären är klar: varje steg har sin film. De här 7 stegen i de två andra guiderna saknar en som visar just det de säger, och väntar tills de guiderna görs (27 december 2026):
+
+| Guide | Steg | Vad filmen ska visa |
+| --- | --- | --- |
+| Cap-Sleeve Button Top | 7 Press the darts | Insnittet pressas åt ett håll över en rundad kant |
+| | 10 Mark the button loops | Fyra märken med lika avstånd längs en kant |
+| | 11 Baste the loops in place | Öglor läggs på märkena, vända inåt, och sys fast över ändarna |
+| Lace-Waist Skirt | 8 Lay the lace on the band | Ett tunt lager läggs på ett annat, båda med rätsidan upp, och nålas runt om |
+| | 9 Baste the lace in place | Längsta maskinstygnet runt om, 1 cm från kanten |
+| | 20 Fold the band to the inside | Kortändarna viks in runt dragkedjan, sedan viks linningen in över sömmen |
+| | 22 Let the skirt hang | Kjolen hänger och kanten sjunker lite: kanske bara en stillbild |
+
 ## 9. Alla 147 klipp
 
 **Namnen i appen och på sidan står i `lib/films/catalogue.json`** (engelska: verbet först, brittiska ord), med grupp, ordning och text. `plan` är numret i
@@ -919,6 +933,7 @@ En bubbla i spetsen. Sömlinjen visas sluta för tvärt, den dras ut i en smal s
 
 32, 18 och 41 är byggda och väntar på granskning. Det de avgjorde:
 
+- **Mörkt läge:** varje film görs två gånger. `GROUND='#151816' node render.mjs <klipp> film ../../../public/films/<id>-dark` lägger samma klipp på mörka lägets containerfärg (`--app-panel`) med `engine/ground.js`, som gör bläck som ligger fritt på bakgrunden ljust. Klippen skrivs aldrig om för mörkt läge; ett block som själv fyller en bakgrund med vitt ska fråga `isDark()`, som `lens.js`.
 - **Kommandon** (från `films/`): `node render.mjs <klipp> sheet ut.png [t,…]` ger ett kontaktark, `node render.mjs <klipp> film ut` ger MP4, `WEBM=1` framför ger WebM med genomskinlig bakgrund, `node check.mjs *.mp4` mäter.
 - **Filerna** ligger i `public/films/`. MP4 går på cirka en halv minut per klipp; bilderna skickas som JPEG, för PNG tog tio gånger längre än att rita.
 - **Lite mer perfekt än verkligheten.** Klippen ska kännas trygga och sköna att titta på. Tyget rör sig i en enda jämn, mjuk båge: inga skrynklor, inga fransar, rena kanter, inga skuggor från verktyg som fläckar tyget. Rörelsen är formler, inte fysiksimulering. Handgreppen är fortfarande de riktiga.
@@ -1047,3 +1062,10 @@ Steg 3 är godkänt. 1, 2, 3, 4, 9, 10, 11, 12, 14, 15, 17, 19, 20, 21, 22, 23�
 - **Stor bild och bubbla för grunderna** (34, 41, 61, 69, 70): 34, 41 och 61 är sträckor av samma arbete. `part` i 115 ger nåla, sy eller pressa, och `blocks/hem.js` ger fållar på en platt bit (`folds`, `seam`). De gamla närbilderna heter `…-nara.mjs` och är bara källor till bubblor.
 - **Järnet går åt samma håll i bubblan som i den stora bilden**, och bubblan slutar när järnet nått kanten, innan det vänder tillbaka.
 - **Nålar i en fåll** tar bara ett kort tag, över fållens övre kant. Huvudet pekar ut mot vikningen.
+
+### Necessärens åtta filmer (156–163)
+
+- **Varianter** är små klipp som skickar val till ett annat: `press-a-strip-in-half` (`fold-and-sew-a-strap`, `half`), `box-a-cut-out-corner` (`box-a-corner`, `notch`). `turn-wrong-side-out` är vändningen baklänges.
+- **`blocks/corner.js`**: ett hörn med urklippt hack, från stående (0) till platt (1). Fyra stela ytor som bara vrids kring sina veck.
+- **`doubled()`** i `blocks/binding.js`: en dubbelvikt remsa som viks över en söm och runt kanten. Remsan är en nyans gråare (`tone: .1`), så att den skiljs från stycket.
+- **Dragkedjans andra sida**: tuben lyfts lite på slutet, så att man ser in i den.

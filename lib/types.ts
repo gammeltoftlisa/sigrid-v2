@@ -130,6 +130,8 @@ export interface SewingStep2D {
   tool?: 'scissors' | 'pins' | 'needle' | 'iron' | 'chalk' | 'ruler' | 'printer' | 'paper-scissors' | 'zip-foot' | 'hand-needle'
   measurement?: string
   tip?: string
+  /** The films that show how, in the order you do it: ids from the film library (lib/films.ts) */
+  films?: string[]
 }
 
 export type JoinKind = 'side' | 'top' | 'layer'

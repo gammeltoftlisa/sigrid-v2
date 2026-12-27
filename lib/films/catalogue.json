@@ -657,6 +657,14 @@
   "asset": "f16444ebdf49cfb0c178efc7e95eb233"
  },
  {
+  "id": "press-a-strip-in-half",
+  "name": "Press a strip in half",
+  "text": "Fold the strip along its length, edge to edge, and press the fold in long strokes.",
+  "group": "Press, fold and turn",
+  "plan": "156",
+  "clip": "press-a-strip-in-half"
+ },
+ {
   "id": "turn-right-side-out",
   "name": "Turn right side out",
   "text": "Pull the whole bag out through the small opening. Push out the corners one at a time and smooth it flat.",
@@ -664,6 +672,14 @@
   "plan": "73",
   "clip": "turn-right-side-out",
   "asset": "b876ae9f0a3c3248097a9284578914dc"
+ },
+ {
+  "id": "turn-wrong-side-out",
+  "name": "Turn wrong side out",
+  "text": "Push the bag in through its opening until the wrong side is out all over.",
+  "group": "Press, fold and turn",
+  "plan": "157",
+  "clip": "turn-wrong-side-out"
  },
  {
   "id": "push-out-a-corner",
@@ -745,6 +761,14 @@
   "plan": "85",
   "clip": "box-a-corner",
   "asset": "e980c43d738abea2d60d969a82b41d70"
+ },
+ {
+  "id": "box-a-cut-out-corner",
+  "name": "Box a cut-out corner",
+  "text": "Pull the cut-out corner open so the two short edges meet in a straight line. Pin and sew straight across.",
+  "group": "Shape the pieces",
+  "plan": "160",
+  "clip": "box-a-cut-out-corner"
  },
  {
   "id": "place-interfacing-on-the-fabric",
@@ -855,6 +879,30 @@
   "asset": "c73730529b17e34941f66604d14b6789"
  },
  {
+  "id": "sew-on-a-folded-binding",
+  "name": "Sew on a folded binding",
+  "text": "Lay the folded strip along the edge, raw edges level, and sew. The fold points in.",
+  "group": "Binding, elastic and cord",
+  "plan": "158",
+  "clip": "sew-on-a-folded-binding"
+ },
+ {
+  "id": "sew-binding-down-by-hand",
+  "name": "Sew binding down by hand",
+  "text": "Fold the strip over the raw edges and sew the fold down by hand, one small stitch at a time.",
+  "group": "Binding, elastic and cord",
+  "plan": "159",
+  "clip": "sew-binding-down-by-hand"
+ },
+ {
+  "id": "bind-a-short-seam",
+  "name": "Bind a short seam",
+  "text": "Turn in the ends of the strip first. Sew it on along the raw edges, then fold it round them.",
+  "group": "Binding, elastic and cord",
+  "plan": "161",
+  "clip": "bind-a-short-seam"
+ },
+ {
   "id": "make-and-insert-piping",
   "name": "Make and insert piping",
   "text": "Fold a strip round the cord and sew close to it. Lay it between two layers, sew again and turn it to a rounded edge.",
@@ -916,6 +964,14 @@
   "plan": "102",
   "clip": "sew-in-a-visible-zip",
   "asset": "9ec835a1954b874c06631bda6c60f38c"
+ },
+ {
+  "id": "sew-the-second-side-of-a-zip",
+  "name": "Sew the second side of a zip",
+  "text": "Open the zip a little. Fold the piece over so its other edge meets the free side of the zip, and sew. Now it is a tube.",
+  "group": "Fastenings",
+  "plan": "162",
+  "clip": "sew-the-second-side-of-a-zip"
  },
  {
   "id": "sew-in-an-invisible-zip",
@@ -1168,6 +1224,14 @@
   "plan": "128",
   "clip": "make-loops-from-a-strip",
   "asset": "85896dbb5803537dc89d2e83a22f3482"
+ },
+ {
+  "id": "sew-on-a-tab",
+  "name": "Sew on a tab",
+  "text": "Lay the tab at the end of the zip with the loop pointing in. Sew across the raw ends, there and back.",
+  "group": "Put the pieces together",
+  "plan": "163",
+  "clip": "sew-on-a-tab"
  },
  {
   "id": "attach-a-strap-with-a-box-and-cross",

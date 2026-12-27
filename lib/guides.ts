@@ -67,6 +67,7 @@ export const garmentGuides: GarmentGuide[] = [
     steps: [
       {
         id: 1,
+        films: ['press-the-fabric-before-cutting'],
         group: "Prepare",
         action: 'prepare',
         title: "Wash and press your fabric",
@@ -75,6 +76,7 @@ export const garmentGuides: GarmentGuide[] = [
       },
       {
         id: 2,
+        films: ['fold-the-fabric-in-half', 'pin-or-weigh-down-the-pattern', 'cut-two-layers-at-once'],
         group: "Cut",
         action: 'cut',
         title: "Cut the two fronts",
@@ -87,6 +89,7 @@ export const garmentGuides: GarmentGuide[] = [
       },
       {
         id: 3,
+        films: ['place-a-piece-on-the-fold', 'transfer-the-markings'],
         group: "Cut",
         action: 'cut',
         title: "Cut the back",
@@ -98,6 +101,7 @@ export const garmentGuides: GarmentGuide[] = [
       },
       {
         id: 4,
+        films: ['cut-two-layers-at-once', 'transfer-the-markings'],
         group: "Cut",
         action: 'cut',
         title: "Cut the sleeves",
@@ -110,6 +114,7 @@ export const garmentGuides: GarmentGuide[] = [
       },
       {
         id: 5,
+        films: ['cut-two-layers-at-once', 'fuse-the-interfacing'],
         group: "Cut",
         action: 'cut',
         title: "Cut the facings",
@@ -123,6 +128,7 @@ export const garmentGuides: GarmentGuide[] = [
       },
       {
         id: 6,
+        films: ['sew-a-dart'],
         group: "Darts",
         action: 'sew',
         title: "Sew the darts",
@@ -144,6 +150,7 @@ export const garmentGuides: GarmentGuide[] = [
       },
       {
         id: 8,
+        films: ['place-right-sides-together', 'pin-an-edge'],
         group: "Shoulders",
         action: 'pin',
         title: "Pin the shoulder seams",
@@ -157,6 +164,7 @@ export const garmentGuides: GarmentGuide[] = [
       },
       {
         id: 9,
+        films: ['sew-a-straight-seam', 'backstitch-the-ends-of-a-seam', 'press-a-seam-open'],
         group: "Shoulders",
         action: 'sew',
         title: "Sew the shoulder seams",
@@ -192,6 +200,7 @@ export const garmentGuides: GarmentGuide[] = [
       },
       {
         id: 12,
+        films: ['place-right-sides-together', 'pin-an-edge'],
         group: "Front opening",
         action: 'pin',
         title: "Pin on the facings",
@@ -205,6 +214,7 @@ export const garmentGuides: GarmentGuide[] = [
       },
       {
         id: 13,
+        films: ['sew-a-curve', 'clip-an-inward-curve'],
         group: "Front opening",
         action: 'sew',
         title: "Sew on the facings",
@@ -216,6 +226,7 @@ export const garmentGuides: GarmentGuide[] = [
       },
       {
         id: 14,
+        films: ['face-an-edge'],
         group: "Front opening",
         action: 'press',
         title: "Turn and press the facings",
@@ -225,6 +236,7 @@ export const garmentGuides: GarmentGuide[] = [
       },
       {
         id: 15,
+        films: ['ease-a-sleeve-cap'],
         group: "Sleeves",
         action: 'sew',
         title: "Gather the sleeve caps",
@@ -235,6 +247,7 @@ export const garmentGuides: GarmentGuide[] = [
       },
       {
         id: 16,
+        films: ['join-two-opposite-curves'],
         group: "Sleeves",
         action: 'attach',
         title: "Set in the sleeves",
@@ -249,6 +262,7 @@ export const garmentGuides: GarmentGuide[] = [
       },
       {
         id: 17,
+        films: ['place-right-sides-together', 'pin-an-edge'],
         group: "Side seams",
         action: 'pin',
         title: "Pin the side seams",
@@ -260,6 +274,7 @@ export const garmentGuides: GarmentGuide[] = [
       },
       {
         id: 18,
+        films: ['sew-a-long-seam-round-a-corner', 'press-a-seam-open'],
         group: "Side seams",
         action: 'sew',
         title: "Sew the side seams",
@@ -271,6 +286,7 @@ export const garmentGuides: GarmentGuide[] = [
       },
       {
         id: 19,
+        films: ['fold-a-double-hem-over-a-side-seam'],
         group: "Hems",
         action: 'fold',
         title: "Fold the sleeve hems",
@@ -283,6 +299,7 @@ export const garmentGuides: GarmentGuide[] = [
       },
       {
         id: 20,
+        films: ['sew-a-double-hem-in-the-round'],
         group: "Hems",
         action: 'sew',
         title: "Sew the sleeve hems",
@@ -293,6 +310,7 @@ export const garmentGuides: GarmentGuide[] = [
       },
       {
         id: 21,
+        films: ['fold-a-double-hem-over-a-side-seam'],
         group: "Hems",
         action: 'fold',
         title: "Fold the bottom hem",
@@ -305,6 +323,7 @@ export const garmentGuides: GarmentGuide[] = [
       },
       {
         id: 22,
+        films: ['sew-a-hem-by-machine'],
         group: "Hems",
         action: 'sew',
         title: "Sew the bottom hem",
@@ -315,6 +334,7 @@ export const garmentGuides: GarmentGuide[] = [
       },
       {
         id: 23,
+        films: ['sew-on-a-shank-button'],
         group: "Buttons",
         action: 'attach',
         title: "Sew on the buttons",
@@ -326,6 +346,7 @@ export const garmentGuides: GarmentGuide[] = [
       },
       {
         id: 24,
+        films: ['trim-the-threads-and-press'],
         group: "Finish",
         action: 'press',
         title: "Final press",
@@ -381,6 +402,7 @@ export const garmentGuides: GarmentGuide[] = [
     steps: [
       {
         id: 1,
+        films: ['press-the-fabric-before-cutting'],
         group: "Prepare",
         action: 'prepare',
         title: "Wash and press your fabric",
@@ -390,6 +412,7 @@ export const garmentGuides: GarmentGuide[] = [
       },
       {
         id: 2,
+        films: ['fold-the-fabric-in-half'],
         group: "Prepare",
         action: 'prepare',
         title: "Lay out the fabric",
@@ -398,6 +421,7 @@ export const garmentGuides: GarmentGuide[] = [
       },
       {
         id: 3,
+        films: ['draw-a-line-with-a-ruler'],
         group: "Cut the skirt",
         action: 'mark',
         title: "Mark the skirt front",
@@ -410,6 +434,7 @@ export const garmentGuides: GarmentGuide[] = [
       },
       {
         id: 4,
+        films: ['cut-with-scissors'],
         group: "Cut the skirt",
         action: 'cut',
         title: "Cut the skirt front",
@@ -423,6 +448,7 @@ export const garmentGuides: GarmentGuide[] = [
       },
       {
         id: 5,
+        films: ['draw-a-line-with-a-ruler'],
         group: "Cut the skirt",
         action: 'mark',
         title: "Mark the skirt back",
@@ -435,6 +461,7 @@ export const garmentGuides: GarmentGuide[] = [
       },
       {
         id: 6,
+        films: ['cut-with-scissors'],
         group: "Cut the skirt",
         action: 'cut',
         title: "Cut the skirt back",
@@ -446,6 +473,7 @@ export const garmentGuides: GarmentGuide[] = [
       },
       {
         id: 7,
+        films: ['cut-with-scissors'],
         group: "Hip band",
         action: 'cut',
         title: "Cut the hip band",
@@ -481,6 +509,7 @@ export const garmentGuides: GarmentGuide[] = [
       },
       {
         id: 10,
+        films: ['place-right-sides-together', 'pin-an-edge'],
         group: "Left side seam",
         action: 'pin',
         title: "Pin the left side seam",
@@ -495,6 +524,7 @@ export const garmentGuides: GarmentGuide[] = [
       },
       {
         id: 11,
+        films: ['sew-a-straight-seam', 'backstitch-the-ends-of-a-seam'],
         group: "Left side seam",
         action: 'sew',
         title: "Sew the left side seam",
@@ -508,6 +538,7 @@ export const garmentGuides: GarmentGuide[] = [
       },
       {
         id: 12,
+        films: ['press-a-seam-open', 'zigzag-a-raw-edge'],
         group: "Left side seam",
         action: 'press',
         title: "Press the left seam open",
@@ -517,6 +548,7 @@ export const garmentGuides: GarmentGuide[] = [
       },
       {
         id: 13,
+        films: ['place-right-sides-together', 'pin-an-edge'],
         group: "Right side seam",
         action: 'pin',
         title: "Pin the right side seam",
@@ -529,6 +561,7 @@ export const garmentGuides: GarmentGuide[] = [
       },
       {
         id: 14,
+        films: ['backstitch-the-ends-of-a-seam'],
         group: "Right side seam",
         action: 'sew',
         title: "Sew the right side seam",
@@ -541,6 +574,7 @@ export const garmentGuides: GarmentGuide[] = [
       },
       {
         id: 15,
+        films: ['press-a-seam-open'],
         group: "Right side seam",
         action: 'press',
         title: "Press the right seam",
@@ -550,6 +584,7 @@ export const garmentGuides: GarmentGuide[] = [
       },
       {
         id: 16,
+        films: ['press-with-a-pressing-cloth'],
         group: "Attach the band",
         action: 'fold',
         title: "Fold the band in half",
@@ -561,6 +596,7 @@ export const garmentGuides: GarmentGuide[] = [
       },
       {
         id: 17,
+        films: ['place-right-sides-together', 'pin-an-edge'],
         group: "Attach the band",
         action: 'pin',
         title: "Pin the band to the skirt",
@@ -575,6 +611,7 @@ export const garmentGuides: GarmentGuide[] = [
       },
       {
         id: 18,
+        films: ['sew-a-straight-seam', 'press-a-seam-to-one-side'],
         group: "Attach the band",
         action: 'sew',
         title: "Sew the band on",
@@ -586,6 +623,7 @@ export const garmentGuides: GarmentGuide[] = [
       },
       {
         id: 19,
+        films: ['sew-in-an-invisible-zip'],
         group: "Zip",
         action: 'attach',
         title: "Sew in the zip",
@@ -609,6 +647,7 @@ export const garmentGuides: GarmentGuide[] = [
       },
       {
         id: 21,
+        films: ['sew-a-blind-hem-by-hand'],
         group: "Close the band",
         action: 'sew',
         title: "Stitch the band closed",
@@ -628,6 +667,7 @@ export const garmentGuides: GarmentGuide[] = [
       },
       {
         id: 23,
+        films: ['fold-a-double-hem-over-a-side-seam'],
         group: "Narrow hem",
         action: 'fold',
         title: "Fold the hem",
@@ -640,6 +680,7 @@ export const garmentGuides: GarmentGuide[] = [
       },
       {
         id: 24,
+        films: ['sew-a-double-hem-in-the-round'],
         group: "Narrow hem",
         action: 'sew',
         title: "Sew the hem",
@@ -652,6 +693,7 @@ export const garmentGuides: GarmentGuide[] = [
       },
       {
         id: 25,
+        films: ['press-with-a-pressing-cloth'],
         group: "Finish",
         action: 'press',
         title: "Final press",
@@ -674,28 +716,28 @@ export const garmentGuides: GarmentGuide[] = [
       L: { size: 'Large', outer: '47 × 31.8 cm', outerWidth: '47 cm', lining: '48.2 × 63.5 cm', joined: '47 × 62.2 cm', binding: '89 cm', zip: '44.4 cm', notch: '7.6 cm', notchTall: '14 cm', bands: '9 cm, 16.5 cm and 9 cm' },
     },
     steps: [
-      { id: 1, group: 'Get ready', action: 'cut', tool: 'paper-scissors', pieceId: 'body', title: 'Cut out paper piece A', instruction: 'Tape the printed pages together where the marks meet. Cut piece A out along the solid outer line for {size}, notches and all.', tip: 'Keep your fabric scissors for fabric. Paper blunts them.' },
-      { id: 2, group: 'Cut', action: 'cut', tool: 'scissors', title: 'Cut what comes in pairs', instruction: 'Fold the outer fabric in half, right sides together, and mark one {outer} rectangle on it. Fold the tab fabric the same way and mark one 6.4 × 7.6 cm rectangle. Cut through both layers: you get two outer pieces and two tabs.', measurement: 'Outer {outer}, tabs 6.4 × 7.6 cm', tip: 'Cutting through a fold gives two pieces exactly the same. If the print has a direction, mark the rectangles the right way up.' },
-      { id: 3, group: 'Cut', action: 'cut', tool: 'scissors', title: 'Cut what comes once', instruction: 'Mark and cut one {lining} piece of lining, one {lining} piece of wadding, and one strip of binding fabric 5.7 cm wide and {binding} long.', measurement: 'Lining and wadding {lining}, binding 5.7 × {binding}', tip: 'The lining and wadding are a little bigger than the outer on purpose. The extra gives the layers room while you quilt, and you trim it off afterwards.' },
-      { id: 4, group: 'Quilt the body', action: 'sew', tool: 'needle', title: 'Join the outer pieces', instruction: 'Turn one outer piece upside down. Lay it on the other, right sides together, and sew along one {outerWidth} edge, 6 mm from the edge.', measurement: '6 mm seam', tip: 'Turning one piece round means the print stands the right way up on both sides of the finished bag. With a print that has no direction, skip it.' },
-      { id: 5, group: 'Quilt the body', action: 'press', tool: 'iron', title: 'Press the seam open', instruction: 'Open the pieces out and press the seam open from the wrong side. The joined piece should measure {joined}.', measurement: '{joined}', tip: 'A few millimetres off is fine. Piece A evens it up in the next step.' },
-      { id: 6, group: 'Quilt the body', action: 'cut', tool: 'scissors', pieceId: 'body', title: 'Cut the side notches', instruction: 'Lay paper piece A on the joined fabric, with the seam across the middle. Cut out the two notches on each side, each {notch} deep and {notchTall} tall.', measurement: '{notch} deep', tip: 'From the top, the bands between the notches are {bands} tall. The seam runs through the middle of the wide one.' },
-      { id: 7, group: 'Quilt the body', action: 'pin', tool: 'pins', title: 'Layer the quilt sandwich', instruction: 'Lay the lining right side down. Add the wadding, then the outer piece right side up, in the middle. Pin through all three layers every 10 cm.', tip: 'Smooth each layer flat from the middle out before you add the next.' },
-      { id: 8, group: 'Quilt the body', action: 'sew', tool: 'needle', title: 'Quilt the layers', instruction: 'Sew straight lines across the whole piece, through all three layers, about 3 cm apart. Start in the middle and work out to each side.', measurement: 'Lines about 3 cm apart', tip: 'A slightly longer stitch helps the layers move together. Take the pins out as you reach them.' },
-      { id: 9, group: 'Quilt the body', action: 'cut', tool: 'scissors', title: 'Trim the edges', instruction: 'Trim the wadding and lining so they match every edge of the outer piece, the notches too.', tip: 'Cut with the outer side facing up, so you can follow its edge exactly.' },
-      { id: 10, group: 'Put in the zip', action: 'sew', tool: 'zip-foot', title: 'Sew on the first side of the zip', instruction: 'Lay the {zip} zip right side down along the top edge of the outer side. Sew it on along that edge, close to the teeth.', measurement: 'Zip {zip}', tip: 'A zipper foot lets you sew right beside the teeth. Halfway along, stop with the needle down and slide the pull past the foot.' },
-      { id: 11, group: 'Put in the zip', action: 'sew', tool: 'zip-foot', title: 'Sew on the second side', instruction: 'Fold the piece in half across its width, so the bottom edge meets the free side of the zip. Open the zip a little, then sew that side on the same way.', tip: 'The bag is a kind of tube now. That’s how it should look.' },
-      { id: 12, group: 'Put in the zip', action: 'prepare', title: 'Turn it right side out', instruction: 'Turn the bag through the open zip, so the outer fabric faces out.', tip: 'Push the corners out gently with a finger. Nothing sharp, or it can go through the fabric.' },
-      { id: 13, group: 'Make the tabs', action: 'fold', tool: 'iron', title: 'Fold the tabs', instruction: 'Take one tab piece. Fold both long sides in to meet in the middle and press, then fold it in half along its length. It ends up about 1.6 cm wide. Fold the second tab the same way.', measurement: 'About 1.6 cm wide', tip: 'Press each fold as you go. Pressed folds stay put while you sew.' },
-      { id: 14, group: 'Make the tabs', action: 'sew', tool: 'needle', title: 'Sew the tabs', instruction: 'Sew along the open long side of each tab, close to the edge. Then fold each one in half into a loop.', tip: 'Both tabs should be the same length, so they sit level on the bag.' },
-      { id: 15, group: 'Make the tabs', action: 'attach', tool: 'needle', title: 'Attach the tabs', instruction: 'With the bag right side out, lay a tab at each end of the zip, the loop pointing in towards the bag. Sew each one on along its raw ends.', tip: 'Sew through one layer of the bag only. Keep the other layer out of the way, or you’ll sew the end shut.' },
-      { id: 16, group: 'Make the tabs', action: 'prepare', title: 'Turn it wrong side out', instruction: 'Turn the bag through the zip again, so the lining faces out.', tip: 'The tabs are inside now, pointing in. That’s right.' },
-      { id: 17, group: 'Bind and shape', action: 'press', tool: 'iron', title: 'Press the binding', instruction: 'Fold the binding strip in half along its length, wrong sides together, and press. It ends up about 2.9 cm wide.', measurement: 'About 2.9 cm wide', tip: 'A steady, even fold now makes the binding look neat later.' },
-      { id: 18, group: 'Bind and shape', action: 'sew', tool: 'needle', title: 'Bind the short sides', instruction: 'Cut two pieces of binding as long as the bag’s short sides. Sew one along each short side, raw edges together. Keep the rest for the corners.', tip: 'Pin the binding before you sew. There are several layers here and they like to slide.' },
-      { id: 19, group: 'Bind and shape', action: 'sew', tool: 'hand-needle', title: 'Stitch the binding by hand', instruction: 'Fold each binding over the raw edge to the other side, and sew it down by hand with small stitches.', tip: 'Catch only the binding and the lining, so the stitches don’t show on the outside.' },
-      { id: 20, group: 'Bind and shape', action: 'sew', tool: 'needle', title: 'Box the corners', instruction: 'Open one corner and fold it so its two short edges meet. Sew straight across, 6 mm from the edge. Repeat on all four corners.', measurement: '6 mm seam', tip: 'One edge is a little longer than the other because of the zip. That’s expected: line up the ends and sew.' },
-      { id: 21, group: 'Bind and shape', action: 'sew', tool: 'needle', title: 'Bind the corners', instruction: 'Bind each of the four corner seams with the rest of the strip. Turn the ends of the binding under first, so no raw edges show.', tip: 'There are many layers here. A thicker machine needle, size 90 or 100, goes through them more easily.' },
-      { id: 22, group: 'Finish', action: 'press', tool: 'iron', title: 'Turn and press', instruction: 'Turn the bag right side out through the zip. Pull the tabs out, press them downwards, and press the bag into shape.', tip: 'Use a cloth between the iron and the zip, so the teeth don’t melt.' },
+      { id: 1, group: 'Get ready', action: 'cut', tool: 'paper-scissors', pieceId: 'body', title: 'Cut out paper piece A', instruction: 'Tape the printed pages together where the marks meet. Cut piece A out along the solid outer line for {size}, notches and all.', tip: 'Keep your fabric scissors for fabric. Paper blunts them.', films: ['tape-the-pages-together', 'cut-out-the-pattern-piece'] },
+      { id: 2, group: 'Cut', action: 'cut', tool: 'scissors', title: 'Cut what comes in pairs', instruction: 'Fold the outer fabric in half, right sides together, and mark one {outer} rectangle on it. Fold the tab fabric the same way and mark one 6.4 × 7.6 cm rectangle. Cut through both layers: you get two outer pieces and two tabs.', measurement: 'Outer {outer}, tabs 6.4 × 7.6 cm', tip: 'Cutting through a fold gives two pieces exactly the same. If the print has a direction, mark the rectangles the right way up.', films: ['fold-the-fabric-in-half', 'draw-a-line-with-a-ruler', 'cut-two-layers-at-once'] },
+      { id: 3, group: 'Cut', action: 'cut', tool: 'scissors', title: 'Cut what comes once', instruction: 'Mark and cut one {lining} piece of lining, one {lining} piece of wadding, and one strip of binding fabric 5.7 cm wide and {binding} long.', measurement: 'Lining and wadding {lining}, binding 5.7 × {binding}', tip: 'The lining and wadding are a little bigger than the outer on purpose. The extra gives the layers room while you quilt, and you trim it off afterwards.', films: ['draw-a-line-with-a-ruler', 'cut-with-scissors'] },
+      { id: 4, group: 'Quilt the body', action: 'sew', tool: 'needle', title: 'Join the outer pieces', instruction: 'Turn one outer piece upside down. Lay it on the other, right sides together, and sew along one {outerWidth} edge, 6 mm from the edge.', measurement: '6 mm seam', tip: 'Turning one piece round means the print stands the right way up on both sides of the finished bag. With a print that has no direction, skip it.', films: ['place-right-sides-together', 'sew-a-straight-seam'] },
+      { id: 5, group: 'Quilt the body', action: 'press', tool: 'iron', title: 'Press the seam open', instruction: 'Open the pieces out and press the seam open from the wrong side. The joined piece should measure {joined}.', measurement: '{joined}', tip: 'A few millimetres off is fine. Piece A evens it up in the next step.', films: ['press-a-seam-open'] },
+      { id: 6, group: 'Quilt the body', action: 'cut', tool: 'scissors', pieceId: 'body', title: 'Cut the side notches', instruction: 'Lay paper piece A on the joined fabric, with the seam across the middle. Cut out the two notches on each side, each {notch} deep and {notchTall} tall.', measurement: '{notch} deep', tip: 'From the top, the bands between the notches are {bands} tall. The seam runs through the middle of the wide one.', films: ['cut-curves-and-corners'] },
+      { id: 7, group: 'Quilt the body', action: 'pin', tool: 'pins', title: 'Layer the quilt sandwich', instruction: 'Lay the lining right side down. Add the wadding, then the outer piece right side up, in the middle. Pin through all three layers every 10 cm.', tip: 'Smooth each layer flat from the middle out before you add the next.', films: ['layer-lining-wadding-and-outer-fabric'] },
+      { id: 8, group: 'Quilt the body', action: 'sew', tool: 'needle', title: 'Quilt the layers', instruction: 'Sew straight lines across the whole piece, through all three layers, about 3 cm apart. Start in the middle and work out to each side.', measurement: 'Lines about 3 cm apart', tip: 'A slightly longer stitch helps the layers move together. Take the pins out as you reach them.', films: ['quilt-the-layers'] },
+      { id: 9, group: 'Quilt the body', action: 'cut', tool: 'scissors', title: 'Trim the edges', instruction: 'Trim the wadding and lining so they match every edge of the outer piece, the notches too.', tip: 'Cut with the outer side facing up, so you can follow its edge exactly.', films: ['cut-with-scissors'] },
+      { id: 10, group: 'Put in the zip', action: 'sew', tool: 'zip-foot', title: 'Sew on the first side of the zip', instruction: 'Lay the {zip} zip right side down along the top edge of the outer side. Sew it on along that edge, close to the teeth.', measurement: 'Zip {zip}', tip: 'A zip foot lets you sew right beside the teeth. Halfway along, stop with the needle down and slide the pull past the foot.', films: ['sew-in-a-visible-zip'] },
+      { id: 11, group: 'Put in the zip', action: 'sew', tool: 'zip-foot', title: 'Sew on the second side', instruction: 'Fold the piece in half across its width, so the bottom edge meets the free side of the zip. Open the zip a little, then sew that side on the same way.', tip: 'The bag is a kind of tube now. That’s how it should look.', films: ['sew-the-second-side-of-a-zip'] },
+      { id: 12, group: 'Put in the zip', action: 'prepare', title: 'Turn it right side out', instruction: 'Turn the bag through the open zip, so the outer fabric faces out.', tip: 'Push the corners out gently with a finger. Nothing sharp, or it can go through the fabric.', films: ['turn-right-side-out'] },
+      { id: 13, group: 'Make the tabs', action: 'fold', tool: 'iron', title: 'Fold the tabs', instruction: 'Take one tab piece. Fold both long sides in to meet in the middle and press, then fold it in half along its length. It ends up about 1.6 cm wide. Fold the second tab the same way.', measurement: 'About 1.6 cm wide', tip: 'Press each fold as you go. Pressed folds stay put while you sew.', films: ['fold-and-sew-a-strap'] },
+      { id: 14, group: 'Make the tabs', action: 'sew', tool: 'needle', title: 'Sew the tabs', instruction: 'Sew along the open long side of each tab, close to the edge. Then fold each one in half into a loop.', tip: 'Both tabs should be the same length, so they sit level on the bag.', films: ['fold-and-sew-a-strap'] },
+      { id: 15, group: 'Make the tabs', action: 'attach', tool: 'needle', title: 'Attach the tabs', instruction: 'With the bag right side out, lay a tab at each end of the zip, the loop pointing in towards the bag. Sew each one on along its raw ends.', tip: 'Sew through one layer of the bag only. Keep the other layer out of the way, or you’ll sew the end shut.', films: ['sew-on-a-tab'] },
+      { id: 16, group: 'Make the tabs', action: 'prepare', title: 'Turn it wrong side out', instruction: 'Turn the bag through the zip again, so the lining faces out.', tip: 'The tabs are inside now, pointing in. That’s right.', films: ['turn-wrong-side-out'] },
+      { id: 17, group: 'Bind and shape', action: 'press', tool: 'iron', title: 'Press the binding', instruction: 'Fold the binding strip in half along its length, wrong sides together, and press. It ends up about 2.9 cm wide.', measurement: 'About 2.9 cm wide', tip: 'A steady, even fold now makes the binding look neat later.', films: ['press-a-strip-in-half'] },
+      { id: 18, group: 'Bind and shape', action: 'sew', tool: 'needle', title: 'Bind the short sides', instruction: 'Cut two pieces of binding as long as the bag’s short sides. Sew one along each short side, raw edges together. Keep the rest for the corners.', tip: 'Pin the binding before you sew. There are several layers here and they like to slide.', films: ['sew-on-a-folded-binding'] },
+      { id: 19, group: 'Bind and shape', action: 'sew', tool: 'hand-needle', title: 'Stitch the binding by hand', instruction: 'Fold each binding over the raw edge to the other side, and sew it down by hand with small stitches.', tip: 'Catch only the binding and the lining, so the stitches don’t show on the outside.', films: ['sew-binding-down-by-hand'] },
+      { id: 20, group: 'Bind and shape', action: 'sew', tool: 'needle', title: 'Box the corners', instruction: 'Open one corner and fold it so its two short edges meet. Sew straight across, 6 mm from the edge. Repeat on all four corners.', measurement: '6 mm seam', tip: 'One edge is a little longer than the other because of the zip. That’s expected: line up the ends and sew.', films: ['box-a-cut-out-corner'] },
+      { id: 21, group: 'Bind and shape', action: 'sew', tool: 'needle', title: 'Bind the corners', instruction: 'Bind each of the four corner seams with the rest of the strip. Turn the ends of the binding under first, so no raw edges show.', tip: 'There are many layers here. A thicker machine needle, size 90 or 100, goes through them more easily.', films: ['bind-a-short-seam', 'sew-binding-down-by-hand'] },
+      { id: 22, group: 'Finish', action: 'press', tool: 'iron', title: 'Turn and press', instruction: 'Turn the bag right side out through the zip. Pull the tabs out, press them downwards, and press the bag into shape.', tip: 'Use a cloth between the iron and the zip, so the teeth don’t melt.', films: ['turn-right-side-out'] },
     ],
   },
 ]

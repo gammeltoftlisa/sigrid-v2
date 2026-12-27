@@ -22,6 +22,8 @@ import CompletionDialog from '@/components/sewing/CompletionDialog'
 import { clearNeedsOrder } from '@/lib/needs-order'
 import { GuideStage } from '@/components/sewing/stage/GuideStage'
 import { filmsFor } from '@/components/sewing/stage/films'
+import { GuideFilm } from '@/components/sewing/GuideFilm'
+import { getFilms } from '@/lib/films'
 import GuideSetup, { GuideDetails } from '@/components/sewing/GuideSetup'
 import { groupIntoJourneys } from '@/lib/journeys'
 import { fillSteps } from '@/lib/guide-values'
@@ -164,14 +166,16 @@ export default function GuidePage({ params }: { params: Promise<{ id: string }> 
     )
   }
 
-  // The films of the steps, where this guide has them, in the size being sewn (or chosen)
-  const films = filmsFor(id, size ?? setup?.size ?? null, garment.photo)
+  // The bag's older drawn scenes, for its steps the film library has no film for yet
+  const scenes = filmsFor(id, size ?? setup?.size ?? null, garment.photo)
   // This size's numbers written into the steps
   // Before you start shows the guide behind it, in the size being chosen
   const steps = fillSteps(guide, size ?? setup?.size ?? null)
   const isLast = completedUntil === steps.length - 1
   const shown = steps[Math.min(viewStep, steps.length - 1)]
-  const stage = films && shown ? films[shown.id] ?? null : null
+  const films = getFilms(shown?.films)
+  const stage = scenes && shown && films.length === 0 ? scenes[shown.id] ?? null : null
+  const hasPicture = films.length > 0 || !!stage
   const allDone = completedUntil >= steps.length
 
   // Mark current step done and advance
@@ -266,12 +270,12 @@ export default function GuidePage({ params }: { params: Promise<{ id: string }> 
       </PanelSheet>
 
       <h1 className="sr-only">{garment.name}: sewing guide</h1>
-      {/* One step at a time: the card to read and act on, in the middle of the page. A picture of each step comes later. */}
+      {/* One step at a time: the card to read and act on, in the middle of the page. Its film is beside it. */}
       <div className="guide-body px-4 pb-3 md:pr-8 md:pb-6 md:pl-4">
         {/* Before you start sits over the guide: step 1 already shows behind it */}
         {setup && <GuideSetup garment={garment} initialSize={setup.size} onStart={start} onClose={() => router.push(`/garment/${id}`)} />}
         {(size || setup) && (
-          <div inert={!!setup} className={stage ? "order-last flex min-h-0 flex-1 flex-col md:order-none md:col-span-6 lg:col-span-5 xl:col-span-4" : "flex min-h-0 flex-1 flex-col md:col-span-8 md:col-start-3 lg:col-span-6 lg:col-start-4"}>
+          <div inert={!!setup} className={hasPicture ? "order-last flex min-h-0 flex-1 flex-col md:order-none md:col-span-6 lg:col-span-5 xl:col-span-4" : "flex min-h-0 flex-1 flex-col md:col-span-8 md:col-start-3 lg:col-span-6 lg:col-start-4"}>
             <StepCard
               key={runId}
               steps={steps}
@@ -285,9 +289,13 @@ export default function GuidePage({ params }: { params: Promise<{ id: string }> 
           </div>
         )}
         {/* The step's film, beside the card: what you do, the whole way along, then the result */}
-        {(size || setup) && stage && (
+        {(size || setup) && hasPicture && (
           <div inert={!!setup} className="guide-picture md:col-span-6 lg:col-span-7 xl:col-span-8">
-            <GuideStage scene={stage} label={`${steps[Math.min(viewStep, steps.length - 1)]?.title ?? ''}: how it's done`} />
+            {stage ? (
+              <GuideStage scene={stage} label={`${shown.title}: how it's done`} />
+            ) : (
+              <GuideFilm key={shown.id} films={films} still={!!setup} />
+            )}
           </div>
         )}
       </div>

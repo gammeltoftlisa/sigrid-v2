@@ -1,12 +1,14 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import Image from 'next/image'
 import { IconPlayerPauseFilled, IconPlayerPlayFilled } from '@tabler/icons-react'
 
 import { PageSection } from '@/components/patterns/page-section'
 import { ProductGrid } from '@/components/patterns/product-grid'
 import { Button } from '@/components/ui/button'
 import { Card, CardTitle } from '@/components/ui/card'
+import { useDark } from '@/hooks/use-dark'
 import { useMediaQuery } from '@/hooks/use-media-query'
 import { filmSrc, filmStill, type Film } from '@/lib/films'
 
@@ -19,12 +21,16 @@ let playing: HTMLVideoElement | null = null
 /**
  * One film from the library: its still, name and text. It plays while the pointer is on it, or from its button (or
  * a tap on the picture), and only one film on the page plays at a time. Nothing loads until it's played, and out
- * of sight it lets go of what it loaded. With reduced motion only the button starts it.
+ * of sight it lets go of what it loaded. With reduced motion only the button starts it. Light
+ * and dark mode each have their own film.
  */
 export function FilmTile({ film }: { film: Film }) {
   const video = useRef<HTMLVideoElement>(null)
   const wait = useRef<ReturnType<typeof setTimeout>>(undefined)
   const [on, setOn] = useState(false)
+  // Until the first frame is there the still covers the video
+  const [begun, setBegun] = useState(false)
+  const dark = useDark()
   const calm = useMediaQuery('(prefers-reduced-motion: reduce)')
 
   const play = () => {
@@ -40,6 +46,11 @@ export function FilmTile({ film }: { film: Film }) {
     if (video.current?.paused) play()
     else video.current?.pause()
   }
+
+  // The film for the theme. Setting it loads nothing (preload is none); a change of theme brings the still back
+  useEffect(() => {
+    if (video.current) video.current.src = filmSrc(film.id, dark)
+  }, [film.id, dark])
 
   useEffect(() => {
     const el = video.current
@@ -77,20 +88,30 @@ export function FilmTile({ film }: { film: Film }) {
         video.current?.pause()
       }}
     >
-      <video
-        ref={video}
-        src={filmSrc(film.id)}
-        poster={filmStill(film.id)}
-        aria-label={film.name}
-        className="product-image aspect-cover w-full object-cover"
-        preload="none"
-        muted
-        loop
-        playsInline
-        onClick={toggle}
-        onPlay={() => setOn(true)}
-        onPause={() => setOn(false)}
-      />
+      <div className="product-image relative aspect-cover overflow-hidden" onClick={toggle}>
+        <video
+          ref={video}
+          aria-label={film.name}
+          className="size-full object-cover"
+          preload="none"
+          muted
+          loop
+          playsInline
+          onPlay={() => setOn(true)}
+          onPlaying={() => setBegun(true)}
+          onPause={() => setOn(false)}
+          onEmptied={() => {
+            setOn(false)
+            setBegun(false)
+          }}
+        />
+        {!begun && (
+          <>
+            <Image src={filmStill(film.id)} alt="" fill unoptimized className="object-cover dark:hidden" />
+            <Image src={filmStill(film.id, true)} alt="" fill unoptimized className="film-still hidden object-cover dark:block" />
+          </>
+        )}
+      </div>
       {/* The button floats, so on a phone's narrow tile the text runs on under it at full width */}
       <div className="product-info flex-1">
         <Button variant="outline" size="icon" className="float-right ml-3" aria-label={`${on ? 'Pause' : 'Play'}: ${film.name}`} onClick={toggle}>

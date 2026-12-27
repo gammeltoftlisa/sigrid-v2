@@ -1,8 +1,8 @@
 // G1: the magnifying bubble. The big picture shows where, the bubble shows how, at the same moment. A small ring marks the spot; the bubble grows out of it and stays in its own place.
-import { INK, W, H, mix } from '../engine/engine.js';
+import { INK, W, H, mix } from '../engine/engine.js'; import { onGround, isDark, LIGHT_INK } from '../engine/ground.js';
 // shows: [[canvas, [x, y, r] what of it is seen, 0–1 how much it has taken over from the one before], …]; to: [x, y, r] where the bubble sits; spot: [x, y] what it enlarges; k: 0 closed, 1 open
-export const lens = (g, shows, { to = [1010, 262, 236], spot, k = 1, ring = 34 }) => { if (k <= 0) return; const X = mix(spot[0], to[0], k), Y = mix(spot[1], to[1], k), R = mix(ring, to[2], k), q = Math.atan2(Y - spot[1], X - spot[0]), D = Math.hypot(X - spot[0], Y - spot[1]);
+export const lens = (g, shows, { to = [1010, 262, 236], spot, k = 1, ring = 34 }) => { if (k <= 0) return; const back = isDark() ? globalThis.GROUND : '#fff', X = mix(spot[0], to[0], k), Y = mix(spot[1], to[1], k), R = mix(ring, to[2], k), q = Math.atan2(Y - spot[1], X - spot[0]), D = Math.hypot(X - spot[0], Y - spot[1]);
   g.save(); g.strokeStyle = INK; g.lineCap = 'round'; g.lineWidth = 3.4; g.beginPath(); g.arc(spot[0], spot[1], ring, 0, 7); g.stroke(); if (D > ring + R + 2) { g.beginPath(); g.moveTo(spot[0] + Math.cos(q) * ring, spot[1] + Math.sin(q) * ring); g.lineTo(X - Math.cos(q) * R, Y - Math.sin(q) * R); g.stroke(); }
-  g.save(); g.shadowColor = 'rgba(28,32,38,.16)'; g.shadowBlur = 34 * k; g.fillStyle = '#fff'; g.beginPath(); g.arc(X, Y, R, 0, 7); g.fill(); g.restore();
-  g.save(); g.beginPath(); g.arc(X, Y, R, 0, 7); g.clip(); g.imageSmoothingQuality = 'high'; for (const [src, from = [640, 480, 460], a = 1] of shows) { if (a <= 0) continue; const z = R / from[2]; g.globalAlpha = a * Math.min(1, k * 1.6); g.fillStyle = '#fff'; g.fillRect(X - R, Y - R, 2 * R, 2 * R); g.drawImage(src, X - from[0] * z, Y - from[1] * z, W * z, H * z); } g.restore();
-  g.lineWidth = 4.4; g.beginPath(); g.arc(X, Y, R, 0, 7); g.stroke(); g.restore(); };
+  g.save(); g.shadowColor = 'rgba(28,32,38,.16)'; g.shadowBlur = 34 * k; g.fillStyle = back; g.beginPath(); g.arc(X, Y, R, 0, 7); g.fill(); g.restore();
+  g.save(); g.beginPath(); g.arc(X, Y, R, 0, 7); g.clip(); g.imageSmoothingQuality = 'high'; for (const [src, from = [640, 480, 460], a = 1] of shows) { if (a <= 0) continue; const z = R / from[2]; g.globalAlpha = a * Math.min(1, k * 1.6); g.fillStyle = back; g.fillRect(X - R, Y - R, 2 * R, 2 * R); g.drawImage(onGround(src), X - from[0] * z, Y - from[1] * z, W * z, H * z); } g.restore();
+  g.lineWidth = 4.4; if (isDark()) g.strokeStyle = LIGHT_INK; g.beginPath(); g.arc(X, Y, R, 0, 7); g.stroke(); g.restore(); };

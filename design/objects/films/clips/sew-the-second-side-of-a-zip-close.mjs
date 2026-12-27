@@ -1,0 +1,9 @@
+// The close-up only: shown in the bubble of the clip with the same number. The cloth lies wrong side up over the zip, its edge level with the tape's to the left; the teeth are the ridge to the right of the needle. sewn(t): 0–1.
+import { mix, cl, ss } from '../engine/engine.js'; import { cloths } from '../engine/cloths.js'; import machine, { ND, softAt } from '../blocks/machine.js'; import { run, dent } from '../blocks/row.js'; import { footAt } from '../blocks/bubble.js'; import { zip } from '../blocks/zip.js'; import { X, SA } from '../blocks/page.js';
+export default async (kind = 'cotton', { LEN = 95, n = 22 } = {}) => {
+  const Z = .74, M = await machine({ zoom: Z, up: 6, left: 0, plate: false, foot: 'zip' }), S = M.S, px = 1280 * Z / 50, T = .7, o = { ...cloths[kind](px), t: T }, st = (LEN - 1) / n, GO = 1.2, STOP = GO + n / 4.2, at = run(M, { go: GO, stop: STOP, n, st, pre: 0, fed: softAt }), V = zip(S, { from: -LEN - 2, to: 1, px });
+  const draw = (t) => { const s = at(t), y0 = ND + s.feed + .5, y = (j) => mix(Math.max(-110, y0 - LEN), Math.min(110, y0), j / 90); M.draw({ ...s.draw, lift: footAt(t, GO, STOP), fade: 54, cloth: (give) => { const map = (u, v, h) => [X + u, v + y0, -1.25 + h]; V.tape(map); V.teeth(map);
+    S.cloth(60, 90, (i, j) => [mix(2 * X, 80, i / 60), y(j), -.95 - 1.2 * ss(2 * X + 7, 2 * X + 20, mix(2 * X, 80, i / 60))], (i, j) => [i, y(j) - s.feed], { ...o, seed: 5 });
+    S.cloth(150, 90, (i, j) => { const x = mix(-SA, 80, (i / 150) ** 1.35), v = y(j); return [x, v, -T / 2 + 1.35 * ss(4.8, 2.4, Math.abs(x - X)) + .75 * ss(2 * X - 2, 2 * X + .5, x) - .9 * ss(2 * X + 7, 2 * X + 22, x) - dent(give, x, v)]; }, (i, j) => [mix(-SA, 80, (i / 150) ** 1.35), y(j) - s.feed], { ...o, seed: 21, flip: true }); } }); return S.out; };
+  return { dur: STOP + .6, GO, STOP, out: S.out, draw, sewn: (t) => cl(at(t).feed / (n * st)) };
+};
