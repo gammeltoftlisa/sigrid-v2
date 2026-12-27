@@ -4,30 +4,25 @@ import { motion, AnimatePresence } from 'motion/react'
 import { IconArrowBackUp, IconCheck, IconChevronLeft, IconChevronRight, IconConfetti } from '@tabler/icons-react'
 
 import { Button } from '@/components/ui/button'
-import { StatusBadge } from '@/components/patterns/status-badge'
+import { ProgressSegments } from '@/components/patterns/progress-segments'
 import { ease } from '@/components/patterns/reveal'
-import type { JourneySection } from '@/lib/journeys'
 import type { SewingStep2D } from '@/lib/types'
 import { progressStateOf } from '@/components/legacy/progress'
-import { StageProgress } from './StageProgress'
-import { StepTip, StepTool, StepTools } from './step-parts'
-import { TOOLS } from './tools'
+import { StepCount, StepText, StepTip } from './step-parts'
 
 /**
- * The step you're on, and everything about it in one place, so your eyes never leave it. Read top to bottom in
- * order of what matters while sewing, each part with one look (`step-parts.tsx`): the title (what to do), the
- * instruction in reading size with its measurements, the tip (the one shaded box), then under a line only the tools
- * for this step. At the foot, quietly: where you are (the stage, the step number, a progress line cut into stages)
- * right above Mark done, the button that moves it.
+ * The step you're on, answering one question: what do I do now? The title, short numbered rows with their
+ * measurements, and one button (`step-parts.tsx`). Everything else is small and grey and in the same place on every
+ * step: which step this is above the title, the tip under the rows, one thin line for how far you've got. No boxes,
+ * badges or dividers inside. Stages are in All steps, and what the whole make needs is in Details.
  *
- * Looking at another step is never the same as finishing one: the card says it's done or still to come, and the
- * main button takes you back to the step you're on instead of marking anything.
+ * Looking at another step is never the same as finishing one: the line above the title says it's done or still to
+ * come, and the main button takes you back to the step you're on instead of marking anything.
  *
  * The card fills its column, so the buttons sit in the same place on every step however long the instruction is.
  */
 export default function StepCard({
   steps,
-  journeys,
   viewStep,
   completedUntil,
   garmentName,
@@ -35,7 +30,6 @@ export default function StepCard({
   onPreview,
 }: {
   steps: SewingStep2D[]
-  journeys: JourneySection[]
   viewStep: number
   completedUntil: number
   garmentName: string
@@ -49,8 +43,6 @@ export default function StepCard({
   const step = steps[Math.min(viewStep, total - 1)]
   const state = progressStateOf(viewStep, completedUntil)
   const viewingOther = !allDone && viewStep !== completedUntil
-  const journey = journeys.find((j) => j.stepIndices.includes(viewStep))
-  const tool = step.tool ? TOOLS[step.tool] : null
   const isLast = completedUntil === total - 1
 
   return (
@@ -75,35 +67,24 @@ export default function StepCard({
             ) : (
               <>
                 <div className="flex flex-col gap-2">
-                  {state === 'done' && <StatusBadge status="success" className="self-start">Done</StatusBadge>}
-                  {state === 'upcoming' && <StatusBadge status="neutral" className="self-start">Still to come</StatusBadge>}
-                  <h2 className={`title-lg ${state === 'done' ? 'text-muted-foreground' : ''}`}>{step.title}</h2>
-                  <p className="max-w-prose text-base leading-relaxed">{step.instruction}</p>
+                  <StepCount step={viewStep + 1} total={total}>{state === 'done' ? 'done' : state === 'upcoming' ? 'still to come' : undefined}</StepCount>
+                  <h2 className="title-lg">{step.title}</h2>
+                  <StepText>{step.instruction}</StepText>
                 </div>
-
-                {step.tip && <StepTip><p>{step.tip}</p></StepTip>}
-
-                {tool && (
-                  <StepTools>
-                    <StepTool icon={<tool.Icon aria-hidden />}>{tool.label}</StepTool>
-                  </StepTools>
-                )}
+                {step.tip && <StepTip>{step.tip}</StepTip>}
               </>
             )}
           </motion.div>
         </AnimatePresence>
       </div>
 
-      {/* Where you are, then what to do about it, right under what you read */}
-      <footer className="container-foot flex flex-col gap-3 divider-top">
-        {/* Where you are: quiet, by the button that moves it, so the line fills as you press */}
-        <div className="flex flex-col gap-2">
-          <div className="flex items-baseline justify-between gap-3">
-            <p className="eyebrow min-w-0 truncate text-muted-foreground">{allDone ? 'Finished' : (journey?.title ?? 'Step')}</p>
-            <p className="shrink-0 text-xs font-medium text-brand-ink tabular-nums">{allDone ? `${total} of ${total}` : `Step ${viewStep + 1} of ${total}`}</p>
-          </div>
-          <StageProgress journeys={journeys} completedUntil={completedUntil} total={total} />
-        </div>
+      {/* How far you've got, right above the button that moves it */}
+      <footer className="container-foot flex flex-col gap-4">
+        <ProgressSegments
+          label="Progress through the guide"
+          valueText={`${Math.min(completedUntil, total)} of ${total} steps done`}
+          segments={[{ key: 'all', size: total, done: completedUntil }]}
+        />
         <div className="flex items-center gap-2">
           {!allDone && (
             <Button variant="outline" size="icon" onClick={() => onPreview(viewStep - 1)} disabled={viewStep === 0} aria-label="Previous step">

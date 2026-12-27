@@ -88,8 +88,6 @@ const forPattern: Record<string, { supplies: Supply[]; /** It has a guide, so th
       { id: 'zip', name: 'Zip', search: 'zip', amount: { S: '25 cm', M: '30 cm', L: '45 cm' } },
       { id: 'zip-foot', name: 'Zip foot', detail: 'To sew close to the zip’s teeth. Check it fits your machine', tool: true },
       { id: 'hand-needle', name: 'Hand needle', detail: 'For the binding', search: 'hand sewing needles', tool: true },
-      { id: 'printer', name: 'Printer', detail: 'For one pattern piece on A4, or a print shop', tool: true },
-      { id: 'paper-scissors', name: 'Paper scissors', tool: true },
     ],
   },
 }

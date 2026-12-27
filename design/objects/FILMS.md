@@ -1070,3 +1070,8 @@ Steg 3 är godkänt. 1, 2, 3, 4, 9, 10, 11, 12, 14, 15, 17, 19, 20, 21, 22, 23�
 - **`blocks/corner.js`**: ett hörn med urklippt hack, från stående (0) till platt (1). Fyra stela ytor som bara vrids kring sina veck.
 - **`doubled()`** i `blocks/binding.js`: en dubbelvikt remsa som viks över en söm och runt kanten. Remsan är en nyans gråare (`tone: .1`), så att den skiljs från stycket.
 - **Dragkedjans andra sida**: tuben lyfts lite på slutet, så att man ser in i den.
+
+### Necessärens egna filmer
+
+- **En ritning, två filmer:** `make.sh` ritar varje bild en gång och lägger den på både ljus och mörk botten (`BOTH=1` i `render.mjs`). Bubblan måste vara det sista som ritas, som i `flow.js`. `PART=6,7` filmar bara de sekunderna, för ett snabbt prov. Kör högst två filmer samtidigt, annars tar minnet slut.
+- **Väskan i 3D:** `bag.js` (platt, med kantband), `box.js` (viks från platt till låda), `boxturn.js` med `sim/box.mjs` (vänds genom dragkedjan). Se `TOILETRY-BAG.md`.

@@ -61,7 +61,7 @@ export function GuideFilm({ films, still = false }: { films: Film[]; still?: boo
   }
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-3">
+    <div className="relative flex h-full min-h-0 flex-col gap-3">
       <video
         ref={video}
         aria-label={film.name}
@@ -74,11 +74,12 @@ export function GuideFilm({ films, still = false }: { films: Film[]; still?: boo
         onPause={() => setOn(false)}
         onEnded={() => setIndex((i) => (i + 1) % films.length)}
       />
-      <div className="flex shrink-0 items-center justify-center gap-3">
+      {/* One film: the step's title already names it, so there's only the button, in the picture's corner on phones */}
+      <div className={cn('flex shrink-0 items-center justify-center gap-3', !many && 'max-md:absolute max-md:right-0 max-md:bottom-0')}>
         <Button variant="outline" size="icon" className="shrink-0" aria-label={`${on ? 'Pause' : 'Play'}: ${film.name}`} onClick={toggle}>
           {on ? <IconPlayerPauseFilled aria-hidden /> : <IconPlayerPlayFilled aria-hidden />}
         </Button>
-        <p className={cn('text-sm', many && 'md:hidden')}>{film.name}</p>
+        {many && <p className="text-sm md:hidden">{film.name}</p>}
         {many && (
           <>
             {/* Phones: only the film that's on, and the way to the next. From md all of them, side by side */}

@@ -3,7 +3,7 @@ import { mix, cl, ss } from '../engine/engine.js'; import { TAB } from './toilet
 const PI = Math.PI;
 export const TABS = [[-46, 0], [46, 0]];
 // the tab fabric: plain, a shade darker than the rest, so that the tabs can be told from the bag
-export const TONE = .2;
+export const TONE = .2, BIND = .2;
 export const strip = (S, look) => { const T = 1, [W, L] = TAB, X = L / 2, Q = W / 4;
   // across the strip from its middle: far folded in, near folded in, and all of it in half. Each fold is an angle and a roundness
   const at = [0]; for (let s = 0; s < W / 2 - .01; ) { s = Math.min(W / 2, s + ([0, Q].some((f) => Math.abs(s - f) < 5) ? .35 : 1.4)); at.push(s); } const n = at.length - 1;
@@ -12,7 +12,7 @@ export const strip = (S, look) => { const T = 1, [W, L] = TAB, X = L / 2, Q = W 
     // in half: the near part is carried over the far one, round a line in the middle
     if (hf > 0) { const R = mix(mix(9, 2.6, ss(.3, 1, hf)), 2.05 * T, p2), a = PI * hf, ang = PI * R; N = N0.map(([y, h]) => { const d = -y, g = Math.min(a, d / R), rest = Math.max(0, d - R * a), k = h - T / 2; return [-R * Math.sin(g) - rest * Math.cos(g) + k * Math.sin(g) + 0, T / 2 + R * (1 - Math.cos(g)) + rest * Math.sin(g) + k * Math.cos(g)]; }); return [...N.map(([y, h]) => [y, h + give(y)]).reverse(), ...lie(F).slice(1)]; }
     return [...lie(N).reverse(), ...lie(F).slice(1)]; };
-  return { T, col, draw([cx, cy], how, seed = 5, nx = 44, place = (p) => p) { const C = [...Array(nx + 1)].map((_, i) => { const x = mix(-X, X, i / nx); return [x, col(how(x))]; }), m = C[0][1].length - 1; S.cloth(nx, m, (i, j) => place([cx + C[i][0], cy + C[i][1][j][0], C[i][1][j][1]]), (i, j) => [i / nx * L, W / 2 + (j < n ? -at[n - j] : at[j - n])], { ...look, tone: TONE, t: T, seed, flip: true, wrong: .88 }); } }; };
+  return { T, col, draw([cx, cy], how, seed = 5, nx = 44, place = (p) => p) { const C = [...Array(nx + 1)].map((_, i) => { const x = mix(-X, X, i / nx); return [x, col(how(x))]; }), m = C[0][1].length - 1; S.cloth(nx, m, (i, j) => place([cx + C[i][0], cy + C[i][1][j][0], C[i][1][j][1]]), (i, j) => [i / nx * L, W / 2 + (j < n ? -at[n - j] : at[j - n])], { ...look, tone: TONE, t: T, seed, flip: true, wrong: .7 }); } }; };
 // the finished strip as it lies after pressing, for whoever draws it in col()'s own terms
 export const PRESSED = { far: 1, near: 1, half: 1, p1: 1, p2: 1 };
 // a strip folded in half on its length: e −1 the left tab, whose right end is laid over its left, 1 the right one. R: how round the loop is

@@ -21,4 +21,6 @@ export default async (size = 'M') => { const G = shape(size), { X, h, w } = G, Q
       // from the seam it is lifted straight over to where the long strokes begin
       if (fine) put({ ...a, x: a.x + SOLE.tip * (sc - 1.15), h: a.h - 2 * Q }, 1.15); else put(k <= 0 ? a : k >= 1 ? b : { x: mix(a.x, b.x, k), y: mix(a.y, b.y, k), h: mix(a.h, b.h, k) + 30 * Q * Math.sin(PI * k), turn: mix(a.turn, b.turn, k) }); } };
   return { dur: ALL[1] + 2.6, out: F.S.out, draw(t) { const z = seg(t, .9, 2.9), k = seg(t, GO[0] - .7, GO[0]) * (1 - seg(t, GO[1] - .1, GO[1] + .4)), p = I.seam.state(cl(t, GO[0], GO[1])).x; Object.assign(F.S.view, { mm: Q * mix(440, 690, z), cx: Q * (mix(22, 0, z) + 92 * k), cy: Q * mix(82, 8, z) });
-    const x = cl(p + SOLE.tip * sc - 6, -X + 12, X - 12); return F.frame({ draw: lay(t), open: k, spot: [x, SEAM, 1.5 * T], shows: [['same', 1]], fade: 26 }); } }; };
+    const x = cl(p + SOLE.tip * sc - 6, -X + 12, X - 12); const show = (t) => F.frame({ draw: lay(t), open: k, spot: [x, SEAM, 1.5 * T], shows: [['same', 1]], fade: 26 }); show(t);
+    // flat again: how it lay as it opened gives way to how it lies as it is turned
+    const d = seg(t, OPEN[1] - .05, OVER[0]); if (d > 0 && d < 1) { const O = F.S.out, was = Object.assign(document.createElement('canvas'), { width: O.width, height: O.height }); was.getContext('2d').drawImage(O, 0, 0); show(OVER[0]); const x = O.getContext('2d'); x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1 - d; x.drawImage(was, 0, 0); x.restore(); } return F.S.out; } }; };

@@ -12,13 +12,12 @@ import {
   IconNeedleThread,
   IconPlus,
   IconRulerMeasure,
-  IconTool,
   IconTrash,
 } from '@tabler/icons-react'
 import { cn } from 'cn'
 import { toast } from 'sonner'
 
-import { useMemo, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import {
@@ -31,14 +30,9 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { ChipGroup } from '@/components/patterns/chip-group'
 import { PanelSheet } from '@/components/patterns/panel-sheet'
 import { StepDot } from '@/components/patterns/panel'
-import { StageProgress } from '@/components/sewing/StageProgress'
-import { StepTip, StepTool, StepTools } from '@/components/sewing/step-parts'
-import { ACTION_LABELS } from '@/components/sewing/actions'
-import { TOOLS, type Tool } from '@/components/sewing/tools'
-import { groupIntoJourneys } from '@/lib/journeys'
+import { StepCount, StepTip } from '@/components/sewing/step-parts'
 import {
   actionFromTitle,
   duplicateStep,
@@ -59,7 +53,7 @@ import type { StandardSize } from '@/lib/types'
 import { PieceEditor } from './PieceEditor'
 import { pieceOf, stepPieceIds } from '@/lib/assembly'
 import { PieceShape } from './PieceShape'
-import { InlinePick, InlineText, InlineTextarea, TodoMark } from './Inline'
+import { InlineText, InlineTextarea, TodoMark } from './Inline'
 import { SectionPicker } from './SectionPicker'
 import { sectionIconKey, type SectionIconKey } from './section-icons'
 
@@ -252,8 +246,6 @@ export function StudioGuide({
     ) : null
 
 
-  const journeys = useMemo(() => groupIntoJourneys(steps, { keepSections: true }), [steps])
-  const tool = step?.tool ? TOOLS[step.tool] : null
   // Picking anything in the sheet shows it and closes the sheet, as in the sewer's guide
   const pick = (i: number) => {
     setSelected(i)
@@ -503,7 +495,7 @@ export function StudioGuide({
           <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-2">
               <div className="flex items-center gap-2">
-                <p className="eyebrow text-muted-foreground">{ACTION_LABELS[step.action]}</p>
+                <StepCount step={current + 1} total={steps.length} />
                 {unwritten(step) && <TodoMark>To write</TodoMark>}
                 {stepMenu(current, current + 1, step, 'ml-auto')}
               </div>
@@ -521,7 +513,7 @@ export function StudioGuide({
                 required
                 label="Step instruction"
                 value={step.instruction}
-                placeholder="Explain it in short sentences, with every measurement in the text: sew 1.5 cm from the edge."
+                placeholder="One short action per line, with its measurement: Sew **1.5 cm** from the edge."
                 onChange={(instruction) => update({ instruction })}
                 className="max-w-prose text-base leading-relaxed"
               />
@@ -531,30 +523,11 @@ export function StudioGuide({
               <InlineTextarea label="Tip" value={step.tip ?? ''} placeholder="Add a tip (optional)" onChange={(tip) => update({ tip: tip || undefined })} />
             </StepTip>
 
-            <StepTools>
-              <StepTool icon={tool ? <tool.Icon aria-hidden /> : <IconTool aria-hidden />}>
-                <InlinePick label="Tool" text={tool?.label ?? ''} placeholder="Add a tool">
-                  <ChipGroup<Tool>
-                    label="Tool"
-                    options={(Object.keys(TOOLS) as Tool[]).map((t) => ({ value: t, label: TOOLS[t].label }))}
-                    value={step.tool ? [step.tool] : []}
-                    onValueChange={([t]) => update({ tool: t === step.tool ? undefined : t })}
-                  />
-                </InlinePick>
-              </StepTool>
-            </StepTools>
           </div>
         </div>
 
-        {/* Where you are, as the sewer sees it, then the sewer's ‹ Mark done › bar; here the middle button adds the next step */}
-        <footer className="container-foot flex flex-col gap-3 divider-top">
-          <div className="flex flex-col gap-2">
-            <div className="flex items-baseline justify-between gap-3">
-              <p className="eyebrow min-w-0 truncate text-muted-foreground">{step.group}</p>
-              <p className="shrink-0 text-xs font-medium text-brand-ink tabular-nums">Step {current + 1} of {steps.length}</p>
-            </div>
-            <StageProgress journeys={journeys} completedUntil={0} total={steps.length} />
-          </div>
+        {/* The sewer's ‹ Mark done › bar; here the middle button adds the next step */}
+        <footer className="container-foot">
           <div className="flex items-center gap-2">
             <Button variant="outline" size="icon" onClick={() => setSelected(Math.max(0, current - 1))} disabled={current <= 0} aria-label="Previous step">
               <IconChevronLeft />

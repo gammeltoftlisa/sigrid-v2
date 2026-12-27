@@ -177,7 +177,7 @@ export default function GarmentDetailPage({ params }: { params: Promise<{ id: st
       {comingSoon ? (
         <p className="text-center text-xs text-muted-foreground">The steps for this pattern are still being written. It can’t be bought or started until they’re ready.</p>
       ) : (
-        !project && <p className="text-center text-xs text-muted-foreground">A PDF to print at home, and a {totalSteps > 0 ? `${totalSteps}-step ` : 'step-by-step '}guide in Sigrid.</p>
+        !project && <p className="text-center text-xs text-muted-foreground">{guide && guide.pieces === 0 ? 'A' : 'A PDF to print at home, and a'} {totalSteps > 0 ? `${totalSteps}-step ` : 'step-by-step '}guide in Sigrid.</p>
       )}
     </div>
   )

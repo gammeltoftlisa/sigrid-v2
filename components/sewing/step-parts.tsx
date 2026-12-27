@@ -1,43 +1,35 @@
-import { IconBulb } from '@tabler/icons-react'
-
 /**
- * The parts of a guide step, each with one look so you always know what you're reading, shared by the sewer's
- * `StepCard` and the studio's write-in-place card:
+ * The parts of a guide step, each with one look, shared by the sewer's `StepCard` and the studio's write-in-place card.
+ * Only the title and the rows are ink; the rest is small and grey, with no boxes, icons or lines of its own:
  *
- *   Title                     what to do, with every measurement written into the instruction
- *   Instruction, 1.5 cm …
- *   ┌ ✱ TIP ───────────┐      StepTip: the one shaded box, so advice never looks like an instruction
- *   └──────────────────┘
- *   ─────────────────────     StepTools: under a line, only what you need in your hands for this step
- *   YOU'LL NEED
- *   ✂  Scissors
+ *   Step 5 of 21              StepCount
+ *   Title                     what to do
+ *   1  Do this.               StepText: one short row per action, the measurements in medium weight
+ *   2  Then this, 1.5 cm.
+ *   A piece of advice.        StepTip
  */
-export function StepTools({ children }: { children: React.ReactNode }) {
+export function StepCount({ step, total, children }: { step: number; total: number; children?: string }) {
+  return <p className="text-sm text-muted-foreground tabular-nums">Step {step} of {total}{children && `, ${children}`}</p>
+}
+
+/** `**1.5 cm**` in medium weight: only measurements and what's easy to miss. A measurement never breaks over two lines */
+const marked = (text: string) =>
+  text.split('**').map((part, i) => (i % 2 ? <strong key={i} className="font-medium tabular-nums">{part.replace(/ (?=×|cm|mm)|(?<=×) /g, '\u00a0')}</strong> : part))
+
+/** What to do. Each line of the text is one action: several are numbered, a single one is just a sentence */
+export function StepText({ children }: { children: string }) {
+  const rows = children.split('\n').map((row) => row.trim()).filter(Boolean)
+  if (rows.length < 2) return <p className="max-w-prose text-base leading-relaxed">{marked(rows[0] ?? '')}</p>
   return (
-    <section aria-label="You’ll need" className="step-tools divider-top">
-      <p className="eyebrow text-muted-foreground">You need</p>
-      <ul>{children}</ul>
-    </section>
+    <ol role="list" className="step-text max-w-prose text-base">
+      {rows.map((row, i) => (
+        <li key={i}><span>{marked(row)}</span></li>
+      ))}
+    </ol>
   )
 }
 
-export function StepTool({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) {
-  return (
-    <li className="step-tool">
-      {icon}
-      {children}
-    </li>
-  )
-}
-
+/** Under the rows, never behind a tap. Read out as a tip, since its look is only a quieter text */
 export function StepTip({ children }: { children: React.ReactNode }) {
-  return (
-    <aside aria-label="Tip" className="step-tip">
-      <p className="eyebrow flex items-center gap-1.5 text-muted-foreground">
-        <IconBulb aria-hidden />
-        Tip
-      </p>
-      {children}
-    </aside>
-  )
+  return <aside aria-label="Tip" className="max-w-prose text-sm text-muted-foreground">{children}</aside>
 }

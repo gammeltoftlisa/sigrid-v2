@@ -115,6 +115,7 @@ export interface SewingStep2D {
   group: string
   action: StepAction
   title: string
+  /** What to do: one short action per line (at most four), with **measurements** and what's easy to miss marked */
   instruction: string
   pieceId?: string
   /**

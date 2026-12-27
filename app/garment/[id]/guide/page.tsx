@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, use, useEffect, useMemo, useRef } from 'react'
+import { useState, use, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { IconInfoCircle, IconListNumbers, IconNeedleThread } from '@tabler/icons-react'
@@ -25,7 +25,6 @@ import { filmsFor } from '@/components/sewing/stage/films'
 import { GuideFilm } from '@/components/sewing/GuideFilm'
 import { getFilms } from '@/lib/films'
 import GuideSetup, { GuideDetails } from '@/components/sewing/GuideSetup'
-import { groupIntoJourneys } from '@/lib/journeys'
 import { fillSteps } from '@/lib/guide-values'
 
 export default function GuidePage({ params }: { params: Promise<{ id: string }> }) {
@@ -33,7 +32,6 @@ export default function GuidePage({ params }: { params: Promise<{ id: string }> 
   const garment = getGarmentById(id)
   const { guide, state: guideState, retry: retryGuide } = useGarmentGuide(id)
   const router = useRouter()
-  const journeys = useMemo(() => (guide ? groupIntoJourneys(guide.steps, { keepSections: guide.keepSections }) : []), [guide])
 
   // completedUntil: index of the step currently being worked on (0..n-1 are done)
   const [completedUntil, setCompletedUntil] = useState(0)
@@ -236,6 +234,7 @@ export default function GuidePage({ params }: { params: Promise<{ id: string }> 
 
       {size && (
         <GuideDetails
+          prints={guide.pieces.length > 0}
           garment={garment}
           size={size}
           open={detailsOpen}
@@ -273,13 +272,12 @@ export default function GuidePage({ params }: { params: Promise<{ id: string }> 
       {/* One step at a time: the card to read and act on, in the middle of the page. Its film is beside it. */}
       <div className="guide-body px-4 pb-3 md:pr-8 md:pb-6 md:pl-4">
         {/* Before you start sits over the guide: step 1 already shows behind it */}
-        {setup && <GuideSetup garment={garment} initialSize={setup.size} onStart={start} onClose={() => router.push(`/garment/${id}`)} />}
+        {setup && <GuideSetup garment={garment} prints={guide.pieces.length > 0} initialSize={setup.size} onStart={start} onClose={() => router.push(`/garment/${id}`)} />}
         {(size || setup) && (
           <div inert={!!setup} className={hasPicture ? "order-last flex min-h-0 flex-1 flex-col md:order-none md:col-span-6 lg:col-span-5 xl:col-span-4" : "flex min-h-0 flex-1 flex-col md:col-span-8 md:col-start-3 lg:col-span-6 lg:col-start-4"}>
             <StepCard
               key={runId}
               steps={steps}
-              journeys={journeys}
               viewStep={viewStep}
               completedUntil={completedUntil}
               garmentName={garment.name}

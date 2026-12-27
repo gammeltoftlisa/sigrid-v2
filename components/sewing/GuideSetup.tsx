@@ -136,8 +136,7 @@ function PatternPanel({
   );
 }
 
-const STEPS = ["size", "needs", "print"] as const;
-type SetupStep = (typeof STEPS)[number];
+type SetupStep = "size" | "needs" | "print";
 const titles: Record<SetupStep, string> = {
   size: "Choose your size",
   needs: "What you need",
@@ -147,15 +146,18 @@ const titles: Record<SetupStep, string> = {
 /**
  * The first thing a guide shows, the same wherever Start sewing was pressed: a dialog over the guide, one thing at a
  * time, with the same progress line as the wizard. 1 the size, 2 what you need (Get what's missing opens the buy
- * dialog), 3 the pattern printed, then Start sewing. Closing it goes back to the pattern.
+ * dialog), 3 the pattern printed (only when it has pieces to print), then Start sewing. Closing it goes back to the pattern.
  */
 export default function GuideSetup({
   garment,
+  prints,
   initialSize,
   onStart,
   onClose,
 }: {
   garment: Garment;
+  /** The pattern has pieces to print. Without any, everything is measured on the fabric */
+  prints: boolean;
   /** A size already chosen, such as for a shopping list; otherwise your profile's, for clothes only */
   initialSize?: StandardSize | null;
   onStart: (size: StandardSize) => void;
@@ -174,7 +176,10 @@ export default function GuideSetup({
   const [step, setStep] = useState<SetupStep>("size");
   const [buyOpen, setBuyOpen] = useState(false);
   const getNeeds = useGetNeeds(garment.id);
+  const STEPS: SetupStep[] = prints ? ["size", "needs", "print"] : ["size", "needs"];
   const at = STEPS.indexOf(step);
+  const last = at === STEPS.length - 1;
+  const ready = !!size && (!prints || printed);
   const chart: (keyof UserMeasurements)[] =
     garment.category === "Bottoms"
       ? ["waist", "hips", "inseam"]
@@ -201,7 +206,7 @@ export default function GuideSetup({
                   <em className="display-italic">{garment.name}</em>
                 </DialogTitle>
                 <DialogDescription>
-                  Three things first, then the guide takes you through it one
+                  {prints ? "Three" : "Two"} things first, then the guide takes you through it one
                   step at a time.
                 </DialogDescription>
               </DialogHeader>
@@ -216,11 +221,13 @@ export default function GuideSetup({
                   title="Check what you need"
                   detail="Get anything missing from the shop."
                 />
-                <PanelRow
-                  leading={<SetupBubble Icon={IconPrinter} />}
-                  title="Print your pattern"
-                  detail="At 100%, ready to cut out."
-                />
+                {prints && (
+                  <PanelRow
+                    leading={<SetupBubble Icon={IconPrinter} />}
+                    title="Print your pattern"
+                    detail="At 100%, ready to cut out."
+                  />
+                )}
               </div>
               <footer className="flex flex-col gap-3 divider-top pt-4">
                 <Button
@@ -340,12 +347,12 @@ export default function GuideSetup({
                       Get what’s missing
                     </Button>
                   )}
-                  {step === "print" ? (
+                  {last ? (
                     <Button
                       size="lg"
                       className="flex-1"
-                      disabled={!size || !printed}
-                      onClick={() => size && printed && onStart(size)}
+                      disabled={!ready}
+                      onClick={() => size && ready && onStart(size)}
                     >
                       Start sewing
                       <IconArrowRight data-icon="inline-end" />
@@ -364,7 +371,7 @@ export default function GuideSetup({
                     variant="outline"
                     size="icon"
                     onClick={() => setStep(STEPS[at + 1])}
-                    disabled={step === "print" || !size}
+                    disabled={last || !size}
                     aria-label="Next"
                   >
                     <IconChevronRight />
@@ -397,12 +404,14 @@ export default function GuideSetup({
  */
 export function GuideDetails({
   garment,
+  prints,
   size,
   open,
   onOpenChange,
   onChangeSize,
 }: {
   garment: Garment;
+  prints: boolean;
   size: StandardSize;
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -431,7 +440,7 @@ export function GuideDetails({
           </p>
         </Panel>
         <NeedsPanel garment={garment} size={size} />
-        <PatternPanel garment={garment} size={size} />
+        {prints && <PatternPanel garment={garment} size={size} />}
       </div>
     </PanelSheet>
   );

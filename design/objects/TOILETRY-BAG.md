@@ -29,12 +29,15 @@ stil, rörelse och byggstenar, men **klippen är necessärens egna**.
 Hörnet går ihop: hackets två djup minus 6 mm kantsöm var, 2 × (3,8 − 0,6) = 6,4, är lika långt som hackets höjd. Samma i
 M (2 × 4,5 = 9) och L (2 × 7 = 14). Formen i PDF:en stämmer alltså, och väskan kan byggas exakt.
 
-## Där guiden inte följer PDF:en
+## Där guiden inte följde PDF:en
+
+Rättat 2026-12-27.
 
 1. **Pappersdel A finns inte.** PDF:en har ingen mönsterdel att skriva ut och klippa, bara figurer med mått. Guidens steg 1
    ("Cut out paper piece A") och steg 6 ("Lay paper piece A on the joined fabric") går inte att göra. PDF: "mark and
    carefully cut out the sections shown in Fig B", alltså mät och rita hacken direkt på tyget.
-   → Steg 1 tas bort, steg 6 blir att mäta, rita och klippa. "Print your pattern" före start ses över samtidigt.
+   → Steg 1 är borta och steg 6 är att mäta, rita och klippa. Inget finns att skriva ut (`pieces: []`), så "Print your pattern" visas
+   inte före start (`prints` i `GuideSetup`).
 2. **Andra sidan av dragkedjan (steg 11):** det står inte att rätorna ska vara mot varandra. I figur D är fodret utåt.
 3. **Kantbandet på kortsidorna (steg 18):** det står inte att sömmen går genom båda sidorna av väskan, alltså att den stänger
    ändarna. Figur G visar det. Dragkedjan måste vara öppen en bit innan, annars går väskan inte att vända på slutet.
@@ -44,7 +47,7 @@ M (2 × 4,5 = 9) och L (2 × 7 = 14). Formen i PDF:en stämmer alltså, och väs
 
 ## Klippen
 
-Numren är guidens i dag. "PDF" är stycket och figuren.
+Numren är stegens id i `lib/guides.ts`. De börjar på 2 sedan pappersdelen togs bort, så på skärmen är steg 2 det första. "PDF" är stycket och figuren.
 
 | Steg | PDF | Före | Vad som händer | Efter |
 | --- | --- | --- | --- | --- |
@@ -80,4 +83,8 @@ Numren är guidens i dag. "PDF" är stycket och figuren.
 4. En film per steg och läge (ljust, mörkt), ritad i M. Klippen tar `:S` och `:L` om en storlek någon gång behöver sin egen.
 5. Klippen ligger i `films/clips/toiletry-bag/`, måtten och trycket i `films/blocks/toiletry-bag.js`, filmerna i `public/films/toiletry-bag/` och i `guideFilms` i `lib/films.ts`. Yttertyget har ett litet tryck som står upp: det visar räta, aviga och vad som är upp. Allt ses rakt framifrån.
 
-**Klara:** steg 4 (väntar på granskning).
+6. **Byggstenar:** `body.js` (kroppen), `tabs.js` (slejfer), `bag.js` (platta väskan, kantbanden, hörnens band), `box.js` (väskan som viks från platt till låda),
+   `boxturn.js` + `sim/box.bin` (vändningen genom dragkedjan, simulerad av `node sim/box.mjs`, ca 20 s).
+7. **Rendera:** `./make.sh toiletry-bag/<klipp> [stillbildens läge]` gör ljus och mörk film ur samma ritning.
+
+**Klara:** alla steg, 2–22.

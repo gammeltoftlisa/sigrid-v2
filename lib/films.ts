@@ -25,7 +25,27 @@ export const films: Film[] = catalogue.map(({ id, name, text, group }) => ({ id,
  * the library. The id is the pattern's folder in `public/films`, then the film: "toiletry-bag/join-the-outer-pieces".
  */
 export const guideFilms: Film[] = [
+  { id: 'toiletry-bag/cut-what-comes-in-pairs', name: 'Cut what comes in pairs', text: 'The outer fabric folded in half, one rectangle drawn in the corner and cut through both layers. Then the tabs, the same way.', group: 'Toiletry bag' },
+  { id: 'toiletry-bag/cut-what-comes-once', name: 'Cut what comes once', text: 'One rectangle of lining, one of wadding and a long strip for the binding, each cut against the fabric’s own edges.', group: 'Toiletry bag' },
   { id: 'toiletry-bag/join-the-outer-pieces', name: 'Join the outer pieces', text: 'One piece turned half way round, laid right sides together with the other, pinned and sewn 6 mm from the edge.', group: 'Toiletry bag' },
+  { id: 'toiletry-bag/press-the-seam-open', name: 'Press the seam open', text: 'The pieces opened out and turned over, the seam opened and pressed in long, calm strokes.', group: 'Toiletry bag' },
+  { id: 'toiletry-bag/cut-the-side-notches', name: 'Cut the side notches', text: 'The four notches measured and drawn on the fabric, then cut out along the lines.', group: 'Toiletry bag' },
+  { id: 'toiletry-bag/layer-the-sandwich', name: 'Layer the sandwich', text: 'Lining, wadding and the outer piece laid on top of each other, smoothed from the middle and pinned.', group: 'Toiletry bag' },
+  { id: 'toiletry-bag/quilt-the-layers', name: 'Quilt the layers', text: 'Straight lines sewn through all three layers, from the middle and out to each side.', group: 'Toiletry bag' },
+  { id: 'toiletry-bag/trim-the-edges', name: 'Trim the edges', text: 'The wadding and lining trimmed level with the outer piece, all the way round and into the notches.', group: 'Toiletry bag' },
+  { id: 'toiletry-bag/sew-the-first-side-of-the-zip', name: 'Sew the first side of the zip', text: 'The zip laid right side down along the top edge and sewn close to its teeth.', group: 'Toiletry bag' },
+  { id: 'toiletry-bag/sew-the-other-side-of-the-zip', name: 'Sew the other side of the zip', text: 'The bottom edge brought up to the free side of the zip, right sides together, and sewn. The piece is a tube.', group: 'Toiletry bag' },
+  { id: 'toiletry-bag/turn-the-tube', name: 'Turn the tube', text: 'The tube turned right side out, so the outer fabric and the zip face out.', group: 'Toiletry bag' },
+  { id: 'toiletry-bag/fold-the-tabs', name: 'Fold the tabs', text: 'Both long sides folded to the middle and pressed, then folded in half and pressed again.', group: 'Toiletry bag' },
+  { id: 'toiletry-bag/sew-the-tabs', name: 'Sew the tabs', text: 'Each tab sewn along its open side, close to the edge, then folded into a loop.', group: 'Toiletry bag' },
+  { id: 'toiletry-bag/attach-the-tabs', name: 'Attach the tabs', text: 'A loop laid over each end of the zip, pointing in, and sewn on through one layer.', group: 'Toiletry bag' },
+  { id: 'toiletry-bag/turn-it-wrong-side-out', name: 'Turn it wrong side out', text: 'The tube turned again, so the lining faces out and the loops are inside.', group: 'Toiletry bag' },
+  { id: 'toiletry-bag/press-the-binding', name: 'Press the binding', text: 'The long strip folded in half along its length and pressed from end to end.', group: 'Toiletry bag' },
+  { id: 'toiletry-bag/bind-the-short-sides', name: 'Bind the short sides', text: 'Two pieces cut from the strip and sewn along the short sides, through both sides of the bag.', group: 'Toiletry bag' },
+  { id: 'toiletry-bag/stitch-the-binding-by-hand', name: 'Stitch the binding by hand', text: 'The binding folded over the raw edge and sewn down, one stitch at a time.', group: 'Toiletry bag' },
+  { id: 'toiletry-bag/box-the-corners', name: 'Box the corners', text: 'Each corner opened so its two short edges meet, then sewn straight across. The bag stands up.', group: 'Toiletry bag' },
+  { id: 'toiletry-bag/bind-the-corners', name: 'Bind the corners', text: 'A strip with its ends turned in, sewn along each corner seam, folded over and stitched down by hand.', group: 'Toiletry bag' },
+  { id: 'toiletry-bag/turn-and-press', name: 'Turn and press', text: 'The bag turned right side out through the zip, closed, and its loops pulled out and pressed down.', group: 'Toiletry bag' },
 ]
 
 const byId = new Map([...films, ...guideFilms].map((film) => [film.id, film]))
