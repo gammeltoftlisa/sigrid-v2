@@ -27,7 +27,8 @@ export function PartsShelf({
   onPick: (step: number) => void
 }) {
   const dark = useDark()
-  const kept = parts.flatMap((part) => shelf.filter((s) => s.id === part.id).map((s) => ({ ...s, name: part.name })))
+  // In the order you last worked on them, the latest at the end. From the same step: as the guide lists them
+  const kept = parts.flatMap((part) => shelf.filter((s) => s.id === part.id).map((s) => ({ ...s, name: part.name }))).sort((a, b) => a.step - b.step)
   return (
     <ul aria-label="Your parts, put aside" aria-hidden={kept.length === 0 || undefined} className="parts-shelf">
       {kept.map(({ id, name, step }) => (
