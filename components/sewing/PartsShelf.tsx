@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from 'motion/react'
 
 import { ease } from '@/components/patterns/reveal'
 import { useDark } from '@/hooks/use-dark'
-import { partSrc, type Square } from '@/lib/guide-parts'
+import { partName, partSrc, type Square } from '@/lib/guide-parts'
 import type { GarmentGuide, SewingStep2D } from '@/lib/types'
 
 /** How long two squares take to become one, in seconds */
@@ -44,7 +44,7 @@ export function PartsShelf({
     <ul aria-label="Your parts" aria-hidden={row.length === 0 || undefined} className="parts-shelf">
       <AnimatePresence initial={false} mode="popLayout" custom={joining}>
         {row.map(({ id, step, state, goal }) => {
-          const name = parts.find((part) => part.id === id)?.name
+          const name = partName(steps, parts, id, step)
           return (
             <motion.li
               key={id}

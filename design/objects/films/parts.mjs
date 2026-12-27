@@ -36,6 +36,7 @@ const guides = {
     'stitch-the-binding-by-hand': { starts: ['bag'], leaves: { bag: true } },
     'box-the-corners': { leaves: { bag: true } },
     'bind-the-corners': { starts: ['bag'], leaves: { bag: true } },
+    'stitch-the-corners-by-hand': { leaves: { bag: true } },
     'turn-and-press': { leaves: { bag: true } },
   },
 }

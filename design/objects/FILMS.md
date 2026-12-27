@@ -197,6 +197,20 @@ plaggdelar: framstycke, bakstycke, ärm, krage, linning, ficka, manschett.
 - Varje film i en guide har en snabbversion (`<id>-fast.mp4`, `<id>-dark-fast.mp4`): var fjärde ruta, 8 gånger så fort. Den spelas när steget blir klart mitt i filmen, så att spolningen till slutet alltid tar 1,5 sekunder. `make.sh` gör den av sig själv; för en film som redan finns: `./fast.sh toiletry-bag/<film>`.
 - `films/parts.mjs` klipper ut varje del ur filmerna till hyllan (`public/films/<guide>/parts/`) och skriver var den ligger i filmens första och sista bild (`lib/films/parts.json`). Kör den igen när en film har ändrats. Vilka delar ett steg använder och lämnar står i `lib/guides.ts` (`uses`, `leaves`).
 
+### En guides egna filmer: regler efter Lisas genomgång (27 december 2026)
+
+Gäller alla guider, vad de än gör. Reglerna i `DESIGN.md` (How a step is written, Measurements over the film, How a film looks) säger samma sak för texten och skärmen.
+
+1. **Bubblan är arbetet självt, närmare.** Rita alltid samma modell i `F.S` och `F.Z` (`made`-kartan: samma block, egna `px`), `shows: [['same', open]]`, `spot` på den punkt som sys. Aldrig en egen liten scen. Samma håll, samma ögonblick. Zoomen är 62–80 mm bred.
+2. **Stygnen läggs live i båda bilderna.** Maskin: `run`, `row` och `sewing().on` i `blocks/sew.js`. Hand: `whip`, de tre första stygnen långsamt med nålen, resten av sömmen fortsätter åt samma håll.
+3. **Trådarna fästs** (`tack` i `run`): tre stygn fram, bak och fram igen i båda ändar på varje söm som håller ihop delar. Inte på quiltning och kantstickning.
+4. **Är vaddet i så puffar arbetet**, på båda sidor, i alla filmer efter. `share` säger åt vilket håll det buktar: utåt på den sida som är ute.
+5. **Nåla allt lika först, sy sedan.** Så få vändningar som möjligt. Arbetet slutar så som nästa steg behöver det.
+6. **Söm som är svår att se:** vrid eller lägg hela arbetet så att sömmen ligger plan framför oss, i stora bilden (`laid` och `ride` i `box.js`). Aldrig en pressarfot på högkant.
+7. **En bit som ska passa** läggs mot det den ska passa, klipps jämnt med det, och måttet visas medan den ligger där.
+8. **Måttet får tid:** arbetet vilar ungefär 1,5 s medan måttet visas, innan järnet eller saxen kommer.
+9. **Delar ligger hela i bild** från första rutan och går i en mjuk båge till sin plats.
+
 ## 7. Godkänt eller inte
 
 **Mäts av `check.mjs`:**
@@ -210,6 +224,8 @@ plaggdelar: framstycke, bakstycke, ärm, krage, linning, ficka, manschett.
 
 **Bedöms med ögat, på ett kontaktark med 12 bilder i mobilstorlek:**
 - [ ] Utan namnet: går det att säga vad som händer, i vilken ordning?
+- [ ] Ser bubblan ut som en inzoomning av stora bilden, åt samma håll, och syns stygnen i båda?
+- [ ] Sägs och visas varje mått som behövs, i rätt ögonblick?
 - [ ] Syns poängen utan att leta?
 - [ ] Syns det vilken sida som är rätan?
 - [ ] Rör det sig som på riktigt, jämfört med källorna?

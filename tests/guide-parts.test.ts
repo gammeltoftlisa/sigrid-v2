@@ -62,6 +62,6 @@ it('pictures a part on the row that first names it', () => {
   expect(at(2)).toEqual(['lining', '', ''])
   expect(at(7)).toEqual(['outer', '', ''])
   expect(at(9)).toEqual(['lining', 'wadding', 'outer', ''])
-  expect(at(20)).toEqual(['binding', '', '', 'bag'])
+  expect(at(20)).toEqual(['', 'binding', '', 'bag'])
   bag.steps.forEach((_, i) => expect(at(i + 1).join('')).not.toBe(''))
 })

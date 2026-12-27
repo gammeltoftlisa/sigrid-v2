@@ -25,6 +25,10 @@ export function partsBefore(steps: SewingStep2D[], index: number): PartState[] {
 
 type Part = { id: string; name?: string; also?: string }
 
+/** What a part is called as a step left it. It keeps the name a step gave it until another gives it a new one */
+export const partName = (steps: SewingStep2D[], parts: Part[] = [], id: string, step: number) =>
+  steps.slice(0, step + 1).findLast((s) => s.names?.[id])?.names?.[id] ?? parts.find((part) => part.id === id)?.name
+
 /** Everything you have before a step, in the order you first made it, so a part keeps its place however often you go back to it. From the same step: as the guide lists its parts. What was put together stands where the first of its parts stood */
 function haveAt(steps: SewingStep2D[], index: number, parts: Part[] = []) {
   const place = (id: string) => parts.findIndex((part) => part.id === id)
@@ -79,7 +83,7 @@ export function rowPictures(steps: SewingStep2D[], index: number, parts: Part[] 
   const inHand = rowAt(steps, index, parts).filter((s) => s.state === 'out')
   for (const { id, step } of inHand) {
     const part = parts.find((p) => p.id === id)
-    const words = [part?.name, part?.also].filter((w) => w !== undefined).map((w) => w.replace(/s$/, ''))
+    const words = [partName(steps, parts, id, step), part?.name, part?.also].filter((w) => w !== undefined).map((w) => w.replace(/s$/, ''))
     const named = rows.findIndex((row) => new RegExp(`\\b(${words.join('|')})s?\\b`, 'i').test(row))
     pictures[named < 0 && inHand.length === 1 ? 0 : named]?.push({ id, step })
   }

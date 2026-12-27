@@ -139,6 +139,8 @@ export interface SewingStep2D {
   uses?: string[]
   /** The parts you have after it: put aside on the shelf until a step uses them. What was used and isn't left is part of something else now */
   leaves?: string[]
+  /** What a part is called from here on, when it's no longer what its name says: the binding left over is "Corner strip" */
+  names?: Record<string, string>
 }
 
 export type JoinKind = 'side' | 'top' | 'layer'

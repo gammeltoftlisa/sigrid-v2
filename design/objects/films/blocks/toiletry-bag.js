@@ -4,7 +4,7 @@ import { mix, cl } from '../engine/engine.js';
 export const BAG = {
   S: { w: 241, h: 165, lw: 255, lh: 330, notch: [38, 64], bands: [51, 90, 51], zip: 216, bind: 510 },
   M: { w: 318, h: 216, lw: 330, lh: 432, notch: [51, 90], bands: [64, 114, 64], zip: 292, bind: 635 },
-  L: { w: 470, h: 318, lw: 482, lh: 635, notch: [76, 140], bands: [90, 165, 90], zip: 444, bind: 890 },
+  L: { w: 470, h: 318, lw: 482, lh: 635, notch: [76, 140], bands: [90, 165, 90], zip: 444, bind: 950 },
 };
 export const SEAM = 6, TAB = [64, 76];
 // Seen straight on in every film, so a rectangle is a rectangle and each piece can be known by its shape

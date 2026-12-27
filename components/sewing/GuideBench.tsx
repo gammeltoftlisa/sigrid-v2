@@ -8,7 +8,7 @@ import { PhotoLabel } from '@/components/patterns/photo-label'
 import { useDark } from '@/hooks/use-dark'
 import { useMediaQuery } from '@/hooks/use-media-query'
 import { getFilms } from '@/lib/films'
-import { joinedBy, partEnd, partsBefore, partSize, partSrc, rowAt, startAt, type PartBox, type Square } from '@/lib/guide-parts'
+import { joinedBy, partEnd, partName, partsBefore, partSize, partSrc, rowAt, startAt, type PartBox, type Square } from '@/lib/guide-parts'
 import type { GarmentGuide, SewingStep2D } from '@/lib/types'
 import { GuideFilm } from './GuideFilm'
 import { JOIN, PartsShelf } from './PartsShelf'
@@ -373,7 +373,7 @@ export function GuideBench({ steps, parts, viewStep, still = false, finishing = 
       })}
       {shown.flights.filter((f) => f.shelved).map((f) => (
         <span key={`${shown.step}-${f.id}`} data-name={f.id} aria-hidden className="part-name">
-          <PhotoLabel>{parts?.find((part) => part.id === f.id)?.name}</PhotoLabel>
+          <PhotoLabel>{partName(steps, parts, f.id, f.step)}</PhotoLabel>
         </span>
       ))}
     </div>

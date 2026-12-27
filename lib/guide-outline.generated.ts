@@ -95,6 +95,10 @@ export const guideOutlines: Record<string, GuideOutline> = {
         "tool": "needle"
       },
       {
+        "title": "Stitch the corners by hand",
+        "tool": "hand-needle"
+      },
+      {
         "title": "Turn and press",
         "tool": "iron"
       }
@@ -104,7 +108,7 @@ export const guideOutlines: Record<string, GuideOutline> = {
       6,
       3,
       4,
-      5,
+      6,
       1
     ],
     "pieces": 0
