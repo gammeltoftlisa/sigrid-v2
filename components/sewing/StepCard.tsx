@@ -7,12 +7,12 @@ import { Button } from '@/components/ui/button'
 import { ease } from '@/components/patterns/reveal'
 import type { SewingStep2D } from '@/lib/types'
 import { progressStateOf } from '@/components/sewing/progress'
-import { StepNav, StepText, StepTip } from './step-parts'
+import { StepFoot, StepText, StepTip } from './step-parts'
 
 /**
  * The step you're on, answering one question: what do I do now? Only the title, short numbered rows with their
  * measurements and the tip (`step-parts.tsx`). Which step it is, how far you've got and the way to every other step
- * stand at the foot, beside the one main button. No boxes, badges, pictures or dividers inside.
+ * stand at the foot, round the one main button. No boxes, badges, pictures or dividers inside.
  *
  * Looking at another step is never the same as finishing one: Mark done means only that, so it rests while you look
  * at another step. The count opens All steps, where the step you're on is marked Now.
@@ -60,7 +60,7 @@ export default function StepCard({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -4 }}
             transition={{ duration: 0.2, ease }}
-            className="flex flex-col gap-4"
+            className="flex flex-col gap-3 md:gap-4"
           >
             {finished ? (
               <>
@@ -81,13 +81,12 @@ export default function StepCard({
         </AnimatePresence>
       </div>
 
-      <footer className="container-foot flex items-center gap-2">
+      <StepFoot at={viewStep} total={total} done={completedUntil} onGo={onPreview} onList={onList}>
         <Button size="lg" className="min-w-0 flex-1" onClick={onNext} disabled={!finished && viewStep !== completedUntil}>
           {finished ? <IconConfetti data-icon="inline-start" /> : <IconCheck data-icon="inline-start" stroke={2.5} />}
           {finished ? 'View summary' : 'Mark done'}
         </Button>
-        <StepNav at={viewStep} total={total} done={completedUntil} onGo={onPreview} onList={onList} />
-      </footer>
+      </StepFoot>
     </section>
   )
 }

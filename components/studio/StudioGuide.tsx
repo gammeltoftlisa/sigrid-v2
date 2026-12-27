@@ -30,7 +30,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { PanelSheet } from '@/components/patterns/panel-sheet'
 import { StepDot } from '@/components/patterns/panel'
-import { StepNav, StepTip } from '@/components/sewing/step-parts'
+import { StepFoot, StepTip } from '@/components/sewing/step-parts'
 import {
   actionFromTitle,
   duplicateStep,
@@ -444,6 +444,18 @@ export function StudioGuide({
   // ── The card: what the sewer reads for this step, typed straight into it ──
   let card: React.ReactNode
   if (pieceFocus !== null) {
+    const addPieceButton = (
+      <Button size="lg" className="min-w-0 flex-1" onClick={addPiece}>
+        <IconPlus data-icon="inline-start" />
+        Add piece
+      </Button>
+    )
+    const toSteps = (
+      <Button variant="outline" onClick={() => onPieceFocus(null)}>
+        <IconNeedleThread data-icon="inline-start" />
+        Go to the steps
+      </Button>
+    )
     card = (
       <section aria-label="Piece measurements" className="glass-panel step-card flex min-h-0 flex-1 flex-col overflow-hidden rounded-(--radius) border">
         <header className="container-head flex items-baseline justify-between gap-3">
@@ -471,19 +483,16 @@ export function StudioGuide({
             </div>
           )}
         </div>
-        <footer className="container-foot flex flex-col gap-2 divider-top">
-          <div className="flex items-center gap-2">
-            <Button size="lg" className="min-w-0 flex-1" onClick={addPiece}>
-              <IconPlus data-icon="inline-start" />
-              Add piece
-            </Button>
-            {focusedPiece && <StepNav what="piece" at={pieces.indexOf(focusedPiece)} total={pieces.length} onGo={(i) => onPieceFocus(pieces[i].id)} onList={() => onStepsOpenChange(true)} />}
-          </div>
-          <Button variant="outline" onClick={() => onPieceFocus(null)}>
-            <IconNeedleThread data-icon="inline-start" />
-            Go to the steps
-          </Button>
-        </footer>
+        {focusedPiece ? (
+          <StepFoot what="piece" at={pieces.indexOf(focusedPiece)} total={pieces.length} onGo={(i) => onPieceFocus(pieces[i].id)} onList={() => onStepsOpenChange(true)} after={toSteps}>
+            {addPieceButton}
+          </StepFoot>
+        ) : (
+          <footer className="container-foot flex flex-col gap-3">
+            <div className="flex">{addPieceButton}</div>
+            {toSteps}
+          </footer>
+        )}
       </section>
     )
   } else if (step) {
@@ -525,13 +534,12 @@ export function StudioGuide({
         </div>
 
         {/* The sewer's foot; here the main button adds the next step */}
-        <footer className="container-foot flex items-center gap-2">
+        <StepFoot at={current} total={steps.length} onGo={setSelected} onList={() => onStepsOpenChange(true)}>
           <Button size="lg" className="min-w-0 flex-1" onClick={() => addStep(current + 1, step.group)}>
             <IconPlus data-icon="inline-start" />
             Add step
           </Button>
-          <StepNav at={current} total={steps.length} onGo={setSelected} onList={() => onStepsOpenChange(true)} />
-        </footer>
+        </StepFoot>
       </section>
     )
   } else {

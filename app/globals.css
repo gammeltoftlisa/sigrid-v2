@@ -1992,7 +1992,7 @@ body:has(.auth-shell) .atmosphere { display: none; }
 
 /* The film lies straight on the page, on the atmosphere: no container, no mat. Phones: the whole width, over the card; from md it fills its columns */
 .guide-picture { position: relative; flex-shrink: 0; }
-@media (max-width: 767.98px) { .guide-picture .film-place { flex: none; height: min(60vw, 28svh); } }
+@media (max-width: 767.98px) { .guide-picture .film-place { flex: none; height: min(53vw, 24svh); } }
 @media (min-width: 768px) { .guide-picture { min-height: 0; } }
 /* The parts, over the film: small squares with their names. White holds a part; dashed with a faint picture is this step's, on the table or still to make */
 .parts-shelf { --part: 2.75rem; user-select: none; position: relative; display: flex; flex-shrink: 0; gap: 0.5rem; min-height: calc(var(--part) + 1.25rem); }

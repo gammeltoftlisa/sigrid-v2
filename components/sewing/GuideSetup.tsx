@@ -311,7 +311,7 @@ export default function GuideSetup({
                 )}
               </div>
 
-              {/* As the foot of the guide's step card: the line, then the one action, and the way back */}
+              {/* As the foot of the guide's step card: the line, then the way back and the one action */}
               <footer className="flex flex-col gap-3 divider-top pt-4">
                 <ProgressSegments
                   animateId="setup"
@@ -325,6 +325,16 @@ export default function GuideSetup({
                   }))}
                 />
                 <div className="flex items-center gap-2">
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    onClick={() =>
+                      at === 0 ? setWelcomed(false) : setStep(STEPS[at - 1])
+                    }
+                    aria-label="Back"
+                  >
+                    <IconChevronLeft />
+                  </Button>
                   {last ? (
                     <Button
                       size="lg"
@@ -356,16 +366,6 @@ export default function GuideSetup({
                       Get what’s missing
                     </Button>
                   )}
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    onClick={() =>
-                      at === 0 ? setWelcomed(false) : setStep(STEPS[at - 1])
-                    }
-                    aria-label="Back"
-                  >
-                    <IconChevronLeft />
-                  </Button>
                 </div>
               </footer>
             </>
