@@ -1,0 +1,80 @@
+# Necessärens klipp: steg för steg
+
+Skriven 2026-12-27, efter Tildas PDF "Toiletries Bags" (länken står som `patternPdf` i `lib/data.ts`), text och figurer A–L.
+Reglerna för bild, rörelse, tyg och verktyg står i `FILMS.md` och gäller här. Biblioteket är läroboken: härifrån tas
+stil, rörelse och byggstenar, men **klippen är necessärens egna**.
+
+## Vad som gäller alla klipp
+
+- **Samma väska hela vägen.** Varje klipp börjar i exakt det läge där det förra slutade (Före = förra stegets Efter).
+- **Riktiga mått**, i vald storlek. Formen byggs en gång ur tabellen nedan och används i alla klipp.
+- **Tygerna går att skilja åt:** yttertyg (rätan med synlig väv), foder (slätt, mjuk glans), vadd (luddig), kantband och
+  slejfer (en nyans gråare), dragkedja (mörkt band med tänder).
+- Den stora bilden visar hela väskan. Bubblan visar handgreppet när det är för litet att se.
+
+## Mått (cm)
+
+| | S | M | L |
+| --- | --- | --- | --- |
+| Ytterdel, 2 st | 24,1 × 16,5 | 31,8 × 21,6 | 47 × 31,8 |
+| Hopsydd ytterdel | 24,1 × 31,8 | 31,8 × 42 | 47 × 62,2 |
+| Foder och vadd | 25,5 × 33 | 33 × 43,2 | 48,2 × 63,5 |
+| Hack: djup × höjd, 4 st | 3,8 × 6,4 | 5,1 × 9 | 7,6 × 14 |
+| Band uppifrån | 5,1 · 9 · 5,1 | 6,4 · 11,4 · 6,4 | 9 · 16,5 · 9 |
+| Kantband, 5,7 brett | 51 | 63,5 | 89 |
+| Dragkedja (tänderna) | 21,6 | 29,2 | 44,4 |
+| Slejf, 2 st | 6,4 × 7,6 | 6,4 × 7,6 | 6,4 × 7,6 |
+| Hörnsömmens längd | 6,4 | 9 | 14 |
+
+Hörnet går ihop: hackets två djup minus 6 mm kantsöm var, 2 × (3,8 − 0,6) = 6,4, är lika långt som hackets höjd. Samma i
+M (2 × 4,5 = 9) och L (2 × 7 = 14). Formen i PDF:en stämmer alltså, och väskan kan byggas exakt.
+
+## Där guiden inte följer PDF:en
+
+1. **Pappersdel A finns inte.** PDF:en har ingen mönsterdel att skriva ut och klippa, bara figurer med mått. Guidens steg 1
+   ("Cut out paper piece A") och steg 6 ("Lay paper piece A on the joined fabric") går inte att göra. PDF: "mark and
+   carefully cut out the sections shown in Fig B", alltså mät och rita hacken direkt på tyget.
+   → Steg 1 tas bort, steg 6 blir att mäta, rita och klippa. "Print your pattern" före start ses över samtidigt.
+2. **Andra sidan av dragkedjan (steg 11):** det står inte att rätorna ska vara mot varandra. I figur D är fodret utåt.
+3. **Kantbandet på kortsidorna (steg 18):** det står inte att sömmen går genom båda sidorna av väskan, alltså att den stänger
+   ändarna. Figur G visar det. Dragkedjan måste vara öppen en bit innan, annars går väskan inte att vända på slutet.
+4. **Slejfen (steg 13):** PDF:ens text säger 2,5 cm in från varje sida, men figur E viker in till mitten och sedan på hälften,
+   och bara det ger 1,6 cm. Guiden följer figuren. Behålls.
+5. Guiden lägger till nålar vid quiltning och kantband. Det säger inte emot PDF:en och behålls.
+
+## Klippen
+
+Numren är guidens i dag. "PDF" är stycket och figuren.
+
+| Steg | PDF | Före | Vad som händer | Efter |
+| --- | --- | --- | --- | --- |
+| 2 Cut what comes in pairs | mått, 5 | Yttertyg och slejftyg ligger utbredda | Viks räta mot räta. En rektangel mäts och ritas i hörnet mot tygets egna kanter, klipps genom två lager | Två ytterdelar, två slejfbitar |
+| 3 Cut what comes once | mått | Foder, vadd och kantbandstyg | En rektangel var, bara innersidorna klipps. Remsan klipps med linjal | Foder och vadd, lite större än ytterdelen; en lång remsa |
+| 4 Join the outer pieces | 1, A | Två ytterdelar med rätan upp, ena vrids 180° | Läggs räta mot räta, nålas längs långsidan, sys 6 mm in | Två delar i en söm |
+| 5 Press the seam open | 1, A | Delarna fälls upp, avigan mot oss | Sömsmånen öppnas, järnet glider längs sömmen, sedan över allt | En plan hel del med söm över mitten |
+| 6 Cut the side notches | 2, B | Hopsydd del, rätan upp | Linjalen mäter banden från kanten, krita ritar fyra hack, saxen klipper in, runt hörnen och ut | Kroppens form: tre breda band, två smala midjor |
+| 7 Layer the quilt sandwich | 2 | Foder med avigan upp | Vadd läggs på, sedan kroppen med rätan upp, i mitten. Slätas från mitten, nålas | Tre lager; vadd och foder syns i kanten och i hacken |
+| 8 Quilt the layers | 2, B | Nålat paket | Raka sömmar med jämnt avstånd, från mitten och utåt. Nålarna ut innan foten når dem | Quiltad yta som puffar mellan sömmarna |
+| 9 Trim the edges | 2, B | Vadd och foder sticker ut | Saxen följer ytterdelens kant hela vägen runt, in i alla fyra hack | Tre lager med exakt samma kant |
+| 10 First side of the zip | 3, C | Kroppen, rätan upp | Dragkedjan läggs med rätan ner längs överkanten, nålas, sys nära tänderna. Halvvägs förs draget förbi foten | Dragkedjan sitter i ena kanten |
+| 11 Second side of the zip | 4, D | Som C | Nederkanten viks upp till dragkedjans fria sida, räta mot räta. Den öppnas lite och sys | Ett rör med fodret utåt |
+| 12 Turn it right side out | 4 | Röret, fodret ut | Vänds genom öppningen | Rör med yttertyget ut, dragkedjan mitt på |
+| 13 Fold the tabs | 5, E | En slejfbit, avigan upp | Långsidorna till mitten, pressas, på hälften, pressas | Smal remsa, 1,6 cm |
+| 14 Sew the tabs | 5, E | Två remsor | Sys längs den öppna sidan, viks på hälften på längden | Två öglor |
+| 15 Attach the tabs | 5, F | Röret plant, dragkedjan mitt på och uppåt | En ögla över varje ände av dragkedjan, vikningen inåt, råkanterna i linje. Sys genom ett lager; undre lagret viks undan | Öglorna sitter, ändarna är öppna |
+| 16 Turn it wrong side out | 5 | Som F | Vänds genom änden | Fodret ut, öglorna inuti |
+| 17 Press the binding | 6 | Remsan, avigan upp | Viks aviga mot aviga på längden, järnet glider hela vägen | Dubbel remsa, 2,9 cm |
+| 18 Bind the short sides | 6, G | Väskan plan, fodret ut, dragkedjan mitt på och lite öppen | Två bitar klipps. Råkant mot råkant på kortsidorna, nålas, sys genom alla lager | Ändarna är stängda, bandet ligger inåt |
+| 19 Stitch the binding by hand | 6, H | Väskan vänds på andra sidan | Bandet viks runt kanten, sys ner ett stygn i taget | Två klädda kortsidor |
+| 20 Box the corners | 7, I | Ett öppet hack i hörnet | Öppnas så att de två korta kanterna möts, kantsömmen mitt på. Sys rakt över, 6 mm. Alla fyra | Väskan har djup och står, avigan ut |
+| 21 Bind the corners | 7, J, K | Fyra råa hörnsömmar | Bandets ändar viks in, sys på, viks över, sys ner för hand | Alla kanter inuti klädda, som figur K |
+| 22 Turn and press | 8, L | Som K | Vänds genom dragkedjan, hörnen trycks ut, öglorna dras ut och pressas nedåt | Den färdiga necessären, som figur L |
+
+## Bygget
+
+1. **Väskan som en modell** (`films/blocks/`): kroppens form ur måtten, tre lager, och dess lägen: plan, vikt rör, vänt rör,
+   stängda ändar, stående låda. Hörnens läge finns redan som princip i `corner.js`, vändningen i `sim/turn.mjs`.
+2. **Dragkedjan:** tänderna har måttet i tabellen, men bandet når förbi dem till kanterna (figur C). Det gamla utkastet i
+   `components/sewing/stage/toiletry-bag.ts` ritar hela bandet i tändernas längd, vilket är för kort.
+3. **Ett klipp i taget** enligt `FILMS.md` del 6. Först steg 4, som visas innan resten görs.
+4. En film per steg, storlek och läge (ljust, mörkt), och guiden visar den storlek man syr.

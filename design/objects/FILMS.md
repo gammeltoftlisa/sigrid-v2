@@ -33,8 +33,8 @@ verktyget rör sig själva, men precis som om en hand höll dem: tyget lyfts i e
 
 ### Verkligheten först (gäller alla klipp, beslutat 26 december 2026)
 
-Klippen är grunden för **varje syguide i appen**, vad man än syr. Ett klipp visar en princip, aldrig ett visst plagg.
-Guiden byter delarnas form, mått och material, men rörelsen är densamma.
+Klippen är grunden för **varje syguide i appen**, vad man än syr. Ett biblioteksklipp visar en princip, aldrig ett visst plagg.
+Guidens egna klipp har mönstrets riktiga delar, mått och material, men rörelsen är densamma.
 
 1. **Skriv hur det går till på riktigt innan något ritas:** hur tyget ligger, var man håller, vad som nålas i vilken
    ordning, hur arbetet vrids och vilka fel som är vanliga. Kontrollera mot riktiga sömnadskällor. Inget steg hoppas
@@ -226,7 +226,8 @@ klippen behöver också dina ögon.
 flesta byggstenarna.
 
 **Klippen är allmänna.** Vart och ett visar en teknik på en neutral tygbit och ska kunna användas i vilket mönster som helst,
-alla framtida mönster inräknade. Ett mönster väljer bland klippen, inget klipp görs för ett visst mönster. På sidan ligger de
+alla framtida mönster inräknade. **Biblioteket är läroboken, inte guiden:** varje guide får egna klipp, gjorda för sitt mönster
+med bibliotekets stil och byggstenar (Lisas regel, 27 december 2026; necessären: `TOILETRY-BAG.md`). På sidan ligger de
 i den ordning man syr, i 16 grupper efter teknik (`lib/films/catalogue.json`), aldrig efter mönster eller steg.
 
 **Steg 3: väskor och blixtlås**, tekniker som bland annat vårt första mönster behöver: 5–8, 13, 16, 35, 47, 66, 85–88, 102, 104, 105, 129.
