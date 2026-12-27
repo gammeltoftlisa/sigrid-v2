@@ -1989,6 +1989,7 @@ body:has(.auth-shell) .atmosphere { display: none; }
 .part-tile::before { border: 1px solid var(--foreground); opacity: 0; }
 .part-tile[data-goal]::before { border: 1px dashed var(--muted-foreground); }
 .part-tile::after { border: 1px solid var(--stroke); background-color: var(--app-panel); }
+.part-face { grid-area: 1 / 1; width: 100%; height: 100%; min-height: 0; }
 .part-tile img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
 .part-tile:is([data-state="out"], [data-state="join"])::before { opacity: 1; }
 .part-tile:is([data-state="out"], [data-state="join"])::after { opacity: 0; }

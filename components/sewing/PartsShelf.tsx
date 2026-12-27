@@ -10,6 +10,8 @@ import type { GarmentGuide, SewingStep2D } from '@/lib/types'
 
 /** How long two squares take to become one, in seconds */
 export const JOIN = 0.5
+/** …and how long a part takes to fade into what it has become, in its square */
+const CHANGE = 0.6
 
 /**
  * The parts of what you're making, as small squares over the film. A white square holds a part you've made and put
@@ -69,8 +71,15 @@ export function PartsShelf({
                 aria-label={goal ? `${name}: you make it in this step` : `${name}${state === 'out' ? ', in use now' : ''}: see step ${step + 1}, where you last worked on it`}
                 onClick={() => onPick(step)}
               >
-                {/* eslint-disable-next-line @next/next/no-img-element -- small, already the right size, and the same file flies */}
-                {dark !== undefined && <img src={partSrc(steps[step], id, { dark, near: true })} alt="" className={cn('film-on-page', state === 'kept' && landed?.includes(id) && 'fly-pop')} />}
+                {/* Worked on, a part looks different: what it was fades into what it has become */}
+                <AnimatePresence initial={false}>
+                  {dark !== undefined && (
+                    <motion.span key={steps[step].id} className="part-face" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: CHANGE, ease: 'easeInOut' }}>
+                      {/* eslint-disable-next-line @next/next/no-img-element -- small, already the right size, and the same file flies */}
+                      <img src={partSrc(steps[step], id, { dark, near: true })} alt="" className={cn('film-on-page', state === 'kept' && landed?.includes(id) && 'fly-pop')} />
+                    </motion.span>
+                  )}
+                </AnimatePresence>
               </button>
               <span aria-hidden>{name}</span>
             </motion.li>
