@@ -69,4 +69,9 @@ export const filmGroups: { name: string; films: Film[] }[] = [...new Set(films.m
 const file = (id: string, dark?: boolean) => `/films/${id}${dark ? '-dark' : ''}`
 
 export const filmSrc = (id: string, dark?: boolean) => `${file(id, dark)}.mp4`
+/** How much faster a guide film's fast version is. It's what plays when a step is done in the middle of its film (`design/objects/films/fast.sh`) */
+export const FAST = 8
+const own = new Set(guideFilms.map((film) => film.id))
+/** The library's films have none: they are only stand-ins in a guide */
+export const filmFast = (id: string, dark?: boolean) => (own.has(id) ? `${file(id, dark)}-fast.mp4` : undefined)
 export const filmStill = (id: string, dark?: boolean) => `${file(id, dark)}.webp`

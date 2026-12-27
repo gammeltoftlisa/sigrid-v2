@@ -9,13 +9,21 @@ import { Button } from '@/components/ui/button'
 import { Slider } from '@/components/ui/slider'
 import { useDark } from '@/hooks/use-dark'
 import { useMediaQuery } from '@/hooks/use-media-query'
-import { filmSrc, filmStill, type Film } from '@/lib/films'
+import { FAST, filmFast, filmSrc, filmStill, type Film } from '@/lib/films'
 
-/**
- * Winding on to the end: the film plays all the way there, only faster. How many times the normal speed at least and at
- * most (browsers stop at 16), about how many seconds the fast part takes, and the rest on what's finished, in seconds
- */
-const RUSH = { slowest: 3, fastest: 14, takes: 2.5, rest: 0.7 }
+/** Winding on to the end takes just as long whatever is left of the film, and then rests on what's finished. In seconds */
+const RUSH = { takes: 1.5, rest: 0.5 }
+/** How far it has come, 0–1: quickly up to speed, then slower and slower as what's finished comes into the picture */
+const UP = 0.12
+const HOLD = 0.45
+const TOP = 1 / (UP / 2 + (HOLD - UP) + (1 - HOLD) / 2)
+const wound = (u: number) => {
+  if (u <= 0) return 0
+  if (u >= 1) return 1
+  if (u < UP) return (TOP * u * u) / UP / 2
+  if (u < HOLD) return TOP * (UP / 2 + u - UP)
+  return 1 - (TOP * (1 - u) ** 2) / (1 - HOLD) / 2
+}
 
 /** 0:08 */
 const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`
@@ -32,6 +40,7 @@ const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.fl
  */
 export function GuideFilm({ films, still = false, waiting = false, rushing = false, onRushed, onReady }: { films: Film[]; still?: boolean; waiting?: boolean; rushing?: boolean; onRushed?: () => void; onReady?: () => void }) {
   const video = useRef<HTMLVideoElement>(null)
+  const fast = useRef<HTMLVideoElement>(null)
   const calm = useMediaQuery('(prefers-reduced-motion: reduce)')
   const dark = useDark()
   const [index, setIndex] = useState(0)
@@ -71,8 +80,8 @@ export function GuideFilm({ films, still = false, waiting = false, rushing = fal
     })
   }, [film.id, dark, rest, waiting, rushing])
 
-  // Winds on to the end by playing fast, so everything that's left is seen: softly up to speed, and down again as what's
-  // finished comes into the picture
+  // Winds on to the end by playing fast, so everything that's left is seen. No browser plays more than 16 times the
+  // speed, so a guide's film has a fast version, which lies over it and takes over from the same moment
   const done = useRef(onRushed)
   useEffect(() => {
     done.current = onRushed
@@ -88,37 +97,66 @@ export function GuideFilm({ films, still = false, waiting = false, rushing = fal
     }
     let frame = 0
     let rested: ReturnType<typeof setTimeout> | undefined
+    let there = false
     const loops = el.loop
     el.loop = false
+    el.pause()
     wanted.current = null
-    const top = Math.min(RUSH.fastest, Math.max(RUSH.slowest, (end - el.currentTime) / RUSH.takes))
-    let there = false
+    const from = el.currentTime
+    const left = Math.max(0, end - from)
+    const over = (fast.current?.readyState ?? 0) >= 2 ? fast.current : null
+    const speed = over ? FAST : 1
+    const by = over ?? el
+
     const finish = () => {
       there = true
+      by.pause()
       el.pause()
-      setTime(el.currentTime)
+      if (Math.abs(el.currentTime - end) > 0.02) el.currentTime = end
+      setTime(end)
       rested = setTimeout(() => done.current?.(), RUSH.rest * 1000)
     }
-    const start = performance.now()
-    let moved = { at: el.currentTime, when: start }
-    if (el.currentTime < end) el.play().catch(() => {})
-    frame = requestAnimationFrame(function tick(now) {
-      const left = end - el.currentTime
-      if (left <= 0 || el.ended) return finish()
-      if (el.currentTime !== moved.at) moved = { at: el.currentTime, when: now }
-      // A film that has stopped loading, or may not play, doesn't hold the step up
-      if (now - moved.when > 1500) {
+    let slow: ReturnType<typeof setTimeout> | undefined
+    const run = () => {
+      over?.removeEventListener('seeked', run)
+      clearTimeout(slow)
+      if (over) {
+        Object.assign(over.style, { left: `${el.offsetLeft}px`, top: `${el.offsetTop}px`, width: `${el.offsetWidth}px`, height: `${el.offsetHeight}px`, visibility: 'visible' })
+        // The film itself waits at its end, under it
         el.currentTime = end
-        return finish()
       }
-      const up = 1 + (top - 1) * Math.min(1, Math.max(0, now - start) / 400)
-      el.playbackRate = Math.min(up, 1 + left * 3)
-      frame = requestAnimationFrame(tick)
-    })
+      const start = performance.now()
+      const at = (now: number) => from + left * wound((now - start) / 1000 / RUSH.takes)
+      by.play().catch(() => {})
+      frame = requestAnimationFrame(function tick(now) {
+        if (now - start >= RUSH.takes * 1000) {
+          // What's finished lies still by now. A film that couldn't keep up, or didn't load, goes there at once
+          if (over && Math.abs(over.currentTime * speed - end) > 0.3) over.currentTime = end / speed
+          return finish()
+        }
+        // Aims at where it should be a moment from now, so it keeps to the time
+        const ahead = (at(now + 100) / speed - by.currentTime) / 0.1
+        by.playbackRate = Math.min(16, Math.max(0.0625, ahead))
+        setTime(Math.min(end, by.currentTime * speed))
+        frame = requestAnimationFrame(tick)
+      })
+    }
+    // Already at its end: just the rest
+    if (left < 0.3) finish()
+    else if (over) {
+      over.addEventListener('seeked', run)
+      // Its first picture is there in a blink. If not, the step doesn't wait for it
+      slow = setTimeout(run, 300)
+      over.currentTime = from / speed
+    } else run()
     return () => {
+      over?.removeEventListener('seeked', run)
+      over?.pause()
+      if (over) over.style.visibility = 'hidden'
       cancelAnimationFrame(frame)
       clearTimeout(rested)
-      el.playbackRate = 1
+      clearTimeout(slow)
+      by.playbackRate = 1
       el.loop = loops
       // Back to this step before it got there: its film starts over, as whenever you come to a step
       if (!there) el.currentTime = 0
@@ -130,7 +168,7 @@ export function GuideFilm({ films, still = false, waiting = false, rushing = fal
     if (!on) return
     let frame = requestAnimationFrame(function tick() {
       const el = video.current
-      if (el && !drag.current) setTime(el.currentTime)
+      if (el && !el.paused && !drag.current) setTime(el.currentTime)
       frame = requestAnimationFrame(tick)
     })
     return () => cancelAnimationFrame(frame)
@@ -174,6 +212,7 @@ export function GuideFilm({ films, still = false, waiting = false, rushing = fal
     }
   }
 
+  const quick = !rest && dark !== undefined ? filmFast(film.id, dark) : undefined
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
       <video
@@ -197,6 +236,7 @@ export function GuideFilm({ films, still = false, waiting = false, rushing = fal
           if (!drag.current && !rushing) setIndex((i) => (i + 1) % films.length)
         }}
       />
+      {quick && <video ref={fast} src={quick} aria-hidden tabIndex={-1} muted playsInline preload="auto" className="film-last film-on-page" />}
       <div className="flex shrink-0 items-center gap-3">
         <Button variant="outline" size="icon" className="shrink-0" aria-label={`${on || rushing ? 'Pause' : 'Play'}: ${film.name}`} onClick={toggle}>
           {on || rushing ? <IconPlayerPauseFilled aria-hidden /> : <IconPlayerPlayFilled aria-hidden />}

@@ -196,6 +196,7 @@ plaggdelar: framstycke, bakstycke, ärm, krage, linning, ficka, manschett.
 ### En guides egna filmer: spolning och delar
 
 - Filmerna har en nyckelbild var 60:e ruta (`-g 60` i `films/render.mjs`), så att det går att dra i spelarens linje.
+- Varje film i en guide har en snabbversion (`<id>-fast.mp4`, `<id>-dark-fast.mp4`): var fjärde ruta, 8 gånger så fort. Den spelas när steget blir klart mitt i filmen, så att spolningen till slutet alltid tar 1,5 sekunder. `make.sh` gör den av sig själv; för en film som redan finns: `./fast.sh toiletry-bag/<film>`.
 - `films/parts.mjs` klipper ut varje del ur filmerna till hyllan (`public/films/<guide>/parts/`) och skriver var den ligger i filmens första och sista bild (`lib/films/parts.json`). Kör den igen när en film har ändrats. Vilka delar ett steg använder och lämnar står i `lib/guides.ts` (`uses`, `leaves`).
 
 ## 7. Godkänt eller inte
