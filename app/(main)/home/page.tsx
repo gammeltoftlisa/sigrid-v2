@@ -16,6 +16,7 @@ import { useExperience } from '@/hooks/use-experience'
 import { useMounted } from '@/hooks/use-mounted'
 import { loadActivity } from '@/lib/activity'
 import { catalogGarments, easiestPatterns } from '@/lib/data'
+import { loadMake } from '@/lib/makes'
 import { listProjects } from '@/lib/project-summary'
 
 const allPatterns = (
@@ -87,9 +88,11 @@ export default function HomePage() {
           <ProductGrid label="Finished" separate={finished.length > 0}>
             {finished.length > 0 ? (
               <div className="tiles">
-                {finished.map(({ garment }) => (
-                  <GarmentCard key={garment.id} href={`/garment/${garment.id}`} name={garment.name} difficulty={garment.difficulty} photoSrc={garment.photo} photos={garment.photos} tag="Finished" />
-                ))}
+                {finished.map(({ garment }) => {
+                  // Your own photo of it, once you've added one
+                  const yours = loadMake(garment.id)?.photo
+                  return <GarmentCard key={garment.id} href={`/garment/${garment.id}`} name={garment.name} difficulty={garment.difficulty} photoSrc={yours ?? garment.photo} photos={yours ? undefined : garment.photos} tag="Finished" />
+                })}
               </div>
             ) : (
               <Empty>

@@ -101,7 +101,7 @@ export default function SettingsPage() {
                 <AlertDialogHeader>
                   <AlertDialogTitle>Delete your sewing?</AlertDialogTitle>
                   <AlertDialogDescription>
-                    Your projects, progress, size, sewing history, bag and photo on this device will be deleted, along with your projects, progress, size and sewing history on your account. Your login and patterns you’ve bought stay. This can’t be undone.
+                    Your projects, progress, size, sewing history, photos and bag on this device will be deleted, along with your projects, progress, size, sewing history and photos of what you’ve made on your account. Your login and patterns you’ve bought stay. This can’t be undone.
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>

@@ -6,6 +6,7 @@ export const metadata = { title: 'Cookie policy' }
 
 const storage = [
   { key: 'sigrid_project_…', what: 'Your size and how far you’ve come in each garment', kept: 'Until you clear it' },
+  { key: 'sigrid_make_…', what: 'How a finished project went, and your photo of it, if you add them', kept: 'Until you clear it' },
   { key: 'sigrid_user_size', what: 'The size new patterns start in, and when you chose it', kept: 'Until you clear it' },
   { key: 'sigrid_sync_owner', what: 'Which account the sewing saved in this browser belongs to', kept: 'Until you log out' },
   { key: 'sigrid_activity', what: 'The days you marked steps done, for your streak', kept: 'Until you clear it' },

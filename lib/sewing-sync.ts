@@ -1,5 +1,7 @@
 import { loadActivity, type StepDone } from './activity'
-import { sewingReplaced, setSewingSavedHandler } from './sewing-store'
+import type { Make, MakeStamp } from './make-types'
+import { clearMakes, forgetMake, listMakes, loadMake, storeMake } from './makes'
+import { areMakesDue, sewingReplaced, setMakesDue, setSewingSavedHandler } from './sewing-store'
 import type { SewingState } from './sewing-types'
 
 /**
@@ -64,6 +66,41 @@ let timer: ReturnType<typeof setTimeout> | null = null
 let running: Promise<void> | null = null
 let saves = 0
 
+/**
+ * Your record of each finished project (lib/makes.ts), one at a time because of its photo: what's newer here goes up,
+ * what's newer on the account comes down. Only when something may differ, not each time a step is marked done.
+ */
+async function syncMakes(startedFor: string | null) {
+  if (!areMakesDue()) return
+  // Set again by anything saved meanwhile, so the next run includes it
+  setMakesDue(false)
+  const ask = async <T>(url: string, init?: RequestInit): Promise<T> => {
+    const res = await fetch(url, init)
+    if (!res.ok) throw new Error('Could not sync')
+    return (await res.json()) as T
+  }
+  try {
+    const stamps = new Map((await ask<MakeStamp[]>('/api/makes')).map((s) => [s.garmentId, s.updatedAt]))
+    const here = new Map(listMakes().map((m) => [m.garmentId, m]))
+    for (const id of new Set([...stamps.keys(), ...here.keys()])) {
+      const mine = here.get(id)
+      const theirs = stamps.get(id)
+      if (mine?.updatedAt === theirs) continue
+      const newest = mine && (!theirs || mine.updatedAt > theirs)
+        ? await ask<Make | null>('/api/makes', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(mine) })
+        : await ask<Make | null>(`/api/makes?garment=${encodeURIComponent(id)}`)
+      if (user !== startedFor) return
+      // Changed here while it was on its way: keep that, it goes up next
+      if (loadMake(id)?.updatedAt !== mine?.updatedAt) continue
+      if (newest) storeMake(newest)
+      else forgetMake(id)
+    }
+  } catch {
+    // Offline or the server is down: tried again with the next sync
+    setMakesDue(true)
+  }
+}
+
 async function run() {
   const startedFor = user
   const startedAt = saves
@@ -78,6 +115,7 @@ async function run() {
   } catch {
     // Offline or the server is down: it stays in the browser and goes up with the next sync
   }
+  if (user && user === startedFor) await syncMakes(startedFor)
 }
 
 function syncNow(): Promise<void> {
@@ -113,6 +151,7 @@ export function setSewingUser(userId: string | null) {
     window.removeEventListener('online', onOnline)
     if (owner) {
       clearSewing()
+      clearMakes()
       localStorage.removeItem(OWNER_KEY)
       sewingReplaced()
     }
@@ -121,10 +160,12 @@ export function setSewingUser(userId: string | null) {
 
   if (owner && owner !== userId) {
     clearSewing()
+    clearMakes()
     sewingReplaced()
   }
   localStorage.setItem(OWNER_KEY, userId)
   user = userId
+  setMakesDue(true)
   setSewingSavedHandler(schedule)
   window.addEventListener('online', onOnline)
   void syncNow()

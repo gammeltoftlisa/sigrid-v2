@@ -7,6 +7,7 @@ import { IconArrowRight, IconListCheck, IconPrinter } from '@tabler/icons-react'
 import { PageBreadcrumbs } from '@/components/patterns/page-breadcrumbs'
 import { Panel, PanelRow, StepDot } from '@/components/patterns/panel'
 import { Button } from '@/components/ui/button'
+import { MakeRecord } from '@/components/patterns/make-record'
 import { MakerByline, PatternCredit } from '@/components/patterns/creator-avatar'
 import { GarmentGallery } from '@/components/garment/GarmentGallery'
 import { ProductGrid } from '@/components/patterns/product-grid'
@@ -225,6 +226,7 @@ export default function GarmentDetailPage({ params }: { params: Promise<{ id: st
           project && (
             <Panel glass label={finished ? 'Finished' : 'Your project'} meta={`${done} / ${totalSteps}`} progress={totalSteps ? (done / totalSteps) * 100 : undefined}>
               {stepsRow}
+              {finished && <MakeRecord garmentId={id} name={garment.name} />}
               {guide && guide.pieces > 0 && (
                 <PanelRow
                   leading={<StepDot state="upcoming"><IconPrinter className="size-3.5" /></StepDot>}

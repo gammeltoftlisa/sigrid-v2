@@ -17,7 +17,7 @@ function forgetHere(garmentIds: string[]) {
     ['sigrid_fabric_bag', 'sigrid_pattern_bag', 'sigrid_open_order', 'sigrid_delivery_methods', 'sigrid_test_order'].includes(k) ||
     k.startsWith('sigrid_list_') ||
     k.startsWith('sigrid_ready_') ||
-    garmentIds.some((id) => k === `sigrid_project_${id}`)
+    garmentIds.some((id) => k === `sigrid_project_${id}` || k === `sigrid_make_${id}`)
   for (const k of Object.keys(localStorage)) if (gone(k)) localStorage.removeItem(k)
   for (const k of Object.keys(sessionStorage)) if (k.startsWith('sigrid_wizard_at_')) sessionStorage.removeItem(k)
   window.dispatchEvent(new Event('sigrid-bag-change'))

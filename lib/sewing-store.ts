@@ -17,4 +17,14 @@ export function sewingReplaced() {
 
 /** Something was saved on this device */
 export const sewingSaved = () => onChange?.()
+
+// How a finished project went, and its photo (lib/makes.ts), go up on their own: only when something may differ
+let makesDue = true
+export const areMakesDue = () => makesDue
+export const setMakesDue = (due: boolean) => { makesDue = due }
+export function makeSaved() {
+  makesDue = true
+  sewingSaved()
+}
+
 export function setSewingSavedHandler(handler: (() => void) | null) { onChange = handler }

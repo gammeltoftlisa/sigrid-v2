@@ -2,18 +2,18 @@
 
 import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'motion/react'
-import { IconX, IconCamera, IconStar, IconStarFilled } from '@tabler/icons-react'
+import { IconX } from '@tabler/icons-react'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
+import { MakeRecord } from '@/components/patterns/make-record'
 import { GarmentImage } from '@/components/garment/GarmentImage'
+import { useMake } from '@/lib/makes'
 import { cn } from '@/lib/utils'
 import type { Garment } from '@/lib/types'
 
 // Fabric colourways, so the moment feels like Sigrid rather than a party popper
 // The data ramp from the design tokens, so confetti stays in the palette
 const CONFETTI_COLORS = ['bg-data-1', 'bg-data-2', 'bg-data-3', 'bg-data-4', 'bg-glass']
-// A thank-you, not a grade: every make counts
-const RATING_COPY = ['', 'Thanks for telling us. The next one gets easier.', 'Thanks. Every make teaches something.', 'Good to hear.', 'Lovely. That’s a real achievement.', 'Wonderful. Enjoy wearing it.']
 
 type ConfettiPiece = { x: number; rotate: number; spin: number; duration: number; delay: number }
 
@@ -34,8 +34,8 @@ interface Props {
 
 /** Shown over the guide when the last step is marked done. */
 export default function CompletionDialog({ garment, open, onClose }: Props) {
-  const [rating, setRating] = useState(0)
-  const [hoveredStar, setHoveredStar] = useState(0)
+  // Your own photo takes the pattern's place as soon as you've added it
+  const yours = useMake(garment.id)?.photo
   const [confetti, setConfetti] = useState<ConfettiPiece[]>([])
 
   // Fresh confetti each time it opens (created in the browser, so no hydration mismatch)
@@ -51,8 +51,6 @@ export default function CompletionDialog({ garment, open, onClose }: Props) {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [open, onClose])
-
-  const shown = hoveredStar || rating
 
   return (
     <AnimatePresence>
@@ -92,7 +90,7 @@ export default function CompletionDialog({ garment, open, onClose }: Props) {
                   transition={{ type: 'spring', stiffness: 240, damping: 16, delay: 0.15 }}
                   className="size-40"
                 >
-                  <GarmentImage name={garment.name} photoSrc={garment.photo} sizes="160px" className="size-full rounded-(--radius)" />
+                  <GarmentImage name={garment.name} photoSrc={yours ?? garment.photo} sizes="160px" className="size-full rounded-(--radius)" />
                 </motion.div>
                 <div className="absolute inset-0 pointer-events-none">
                   {confetti.map((c, i) => (
@@ -111,42 +109,7 @@ export default function CompletionDialog({ garment, open, onClose }: Props) {
                 <h2 id="done-title" className="title-xl mb-3">You <em className="display-italic">made</em> this.</h2>
                 <p className="text-base text-muted-foreground mb-6">{garment.name} is finished, and you sewed every seam.</p>
 
-                {/* Rating */}
-                <h3 className="eyebrow text-muted-foreground mb-2">How did it go?</h3>
-                <div className="flex gap-2" role="radiogroup" aria-label="Rate your make">
-                  {[1, 2, 3, 4, 5].map((star) => (
-                    <motion.button
-                      key={star}
-                      role="radio"
-                      aria-checked={rating === star}
-                      aria-label={`${star} star${star > 1 ? 's' : ''}`}
-                      whileTap={{ scale: 0.9 }}
-                      onMouseEnter={() => setHoveredStar(star)}
-                      onMouseLeave={() => setHoveredStar(0)}
-                      onClick={() => setRating(star)}
-                      className="p-1 rounded-full"
-                    >
-                      <motion.span
-                        animate={{ scale: star <= shown ? 1.12 : 1 }}
-                        transition={{ duration: 0.15 }}
-                        className="block"
-                      >
-                        {star <= shown
-                          ? <IconStarFilled size={32} className="text-primary" />
-                          : <IconStar size={32} className="text-muted-foreground" stroke={1.5} />}
-                      </motion.span>
-                    </motion.button>
-                  ))}
-                </div>
-                <p className="text-center mt-1 h-5 text-xs text-muted-foreground">{RATING_COPY[rating]}</p>
-
-                {/* Photo */}
-                <h3 className="eyebrow text-muted-foreground mt-6 mb-2">Keep a record</h3>
-                <Button variant="outline" className="h-32 w-full flex-col rounded-md">
-                  <IconCamera size={28} className="text-muted-foreground" stroke={1.5} aria-hidden />
-                  <p className="text-sm font-medium">Add a photo</p>
-                  <p className="text-xs text-muted-foreground -mt-1.5">Remember what you made, and how far you’ve come</p>
-                </Button>
+                <MakeRecord garmentId={garment.id} name={garment.name} photo={false} />
               </div>
             </div>
 

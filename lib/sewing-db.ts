@@ -116,5 +116,6 @@ export async function eraseSewing(userId: string) {
       ON CONFLICT (user_id) DO UPDATE SET size = NULL, size_updated_at = NULL, erased_at = now()`,
     sql`DELETE FROM sewing_projects WHERE user_id = ${userId}`,
     sql`DELETE FROM sewing_steps WHERE user_id = ${userId}`,
+    sql`DELETE FROM sewing_makes WHERE user_id = ${userId}`,
   ])
 }
