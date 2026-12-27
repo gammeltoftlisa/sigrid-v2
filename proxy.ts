@@ -6,14 +6,11 @@ import { NextResponse } from 'next/server'
 // and the scheduled jobs, which prove themselves with CRON_SECRET.
 const isPublic = createRouteMatcher(['/', '/sign-in(.*)', '/sign-up(.*)', '/legal(.*)', '/api/webhooks(.*)', '/api/cron(.*)'])
 const isApi = createRouteMatcher(['/api(.*)', '/trpc(.*)'])
-// Development only: the guide's films on their own, to check frames (the page itself 404s in production)
-const isDevStage = createRouteMatcher(['/dev/stage'])
 const isFilm = createRouteMatcher(['/films/(.*)'])
 
 export default clerkMiddleware(
   async (auth, req) => {
     if (isPublic(req)) return
-    if (process.env.NODE_ENV === 'development' && isDevStage(req)) return
     if (isApi(req)) {
       const { userId } = await auth()
       if (!userId) return Response.json({ error: 'Log in first' }, { status: 401 })

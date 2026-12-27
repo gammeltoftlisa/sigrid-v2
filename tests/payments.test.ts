@@ -22,6 +22,13 @@ const { POST: checkout, PATCH: waiver } = await import('@/app/api/checkout/route
 const { GET: confirm } = await import('@/app/api/checkout/confirm/route')
 const { GET: guideRoute } = await import('@/app/api/garments/[id]/guide/route')
 const { setDbForTests } = await import('@/lib/server/db')
+// Only the toiletry bag has a guide, so a second pattern gets a made-up one: several are paid for together
+const other = 'cap-sleeve-button-top'
+vi.mock('@/lib/guide-outline.generated', async (original) => {
+  const { guideOutlines } = await original<typeof import('@/lib/guide-outline.generated')>()
+  return { guideOutlines: { ...guideOutlines, 'cap-sleeve-button-top': { steps: [{ title: 'Cut' }], stages: [1], pieces: 0 } } }
+})
+
 const { hasEntitlement, listPurchases, entitlementStatus } = await import('@/lib/server/entitlements')
 const { setStripeForTests } = await import('@/lib/stripe')
 const { resetRateLimitsForTests } = await import('@/lib/rate-limit')
@@ -118,7 +125,6 @@ describe('the webhook', () => {
   })
 
   it('one payment for several patterns unlocks every one of them', async () => {
-    const other = garmentGuides.find((g) => g.garmentId !== garmentId && garments.some((c) => c.id === g.garmentId))!.garmentId
     await paid(1001, { metadata: { garmentIds: `${garmentId},${other}`, userId: 'user_a', withdrawalWaiver: 'accepted' } })
     expect((await listPurchases('user_a')).sort()).toEqual([garmentId, other].sort())
   })
@@ -220,7 +226,6 @@ describe('coming back from Stripe', () => {
 
 describe('starting a checkout', () => {
   it('charges for each pattern in the bag, as one payment', async () => {
-    const other = garmentGuides.find((g) => g.garmentId !== garmentId && garments.some((c) => c.id === g.garmentId))!.garmentId
     await startCheckout({ garmentIds: [garmentId, other] })
     const [params] = fake.checkout.sessions.create.mock.calls[0]
     expect(params.line_items).toHaveLength(2)

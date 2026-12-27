@@ -80,8 +80,7 @@ Numren är stegens id i `lib/guides.ts`. De börjar på 2 sedan pappersdelen tog
 
 1. **Väskan som en modell** (`films/blocks/`): kroppens form ur måtten, tre lager, och dess lägen: plan, vikt rör, vänt rör,
    stängda ändar, stående låda. Hörnens läge finns redan som princip i `corner.js`, vändningen i `sim/turn.mjs`.
-2. **Dragkedjan:** tänderna har måttet i tabellen, men bandet når förbi dem till kanterna (figur C). Det gamla utkastet i
-   `components/sewing/stage/toiletry-bag.ts` ritar hela bandet i tändernas längd, vilket är för kort.
+2. **Dragkedjan:** tänderna har måttet i tabellen, men bandet når förbi dem till kanterna (figur C).
 3. **Ett klipp i taget** enligt `FILMS.md` del 6. Först steg 4, som visas innan resten görs.
 4. En film per steg och läge (ljust, mörkt), ritad i M. Klippen tar `:S` och `:L` om en storlek någon gång behöver sin egen.
 5. Klippen ligger i `films/clips/toiletry-bag/`, måtten och trycket i `films/blocks/toiletry-bag.js`, filmerna i `public/films/toiletry-bag/` och i `guideFilms` i `lib/films.ts`. Yttertyget har ett litet tryck som står upp: det visar räta, aviga och vad som är upp. Allt ses rakt framifrån.

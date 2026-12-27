@@ -7,7 +7,7 @@ import { IconChevronDown, IconDroplet, IconIroning, IconNeedleThread, IconScisso
 import type { SewingStep2D } from '@/lib/types'
 import { groupIntoJourneys, type JourneyKind } from '@/lib/journeys'
 import { SECTION_ICONS, type SectionIconKey } from '@/components/studio/section-icons'
-import { progressStateOf, type ProgressState } from '@/components/legacy/progress'
+import { progressStateOf, type ProgressState } from '@/components/sewing/progress'
 import { StepDot } from '@/components/patterns/panel'
 import { ease } from '@/components/patterns/reveal'
 

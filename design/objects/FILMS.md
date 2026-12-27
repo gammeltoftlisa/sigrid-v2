@@ -152,8 +152,6 @@ filmen spelar som den ska i artefakten. Håller inte tyget måttet förenklas in
 **Skiljer sig från `DESIGN.md` i dag:** avigan är en ton gråare i stället för vit, och delarna har inga namnlappar i
 bilden. `DESIGN.md` ändras när provet är godkänt.
 
-Appen har redan en enklare film per steg (`components/sewing/stage`). Den rörs inte förrän de nya klippen är godkända.
-
 ## 5. Byggstenar
 
 Varje byggsten görs färdig och godkänd en gång och används sedan överallt. Det är så 147 klipp kan hålla samma nivå.
@@ -263,20 +261,6 @@ Ett klipp i taget, färdigt och incheckat innan nästa börjar.
   sjunker ner från böjen och utåt, och ligger lite löst tills det pressas. Vågorna ska knappt märkas, annars ser det ut som gummi.
 - **Sidsömmar** syns i fållklippen när guiden redan har sytt dem (`blocks/sideseam.js`), därför finns två versioner.
 - **Linjalen** har fast avstånd mellan strecken (`every`), inga streck växer fram när bilden zoomar.
-
-## 8b. Steg som saknar film
-
-Guidernas steg pekar på filmer med id i `lib/guides.ts` (`films`). Necessären är klar: varje steg har sin film. De här 7 stegen i de två andra guiderna saknar en som visar just det de säger, och väntar tills de guiderna görs (27 december 2026):
-
-| Guide | Steg | Vad filmen ska visa |
-| --- | --- | --- |
-| Cap-Sleeve Button Top | 7 Press the darts | Insnittet pressas åt ett håll över en rundad kant |
-| | 10 Mark the button loops | Fyra märken med lika avstånd längs en kant |
-| | 11 Baste the loops in place | Öglor läggs på märkena, vända inåt, och sys fast över ändarna |
-| Lace-Waist Skirt | 8 Lay the lace on the band | Ett tunt lager läggs på ett annat, båda med rätsidan upp, och nålas runt om |
-| | 9 Baste the lace in place | Längsta maskinstygnet runt om, 1 cm från kanten |
-| | 20 Fold the band to the inside | Kortändarna viks in runt dragkedjan, sedan viks linningen in över sömmen |
-| | 22 Let the skirt hang | Kjolen hänger och kanten sjunker lite: kanske bara en stillbild |
 
 ## 9. Alla 147 klipp
 

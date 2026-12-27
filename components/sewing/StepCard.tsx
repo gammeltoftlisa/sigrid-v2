@@ -8,7 +8,7 @@ import { ProgressSegments } from '@/components/patterns/progress-segments'
 import { ease } from '@/components/patterns/reveal'
 import { rowPictures } from '@/lib/guide-parts'
 import type { GarmentGuide, SewingStep2D } from '@/lib/types'
-import { progressStateOf } from '@/components/legacy/progress'
+import { progressStateOf } from '@/components/sewing/progress'
 import { StepCount, StepText, StepTip } from './step-parts'
 
 /**

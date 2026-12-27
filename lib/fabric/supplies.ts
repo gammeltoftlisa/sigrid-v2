@@ -36,7 +36,6 @@ export const basics: Supply[] = [
 
 const forPattern: Record<string, { supplies: Supply[]; /** It has a guide, so the list is complete */ complete?: boolean }> = {
   'cap-sleeve-button-top': {
-    complete: true,
     supplies: [
       { id: 'buttons', name: '4 small shank buttons', detail: 'For the front', search: 'shank buttons' },
       { id: 'cord', name: 'Narrow cord', detail: 'For the 4 button loops, or make them from a thin tube of fabric', search: 'cord' },
@@ -44,7 +43,6 @@ const forPattern: Record<string, { supplies: Supply[]; /** It has a guide, so th
     ],
   },
   'lace-waist-skirt': {
-    complete: true,
     supplies: [
       { id: 'lace', name: 'Lace', detail: 'The same size as the hip band', search: 'lace' },
       { id: 'zip', name: '20 cm invisible zip', search: 'invisible zip' },

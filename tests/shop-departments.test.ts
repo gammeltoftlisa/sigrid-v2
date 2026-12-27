@@ -33,8 +33,9 @@ describe('what you’ll need', () => {
   it('only patterns with a guide say their list is complete', () => {
     for (const g of catalogGarments) expect(suppliesFor(g.id).complete, g.id).toBe(!!getGuideOutline(g.id)?.steps.length)
   })
-  it('lists what the guides ask for', () => {
+  it('lists what each pattern asks for', () => {
     expect(suppliesFor('cap-sleeve-button-top').special.map((s) => s.name)).toContain('4 small shank buttons')
+    expect(suppliesFor('toiletry-bag').complete).toBe(true)
     expect(suppliesFor('lace-waist-skirt').special.map((s) => s.name)).toContain('20 cm invisible zip')
   })
   it('every search finds its department, so it looks in the supplies', () => {
