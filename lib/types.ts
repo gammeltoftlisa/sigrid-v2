@@ -130,7 +130,7 @@ export interface SewingStep2D {
   tool?: 'scissors' | 'pins' | 'needle' | 'iron' | 'chalk' | 'ruler' | 'printer' | 'paper-scissors' | 'zip-foot' | 'hand-needle'
   measurement?: string
   tip?: string
-  /** The films that show how, in the order you do it: ids from the film library (lib/films.ts) */
+  /** The films that show how, in the order you do it: ids of the guide's own films, or of the library's until it has them (lib/films.ts) */
   films?: string[]
 }
 

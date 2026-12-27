@@ -3,12 +3,12 @@ import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('server-only', () => ({}))
 
-import { films, filmSrc, filmStill, getFilm } from '@/lib/films'
+import { films, guideFilms, filmSrc, filmStill, getFilm } from '@/lib/films'
 import { garmentGuides } from '@/lib/guides'
 
-describe('the film library', () => {
+describe('the films', () => {
   it('has every film and still, for light and dark', () => {
-    const files = films.flatMap(({ id }) => [filmSrc(id), filmStill(id), filmSrc(id, true), filmStill(id, true)])
+    const files = [...films, ...guideFilms].flatMap(({ id }) => [filmSrc(id), filmStill(id), filmSrc(id, true), filmStill(id, true)])
     expect(files.filter((f) => !existsSync(`public${f}`))).toEqual([])
   })
 

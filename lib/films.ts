@@ -20,13 +20,21 @@ export interface Film {
 
 export const films: Film[] = catalogue.map(({ id, name, text, group }) => ({ id, name, text, group }))
 
-const byId = new Map(films.map((film) => [film.id, film]))
+/**
+ * A guide's own films, made for that very pattern: its pieces, its measurements, in its order. They are not part of
+ * the library. The id is the pattern's folder in `public/films`, then the film: "toiletry-bag/join-the-outer-pieces".
+ */
+export const guideFilms: Film[] = [
+  { id: 'toiletry-bag/join-the-outer-pieces', name: 'Join the outer pieces', text: 'One piece turned half way round, laid right sides together with the other, pinned and sewn 6 mm from the edge.', group: 'Toiletry bag' },
+]
+
+const byId = new Map([...films, ...guideFilms].map((film) => [film.id, film]))
 
 export function getFilm(id: string): Film | undefined {
   return byId.get(id)
 }
 
-/** The films of a step, in its order. An id the library doesn't know is left out */
+/** The films of a step, in its order. An id there is no film for is left out */
 export function getFilms(ids: string[] = []): Film[] {
   return ids.flatMap((id) => byId.get(id) ?? [])
 }

@@ -7,7 +7,7 @@ stil, rörelse och byggstenar, men **klippen är necessärens egna**.
 ## Vad som gäller alla klipp
 
 - **Samma väska hela vägen.** Varje klipp börjar i exakt det läge där det förra slutade (Före = förra stegets Efter).
-- **Riktiga mått**, i vald storlek. Formen byggs en gång ur tabellen nedan och används i alla klipp.
+- **Riktiga mått.** Filmerna ritas i M: de tre storlekarna har i stort sett samma proportioner och filmen visar inga siffror, så en film räcker för alla. Formen byggs en gång ur tabellen nedan och används i alla klipp.
 - **Tygerna går att skilja åt:** yttertyg (rätan med synlig väv), foder (slätt, mjuk glans), vadd (luddig), kantband och
   slejfer (en nyans gråare), dragkedja (mörkt band med tänder).
 - Den stora bilden visar hela väskan. Bubblan visar handgreppet när det är för litet att se.
@@ -77,4 +77,7 @@ Numren är guidens i dag. "PDF" är stycket och figuren.
 2. **Dragkedjan:** tänderna har måttet i tabellen, men bandet når förbi dem till kanterna (figur C). Det gamla utkastet i
    `components/sewing/stage/toiletry-bag.ts` ritar hela bandet i tändernas längd, vilket är för kort.
 3. **Ett klipp i taget** enligt `FILMS.md` del 6. Först steg 4, som visas innan resten görs.
-4. En film per steg, storlek och läge (ljust, mörkt), och guiden visar den storlek man syr.
+4. En film per steg och läge (ljust, mörkt), ritad i M. Klippen tar `:S` och `:L` om en storlek någon gång behöver sin egen.
+5. Klippen ligger i `films/clips/toiletry-bag/`, måtten och trycket i `films/blocks/toiletry-bag.js`, filmerna i `public/films/toiletry-bag/` och i `guideFilms` i `lib/films.ts`. Yttertyget har ett litet tryck som står upp: det visar räta, aviga och vad som är upp. Allt ses rakt framifrån.
+
+**Klara:** steg 4 (väntar på granskning).
