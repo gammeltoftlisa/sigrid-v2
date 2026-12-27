@@ -1984,14 +1984,19 @@ body:has(.auth-shell) .atmosphere { display: none; }
 .parts-shelf { --part: 2.75rem; position: relative; display: flex; flex-shrink: 0; gap: 0.5rem; min-height: calc(var(--part) + 1.25rem); }
 .parts-shelf li { position: relative; z-index: 1; display: flex; flex-shrink: 0; flex-direction: column; align-items: center; gap: 0.25rem; min-width: var(--part); font-size: var(--text-2xs); line-height: 1rem; color: var(--muted-foreground); }
 .part-tile { display: grid; place-items: center; width: var(--part); height: var(--part); padding: 0.375rem; border: 1px solid transparent; border-radius: var(--thumb-radius); background-color: var(--app-bg); isolation: isolate; position: relative; }
-/* Two faces, one over the other, so one fades into the other: the dashed edge, and white with a whole line */
+/* Two faces, one over the other, so one fades into the other: the edge of a part that isn't in its square (an ink line: you're
+   working on it; dashed: you make it in this step), and white with a whole line */
 .part-tile::before, .part-tile::after { content: ""; position: absolute; inset: -1px; z-index: -1; border-radius: inherit; pointer-events: none; transition: opacity 0.3s var(--ease-out-soft); }
-.part-tile::before { border: 1px dashed var(--muted-foreground); opacity: 0; }
+.part-tile::before { border: 1px solid var(--foreground); opacity: 0; }
+.part-tile[data-goal]::before { border: 1px dashed var(--muted-foreground); }
 .part-tile::after { border: 1px solid var(--stroke); background-color: var(--app-panel); }
 .part-tile img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
 .part-tile:is([data-state="out"], [data-state="join"])::before { opacity: 1; }
 .part-tile:is([data-state="out"], [data-state="join"])::after { opacity: 0; }
 .part-tile[data-state="out"] img, .part-tile[data-state="join"] img { opacity: 0.5; }
+/* About to be taken out, and out: the ink line lies over the white, so it stands still while the white goes */
+.part-tile:is([data-state="picked"], [data-state="out"]:not([data-goal]))::before { z-index: 0; opacity: 1; }
+.part-tile:is([data-state="picked"], [data-state="out"]:not([data-goal])) + span { color: var(--foreground); }
 /* Squares about to become one lose their names first, so the words never cross */
 .part-tile[data-state="join"] + span { opacity: 0; transition: opacity 0.3s var(--ease-out-soft); }
 /* As long as the part is in the air (hop.ts): the square is white when it lands, and the faint picture has given way to it */
@@ -2003,6 +2008,8 @@ body:has(.auth-shell) .atmosphere { display: none; }
 }
 /* A part in the air between the film and the shelf. Moves by transform only; shown once its picture is there */
 .part-flight { position: absolute; top: 0; left: 0; z-index: 2; max-width: none; height: auto; transform-origin: 50% 50%; visibility: hidden; pointer-events: none; will-change: transform; }
+/* Its name, under it on the way out and until the film begins */
+.part-name { position: absolute; top: 0; left: 0; z-index: 3; opacity: 0; pointer-events: none; will-change: transform; }
 /* The film's last picture, standing while the parts or the next film come */
 .film-last { position: absolute; z-index: 1; object-fit: contain; visibility: hidden; pointer-events: none; }
 /* The film's line is easy to hit, and over it stands a small picture of the moment you point at (FilmPeek) */

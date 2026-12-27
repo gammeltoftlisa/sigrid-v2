@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { animate } from 'motion/react'
 
 import { hop } from '@/components/patterns/hop'
-import { ease } from '@/components/patterns/reveal'
+import { PhotoLabel } from '@/components/patterns/photo-label'
 import { useDark } from '@/hooks/use-dark'
 import { useMediaQuery } from '@/hooks/use-media-query'
 import { getFilms } from '@/lib/films'
@@ -22,6 +22,8 @@ type Shown = {
   /** The shelf on the way there, when it isn't yet the step's own; `after`: once what was put together has become one */
   row?: Square[]
   after?: Square[]
+  /** …and which part that is */
+  into?: string
   joining?: Record<string, number>
   landed: string[]
   settled?: boolean
@@ -29,6 +31,8 @@ type Shown = {
   rushed?: boolean
 }
 
+/** Out of its square: slow at first, so you see where it comes from, and softly down */
+const GLIDE = [0.5, 0, 0.2, 1] as const
 const FILM = { w: 1280, h: 960 }
 /** Where a square is right now in the bench, even while the row is closing a gap */
 const within = (el: HTMLElement, root: HTMLElement): Rect => {
@@ -38,15 +42,14 @@ const within = (el: HTMLElement, root: HTMLElement): Rect => {
 }
 /** The picture's place inside a square */
 const padded = ({ x, y, w, h }: Rect): Rect => ({ x: x + 7, y: y + 7, w: w - 14, h: h - 14 })
-/** How far each square that leaves the row has to go to the one it becomes, which stands last in the new row */
-const joinTo = (root: HTMLElement, after: Square[]) => {
+/** How far each square that leaves the row has to go to the one it becomes, wherever that stands in the new row */
+const joinTo = (root: HTMLElement, after: Square[], into: string) => {
   const squares = [...root.querySelectorAll<HTMLElement>('[data-square]')]
   const first = squares[0]
   if (!first) return {}
   const gap = parseFloat(getComputedStyle(first.parentElement!).columnGap) || 0
   const width = (id: string) => squares.find((s) => s.dataset.square === id)?.offsetWidth ?? first.querySelector('button')!.offsetWidth
-  const into = after.at(-1)!.id
-  const middle = after.slice(0, -1).reduce((x, { id }) => x + width(id) + gap, 0) + width(into) / 2
+  const middle = after.slice(0, after.findIndex(({ id }) => id === into)).reduce((x, { id }) => x + width(id) + gap, 0) + width(into) / 2
   return Object.fromEntries(squares.filter((s) => !after.some(({ id }) => id === s.dataset.square)).map((s) => [s.dataset.square!, middle - s.offsetLeft - s.offsetWidth / 2]))
 }
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
@@ -65,7 +68,8 @@ const fit = ([w, h]: [number, number], r: Rect) => {
  * aside: the part hops into its square from where it lies in the film, the same hop as a photo into the bag, and while
  * it's in the air the dashed square fades to white with a whole line. What was put together becomes one first: the
  * squares slide into one, and the new part hops into that.
- * Only then is what's needed taken out: it leaves its square dashed, comes down and lands where the film begins with it.
+ * Only then, after a breath, is what's needed taken out: its square gets an ink line, and stays so for as long as you work
+ * on it; the part lifts out, glides down with its name under it, lands where the film begins with it and lies still a moment.
  * When a step puts several together they come down together, so you see what becomes one: to their places in the
  * film's first picture, or side by side when the film brings some of them in itself. Then the film plays.
  * It's the difference between two steps that moves, so it works in both directions. Nothing flies with reduced motion.
@@ -129,14 +133,14 @@ export function GuideBench({ steps, parts, viewStep, still = false, finishing = 
       const stays = up.length ? used.filter(({ id }) => startAt(steps, viewStep, id)) : []
       const down = (used.some(({ id }) => shelved(id)) ? used : stays).map(({ id, step }): Flight => ({ id, step, to: 'film', shelved: shelved(id) }))
       if (!up.length && !down.length) return { flights: [] }
-      const then = after.map((s): Square => ({ ...s, state: rising(s.id) ? 'out' : kept(s.id) ? 'kept' : 'out' }))
+      const then = after.map((s): Square => ({ ...s, state: rising(s.id) ? 'out' : kept(s.id) ? 'kept' : 'out', goal: rising(s.id) && fresh(s.id) }))
       if (!joined) return { flights: [...up, ...down], row: then }
-      return { flights: [...up, ...down], row: before.map((s) => (joined.from.includes(s.id) ? { ...s, state: 'join' } : s)), after: then }
+      return { flights: [...up, ...down], row: before.map((s) => (joined.from.includes(s.id) ? { ...s, state: 'join' } : s)), after: then, into: joined.into }
     }
     setShown({ step: viewStep, landed: [], rushed: shown.rushed, ...plan() })
   }
 
-  const { flights, after, rushed } = shown
+  const { flights, after, into, rushed } = shown
   useLayoutEffect(() => {
     const at = stage.current
     const box = root.current
@@ -158,7 +162,7 @@ export function GuideBench({ steps, parts, viewStep, still = false, finishing = 
       return place([80 + w * i + 24, 200, w - 48, 560])
     }
     const fly = async (el: HTMLElement, to: ReturnType<typeof fit>, duration: number, delay = 0) => {
-      const a = animate(el, to, { duration, delay, ease })
+      const a = animate(el, to, { duration, delay, ease: GLIDE })
       running.push(a)
       await a
     }
@@ -190,8 +194,8 @@ export function GuideBench({ steps, parts, viewStep, still = false, finishing = 
       // 1. What you made shows for a moment, unless the film has just done that. What was put together becomes one square
       if (ups.length && !rushed) await wait(500)
       if (off) return
-      if (after) {
-        setShown((s) => ({ ...s, row: after, joining: joinTo(box, after) }))
+      if (after && into) {
+        setShown((s) => ({ ...s, row: after, joining: joinTo(box, after, into) }))
         await wait(JOIN * 1000 + 150)
         if (off) return
       }
@@ -217,10 +221,16 @@ export function GuideBench({ steps, parts, viewStep, still = false, finishing = 
       }))
       if (off) return
       // A breath, so the two are never mixed up
-      if (ups.length && downs.length) await wait(450)
+      const taken = downs.filter((f) => f.shelved)
+      if (ups.length && taken.length) await wait(600)
       if (off) return
 
-      // 2. Take out what's needed: it lifts out of its square, which stays, dashed, until it's back
+      // 2. Take out what's needed. First its square says which: an ink line, which stays until the part is back
+      if (taken.length) {
+        setShown((s) => ({ ...s, row: (s.row ?? rowAt(steps, now, parts).map((q): Square => ({ ...q, state: 'kept' }))).map((q) => (taken.some((f) => f.id === q.id) ? { ...q, state: 'picked', goal: false } : q)) }))
+        await wait(500)
+        if (off) return
+      }
       downs.forEach((f) => {
         const node = el(f)
         const tile = f.shelved && box.querySelector<HTMLElement>(`[data-part="${f.id}"]`)
@@ -230,16 +240,34 @@ export function GuideBench({ steps, parts, viewStep, still = false, finishing = 
       setShown((s) => ({ ...s, row: undefined, joining: undefined }))
       // All of them lie in the film's first picture: straight to their places. If not, side by side first
       const several = downs.length > 1 && downs.some((f) => !startAt(steps, now, f.id))
+      // The name goes with it, in the middle under it, but never out of the picture
+      const tag = (f: Flight) => box.querySelector<HTMLElement>(`[data-name="${f.id}"]`)
+      taken.forEach((f) => {
+        const label = tag(f)
+        const node = el(f)
+        if (!label || !node) return
+        const [w, h] = [label.offsetWidth, label.offsetHeight]
+        let next = 0
+        const follow = () => {
+          const r = within(node, box)
+          label.style.transform = `translate(${r.x + (r.w - w) / 2}px, ${Math.min(r.y + r.h + 8, view.y + view.h - h)}px)`
+          next = requestAnimationFrame(follow)
+        }
+        follow()
+        running.push({ stop: () => cancelAnimationFrame(next) }, animate(label, { opacity: 1 }, { duration: 0.3, delay: 0.3 }))
+      })
       const down = downs.map(async (f, i) => {
         const node = el(f)
         if (!node) return
         const start = startAt(steps, now, f.id)
         if (several) {
-          await fly(node, fit(size(f), beside(i, downs.length)), 0.9, i * 0.06)
-          await wait(450)
+          await fly(node, fit(size(f), beside(i, downs.length)), 1.1, i * 0.06)
+          await wait(600)
           if (off) return
         }
-        if (start) return fly(node, fit(size(f), place(start)), several ? 0.6 : 0.9, several ? 0.2 : 0)
+        if (start) return fly(node, fit(size(f), place(start)), several ? 0.7 : 1.1, several ? 0.2 : 0)
+        const label = tag(f)
+        if (label) running.push(animate(label, { opacity: 0 }, { duration: 0.2 }))
         // The film brings this one in itself: it's out of the way before the other settles
         const a = animate(node, { opacity: 0 }, { duration: 0.2 })
         running.push(a)
@@ -247,6 +275,13 @@ export function GuideBench({ steps, parts, viewStep, still = false, finishing = 
       })
       await Promise.all(down)
       if (off) return
+      // It lies still, so you see what you have in front of you. Then its name goes, and the film begins
+      if (taken.length) {
+        if (!several) await wait(600)
+        if (off) return
+        const names = taken.map(tag).filter((node) => node !== null)
+        if (names.length) running.push(animate(names, { opacity: 0 }, { duration: 0.25 }))
+      }
       // The film is there under them, in the same place: the parts give way to it softly
       setShown((s) => ({ ...s, settled: true }))
       const last = downs.map((f) => el(f)).filter((node) => node !== null)
@@ -288,6 +323,11 @@ export function GuideBench({ steps, parts, viewStep, still = false, finishing = 
           <img key={`${shown.step}-${f.to}-${f.id}`} data-flight={`${f.to}-${f.id}`} src={partSrc(steps[f.step], f.id, { dark })} alt="" width={w} height={h} className="part-flight film-on-page" />
         )
       })}
+      {shown.flights.filter((f) => f.shelved).map((f) => (
+        <span key={`${shown.step}-${f.id}`} data-name={f.id} aria-hidden className="part-name">
+          <PhotoLabel>{parts?.find((part) => part.id === f.id)?.name}</PhotoLabel>
+        </span>
+      ))}
     </div>
   )
 }

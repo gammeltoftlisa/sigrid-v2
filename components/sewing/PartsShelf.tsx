@@ -13,8 +13,8 @@ export const JOIN = 0.5
 
 /**
  * The parts of what you're making, as small squares over the film. A white square holds a part you've made and put
- * aside, as it looks right now. A dashed one, with a faint picture, is this step's: a part that's on the table, or what
- * the step makes. Parts that are put together slide into one square. Pressing one shows the step it was last worked on
+ * aside, as it looks right now. One with an ink line and a faint picture is the part on the table, the one you're working
+ * on; a dashed one is what the step makes. A part keeps its place in the row. Parts that are put together slide into one square. Pressing one shows the step it was last worked on
  * in; nothing is marked done or undone.
  */
 export function PartsShelf({
@@ -27,7 +27,7 @@ export function PartsShelf({
 }: {
   steps: SewingStep2D[]
   parts: NonNullable<GarmentGuide['parts']>
-  /** From left to right: the latest one you worked on is furthest to the right */
+  /** From left to right: in the order they were first made */
   row: Square[]
   /** Parts that have just landed: they give the same small bounce as a photo in the bag */
   landed?: string[]
@@ -63,6 +63,7 @@ export function PartsShelf({
                 data-control
                 data-part={id}
                 data-state={state}
+                data-goal={goal || undefined}
                 disabled={goal}
                 className="part-tile"
                 aria-label={goal ? `${name}: you make it in this step` : `${name}${state === 'out' ? ', in use now' : ''}: see step ${step + 1}, where you last worked on it`}

@@ -25,22 +25,24 @@ export function partsBefore(steps: SewingStep2D[], index: number): PartState[] {
 
 type Part = { id: string; name?: string; also?: string }
 
-/** Everything you have before a step, the latest you worked on last. From the same step: as the guide lists its parts */
+/** Everything you have before a step, in the order you first made it, so a part keeps its place however often you go back to it. From the same step: as the guide lists its parts */
 function haveAt(steps: SewingStep2D[], index: number, parts: Part[] = []) {
   const place = (id: string) => parts.findIndex((part) => part.id === id)
-  return partsBefore(steps, index).sort((a, b) => a.step - b.step || place(a.id) - place(b.id))
+  const made = (id: string) => steps.findIndex((step) => step.leaves?.includes(id))
+  return partsBefore(steps, index).sort((a, b) => made(a.id) - made(b.id) || place(a.id) - place(b.id))
 }
 
 /** What's been made and put aside while you do a step */
 export const shelfAt = (steps: SewingStep2D[], index: number, parts?: Part[]) => haveAt(steps, index, parts).filter(({ id }) => !steps[index]?.uses?.includes(id))
 
 /**
- * A square on the shelf. `kept`: the part lies in it. `out`: dashed with a faint picture, since the part is on the
- * table now, or is what this step makes (`goal`). On the way: `ready`, fading to white while the part
- * is in the air, and `join`, about to become one with another.
+ * A square on the shelf. `kept`: the part lies in it. `out`: a faint picture, since the part isn't in it: with an ink
+ * line it's on the table now, dashed (`goal`) it's what this step makes. On the way: `picked`, the ink line is there and
+ * the part is about to be taken out; `ready`, fading to white while the part is in the air; and `join`, about to become
+ * one with another.
  */
 export interface Square extends PartState {
-  state: 'kept' | 'out' | 'ready' | 'join'
+  state: 'kept' | 'picked' | 'out' | 'ready' | 'join'
   goal?: boolean
 }
 
