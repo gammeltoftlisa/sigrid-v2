@@ -11,7 +11,7 @@
   "toiletry-bag/quilt-the-layers": {"starts":{},"leaves":{"bag":{"size":[661,707],"box":[310,130,661,707]}}},
   "toiletry-bag/trim-the-edges": {"starts":{},"leaves":{"bag":{"size":[641,688],"box":[320,140,641,688]}}},
   "toiletry-bag/sew-the-first-side-of-the-zip": {"starts":{},"leaves":{"bag":{"size":[639,699],"box":[321,126,639,699]}}},
-  "toiletry-bag/sew-the-other-side-of-the-zip": {"starts":{},"leaves":{"bag":{"size":[786,438],"box":[247,307,786,438]}}},
+  "toiletry-bag/sew-the-other-side-of-the-zip": {"starts":{},"leaves":{"bag":{"size":[785,437],"box":[248,253,785,437]}}},
   "toiletry-bag/turn-the-tube": {"starts":{},"leaves":{"bag":{"size":[786,439],"box":[247,261,786,439]}}},
   "toiletry-bag/fold-the-tabs": {"starts":{"tabs":[128,342,1024,319]},"leaves":{"tabs":{"size":[1025,94],"near":true,"box":[128,416,1025,94]}}},
   "toiletry-bag/sew-the-tabs": {"starts":{},"leaves":{"tabs":{"size":[1025,119],"near":true,"box":[128,391,1025,119]}}},

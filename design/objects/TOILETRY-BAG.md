@@ -63,7 +63,7 @@ Numren är stegens id i `lib/guides.ts`. De börjar på 2 sedan pappersdelen tog
 | 8 Quilt the layers | 2, B | Nålat paket | Raka sömmar med jämnt avstånd, från mitten och utåt. Nålarna ut innan foten når dem | Quiltad yta som puffar mellan sömmarna |
 | 9 Trim the edges | 2, B | Vadd och foder sticker ut | Saxen följer ytterdelens kant hela vägen runt, in i alla fyra hack | Tre lager med exakt samma kant |
 | 10 First side of the zip | 3, C | Kroppen, rätan upp | Dragkedjan läggs med rätan ner längs överkanten, nålas, sys nära tänderna. Halvvägs förs draget förbi foten | Dragkedjan sitter i ena kanten |
-| 11 Second side of the zip | 4, D | Som C | Nederkanten viks upp till dragkedjans fria sida, räta mot räta. Den öppnas lite och sys | Ett rör med fodret utåt |
+| 11 Second side of the zip | 4, D | Som C | Dragkedjan öppnas lite, nederkanten viks upp till dess fria sida, räta mot räta. **Hela arbetet rullas över så att dragkedjan ligger överst**, som på första sidan: den syns hela tiden den nålas och sys. Mot slutet förs draget förbi foten | Ett rör med fodret utåt |
 | 12 Turn it right side out | 4 | Röret, fodret ut | Vänds genom öppningen | Rör med yttertyget ut, dragkedjan mitt på |
 | 13 Fold the tabs | 5, E | En slejfbit, avigan upp | Långsidorna till mitten, pressas, på hälften, pressas | Smal remsa, 1,6 cm |
 | 14 Sew the tabs | 5, E | Två remsor | Sys längs den öppna sidan, viks på hälften på längden | Två öglor |

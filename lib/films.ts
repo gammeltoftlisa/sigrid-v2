@@ -37,7 +37,7 @@ export const guideFilms: Film[] = [
   { id: 'toiletry-bag/quilt-the-layers', name: 'Quilt the layers', text: 'Straight lines sewn through all three layers, from the middle and out to each side.', group: 'Toiletry bag' },
   { id: 'toiletry-bag/trim-the-edges', name: 'Trim the edges', text: 'The wadding and lining trimmed level with the outer piece, all the way round and into the notches.', group: 'Toiletry bag' },
   { id: 'toiletry-bag/sew-the-first-side-of-the-zip', name: 'Sew the first side of the zip', text: 'The zip laid right side down along the top edge and sewn close to its teeth.', group: 'Toiletry bag' },
-  { id: 'toiletry-bag/sew-the-other-side-of-the-zip', name: 'Sew the other side of the zip', text: 'The bottom edge brought up to the free side of the zip, right sides together, and sewn. The piece is a tube.', group: 'Toiletry bag' },
+  { id: 'toiletry-bag/sew-the-other-side-of-the-zip', name: 'Sew the other side of the zip', text: 'The piece folded in half, right sides together, and turned over so the zip lies on top. Its free side is pinned and sewn to the edge under it. The piece is a tube.', group: 'Toiletry bag' },
   { id: 'toiletry-bag/turn-the-tube', name: 'Turn the tube', text: 'The tube turned right side out, so the outer fabric and the zip face out.', group: 'Toiletry bag' },
   { id: 'toiletry-bag/fold-the-tabs', name: 'Fold the tabs', text: 'Both long sides folded to the middle and pressed, then folded in half and pressed again.', group: 'Toiletry bag' },
   { id: 'toiletry-bag/sew-the-tabs', name: 'Sew the tabs', text: 'Each tab sewn along its open side, close to the edge, then folded into a loop.', group: 'Toiletry bag' },
