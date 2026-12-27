@@ -133,6 +133,8 @@ export interface SewingStep2D {
   tip?: string
   /** The films that show how, in the order you do it: ids of the guide's own films, or of the library's until it has them (lib/films.ts) */
   films?: string[]
+  /** What the step's film measures, shown over it while it does */
+  measures?: FilmMeasure[]
   /** The parts you work with in this step, from what you've already made (ids of the guide's `parts`) */
   uses?: string[]
   /** The parts you have after it: put aside on the shelf until a step uses them. What was used and isn't left is part of something else now */
@@ -156,6 +158,16 @@ export interface GarmentGuide {
    * "Cut two 31.8 × 21.6 cm" in M. Filled in by fillSteps (lib/guide-values.ts) once the size is known.
    */
   values?: Partial<Record<StandardSize, Record<string, string>>>
+}
+
+/** One measurement over a film. Places are in the film's own picture, 1280 × 960; straight across or straight down */
+export interface FilmMeasure {
+  /** The size's own number: "{notch}", filled in by fillSteps */
+  text: string
+  from: [x: number, y: number]
+  to: [x: number, y: number]
+  /** From when to when, in the film's seconds */
+  at: [from: number, to: number]
 }
 
 /** A guide's outline: see getGuideOutline in lib/data.ts */

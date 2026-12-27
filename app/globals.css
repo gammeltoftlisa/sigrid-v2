@@ -2013,6 +2013,21 @@ body:has(.auth-shell) .atmosphere { display: none; }
 /* The film's last picture, standing while the parts or the next film come */
 .film-last { position: absolute; z-index: 1; object-fit: contain; visibility: hidden; pointer-events: none; }
 /* The film's line is easy to hit, and over it stands a small picture of the moment you point at (FilmPeek) */
+/* The measurements over a guide's film: a box just as big as the picture itself, then a 1px line with a short end at each side */
+.film-place { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+.film-place > * { grid-area: 1 / 1; }
+.film-measures { display: grid; place-items: center; container-type: size; pointer-events: none; transition: opacity 0.2s var(--ease-out-soft); }
+.film-measures[data-hidden] { opacity: 0; }
+.film-measures > div { position: relative; width: min(100cqw, 100cqh * 4 / 3); aspect-ratio: 4 / 3; }
+.film-measure { position: absolute; left: calc(var(--x) * 100%); top: calc(var(--y) * 100%); width: calc(var(--w) * 100%); height: calc(var(--h) * 100%); color: var(--foreground); }
+.film-measure::before { content: ""; position: absolute; scale: 0; opacity: 0; transition: scale 0.45s var(--ease-out-soft), opacity 0.2s var(--ease-out-soft); }
+.film-measure[data-way="up"]::before { inset: 0 auto 0 -3px; width: 7px; background: linear-gradient(currentColor, currentColor) center / 1px 100% no-repeat, linear-gradient(currentColor, currentColor) top / 100% 1px no-repeat, linear-gradient(currentColor, currentColor) bottom / 100% 1px no-repeat; scale: 1 0; }
+.film-measure[data-way="across"]::before { inset: -3px 0 auto; height: 7px; background: linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat, linear-gradient(currentColor, currentColor) left / 1px 100% no-repeat, linear-gradient(currentColor, currentColor) right / 1px 100% no-repeat; scale: 0 1; }
+.film-measure > span { position: absolute; white-space: nowrap; opacity: 0; transition: opacity 0.2s var(--ease-out-soft); }
+.film-measure[data-way="up"] > span { right: calc(100% + 0.5rem); top: 50%; translate: 0 -50%; }
+.film-measure[data-way="across"] > span { top: calc(100% + 0.5rem); left: 50%; translate: -50% 0; }
+.film-measure[data-on]::before { scale: 1; opacity: 1; }
+.film-measure[data-on] > span { opacity: 1; transition-delay: 0.15s; }
 .film-line { position: relative; display: flex; min-width: 0; flex: 1; align-items: center; height: 2.5rem; }
 .film-line [data-slot="slider"], .film-line [data-slot="slider"] > * { height: 100%; }
 .film-peek { position: absolute; z-index: 2; bottom: calc(100% + 0.25rem); left: clamp(2rem, calc(0.625rem + (100% - 1.25rem) * var(--peek, 0)), 100%); width: 10.5rem; padding: 0.25rem; translate: -50% 0; display: flex; flex-direction: column; align-items: center; gap: 0.25rem; border: 1px solid var(--stroke); border-radius: var(--card-radius); background: var(--app-panel); pointer-events: none; opacity: 0; transition: opacity 0.15s var(--ease-out-soft); }

@@ -313,7 +313,7 @@ export function GuideBench({ steps, parts, viewStep, still = false, finishing = 
     <div ref={root} className="relative flex h-full min-h-0 flex-col gap-3">
       {parts && <PartsShelf steps={steps} parts={parts} row={row} landed={shown.landed} joining={shown.joining} onPick={onPick} />}
       <div ref={stage} className="flex min-h-0 flex-1 flex-col">
-        <GuideFilm key={step.id} films={films} then={getFilms(steps[now + 1]?.films)[0]} still={still} waiting={flying && !shown.settled} rushing={rushing} onRushed={() => { if (finishing) { onFinished?.(); return } hold(); setShown((s) => ({ ...s, rushed: true })) }} onReady={() => { if (!flying) { letGo(); setShown((s) => (s.rushed && s.step === viewStep ? { ...s, rushed: false } : s)) } }} />
+        <GuideFilm key={step.id} films={films} measures={step.measures} then={getFilms(steps[now + 1]?.films)[0]} still={still} waiting={flying && !shown.settled} rushing={rushing} onRushed={() => { if (finishing) { onFinished?.(); return } hold(); setShown((s) => ({ ...s, rushed: true })) }} onReady={() => { if (!flying) { letGo(); setShown((s) => (s.rushed && s.step === viewStep ? { ...s, rushed: false } : s)) } }} />
       </div>
       <canvas ref={last} aria-hidden width={FILM.w} height={FILM.h} className="film-last film-on-page" />
       {shown.flights.map((f) => {

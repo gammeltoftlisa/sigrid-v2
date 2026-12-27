@@ -7,5 +7,5 @@ const fill = (text: string | undefined, values: Record<string, string>) =>
 export function fillSteps(guide: Pick<GarmentGuide, 'steps' | 'values'>, size: StandardSize | null): SewingStep2D[] {
   const values = size ? guide.values?.[size] : undefined
   if (!values) return guide.steps
-  return guide.steps.map((s) => ({ ...s, title: fill(s.title, values)!, instruction: fill(s.instruction, values)!, tip: fill(s.tip, values), measurement: fill(s.measurement, values) }))
+  return guide.steps.map((s) => ({ ...s, title: fill(s.title, values)!, instruction: fill(s.instruction, values)!, tip: fill(s.tip, values), measurement: fill(s.measurement, values), measures: s.measures?.map((m) => ({ ...m, text: fill(m.text, values)! })) }))
 }

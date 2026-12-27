@@ -12,6 +12,8 @@ import { useDark } from '@/hooks/use-dark'
 import { SPEEDS, useFilmSpeed } from '@/hooks/use-film-speed'
 import { useMediaQuery } from '@/hooks/use-media-query'
 import { clock, FAST, fetchAhead, filmFast, filmSrc, filmStill, type Film } from '@/lib/films'
+import type { FilmMeasure } from '@/lib/types'
+import { FilmMeasures, type FilmMeasuresHandle } from './FilmMeasures'
 import { FilmPeek, type FilmPeekHandle } from './FilmPeek'
 
 /** Winding on to the end takes just as long whatever is left of the film, and then rests on what's finished. In seconds */
@@ -38,9 +40,10 @@ const wound = (u: number) => {
  * `waiting`: the parts are still on their way to the picture (GuideBench). The film is loaded but not shown or started.
  * `rushing`: on to the next step in the middle of the film. It plays on to its end, fast, where everything the step makes lies
  * finished, rests there for a moment and then says so (`onRushed`).
+ * `measures`: what the film measures, shown over it just then (FilmMeasures). Not while winding on.
  * `then`: the next step's film. It's fetched last, once this step has all it needs.
  */
-export function GuideFilm({ films, still = false, waiting = false, rushing = false, then, onRushed, onReady }: { films: Film[]; then?: Film; still?: boolean; waiting?: boolean; rushing?: boolean; onRushed?: () => void; onReady?: () => void }) {
+export function GuideFilm({ films, measures, still = false, waiting = false, rushing = false, then, onRushed, onReady }: { films: Film[]; measures?: FilmMeasure[]; then?: Film; still?: boolean; waiting?: boolean; rushing?: boolean; onRushed?: () => void; onReady?: () => void }) {
   const video = useRef<HTMLVideoElement>(null)
   const fast = useRef<HTMLVideoElement>(null)
   const calm = useMediaQuery('(prefers-reduced-motion: reduce)')
@@ -51,11 +54,13 @@ export function GuideFilm({ films, still = false, waiting = false, rushing = fal
   const [time, setTime] = useState(0)
   const line = useRef<HTMLDivElement>(null)
   const peek = useRef<FilmPeekHandle>(null)
+  const measured = useRef<FilmMeasuresHandle>(null)
   const [speed, setSpeed] = useFilmSpeed()
   const second = useRef(0)
   const move = (to: number) => {
     const whole = video.current?.duration
     if (whole) line.current?.style.setProperty('--at', (Math.min(to, whole) / whole).toFixed(4))
+    measured.current?.at(to)
     if (Math.floor(to) === second.current) return
     second.current = Math.floor(to)
     setTime(to)
@@ -271,29 +276,33 @@ export function GuideFilm({ films, still = false, waiting = false, rushing = fal
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
-      <video
-        ref={video}
-        aria-label={film.name}
-        className={cn('film-on-page min-h-0 w-full flex-1 object-contain', waiting && 'opacity-0')}
-        muted
-        playsInline
-        preload={rest ? 'metadata' : 'auto'}
-        loop={!many}
-        onClick={toggle}
-        onPlay={() => setOn(true)}
-        onPause={() => setOn(false)}
-        onLoadedMetadata={(e) => {
-          setLength(e.currentTarget.duration)
-          move(e.currentTarget.currentTime)
-        }}
-        onLoadedData={onReady}
-        onCanPlayThrough={() => setCanPlay(film.id)}
-        onSeeked={seeked}
-        onEnded={() => {
-          if (!drag.current && !rushing) setIndex((i) => (i + 1) % films.length)
-        }}
-      />
-      {quick && <video ref={fast} src={quick} aria-hidden tabIndex={-1} muted playsInline preload="auto" className="film-last film-on-page" onCanPlayThrough={() => setCanRush(film.id)} />}
+      {/* Not a positioned box: the bench reads where the film lies from its own corner */}
+      <div className="film-place min-h-0 flex-1">
+        <video
+          ref={video}
+          aria-label={film.name}
+          className={cn('film-on-page size-full min-h-0 object-contain', waiting && 'opacity-0')}
+          muted
+          playsInline
+          preload={rest ? 'metadata' : 'auto'}
+          loop={!many}
+          onClick={toggle}
+          onPlay={() => setOn(true)}
+          onPause={() => setOn(false)}
+          onLoadedMetadata={(e) => {
+            setLength(e.currentTarget.duration)
+            move(e.currentTarget.currentTime)
+          }}
+          onLoadedData={onReady}
+          onCanPlayThrough={() => setCanPlay(film.id)}
+          onSeeked={seeked}
+          onEnded={() => {
+            if (!drag.current && !rushing) setIndex((i) => (i + 1) % films.length)
+          }}
+        />
+        {quick && <video ref={fast} src={quick} aria-hidden tabIndex={-1} muted playsInline preload="auto" className="film-last film-on-page" onCanPlayThrough={() => setCanRush(film.id)} />}
+        {measures && <FilmMeasures ref={measured} measures={measures} hidden={rushing} />}
+      </div>
       <div className="flex shrink-0 items-center gap-3">
         <Button variant="outline" size="icon" className="shrink-0" aria-label={`${on || rushing ? 'Pause' : 'Play'}: ${film.name}`} onClick={toggle}>
           {on || rushing ? <IconPlayerPauseFilled aria-hidden /> : <IconPlayerPlayFilled aria-hidden />}
