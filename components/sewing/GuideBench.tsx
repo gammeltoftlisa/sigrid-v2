@@ -25,6 +25,8 @@ type Shown = {
   /** …and which part that is */
   into?: string
   joining?: Record<string, number>
+  /** Only the squares move: what was put together stays on the table, and becomes one on the shelf */
+  merging?: boolean
   landed: string[]
   settled?: boolean
   /** The step before was wound on to its end and has rested there */
@@ -66,8 +68,9 @@ const fit = ([w, h]: [number, number], r: Rect) => {
  * Going on to the next step first winds the film on to its end, where everything the step made lies finished, however far
  * it had come. Then the parts move the way you would move them, one thing at a time. First what's done for now is put
  * aside: the part hops into its square from where it lies in the film, the same hop as a photo into the bag, and while
- * it's in the air the dashed square fades to white with a whole line. What was put together becomes one first: the
- * squares slide into one, and the new part hops into that.
+ * it's in the air the dashed square fades to white with a whole line. What was put together stays on the table when the
+ * next step goes on with it: only the squares slide into one, with the new name, and then the film begins. If it's done
+ * for now, it hops into that square.
  * Only then, after a breath, is what's needed taken out: its square gets an ink line, and stays so for as long as you work
  * on it; the part hops out, the same hop backwards, lands where the film begins with it and lies still a moment with its
  * name under it. When a step puts several together they all hop out, one after another, so you see what becomes one: to their
@@ -82,6 +85,8 @@ export function GuideBench({ steps, parts, viewStep, still = false, finishing = 
   const root = useRef<HTMLDivElement>(null)
   const stage = useRef<HTMLDivElement>(null)
   const last = useRef<HTMLCanvasElement>(null)
+  // The step whose film has its first picture
+  const ready = useRef(-1)
   const calm = useMediaQuery('(prefers-reduced-motion: reduce)')
   const dark = useDark()
   // The step that's drawn, and the way there from the one before
@@ -90,10 +95,11 @@ export function GuideBench({ steps, parts, viewStep, still = false, finishing = 
   const step = steps[now]
   const row = shown.row ?? rowAt(steps, now, parts)
   const flying = shown.flights.length > 0
+  const busy = flying || !!shown.merging
 
   // On to the very next step: the film shows what's finished before anything moves
   const winds = !!parts && !calm && !still
-  const rushing = (viewStep === now + 1 || (finishing && viewStep === now)) && !shown.rushed && !flying && winds
+  const rushing = (viewStep === now + 1 || (finishing && viewStep === now)) && !shown.rushed && !busy && winds
   // Nothing to wind on: straight there
   useEffect(() => {
     if (finishing && !winds) onFinished?.()
@@ -122,7 +128,8 @@ export function GuideBench({ steps, parts, viewStep, still = false, finishing = 
       // Only going on to the very next step finishes this one
       const onward = viewStep === now + 1
       const joined = onward ? joinedBy(done) : undefined
-      const fresh = (id: string) => id === joined?.into || (onward && !!done.leaves?.includes(id) && !done.uses?.includes(id))
+      // What was put together and is worked on straight away stays where it lies: only its squares become one
+      const fresh = (id: string) => id !== joined?.into && onward && !!done.leaves?.includes(id) && !done.uses?.includes(id)
       const after = rowAt(steps, viewStep, parts).filter((s) => !s.goal)
       // Something new gets its square before anything else, even when the next step needs it straight away
       const up = after.filter(({ id, state }) => !kept(id) && (state === 'kept' || fresh(id))).map(({ id, step }): Flight => ({ id, step, to: 'shelf' }))
@@ -132,15 +139,38 @@ export function GuideBench({ steps, parts, viewStep, still = false, finishing = 
       // What was already in the picture only moves when something else comes to it, and stays there while others leave
       const stays = up.length ? used.filter(({ id }) => startAt(steps, viewStep, id)) : []
       const down = (used.some(({ id }) => shelved(id)) ? used : stays).map(({ id, step }): Flight => ({ id, step, to: 'film', shelved: shelved(id) }))
-      if (!up.length && !down.length) return { flights: [] }
-      const then = after.map((s): Square => ({ ...s, state: rising(s.id) ? 'out' : kept(s.id) ? 'kept' : 'out', goal: rising(s.id) && fresh(s.id) }))
+      if (!up.length && !down.length && !joined) return { flights: [] }
+      const then = after.map((s): Square => ({ ...s, state: rising(s.id) ? 'out' : kept(s.id) ? 'kept' : 'out', goal: rising(s.id) && (fresh(s.id) || s.id === joined?.into) }))
       if (!joined) return { flights: [...up, ...down], row: then }
-      return { flights: [...up, ...down], row: before.map((s) => (joined.from.includes(s.id) ? { ...s, state: 'join' } : s)), after: then, into: joined.into }
+      return { flights: [...up, ...down], merging: !up.length && !down.length, row: before.map((s) => (joined.from.includes(s.id) ? { ...s, state: 'join' } : s)), after: then, into: joined.into }
     }
     setShown({ step: viewStep, landed: [], rushed: shown.rushed, ...plan() })
   }
 
-  const { flights, after, into, rushed } = shown
+  const { flights, after, into, rushed, merging } = shown
+  // Nothing flies: the names go, the squares slide into one, and it has its new name before the film begins
+  useLayoutEffect(() => {
+    const box = root.current
+    if (!merging || !after || !into || !box) return
+    let off = false
+    const go = async () => {
+      await wait(250)
+      if (off) return
+      setShown((s) => ({ ...s, row: after, joining: joinTo(box, after, into) }))
+      await wait(JOIN * 1000 + 600)
+      if (off) return
+      // What you made has lain still all the while. The film begins with the same picture
+      const loaded = ready.current === now
+      setShown((s) => ({ ...s, row: undefined, joining: undefined, merging: false, rushed: s.rushed && !loaded }))
+      requestAnimationFrame(() => requestAnimationFrame(() => { if (loaded) letGo() }))
+    }
+    void go()
+    return () => {
+      off = true
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `after` and `into` belong to the merging
+  }, [merging, now])
+
   useLayoutEffect(() => {
     const at = stage.current
     const box = root.current
@@ -331,7 +361,7 @@ export function GuideBench({ steps, parts, viewStep, still = false, finishing = 
     <div ref={root} className="relative flex h-full min-h-0 flex-col gap-3">
       {parts && <PartsShelf steps={steps} parts={parts} row={row} landed={shown.landed} joining={shown.joining} onPick={onPick} />}
       <div ref={stage} className="flex min-h-0 flex-1 flex-col">
-        <GuideFilm key={step.id} films={films} measures={step.measures} then={getFilms(steps[now + 1]?.films)[0]} still={still} waiting={flying && !shown.settled} rushing={rushing} onRushed={() => { if (finishing) { onFinished?.(); return } hold(); setShown((s) => ({ ...s, rushed: true })) }} onReady={() => { if (!flying) { letGo(); setShown((s) => (s.rushed && s.step === viewStep ? { ...s, rushed: false } : s)) } }} />
+        <GuideFilm key={step.id} films={films} measures={step.measures} then={getFilms(steps[now + 1]?.films)[0]} still={still} waiting={busy && !shown.settled} rushing={rushing} onRushed={() => { if (finishing) { onFinished?.(); return } hold(); setShown((s) => ({ ...s, rushed: true })) }} onReady={() => { ready.current = now; if (!busy) { letGo(); setShown((s) => (s.rushed && s.step === viewStep ? { ...s, rushed: false } : s)) } }} />
       </div>
       <canvas ref={last} aria-hidden width={FILM.w} height={FILM.h} className="film-last film-on-page" />
       {shown.flights.map((f) => {

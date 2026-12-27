@@ -25,11 +25,16 @@ export function partsBefore(steps: SewingStep2D[], index: number): PartState[] {
 
 type Part = { id: string; name?: string; also?: string }
 
-/** Everything you have before a step, in the order you first made it, so a part keeps its place however often you go back to it. From the same step: as the guide lists its parts */
+/** Everything you have before a step, in the order you first made it, so a part keeps its place however often you go back to it. From the same step: as the guide lists its parts. What was put together stands where the first of its parts stood */
 function haveAt(steps: SewingStep2D[], index: number, parts: Part[] = []) {
   const place = (id: string) => parts.findIndex((part) => part.id === id)
   const made = (id: string) => steps.findIndex((step) => step.leaves?.includes(id))
-  return partsBefore(steps, index).sort((a, b) => made(a.id) - made(b.id) || place(a.id) - place(b.id))
+  const order = (a: string, b: string) => made(a) - made(b) || place(a) - place(b)
+  const first = (id: string): string => {
+    const joined = joinedBy(steps[made(id)])
+    return joined && !joined.from.includes(id) && joined.into === id ? first([...joined.from].sort(order)[0]) : id
+  }
+  return partsBefore(steps, index).sort((a, b) => order(first(a.id), first(b.id)))
 }
 
 /** What's been made and put aside while you do a step */

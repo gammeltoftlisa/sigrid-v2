@@ -9,7 +9,9 @@ import { partSrc, type Square } from '@/lib/guide-parts'
 import type { GarmentGuide, SewingStep2D } from '@/lib/types'
 
 /** How long two squares take to become one, in seconds */
-export const JOIN = 0.5
+export const JOIN = 0.6
+/** They start slowly, so you see which ones, and settle softly on each other */
+const MEET = [0.5, 0, 0.2, 1] as const
 /** …and how long a part takes to fade into what it has become, in its square */
 const CHANGE = 0.6
 
@@ -50,15 +52,16 @@ export function PartsShelf({
               layout="position"
               variants={{
                 away: { scale: 0 },
-                here: { scale: 1 },
+                meet: { scale: 0.9, opacity: 0 },
+                here: { scale: 1, opacity: 1 },
                 gone: (to?: Record<string, number>) =>
-                  to?.[id] === undefined ? { scale: 0, transition: { duration: 0.25, ease } } : { x: to[id], zIndex: 0, transition: { duration: JOIN, ease, zIndex: { duration: 0 } } },
+                  to?.[id] === undefined ? { scale: 0, transition: { duration: 0.25, ease } } : { x: to[id], opacity: 0, zIndex: 0, transition: { duration: JOIN, ease: MEET, opacity: { duration: 0.01, delay: JOIN + 0.25 }, zIndex: { duration: 0 } } },
               }}
-              initial="away"
+              initial={joining ? 'meet' : 'away'}
               animate="here"
               exit="gone"
-              // The square that others become comes forward as they meet
-              transition={{ layout: { duration: joining ? JOIN : 0.4, ease }, scale: { type: 'spring', duration: 0.45, bounce: 0.22, delay: joining ? JOIN * 0.4 : 0 } }}
+              // The square that others become comes forward over them as they meet
+              transition={{ layout: { duration: joining ? JOIN : 0.4, ease: joining ? MEET : ease }, opacity: { duration: 0.2, delay: joining ? JOIN * 0.85 : 0 }, scale: { type: 'spring', duration: 0.45, bounce: 0.3, delay: joining ? JOIN * 0.85 : 0 } }}
             >
               <button
                 type="button"

@@ -37,11 +37,11 @@ describe('the shelf', () => {
   })
 })
 
-it('keeps the parts in the order they were first made', () => {
+it('keeps the parts in the order they were first made, and what was put together where its first part stood', () => {
   const guide = garmentGuides.find((g) => g.garmentId === 'toiletry-bag')!
   const ids = (i: number) => shelfAt(guide.steps, i, guide.parts).map(({ id }) => id)
   expect(ids(5)).toEqual(['lining', 'wadding', 'tabs', 'binding'])
-  expect(ids(14)).toEqual(['binding', 'bag'])
+  expect(ids(14)).toEqual(['bag', 'binding'])
 })
 
 describe('the squares', () => {
@@ -53,7 +53,7 @@ describe('the squares', () => {
   })
   it('has the parts apart until they are put together', () => {
     expect(row(9)).toBe('outer… lining… wadding… tabs binding')
-    expect(row(10)).toBe('tabs binding bag…')
+    expect(row(10)).toBe('bag… tabs binding')
   })
 })
 
