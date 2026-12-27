@@ -9,7 +9,8 @@ import type { GarmentGuide, SewingStep2D } from '@/lib/types'
 /**
  * What you've made and put aside for now, as small squares over the film: each part as it looks right now, with its
  * name. What you're working on is the big picture under it, so it isn't here. Pressing one shows the step it was last
- * worked on in; nothing is marked done or undone. With nothing put aside there's one empty place.
+ * worked on in; nothing is marked done or undone. With nothing put aside there's
+ * nothing to see; the row only keeps its height, so the film stays where it is.
  */
 export function PartsShelf({
   steps,
@@ -28,7 +29,7 @@ export function PartsShelf({
   const dark = useDark()
   const kept = parts.flatMap((part) => shelf.filter((s) => s.id === part.id).map((s) => ({ ...s, name: part.name })))
   return (
-    <ul aria-label="Your parts, put aside" className="parts-shelf">
+    <ul aria-label="Your parts, put aside" aria-hidden={kept.length === 0 || undefined} className="parts-shelf">
       {kept.map(({ id, name, step }) => (
         <li key={id}>
           <button type="button" data-control data-part={id} className="part-tile" aria-label={`${name}: see step ${step + 1}, where you last worked on it`} onClick={() => onPick(step)}>
@@ -38,12 +39,6 @@ export function PartsShelf({
           <span aria-hidden>{name}</span>
         </li>
       ))}
-      {kept.length === 0 && (
-        <li>
-          <span className="part-tile part-tile-empty" />
-          <span className="sr-only">Nothing put aside</span>
-        </li>
-      )}
     </ul>
   )
 }
