@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useImperativeHandle, useRef, useState, type CSSProperties, type Ref } from 'react'
 import { IconPlayerPauseFilled, IconPlayerPlayFilled, IconPlayerSkipForwardFilled } from '@tabler/icons-react'
 import { cn } from 'cn'
 
@@ -15,6 +15,17 @@ import { clock, FAST, fetchAhead, filmFast, filmSrc, filmStill, type Film } from
 import type { FilmMeasure } from '@/lib/types'
 import { FilmMeasures, type FilmMeasuresHandle } from './FilmMeasures'
 import { FilmPeek, type FilmPeekHandle } from './FilmPeek'
+
+/** Where a row's number stands on the line: where the row begins, but never on top of the one before, nor pushing the last ones out */
+const rowPlace = (rows: number[], i: number, length: number): string => {
+  const own = `${((rows[i] / length) * 100).toFixed(2)}%`
+  return `min(${i ? `max(${own}, ${rowPlace(rows, i - 1, length)} + 1.5rem)` : own}, 100% - ${(rows.length - 1 - i) * 1.5}rem)`
+}
+
+export interface GuideFilmHandle {
+  /** Plays the film from this moment, in seconds */
+  from: (at: number) => void
+}
 
 /** Winding on to the end takes just as long whatever is left of the film, and then rests on what's finished. In seconds */
 const RUSH = { takes: 1.5, rest: 0.5 }
@@ -41,9 +52,11 @@ const wound = (u: number) => {
  * `rushing`: on to the next step in the middle of the film. It plays on to its end, fast, where everything the step makes lies
  * finished, rests there for a moment and then says so (`onRushed`).
  * `measures`: what the film measures, shown over it just then (FilmMeasures). Not while winding on.
+ * `rows`: when each of the step's rows begins. Their numbers stand over the line, and the one being shown is ink. A row's number
+ * on the step card plays the film from there (`from` on the ref).
  * `then`: the next step's film. It's fetched last, once this step has all it needs.
  */
-export function GuideFilm({ films, measures, still = false, waiting = false, rushing = false, then, onRushed, onReady }: { films: Film[]; measures?: FilmMeasure[]; then?: Film; still?: boolean; waiting?: boolean; rushing?: boolean; onRushed?: () => void; onReady?: () => void }) {
+export function GuideFilm({ ref, films, measures, rows, still = false, waiting = false, rushing = false, then, onRushed, onReady }: { ref?: Ref<GuideFilmHandle>; films: Film[]; measures?: FilmMeasure[]; rows?: number[]; then?: Film; still?: boolean; waiting?: boolean; rushing?: boolean; onRushed?: () => void; onReady?: () => void }) {
   const video = useRef<HTMLVideoElement>(null)
   const fast = useRef<HTMLVideoElement>(null)
   const calm = useMediaQuery('(prefers-reduced-motion: reduce)')
@@ -55,12 +68,16 @@ export function GuideFilm({ films, measures, still = false, waiting = false, rus
   const line = useRef<HTMLDivElement>(null)
   const peek = useRef<FilmPeekHandle>(null)
   const measured = useRef<FilmMeasuresHandle>(null)
+  const marks = useRef<HTMLDivElement>(null)
   const [speed, setSpeed] = useFilmSpeed()
   const second = useRef(0)
   const move = (to: number) => {
     const whole = video.current?.duration
     if (whole) line.current?.style.setProperty('--at', (Math.min(to, whole) / whole).toFixed(4))
     measured.current?.at(to)
+    const numbers = [...(marks.current?.children ?? [])] as HTMLElement[]
+    const row = numbers.findLastIndex((n) => to >= Number(n.dataset.at) - 0.05)
+    numbers.forEach((n, i) => n.toggleAttribute('data-on', i === row))
     if (Math.floor(to) === second.current) return
     second.current = Math.floor(to)
     setTime(to)
@@ -226,6 +243,13 @@ export function GuideFilm({ films, measures, still = false, waiting = false, rus
     if (el.seeking) wanted.current = at
     else el.currentTime = at
   }
+  // From a row on, and on from there, also when it was paused or motion is reduced: it was asked for
+  const from = (at: number) => {
+    held.current = false
+    seek(at)
+    if (!waiting && !rushing) video.current?.play().catch(() => {})
+  }
+  useImperativeHandle(ref, () => ({ from }))
   const seeked = () => {
     const at = wanted.current
     wanted.current = null
@@ -321,6 +345,14 @@ export function GuideFilm({ films, measures, still = false, waiting = false, rus
             seek((video.current?.currentTime ?? 0) + by)
           }}
         >
+          {rows && rows.length > 1 && length > 0 && (
+            // The step's own numbers, where each begins. For the mouse and a finger: the step's rows have the same numbers as buttons
+            <div ref={marks} aria-hidden className="film-rows">
+              {rows.map((at, i) => (
+                <span key={at} data-at={at} data-on={i === 0 || undefined} style={{ '--row': rowPlace(rows, i, length) } as CSSProperties} onClick={() => from(at)}>{i + 1}</span>
+              ))}
+            </div>
+          )}
           <FilmPeek key={`${film.id}-${dark}`} ref={peek} src={filmFast(film.id, dark) ?? filmSrc(film.id, dark)} faster={filmFast(film.id, dark) ? FAST : 1} length={length} />
           <Slider
             live

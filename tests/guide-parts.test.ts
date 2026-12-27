@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 vi.mock('server-only', () => ({}))
 
 import { garmentGuides } from '@/lib/guides'
-import { partsBefore, partSrc, partStart, rowAt, rowPictures, shelfAt } from '@/lib/guide-parts'
+import { partsBefore, partSrc, partStart, rowAt, shelfAt, textRows } from '@/lib/guide-parts'
 
 const bag = garmentGuides.find((g) => g.garmentId === 'toiletry-bag')!
 const at = (n: number) => shelfAt(bag.steps, n - 1).map((p) => p.id).sort().join(' ')
@@ -57,11 +57,10 @@ describe('the squares', () => {
   })
 })
 
-it('pictures a part on the row that first names it', () => {
-  const at = (n: number) => rowPictures(bag.steps, n - 1, bag.parts).map((row) => row.map((p) => p.id).join('+'))
-  expect(at(2)).toEqual(['lining', '', ''])
-  expect(at(7)).toEqual(['outer', '', ''])
-  expect(at(9)).toEqual(['lining', 'wadding', 'outer', ''])
-  expect(at(20)).toEqual(['', 'binding', '', 'bag'])
-  bag.steps.forEach((_, i) => expect(at(i + 1).join('')).not.toBe(''))
+it('says where each row begins in the film, one time per row, in order', () => {
+  bag.steps.filter((step) => step.rows).forEach(({ title, instruction, rows = [] }) => {
+    expect(rows, title).toHaveLength(textRows(instruction).length)
+    expect(rows[0], title).toBe(0)
+    expect([...rows].sort((a, b) => a - b), title).toEqual(rows)
+  })
 })

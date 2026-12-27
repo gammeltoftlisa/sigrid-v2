@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type Ref } from 'react'
 import { animate } from 'motion/react'
 
 import { hop, hopOut } from '@/components/patterns/hop'
@@ -10,7 +10,7 @@ import { useMediaQuery } from '@/hooks/use-media-query'
 import { getFilms } from '@/lib/films'
 import { joinedBy, partEnd, partName, partsBefore, partSize, partSrc, rowAt, startAt, type PartBox, type Square } from '@/lib/guide-parts'
 import type { GarmentGuide, SewingStep2D } from '@/lib/types'
-import { GuideFilm } from './GuideFilm'
+import { GuideFilm, type GuideFilmHandle } from './GuideFilm'
 import { JOIN, PartsShelf } from './PartsShelf'
 
 type Rect = { x: number; y: number; w: number; h: number }
@@ -81,7 +81,7 @@ const fit = ([w, h]: [number, number], r: Rect) => {
  *
  * A guide that doesn't say what its parts are has just the film.
  */
-export function GuideBench({ steps, parts, viewStep, still = false, finishing = false, onFinished, onPick }: { steps: SewingStep2D[]; parts?: GarmentGuide['parts']; viewStep: number; still?: boolean; finishing?: boolean; onFinished?: () => void; onPick: (step: number) => void }) {
+export function GuideBench({ player, steps, parts, viewStep, still = false, finishing = false, onFinished, onPick }: { /** The step's film, to play from a moment */ player?: Ref<GuideFilmHandle>; steps: SewingStep2D[]; parts?: GarmentGuide['parts']; viewStep: number; still?: boolean; finishing?: boolean; onFinished?: () => void; onPick: (step: number) => void }) {
   const root = useRef<HTMLDivElement>(null)
   const stage = useRef<HTMLDivElement>(null)
   const last = useRef<HTMLCanvasElement>(null)
@@ -361,7 +361,7 @@ export function GuideBench({ steps, parts, viewStep, still = false, finishing = 
     <div ref={root} className="relative flex h-full min-h-0 flex-col gap-3">
       {parts && <PartsShelf steps={steps} parts={parts} row={row} landed={shown.landed} joining={shown.joining} onPick={onPick} />}
       <div ref={stage} className="flex min-h-0 flex-1 flex-col">
-        <GuideFilm key={step.id} films={films} measures={step.measures} then={getFilms(steps[now + 1]?.films)[0]} still={still} waiting={busy && !shown.settled} rushing={rushing} onRushed={() => { if (finishing) { onFinished?.(); return } hold(); setShown((s) => ({ ...s, rushed: true })) }} onReady={() => { ready.current = now; if (!busy) { letGo(); setShown((s) => (s.rushed && s.step === viewStep ? { ...s, rushed: false } : s)) } }} />
+        <GuideFilm ref={player} key={step.id} films={films} measures={step.measures} rows={step.rows} then={getFilms(steps[now + 1]?.films)[0]} still={still} waiting={busy && !shown.settled} rushing={rushing} onRushed={() => { if (finishing) { onFinished?.(); return } hold(); setShown((s) => ({ ...s, rushed: true })) }} onReady={() => { ready.current = now; if (!busy) { letGo(); setShown((s) => (s.rushed && s.step === viewStep ? { ...s, rushed: false } : s)) } }} />
       </div>
       <canvas ref={last} aria-hidden width={FILM.w} height={FILM.h} className="film-last film-on-page" />
       {shown.flights.map((f) => {

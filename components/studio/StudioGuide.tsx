@@ -4,8 +4,6 @@ import {
   IconArrowDown,
   IconArrowUp,
   IconCheck,
-  IconChevronLeft,
-  IconChevronRight,
   IconCopy,
   IconDotsVertical,
   IconGripVertical,
@@ -32,7 +30,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { PanelSheet } from '@/components/patterns/panel-sheet'
 import { StepDot } from '@/components/patterns/panel'
-import { StepCount, StepTip } from '@/components/sewing/step-parts'
+import { StepNav, StepTip } from '@/components/sewing/step-parts'
 import {
   actionFromTitle,
   duplicateStep,
@@ -67,7 +65,7 @@ const unwritten = (s: StudioStep) => !s.title.trim() || s.title === 'New step' |
 /**
  * The sewing guide exactly as a sewer sees it, written in place: the step card on one side with the
  * step's title, instruction, measurement, tool and tip typed straight into it, and the picture on the
- * other. All steps (in the top bar) opens the whole guide in a sheet, where steps and sections are
+ * other. The step count in the card opens the whole guide in a sheet, where steps and sections are
  * added, renamed, dragged and deleted. Pattern pieces are the guide's first step, measured in the card.
  */
 export function StudioGuide({
@@ -473,16 +471,17 @@ export function StudioGuide({
             </div>
           )}
         </div>
-        <footer className="container-foot flex items-center gap-2 divider-top">
-          {focusedPiece ? (
-            <Button variant="outline" size="lg" className="flex-1" onClick={() => onPieceFocus(null)} disabled={steps.length === 0}>
-              <IconNeedleThread data-icon="inline-start" />
-              Go to the steps
+        <footer className="container-foot flex flex-col gap-2 divider-top">
+          <div className="flex items-center gap-2">
+            <Button size="lg" className="min-w-0 flex-1" onClick={addPiece}>
+              <IconPlus data-icon="inline-start" />
+              Add piece
             </Button>
-          ) : null}
-          <Button size="lg" className="flex-1" onClick={addPiece}>
-            <IconPlus data-icon="inline-start" />
-            Add piece
+            {focusedPiece && <StepNav what="piece" at={pieces.indexOf(focusedPiece)} total={pieces.length} onGo={(i) => onPieceFocus(pieces[i].id)} onList={() => onStepsOpenChange(true)} />}
+          </div>
+          <Button variant="outline" onClick={() => onPieceFocus(null)}>
+            <IconNeedleThread data-icon="inline-start" />
+            Go to the steps
           </Button>
         </footer>
       </section>
@@ -494,12 +493,8 @@ export function StudioGuide({
         <div className="container-pad min-h-0 flex-1 overflow-y-auto">
           <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-2">
-              <div className="flex items-center gap-2">
-                <StepCount step={current + 1} total={steps.length} />
-                {unwritten(step) && <TodoMark>To write</TodoMark>}
-                {stepMenu(current, current + 1, step, 'ml-auto')}
-              </div>
-              <h2 className="title-lg">
+              <div className="flex items-start gap-2">
+              <h2 className="title-lg min-w-0 flex-1">
                 <InlineTextarea
                   inheritFont
                   required
@@ -509,13 +504,16 @@ export function StudioGuide({
                   onChange={(title) => update({ title: title.replace(/\n/g, ' ') || 'New step', action: actionFromTitle(title, step.action) })}
                 />
               </h2>
+              {stepMenu(current, current + 1, step)}
+              </div>
+              {unwritten(step) && <TodoMark>To write</TodoMark>}
               <InlineTextarea
                 required
                 label="Step instruction"
                 value={step.instruction}
                 placeholder="One short action per line, with its measurement: Sew **1.5 cm** from the edge."
                 onChange={(instruction) => update({ instruction })}
-                className="max-w-prose text-base leading-relaxed"
+                className="step-reading max-w-prose"
               />
             </div>
 
@@ -526,20 +524,13 @@ export function StudioGuide({
           </div>
         </div>
 
-        {/* The sewer's ‹ Mark done › bar; here the middle button adds the next step */}
-        <footer className="container-foot">
-          <div className="flex items-center gap-2">
-            <Button variant="outline" size="icon" onClick={() => setSelected(Math.max(0, current - 1))} disabled={current <= 0} aria-label="Previous step">
-              <IconChevronLeft />
-            </Button>
-            <Button size="lg" className="flex-1" onClick={() => addStep(current + 1, step.group)}>
-              <IconPlus data-icon="inline-start" />
-              Add step
-            </Button>
-            <Button variant="outline" size="icon" onClick={() => setSelected(Math.min(steps.length - 1, current + 1))} disabled={current >= steps.length - 1} aria-label="Next step">
-              <IconChevronRight />
-            </Button>
-          </div>
+        {/* The sewer's foot; here the main button adds the next step */}
+        <footer className="container-foot flex items-center gap-2">
+          <Button size="lg" className="min-w-0 flex-1" onClick={() => addStep(current + 1, step.group)}>
+            <IconPlus data-icon="inline-start" />
+            Add step
+          </Button>
+          <StepNav at={current} total={steps.length} onGo={setSelected} onList={() => onStepsOpenChange(true)} />
         </footer>
       </section>
     )

@@ -1082,3 +1082,7 @@ Steg 3 är godkänt. 1, 2, 3, 4, 9, 10, 11, 12, 14, 15, 17, 19, 20, 21, 22, 23�
 
 - **En ritning, två filmer:** `make.sh` ritar varje bild en gång och lägger den på både ljus och mörk botten (`BOTH=1` i `render.mjs`). Bubblan måste vara det sista som ritas, som i `flow.js`. `PART=6,7` filmar bara de sekunderna, för ett snabbt prov. Kör högst två filmer samtidigt, annars tar minnet slut.
 - **Väskan i 3D:** `bag.js` (platt, med kantband), `box.js` (viks från platt till låda), `boxturn.js` med `sim/box.mjs` (vänds genom dragkedjan). Se `TOILETRY-BAG.md`.
+
+## When a guide's film is finished: its rows
+
+The numbers before a step's rows play the film from there, so every film needs `rows` on its step in `lib/guides.ts`: the second each row begins, one per row, the first 0. Read them off the finished film (one frame a second on a contact sheet). A film rendered again with new timing gets its `rows` and `measures` checked again.

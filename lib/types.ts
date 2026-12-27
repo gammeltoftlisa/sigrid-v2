@@ -135,6 +135,8 @@ export interface SewingStep2D {
   films?: string[]
   /** What the step's film measures, shown over it while it does */
   measures?: FilmMeasure[]
+  /** When each row of the instruction begins in the step's film, in seconds. One per row, in order: the row's number plays from there */
+  rows?: number[]
   /** The parts you work with in this step, from what you've already made (ids of the guide's `parts`) */
   uses?: string[]
   /** The parts you have after it: put aside on the shelf until a step uses them. What was used and isn't left is part of something else now */
@@ -149,8 +151,8 @@ export interface GarmentGuide {
   garmentId: string
   pieces: GuidePiece[]
   steps: SewingStep2D[]
-  /** What you make along the way, in the order it's kept on the shelf over the film: "Bag", "Binding". `also`: another word the steps use for it */
-  parts?: { id: string; name: string; also?: string }[]
+  /** What you make along the way, in the order it's kept on the shelf over the film: "Bag", "Binding". */
+  parts?: { id: string; name: string }[]
   /** Show the maker's sections exactly (patterns from the studio); built-in guides merge one-step sections */
   keepSections?: boolean
   /** The maker's icon per section title (keys of the studio's section icons) */

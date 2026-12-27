@@ -63,6 +63,7 @@
   --text-base: 1.0625rem;
   --text-base--line-height: 1.625rem;
   --text-lg: 1.1875rem;
+  --text-step: 1.25rem;
   --text-lg--line-height: 1.625rem;
   --text-xl: 1.375rem;
   --text-xl--line-height: 1.75rem;
@@ -1416,7 +1417,14 @@ body:has(.auth-shell) .atmosphere { display: none; }
 
 /* The sewing guide page: fills the screen beside the rail; only the step list scrolls.
    On phones it leaves room for the tab bar. */
-.guide-page { display: flex; flex-direction: column; overflow: hidden; height: calc(100svh - 4.5rem - max(0.75rem, env(safe-area-inset-bottom))); }
+.guide-page { display: flex; flex-direction: column; overflow: hidden; height: 100svh; }
+/* Phones, while sewing: no tab bar, so the film gets the whole width and the step the rest, down to the screen's edge */
+@media (max-width: 767.98px) {
+  body:has(.guide-page) .tab-bar { display: none; }
+  body:has(.guide-page) .pb-tabbar { padding-bottom: 0; }
+  .guide-body > * > .step-card { margin: 0 -1rem -0.75rem; border-width: 1px 0 0; border-radius: var(--radius) var(--radius) 0 0; }
+  .guide-body .step-card > footer { padding-bottom: max(var(--container-pad), env(safe-area-inset-bottom)) !important; }
+}
 .guide-body { display: flex; flex-direction: column; flex: 1; min-height: 0; gap: var(--grid-gutter); }
 @media (min-width: 768px) {
   .guide-page { height: 100svh; }
@@ -1469,12 +1477,17 @@ body:has(.auth-shell) .atmosphere { display: none; }
 /* The piece you're on reads at once, even before any of it is done: a light ink under the fill */
 :root:root:root:root:root:root .stage-segment.stage-segment-current { background: rgb(var(--tri-primary) / 0.3) !important; }
 .stage-segment-fill { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: var(--cta-fill); transition: width 0.45s var(--ease-out-soft); }
-/* A step's rows (StepText): one action each, numbered in the quiet colour */
-.step-text { display: flex; flex-direction: column; gap: 0.75rem; padding-top: 0.5rem; counter-reset: row; list-style: none; }
-.step-text > li { display: grid; grid-template-columns: 1.25rem 1fr auto; gap: 0.5rem; line-height: 1.5; counter-increment: row; }
-/* The part a row is about: as tall as it can be without moving the rows apart */
-.step-picture { display: block; flex-shrink: 0; width: 2rem; height: 2rem; margin-block: -0.25rem; object-fit: contain; }
-.step-text > li::before { content: counter(row); color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+/* A step's rows (StepText): one action each, behind the number that plays the film from there. Read at arm's length, with
+   something in your hands: a size up from other reading text where there's room */
+.step-reading { font-size: var(--text-base); line-height: 1.45; }
+@media (min-width: 768px) { .step-reading { font-size: var(--text-step); } }
+.step-text { --bubble: 2rem; display: flex; flex-direction: column; gap: 0.5rem; list-style: none; }
+@media (min-width: 768px) { .step-text { gap: 1rem; } }
+@media (pointer: coarse) { .step-text { --bubble: 2.5rem; } }
+.step-text > li { display: grid; grid-template-columns: auto 1fr; gap: 0.75rem; align-items: start; }
+/* The first line stands level with its number */
+.step-text > li > .icon-bubble { width: var(--bubble); height: var(--bubble); }
+.step-text > li > :last-child { padding-top: calc((var(--bubble) - 1.45em) / 2); }
 /* An icon in a round bubble (supplies, studio sections, row markers): the same soft fill as the labels
    above, no line. Size it with size-7 to size-10. */
 .icon-bubble { display: flex; flex-shrink: 0; align-items: center; justify-content: center; background: var(--soft-fill); border-radius: 9999px; color: var(--foreground); }
@@ -1507,6 +1520,8 @@ body:has(.auth-shell) .atmosphere { display: none; }
 :root:root:root:root :is(.title-xl, .title-lg, .title-md, .title-sm, [data-slot="card-title"], [data-slot="dialog-title"], [data-slot="alert-dialog-title"], [data-slot="sheet-title"], [data-slot="drawer-title"], [data-slot="empty-title"]) { font-weight: 500; letter-spacing: -0.02em; }
 :root:root:root:root .title-xl { font-size: 2rem; line-height: 2.375rem; letter-spacing: -0.03em; }
 :root:root:root:root .title-lg { font-size: 1.5rem; line-height: 1.875rem; }
+/* The step's title, over rows a size up (.step-reading) */
+@media (min-width: 768px) { :root:root:root:root .step-card .title-lg { font-size: 1.75rem; line-height: 2.125rem; } }
 :root:root:root:root .title-md { font-size: 1.1875rem; line-height: 1.5rem; }
 :root:root:root:root :is(.title-sm, [data-slot="card-title"], [data-slot="dialog-title"], [data-slot="alert-dialog-title"], [data-slot="sheet-title"], [data-slot="drawer-title"], [data-slot="empty-title"]) { font-size: 1.0625rem; line-height: 1.5rem; }
 /* The headline's second line: the same face, upright, in the soft ink. Two tones instead of an italic */
@@ -1975,10 +1990,10 @@ body:has(.auth-shell) .atmosphere { display: none; }
   margin-bottom: -1rem;
 }
 
-/* The film lies straight on the page, on the atmosphere: no container, no mat. Phones: a band over the card; from md it fills its columns */
-.guide-picture { position: relative; flex-shrink: 0; height: 30svh; }
-.guide-picture-parts { height: 34svh; }
-@media (min-width: 768px) { .guide-picture { height: auto; min-height: 0; } }
+/* The film lies straight on the page, on the atmosphere: no container, no mat. Phones: the whole width, over the card; from md it fills its columns */
+.guide-picture { position: relative; flex-shrink: 0; }
+@media (max-width: 767.98px) { .guide-picture .film-place { flex: none; height: min(60vw, 28svh); } }
+@media (min-width: 768px) { .guide-picture { min-height: 0; } }
 /* The parts, over the film: small squares with their names. White holds a part; dashed with a faint picture is this step's, on the table or still to make */
 .parts-shelf { --part: 2.75rem; user-select: none; position: relative; display: flex; flex-shrink: 0; gap: 0.5rem; min-height: calc(var(--part) + 1.25rem); }
 .parts-shelf li { position: relative; z-index: 1; display: flex; flex-shrink: 0; flex-direction: column; align-items: center; gap: 0.25rem; min-width: var(--part); font-size: var(--text-2xs); line-height: 1rem; color: var(--muted-foreground); }
@@ -2035,11 +2050,15 @@ body:has(.auth-shell) .atmosphere { display: none; }
 .film-measure[data-on] > span { opacity: 1; transition-delay: 0.15s; }
 .film-line { position: relative; display: flex; min-width: 0; flex: 1; align-items: center; height: 2.5rem; }
 .film-line [data-slot="slider"], .film-line [data-slot="slider"] > * { height: 100%; }
-.film-peek { position: absolute; z-index: 2; bottom: calc(100% + 0.25rem); left: clamp(2rem, calc(0.625rem + (100% - 1.25rem) * var(--peek, 0)), 100%); width: 10.5rem; padding: 0.25rem; translate: -50% 0; display: flex; flex-direction: column; align-items: center; gap: 0.25rem; border: 1px solid var(--stroke); border-radius: var(--card-radius); background: var(--app-panel); pointer-events: none; opacity: 0; transition: opacity 0.15s var(--ease-out-soft); }
+/* The numbers of the step's rows, over the line where each begins. The one being shown is ink */
+.film-rows { position: absolute; z-index: 1; inset: auto 0.625rem calc(50% + 0.75rem); pointer-events: none; }
+.film-rows > span { position: absolute; bottom: 0; left: var(--row); translate: -50% 0; cursor: pointer; pointer-events: auto; display: grid; place-items: center; width: 1.25rem; height: 1.25rem; border: 1px solid var(--stroke); border-radius: 9999px; background: var(--app-panel); color: var(--muted-foreground); font-size: var(--text-2xs); font-weight: 500; line-height: 1; font-variant-numeric: tabular-nums; transition: background-color 0.2s var(--ease-out-soft), color 0.2s var(--ease-out-soft), border-color 0.2s var(--ease-out-soft); }
+.film-rows > span[data-on] { border-color: var(--foreground); background: var(--foreground); color: var(--background); }
+.film-peek { position: absolute; z-index: 2; bottom: calc(100% + 0.75rem); left: clamp(2rem, calc(0.625rem + (100% - 1.25rem) * var(--peek, 0)), 100%); width: 10.5rem; padding: 0.25rem; translate: -50% 0; display: flex; flex-direction: column; align-items: center; gap: 0.25rem; border: 1px solid var(--stroke); border-radius: var(--card-radius); background: var(--app-panel); pointer-events: none; opacity: 0; transition: opacity 0.15s var(--ease-out-soft); }
 .film-peek[data-on] { opacity: 1; }
 .film-peek video { width: 100%; aspect-ratio: 4 / 3; border-radius: var(--thumb-radius); }
 /* The films are drawn on a container's colour. Straight on the page they're shifted those few steps to the page's own, so no edge shows */
-.film-on-page { filter: brightness(0.972); }
+.film-on-page { filter: brightness(0.97); }
 :root[data-theme="dark"] .film-on-page { filter: contrast(0.935); }
 /* In the sewing guide the step's film lies on a plain page: no cutting mat, no dots */
 body:has(.guide-page) .atmosphere { display: none; }

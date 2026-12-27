@@ -108,9 +108,8 @@ export default function CompletionDialog({ garment, open, onClose }: Props) {
               </div>
 
               <div className="px-4 pt-5 pb-4">
-                <p className="kicker mb-3">Finished</p>
                 <h2 id="done-title" className="title-xl mb-3">You <em className="display-italic">made</em> this.</h2>
-                <p className="text-base text-muted-foreground mb-6">{garment.name} is finished, and you sewed every seam. Take a moment to enjoy it.</p>
+                <p className="text-base text-muted-foreground mb-6">{garment.name} is finished, and you sewed every seam.</p>
 
                 {/* Rating */}
                 <h3 className="eyebrow text-muted-foreground mb-2">How did it go?</h3>

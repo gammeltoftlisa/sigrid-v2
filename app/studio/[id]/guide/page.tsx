@@ -1,8 +1,9 @@
 'use client'
 
 import { use, useState } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { IconChevronDown, IconListNumbers, IconRulerMeasure } from '@tabler/icons-react'
+import { IconChevronDown, IconChevronLeft, IconRulerMeasure } from '@tabler/icons-react'
 
 import { Button } from '@/components/ui/button'
 import { AppShell } from '@/components/patterns/app-nav'
@@ -16,7 +17,7 @@ import { isDone, type WizardStep } from '@/lib/studio/wizard'
 
 /**
  * The guide editor: the sewing guide exactly as sewers see it, with editing added. The same top line
- * (All steps, the size, the pattern), the same step card and picture. Here the size opens Sizes and
+ * (the size, the pattern), the same step card and picture. Here the size opens Sizes and
  * the pattern button opens Pattern pieces, where the sewer has the same buttons.
  */
 export default function StudioGuidePage({ params }: { params: Promise<{ id: string }> }) {
@@ -63,6 +64,10 @@ export default function StudioGuidePage({ params }: { params: Promise<{ id: stri
         {/* The sewer's guide top line; the studio adds only its status chip */}
         <div className="shrink-0 px-4 md:pr-8 md:pl-4">
           <div className="top-bar flex h-14 items-center gap-2">
+            <Link href={`/studio/${id}`} className="flex min-h-11 min-w-0 items-center gap-1 text-sm font-medium underline-offset-4 hover:underline sm:hidden">
+              <IconChevronLeft className="size-4 shrink-0" aria-hidden />
+              <span className="truncate">{pattern.name}</span>
+            </Link>
             <PageBreadcrumbs
               className="hidden min-w-0 whitespace-nowrap sm:flex"
               items={[
@@ -72,10 +77,6 @@ export default function StudioGuidePage({ params }: { params: Promise<{ id: stri
               ]}
             />
             <div className="ml-auto flex shrink-0 items-center gap-2">
-              <Button variant="outline" size="sm" onClick={() => setStepsOpen(true)} aria-label="All steps">
-                <IconListNumbers data-icon="inline-start" />
-                <span className="max-sm:sr-only">All steps</span>
-              </Button>
               <Button variant="outline" size="sm" className="tabular-nums" onClick={() => setSizesOpen(true)} aria-label={`Sizes: ${sizeText}. Edit sizes`}>
                 {sizeText}
                 <IconChevronDown data-icon="inline-end" />

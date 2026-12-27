@@ -2,9 +2,8 @@
 
 import { useState, use, useEffect, useRef } from 'react'
 import Link from 'next/link'
-import { cn } from 'cn'
 import { useRouter } from 'next/navigation'
-import { IconInfoCircle, IconListNumbers, IconNeedleThread } from '@tabler/icons-react'
+import { IconChevronLeft, IconInfoCircle, IconNeedleThread } from '@tabler/icons-react'
 import { Button } from '@/components/ui/button'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { getGarmentById } from '@/lib/data'
@@ -21,6 +20,7 @@ import { PanelSheet } from '@/components/patterns/panel-sheet'
 import { PageBreadcrumbs } from '@/components/patterns/page-breadcrumbs'
 import CompletionDialog from '@/components/sewing/CompletionDialog'
 import { clearNeedsOrder } from '@/lib/needs-order'
+import type { GuideFilmHandle } from '@/components/sewing/GuideFilm'
 import { GuideBench } from '@/components/sewing/GuideBench'
 import { getFilms } from '@/lib/films'
 import GuideSetup, { GuideDetails } from '@/components/sewing/GuideSetup'
@@ -51,6 +51,8 @@ export default function GuidePage({ params }: { params: Promise<{ id: string }> 
   const [detailsOpen, setDetailsOpen] = useState(false)
   // Bumped when the project restarts so the step list rebuilds from scratch
   const [runId, setRunId] = useState(0)
+  // The film beside the card: a row's number plays it from there
+  const player = useRef<GuideFilmHandle>(null)
   // Re-read when progress made on another device arrives
   const sewingVersion = useSewingVersion()
   useEffect(() => {
@@ -66,13 +68,13 @@ export default function GuidePage({ params }: { params: Promise<{ id: string }> 
       return
     }
     const total = guide?.steps.length ?? 0
-    const last = Math.max(0, total - 1)
     // completedUntil === total means every step is done
     const resumeAt = Math.min(project.completedUntil, total)
     // Reading saved progress from localStorage has to wait until after hydration
     setSize(project.size)
     setCompletedUntil(resumeAt)
-    setViewStep(Math.min(resumeAt, last))
+    // Everything done: the page after the last step, which says so
+    setViewStep(resumeAt)
     setSetup(null)
   }, [id, guide, guideState, sewingVersion])
 
@@ -110,12 +112,12 @@ export default function GuidePage({ params }: { params: Promise<{ id: string }> 
       if (sizeSheetOpen || doneOpen || stepsOpen || detailsOpen || e.metaKey || e.ctrlKey || e.altKey) return
       const t = e.target as HTMLElement | null
       if (t && (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName))) return
-      if (e.key === 'ArrowRight') setViewStep((v) => Math.min(v + 1, total - 1))
+      if (e.key === 'ArrowRight') setViewStep((v) => Math.min(v + 1, completedUntil >= total ? total : total - 1))
       if (e.key === 'ArrowLeft') setViewStep((v) => Math.max(v - 1, 0))
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [guide, sizeSheetOpen, doneOpen, stepsOpen, detailsOpen])
+  }, [guide, sizeSheetOpen, doneOpen, stepsOpen, detailsOpen, completedUntil])
 
   // Not bought: the garment page offers it
   if (guideState === 'locked') {
@@ -182,6 +184,7 @@ export default function GuidePage({ params }: { params: Promise<{ id: string }> 
     if (isLast) {
       // Last step: everything is done. The film shows it finished, then the celebration opens over the guide
       setCompletedUntil(steps.length)
+      if (viewStep === completedUntil) setViewStep(steps.length)
       if (films.length > 0) setFinishing(true)
       else setDoneOpen(true)
       // Made with what was ordered: next time it's asked for fresh
@@ -197,25 +200,17 @@ export default function GuidePage({ params }: { params: Promise<{ id: string }> 
 
   // Show any step: never changes what's done
   const preview = (index: number) => {
-    const to = Math.max(0, Math.min(index, steps.length - 1))
-    if (to === viewStep) return
-    setViewStep(to)
+    setViewStep(Math.max(0, Math.min(index, allDone ? steps.length : steps.length - 1)))
   }
 
   return (
     <main className="guide-page">
       <GuideTopBar garment={garment}>
         {size && !setup && (
-          <>
-            <Button variant="outline" size="sm" onClick={() => setStepsOpen(true)} aria-label="All steps">
-              <IconListNumbers data-icon="inline-start" />
-              <span className="max-sm:sr-only">All steps</span>
-            </Button>
-            <Button variant="outline" size="sm" onClick={() => setDetailsOpen(true)} aria-label="Details">
-              <IconInfoCircle data-icon="inline-start" />
-              <span className="max-sm:sr-only">Details</span>
-            </Button>
-          </>
+          <Button variant="outline" size="sm" onClick={() => setDetailsOpen(true)}>
+            <IconInfoCircle data-icon="inline-start" />
+            Details
+          </Button>
         )}
       </GuideTopBar>
 
@@ -277,19 +272,20 @@ export default function GuidePage({ params }: { params: Promise<{ id: string }> 
             <StepCard
               key={runId}
               steps={steps}
-              parts={guide.parts}
               viewStep={viewStep}
               completedUntil={completedUntil}
               garmentName={garment.name}
               onNext={setup ? () => {} : advance}
               onPreview={setup ? () => {} : preview}
+              onList={() => setStepsOpen(true)}
+              onRow={shown?.rows ? (row) => player.current?.from(shown.rows![row]) : undefined}
             />
           </div>
         )}
         {/* Beside the card: the parts put aside, and under them the step's film: what you do, the whole way along, then the result */}
         {(size || setup) && hasPicture && (
-          <div inert={!!setup} className={cn("guide-picture md:col-span-6 lg:col-span-7 xl:col-span-8", guide.parts && "guide-picture-parts")}>
-            <GuideBench key={runId} steps={steps} parts={guide.parts} viewStep={Math.min(viewStep, steps.length - 1)} still={!!setup} finishing={finishing && viewStep >= steps.length - 1} onFinished={() => { setFinishing(false); setDoneOpen(true) }} onPick={preview} />
+          <div inert={!!setup} className="guide-picture md:col-span-6 lg:col-span-7 xl:col-span-8">
+            <GuideBench key={runId} player={player} steps={steps} parts={guide.parts} viewStep={Math.min(viewStep, steps.length - 1)} still={!!setup} finishing={finishing} onFinished={() => { setFinishing(false); setDoneOpen(true) }} onPick={preview} />
           </div>
         )}
       </div>
@@ -303,8 +299,9 @@ function GuideTopBar({ garment, children }: { garment: Garment; children?: React
     <div className="shrink-0 px-4 md:pr-8 md:pl-4">
       <div className="top-bar flex h-14 items-center gap-2">
         {/* Phones: just the garment, so nothing gets cut off; the full trail from sm */}
-        <Link href={`/garment/${garment.id}`} className="min-w-0 truncate text-sm font-medium underline-offset-4 hover:underline sm:hidden">
-          {garment.name}
+        <Link href={`/garment/${garment.id}`} className="flex min-h-11 min-w-0 items-center gap-1 text-sm font-medium underline-offset-4 hover:underline sm:hidden">
+          <IconChevronLeft className="size-4 shrink-0" aria-hidden />
+          <span className="truncate">{garment.name}</span>
         </Link>
         <PageBreadcrumbs
           className="hidden min-w-0 whitespace-nowrap sm:flex"

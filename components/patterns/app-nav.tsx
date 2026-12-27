@@ -29,7 +29,7 @@ export function AppTabBar() {
   const isActive = useActive()
   const tabItems = items
   return (
-    <nav aria-label="Main" className="glass fixed inset-x-3 bottom-tabbar z-40 mx-auto max-w-md rounded-full p-1 text-foreground md:hidden">
+    <nav aria-label="Main" className="tab-bar glass fixed inset-x-3 bottom-tabbar z-40 mx-auto max-w-md rounded-full p-1 text-foreground md:hidden">
       <ul className="flex">
         {tabItems.map(({ href, label, short, icon: ItemIcon }) => {
           const active = isActive(href)
@@ -158,7 +158,7 @@ export function AppSidebar() {
 
 /**
  * The app frame: icon rail on md+, tab bar on phones, content in between.
- * Every screen sits in it except the sewing guide, which takes the whole screen.
+ * While sewing (the guide) phones give the tab bar's room to the film and the step: the way out is at the top.
  */
 export function AppShell({ children }: { children: React.ReactNode }) {
   return (

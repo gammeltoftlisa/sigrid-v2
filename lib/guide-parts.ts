@@ -23,7 +23,7 @@ export function partsBefore(steps: SewingStep2D[], index: number): PartState[] {
   return [...have].map(([id, step]) => ({ id, step }))
 }
 
-type Part = { id: string; name?: string; also?: string }
+type Part = { id: string; name?: string }
 
 /** What a part is called as a step left it. It keeps the name a step gave it until another gives it a new one */
 export const partName = (steps: SewingStep2D[], parts: Part[] = [], id: string, step: number) =>
@@ -75,20 +75,6 @@ export function rowAt(steps: SewingStep2D[], index: number, parts: Part[] = []):
 
 /** The rows of a step's text: one action each */
 export const textRows = (text: string) => text.split('\n').map((row) => row.trim()).filter(Boolean)
-
-/** The parts to picture beside a step's rows: each one where the step first names it. A step about one part it doesn't name shows it on the first row */
-export function rowPictures(steps: SewingStep2D[], index: number, parts: Part[] = []): PartState[][] {
-  const rows = textRows(steps[index]?.instruction ?? '')
-  const pictures: PartState[][] = rows.map(() => [])
-  const inHand = rowAt(steps, index, parts).filter((s) => s.state === 'out')
-  for (const { id, step } of inHand) {
-    const part = parts.find((p) => p.id === id)
-    const words = [partName(steps, parts, id, step), part?.name, part?.also].filter((w) => w !== undefined).map((w) => w.replace(/s$/, ''))
-    const named = rows.findIndex((row) => new RegExp(`\\b(${words.join('|')})s?\\b`, 'i').test(row))
-    pictures[named < 0 && inHand.length === 1 ? 0 : named]?.push({ id, step })
-  }
-  return pictures
-}
 
 const drawing = (step: SewingStep2D | undefined, id: string) => films[step?.films?.at(-1) ?? '']?.leaves[id]
 

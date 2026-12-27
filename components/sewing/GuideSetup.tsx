@@ -4,7 +4,6 @@ import { useState } from "react";
 import {
   IconArrowRight,
   IconChevronLeft,
-  IconChevronRight,
   IconListCheck,
   IconPrinter,
   IconRuler2,
@@ -312,7 +311,7 @@ export default function GuideSetup({
                 )}
               </div>
 
-              {/* As the foot of the guide's step card: the line, then ‹ the one action › */}
+              {/* As the foot of the guide's step card: the line, then the one action, and the way back */}
               <footer className="flex flex-col gap-3 divider-top pt-4">
                 <ProgressSegments
                   animateId="setup"
@@ -326,27 +325,6 @@ export default function GuideSetup({
                   }))}
                 />
                 <div className="flex items-center gap-2">
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    onClick={() =>
-                      at === 0 ? setWelcomed(false) : setStep(STEPS[at - 1])
-                    }
-                    aria-label="Back"
-                  >
-                    <IconChevronLeft />
-                  </Button>
-                  {/* What you need: getting what's missing beside going on, the two choices of the step */}
-                  {step === "needs" && (
-                    <Button
-                      variant="outline"
-                      size="lg"
-                      className="flex-1"
-                      onClick={() => setBuyOpen(true)}
-                    >
-                      Get what’s missing
-                    </Button>
-                  )}
                   {last ? (
                     <Button
                       size="lg"
@@ -367,14 +345,26 @@ export default function GuideSetup({
                       Continue
                     </Button>
                   )}
+                  {/* What you need: getting what's missing beside going on, the two choices of the step */}
+                  {step === "needs" && (
+                    <Button
+                      variant="outline"
+                      size="lg"
+                      className="flex-1"
+                      onClick={() => setBuyOpen(true)}
+                    >
+                      Get what’s missing
+                    </Button>
+                  )}
                   <Button
                     variant="outline"
                     size="icon"
-                    onClick={() => setStep(STEPS[at + 1])}
-                    disabled={last || !size}
-                    aria-label="Next"
+                    onClick={() =>
+                      at === 0 ? setWelcomed(false) : setStep(STEPS[at - 1])
+                    }
+                    aria-label="Back"
                   >
-                    <IconChevronRight />
+                    <IconChevronLeft />
                   </Button>
                 </div>
               </footer>
