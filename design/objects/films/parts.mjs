@@ -32,7 +32,7 @@ const guides = {
     'attach-the-tabs': { starts: ['bag'], leaves: { bag: true } },
     'turn-it-wrong-side-out': { leaves: { bag: true } },
     'press-the-binding': { starts: ['binding'], leaves: { binding: true } },
-    'bind-the-short-sides': { starts: ['bag'], leaves: { bag: [0, 0, W, 740], binding: [0, 740, W, H] } },
+    'bind-the-short-sides': { starts: ['bag'], leaves: { bag: [0, 0, W, 680], binding: [0, 680, W, H] } },
     'stitch-the-binding-by-hand': { starts: ['bag'], leaves: { bag: true } },
     'box-the-corners': { leaves: { bag: true } },
     'bind-the-corners': { starts: ['bag'], leaves: { bag: true } },
