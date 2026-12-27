@@ -1,7 +1,9 @@
 'use client'
 
 import { cn } from 'cn'
+import { motion } from 'motion/react'
 
+import { ease } from '@/components/patterns/reveal'
 import { useDark } from '@/hooks/use-dark'
 import { partSrc, type PartState } from '@/lib/guide-parts'
 import type { GarmentGuide, SewingStep2D } from '@/lib/types'
@@ -21,24 +23,25 @@ export function PartsShelf({
 }: {
   steps: SewingStep2D[]
   parts: NonNullable<GarmentGuide['parts']>
+  /** From left to right: the latest one you worked on is furthest to the right */
   shelf: PartState[]
-  /** Parts still in the air on their way here: their square waits, empty */
+  /** Parts still in the air on their way here: their place is kept, and the square comes as they land */
   away?: string[]
   onPick: (step: number) => void
 }) {
   const dark = useDark()
-  // In the order you last worked on them, the latest at the end. From the same step: as the guide lists them
-  const kept = parts.flatMap((part) => shelf.filter((s) => s.id === part.id).map((s) => ({ ...s, name: part.name }))).sort((a, b) => a.step - b.step)
+  const kept = shelf.map((s) => ({ ...s, name: parts.find((part) => part.id === s.id)?.name }))
   return (
     <ul aria-label="Your parts, put aside" aria-hidden={kept.length === 0 || undefined} className="parts-shelf">
       {kept.map(({ id, name, step }) => (
-        <li key={id}>
+        // When one is taken out, the others close the gap
+        <motion.li key={id} layout="position" transition={{ duration: 0.4, ease }} className={cn(away?.includes(id) && 'invisible')}>
           <button type="button" data-control data-part={id} className="part-tile" aria-label={`${name}: see step ${step + 1}, where you last worked on it`} onClick={() => onPick(step)}>
             {/* eslint-disable-next-line @next/next/no-img-element -- small, already the right size, and the same file flies */}
-            {dark !== undefined && <img src={partSrc(steps[step], id, { dark, near: true })} alt="" className={cn('film-on-page', away?.includes(id) && 'invisible')} />}
+            {dark !== undefined && <img src={partSrc(steps[step], id, { dark, near: true })} alt="" className="film-on-page" />}
           </button>
           <span aria-hidden>{name}</span>
-        </li>
+        </motion.li>
       ))}
     </ul>
   )

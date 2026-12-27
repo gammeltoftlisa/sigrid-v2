@@ -23,8 +23,13 @@ export function partsBefore(steps: SewingStep2D[], index: number): PartState[] {
   return [...have].map(([id, step]) => ({ id, step }))
 }
 
-/** What's been made and put aside while you do a step */
-export const shelfAt = (steps: SewingStep2D[], index: number) => partsBefore(steps, index).filter(({ id }) => !steps[index]?.uses?.includes(id))
+/** What's been made and put aside while you do a step, the latest you worked on last. From the same step: as the guide lists its parts */
+export function shelfAt(steps: SewingStep2D[], index: number, parts: { id: string }[] = []) {
+  const place = (id: string) => parts.findIndex((part) => part.id === id)
+  return partsBefore(steps, index)
+    .filter(({ id }) => !steps[index]?.uses?.includes(id))
+    .sort((a, b) => a.step - b.step || place(a.id) - place(b.id))
+}
 
 const drawing = (step: SewingStep2D | undefined, id: string) => films[step?.films?.at(-1) ?? '']?.leaves[id]
 

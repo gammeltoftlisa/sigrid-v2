@@ -36,3 +36,10 @@ describe('the shelf', () => {
     })
   })
 })
+
+it('puts the part you worked on last furthest to the right', () => {
+  const guide = garmentGuides.find((g) => g.garmentId === 'toiletry-bag')!
+  const ids = (i: number) => shelfAt(guide.steps, i, guide.parts).map(({ id }) => id)
+  expect(ids(2)).toEqual(['tabs', 'lining', 'wadding', 'binding'])
+  expect(ids(11)).toEqual(['binding', 'bag'])
+})
