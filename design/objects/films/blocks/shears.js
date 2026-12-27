@@ -47,5 +47,5 @@ export const shears = async (S, { X0, X1, T0 = 1.35, dur: DUR, strokes, back = .
       const uv = (i, j) => { const X = mix(Xa, Xb, i / nx); return [X, yc(X) + side * dep(u(j), side, X)]; };
       // the near side is turned round so that both show the same side up
       return { nx, ny, P: side < 0 ? (i, j) => P(i, ny - j) : P, uv: side < 0 ? (i, j) => uv(i, ny - j) : uv }; }; };
-  return { at, put, parted, END, n, lift: (lx) => lx > 0 ? top(lx) : 0 };
+  return { at, put, parted, END, n, st, lift: (lx) => lx > 0 ? top(lx) : 0 };
 };

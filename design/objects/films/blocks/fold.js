@@ -5,3 +5,5 @@ export const curve = (S, folds, x1, h1) => { const P = new Array(S.length); let 
   const ang = (s) => { let a = Math.PI; for (const f of folds) { const L = Math.PI * f.r, q = Math.min(1, Math.max(0, (f.s - s) / L)); a -= f.a * q; } return a; };
   for (let k = S.length - 1; k > 0; k--) { const d = S[k] - S[k - 1], m = Math.max(1, Math.ceil(d / .35)); for (let i = 0; i < m; i++) { A = ang(S[k] - (i + .5) / m * d); x += Math.cos(A) * d / m; h += Math.sin(A) * d / m; } P[k - 1] = [x, h]; }
   return P; };
+// A flat piece bent up along a line: a the angle (0–π), r how round. (d past the line, n off its face) → [x, h]. It bends evenly and is straight again past the bend.
+export const bend = (a, r) => (d, n = 0) => { const g = d <= 0 || a < 1e-5 ? 0 : Math.min(a, d / r), rest = d <= 0 || a < 1e-5 ? d : Math.max(0, d - r * a); return [r * Math.sin(g) + rest * Math.cos(g) - n * Math.sin(g), r * (1 - Math.cos(g)) + rest * Math.sin(g) + n * Math.cos(g)]; };

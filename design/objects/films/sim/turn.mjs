@@ -1,8 +1,8 @@
 // The real thing, worked out: a sewn bag as thousands of small pieces of cloth that hang together, can't pass through each other and rub against the table. Its far end is taken hold of on the inside and drawn out through the opening.
 // node sim/turn.mjs <name>   writes sim/<name>.bin (gzip): what blocks/bag.js plays. Header: JSON line { nu, nv, sheets, frames, fps, q }, then Int16 positions, sheet by sheet, q to a millimetre
 import fs from 'fs'; import zlib from 'zlib';
-const KIND = { bag: { L: 125, W: 55, A: 27.5 }, tote: { L: 80, W: 47.5, A: 25, more: 67.5 }, strap: { L: 110, W: 15, A: 10, one: true, ring: [8, 4.6], grip: 5, pin: 28 } }, name = process.argv[2] || 'bag', { L, W, A, more = 0, one = false, ring = [18.5, 16.5], grip = 10, pin = 0 } = KIND[name];
-const H = 2.5, AL = 5, D = 1.95, nu = Math.round(L / H), Y0 = one ? AL - W : -W, nv = Math.round((W - Y0) / H), mu = Math.round(more / H), FPS = 30, V = (process.argv[3] || { bag: '7,.15,36' }[process.argv[2] || 'bag'] || '4,.25,36').split(',').map(Number), NEAR = V[0], PUSH = V[1], SUB = V[2], dt = 1 / FPS / SUB;
+const KIND = { tube: { L: 165, W: 57.5, A: 52.5, ring: [40.5, 23], grip: 14 }, bag: { L: 125, W: 55, A: 27.5 }, tote: { L: 80, W: 47.5, A: 25, more: 67.5 }, strap: { L: 110, W: 15, A: 10, one: true, ring: [8, 4.6], grip: 5, pin: 28 } }, name = process.argv[2] || 'bag', { L, W, A, more = 0, one = false, ring = [18.5, 16.5], grip = 10, pin = 0 } = KIND[name];
+const H = 2.5, AL = 5, D = 1.95, nu = Math.round(L / H), Y0 = one ? AL - W : -W, nv = Math.round((W - Y0) / H), mu = Math.round(more / H), FPS = 30, V = (process.argv[3] || { bag: '7,.15,36', tube: '7,.15,36' }[process.argv[2] || 'bag'] || '4,.25,36').split(',').map(Number), NEAR = V[0], PUSH = V[1], SUB = V[2], dt = 1 / FPS / SUB;
 const cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, mix = (a, b, t) => a + (b - a) * t, ss = (a, b, v) => { v = cl((v - a) / (b - a)); return v * v * (3 - 2 * v); };
 // nodes: sheet 0 lies underneath, 1 on top. Along the seam both sheets share theirs; outside it are the seam allowances
 const P = [], sheets = [], E = 1e-6, add = (x, y, z) => P.push([x, y, z]) - 1;

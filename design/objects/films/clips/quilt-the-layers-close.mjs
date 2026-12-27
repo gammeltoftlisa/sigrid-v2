@@ -1,7 +1,7 @@
 // The close-up only: shown in the bubble of the clip with the same number. sewn(t): how far the seam has come, mm, so that the big view keeps the same time.
 import { seg, mix, cl, ss } from '../engine/engine.js'; import { cotton } from '../engine/cloths.js'; import machine, { ND, needleAt, softAt as fedAt, pace } from '../blocks/machine.js';
-export default async () => {
-  const zoom = .66, ST = 5, M = await machine({ zoom, up: 6, plate: false }), { S } = M, GAP = 21, N = 22, H = 3.9, o = { t: .5, ...cotton(1280 / 76) };
+export default async ({ print } = {}) => {
+  const zoom = .66, ST = 5, M = await machine({ zoom, up: 6, plate: false }), { S } = M, GAP = 21, N = 22, H = 3.9, o = { t: .5, ...cotton(1280 / 76), print: print?.(S) };
   // each seam: when it starts and stops, and which way over it lies
   const RUN = [{ x: 0, a: 1.2, b: 6 }, { x: GAP, a: 8.3, b: 13.1 }, { x: -GAP, a: 15.4, b: 20.2 }], STOP = 20.2, ph = RUN.map((r) => pace((t) => ss(0, .25, t) * (1 - .6 * ss(r.b - r.a - .6, r.b - r.a, t)), r.b - r.a, N));
   const xs = [], nx = 230, X = 96; for (let i = 0; i <= nx; i++) xs.push(mix(-X, X, i / nx)); const near = -N * ST - 1.5, far = 1.5, ny = 150;
