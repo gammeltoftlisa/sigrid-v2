@@ -83,4 +83,6 @@ export function fetchAhead(src: string) {
   fetch(src, { signal: stop.signal, priority: 'low' }).then((r) => r.blob()).catch(() => {})
   return () => stop.abort()
 }
+/** A moment in a film: 0:08 */
+export const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`
 export const filmStill = (id: string, dark?: boolean) => `${file(id, dark)}.webp`

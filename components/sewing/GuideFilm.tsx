@@ -6,10 +6,13 @@ import { cn } from 'cn'
 
 import { ChipGroup } from '@/components/patterns/chip-group'
 import { Button } from '@/components/ui/button'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Slider } from '@/components/ui/slider'
 import { useDark } from '@/hooks/use-dark'
+import { SPEEDS, useFilmSpeed } from '@/hooks/use-film-speed'
 import { useMediaQuery } from '@/hooks/use-media-query'
-import { FAST, fetchAhead, filmFast, filmSrc, filmStill, type Film } from '@/lib/films'
+import { clock, FAST, fetchAhead, filmFast, filmSrc, filmStill, type Film } from '@/lib/films'
+import { FilmPeek, type FilmPeekHandle } from './FilmPeek'
 
 /** Winding on to the end takes just as long whatever is left of the film, and then rests on what's finished. In seconds */
 const RUSH = { takes: 1.5, rest: 0.5 }
@@ -25,13 +28,11 @@ const wound = (u: number) => {
   return 1 - (TOP * (1 - u) ** 2) / (1 - HOLD) / 2
 }
 
-/** 0:08 */
-const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`
-
 /**
  * How a step is done: its films, straight on the page beside the step card. They play one after another, then from
  * the start again. Under them the player: pause, a line to drag to any moment (the picture follows along), and how
- * far in you are of how long it is. Pressing the picture pauses too. With more than one film each is a chip, to see
+ * far in you are of how long it is, and how fast it plays (kept for every film). Pointing at the line, or dragging it,
+ * shows a small picture of that moment over it (FilmPeek). Pressing the picture pauses too. With more than one film each is a chip, to see
  * that one again; phones name the one that's on and skip to the next. With reduced motion nothing plays by itself.
  *
  * `waiting`: the parts are still on their way to the picture (GuideBench). The film is loaded but not shown or started.
@@ -49,6 +50,8 @@ export function GuideFilm({ films, still = false, waiting = false, rushing = fal
   // To the second, for the clock. The line itself moves with every picture, without the player being drawn again
   const [time, setTime] = useState(0)
   const line = useRef<HTMLDivElement>(null)
+  const peek = useRef<FilmPeekHandle>(null)
+  const [speed, setSpeed] = useFilmSpeed()
   const second = useRef(0)
   const move = (to: number) => {
     const whole = video.current?.duration
@@ -81,6 +84,14 @@ export function GuideFilm({ films, still = false, waiting = false, rushing = fal
     el.src = filmSrc(film.id, dark)
     if (at) el.currentTime = at
   }, [film.id, dark, rest])
+
+  // As fast as you like it. Before it plays, and a new film keeps it. Winding on sets its own
+  useEffect(() => {
+    const el = video.current
+    if (!el) return
+    el.defaultPlaybackRate = speed
+    if (!rushing) el.playbackRate = speed
+  }, [speed, rushing])
 
   // …and plays it, unless it's held, motion is reduced or the parts aren't there yet
   useEffect(() => {
@@ -167,7 +178,7 @@ export function GuideFilm({ films, still = false, waiting = false, rushing = fal
       cancelAnimationFrame(frame)
       clearTimeout(rested)
       clearTimeout(slow)
-      by.playbackRate = 1
+      by.playbackRate = by.defaultPlaybackRate
       el.loop = loops
       // Back to this step before it got there: its film starts over, as whenever you come to a step
       if (!there) el.currentTime = 0
@@ -218,8 +229,28 @@ export function GuideFilm({ films, still = false, waiting = false, rushing = fal
   const release = () => {
     const playing = drag.current?.playing
     drag.current = null
+    if (!pointing.current) peek.current?.hide()
     if (playing) video.current?.play().catch(() => {})
   }
+
+  // The mouse on the line, whether it's dragging or not. A finger has none, so its picture goes when it lets go
+  const pointing = useRef(false)
+  const point = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse') return
+    pointing.current = true
+    // While dragging the line itself says where, also when the mouse has left it
+    if (drag.current || rushing) return
+    const { x, width } = e.currentTarget.getBoundingClientRect()
+    // The handle's middle goes from half a handle in at each end
+    peek.current?.show(Math.max(0, Math.min(1, (e.clientX - x - 10) / (width - 20))) * length)
+  }
+  const leave = () => {
+    pointing.current = false
+    if (!drag.current) peek.current?.hide()
+  }
+  useEffect(() => {
+    if (rushing) peek.current?.hide()
+  }, [rushing])
 
   const show = (id: string) => {
     held.current = false
@@ -270,7 +301,9 @@ export function GuideFilm({ films, still = false, waiting = false, rushing = fal
         {/* The arrow keys move two seconds: the line's own steps are too fine to notice */}
         <div
           ref={line}
-          className="min-w-0 flex-1"
+          className="film-line"
+          onPointerMove={point}
+          onPointerLeave={leave}
           onKeyDownCapture={(e) => {
             const by = { ArrowRight: 2, ArrowUp: 2, ArrowLeft: -2, ArrowDown: -2 }[e.key]
             if (!by) return
@@ -279,6 +312,7 @@ export function GuideFilm({ films, still = false, waiting = false, rushing = fal
             seek((video.current?.currentTime ?? 0) + by)
           }}
         >
+          <FilmPeek key={`${film.id}-${dark}`} ref={peek} src={filmFast(film.id, dark) ?? filmSrc(film.id, dark)} faster={filmFast(film.id, dark) ? FAST : 1} length={length} />
           <Slider
             live
             aria-label="Where in the film"
@@ -294,7 +328,9 @@ export function GuideFilm({ films, still = false, waiting = false, rushing = fal
                 drag.current = { playing: !el.paused }
                 el.pause()
               }
-              seek(Array.isArray(value) ? value[0] : (value as number))
+              const at = Array.isArray(value) ? value[0] : (value as number)
+              peek.current?.show(at)
+              seek(at)
             }}
             onValueCommitted={release}
           />
@@ -302,6 +338,18 @@ export function GuideFilm({ films, still = false, waiting = false, rushing = fal
         <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
           {clock(time)} / {clock(length)}
         </span>
+        <Select value={speed} onValueChange={(to) => to && setSpeed(to)}>
+          <SelectTrigger className="w-20 shrink-0" aria-label="Speed">
+            <SelectValue>{(to: number) => `${to}×`}</SelectValue>
+          </SelectTrigger>
+          <SelectContent align="end" side="top">
+            {SPEEDS.map((to) => (
+              <SelectItem key={to} value={to}>
+                {to === 1 ? 'Normal' : `${to}×`}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
       {many && (
         <div className="flex shrink-0 items-center justify-center gap-3">
