@@ -279,6 +279,7 @@ export default function GuidePage({ params }: { params: Promise<{ id: string }> 
             <StepCard
               key={runId}
               steps={steps}
+              parts={guide.parts}
               viewStep={viewStep}
               completedUntil={completedUntil}
               garmentName={garment.name}

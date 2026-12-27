@@ -6,7 +6,8 @@ import { IconArrowBackUp, IconCheck, IconChevronLeft, IconChevronRight, IconConf
 import { Button } from '@/components/ui/button'
 import { ProgressSegments } from '@/components/patterns/progress-segments'
 import { ease } from '@/components/patterns/reveal'
-import type { SewingStep2D } from '@/lib/types'
+import { rowPictures } from '@/lib/guide-parts'
+import type { GarmentGuide, SewingStep2D } from '@/lib/types'
 import { progressStateOf } from '@/components/legacy/progress'
 import { StepCount, StepText, StepTip } from './step-parts'
 
@@ -23,6 +24,7 @@ import { StepCount, StepText, StepTip } from './step-parts'
  */
 export default function StepCard({
   steps,
+  parts,
   viewStep,
   completedUntil,
   garmentName,
@@ -30,6 +32,8 @@ export default function StepCard({
   onPreview,
 }: {
   steps: SewingStep2D[]
+  /** The guide's parts: a small picture stands beside the row that first names one */
+  parts?: GarmentGuide['parts']
   viewStep: number
   completedUntil: number
   garmentName: string
@@ -69,7 +73,7 @@ export default function StepCard({
                 <div className="flex flex-col gap-2">
                   <StepCount step={viewStep + 1} total={total}>{state === 'done' ? 'done' : state === 'upcoming' ? 'still to come' : undefined}</StepCount>
                   <h2 className="title-lg">{step.title}</h2>
-                  <StepText>{step.instruction}</StepText>
+                  <StepText steps={steps} pictures={rowPictures(steps, viewStep, parts)}>{step.instruction}</StepText>
                 </div>
                 {step.tip && <StepTip>{step.tip}</StepTip>}
               </>

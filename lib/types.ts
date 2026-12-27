@@ -145,8 +145,8 @@ export interface GarmentGuide {
   garmentId: string
   pieces: GuidePiece[]
   steps: SewingStep2D[]
-  /** What you make along the way, in the order it's kept on the shelf over the film: "Bag", "Binding" */
-  parts?: { id: string; name: string }[]
+  /** What you make along the way, in the order it's kept on the shelf over the film: "Bag", "Binding". `also`: another word the steps use for it */
+  parts?: { id: string; name: string; also?: string }[]
   /** Show the maker's sections exactly (patterns from the studio); built-in guides merge one-step sections */
   keepSections?: boolean
   /** The maker's icon per section title (keys of the studio's section icons) */

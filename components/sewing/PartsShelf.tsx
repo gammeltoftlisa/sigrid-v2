@@ -5,48 +5,76 @@ import { AnimatePresence, motion } from 'motion/react'
 
 import { ease } from '@/components/patterns/reveal'
 import { useDark } from '@/hooks/use-dark'
-import { partSrc, type PartState } from '@/lib/guide-parts'
+import { partSrc, type Square } from '@/lib/guide-parts'
 import type { GarmentGuide, SewingStep2D } from '@/lib/types'
 
+/** How long two squares take to become one, in seconds */
+export const JOIN = 0.5
+
 /**
- * What you've made and put aside for now, as small squares over the film: each part as it looks right now, with its
- * name. What you're working on is the big picture under it, so it isn't here. Pressing one shows the step it was last
- * worked on in; nothing is marked done or undone. With nothing put aside there's
- * nothing to see; the row only keeps its height, so the film stays where it is.
+ * The parts of what you're making, as small squares over the film. A white square holds a part you've made and put
+ * aside, as it looks right now. A dashed one, with a faint picture, is this step's: a part that's on the table, or what
+ * the step makes. Parts that are put together slide into one square. Pressing one shows the step it was last worked on
+ * in; nothing is marked done or undone.
  */
 export function PartsShelf({
   steps,
   parts,
-  shelf,
-  away,
+  row,
   landed,
+  joining,
   onPick,
 }: {
   steps: SewingStep2D[]
   parts: NonNullable<GarmentGuide['parts']>
   /** From left to right: the latest one you worked on is furthest to the right */
-  shelf: PartState[]
-  /** Parts that aren't in their square just now: on their way here, or just taken out. The white square is there, empty */
-  away?: string[]
+  row: Square[]
   /** Parts that have just landed: they give the same small bounce as a photo in the bag */
   landed?: string[]
+  /** Squares leaving the row to become one with another: how far each has to go to it */
+  joining?: Record<string, number>
   onPick: (step: number) => void
 }) {
   const dark = useDark()
-  const kept = shelf.map((s) => ({ ...s, name: parts.find((part) => part.id === s.id)?.name }))
   return (
-    <ul aria-label="Your parts, put aside" aria-hidden={kept.length === 0 || undefined} className="parts-shelf">
-      {/* A square comes forward, white and empty, before its part hops in. When one is taken out it goes, and the others close the gap */}
-      <AnimatePresence initial={false} mode="popLayout">
-      {kept.map(({ id, name, step }) => (
-        <motion.li key={id} layout="position" initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0, transition: { duration: 0.25, ease } }} transition={{ layout: { duration: 0.4, ease }, scale: { type: 'spring', duration: 0.45, bounce: 0.22 } }}>
-          <button type="button" data-control data-part={id} className="part-tile" aria-label={`${name}: see step ${step + 1}, where you last worked on it`} onClick={() => onPick(step)}>
-            {/* eslint-disable-next-line @next/next/no-img-element -- small, already the right size, and the same file flies */}
-            {dark !== undefined && <img src={partSrc(steps[step], id, { dark, near: true })} alt="" className={cn('film-on-page', away?.includes(id) ? 'invisible' : landed?.includes(id) && 'fly-pop')} />}
-          </button>
-          <span aria-hidden>{name}</span>
-        </motion.li>
-      ))}
+    <ul aria-label="Your parts" aria-hidden={row.length === 0 || undefined} className="parts-shelf">
+      <AnimatePresence initial={false} mode="popLayout" custom={joining}>
+        {row.map(({ id, step, state, goal }) => {
+          const name = parts.find((part) => part.id === id)?.name
+          return (
+            <motion.li
+              key={id}
+              data-square={id}
+              layout="position"
+              variants={{
+                away: { scale: 0 },
+                here: { scale: 1 },
+                gone: (to?: Record<string, number>) =>
+                  to?.[id] === undefined ? { scale: 0, transition: { duration: 0.25, ease } } : { x: to[id], zIndex: 0, transition: { duration: JOIN, ease, zIndex: { duration: 0 } } },
+              }}
+              initial="away"
+              animate="here"
+              exit="gone"
+              // The square that others become comes forward as they meet
+              transition={{ layout: { duration: joining ? JOIN : 0.4, ease }, scale: { type: 'spring', duration: 0.45, bounce: 0.22, delay: joining ? JOIN * 0.4 : 0 } }}
+            >
+              <button
+                type="button"
+                data-control
+                data-part={id}
+                data-state={state}
+                disabled={goal}
+                className="part-tile"
+                aria-label={goal ? `${name}: you make it in this step` : `${name}${state === 'out' ? ', in use now' : ''}: see step ${step + 1}, where you last worked on it`}
+                onClick={() => onPick(step)}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element -- small, already the right size, and the same file flies */}
+                {dark !== undefined && <img src={partSrc(steps[step], id, { dark, near: true })} alt="" className={cn('film-on-page', state === 'kept' && landed?.includes(id) && 'fly-pop')} />}
+              </button>
+              <span aria-hidden>{name}</span>
+            </motion.li>
+          )
+        })}
       </AnimatePresence>
     </ul>
   )

@@ -715,7 +715,7 @@ export const garmentGuides: GarmentGuide[] = [
       { id: 'tabs', name: 'Tabs' },
       { id: 'lining', name: 'Lining' },
       { id: 'wadding', name: 'Wadding' },
-      { id: 'binding', name: 'Binding' },
+      { id: 'binding', name: 'Binding', also: 'strip' },
     ],
     values: {
       S: { size: 'Small', outer: '24.1 × 16.5 cm', outerWidth: '24.1 cm', lining: '25.5 × 33 cm', joined: '24.1 × 31.8 cm', binding: '51 cm', zip: '21.6 cm', notch: '3.8 cm', notchTall: '6.4 cm', band: '5.1 cm' },

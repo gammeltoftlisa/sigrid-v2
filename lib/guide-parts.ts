@@ -23,12 +23,60 @@ export function partsBefore(steps: SewingStep2D[], index: number): PartState[] {
   return [...have].map(([id, step]) => ({ id, step }))
 }
 
-/** What's been made and put aside while you do a step, the latest you worked on last. From the same step: as the guide lists its parts */
-export function shelfAt(steps: SewingStep2D[], index: number, parts: { id: string }[] = []) {
+type Part = { id: string; name?: string; also?: string }
+
+/** Everything you have before a step, the latest you worked on last. From the same step: as the guide lists its parts */
+function haveAt(steps: SewingStep2D[], index: number, parts: Part[] = []) {
   const place = (id: string) => parts.findIndex((part) => part.id === id)
-  return partsBefore(steps, index)
-    .filter(({ id }) => !steps[index]?.uses?.includes(id))
-    .sort((a, b) => a.step - b.step || place(a.id) - place(b.id))
+  return partsBefore(steps, index).sort((a, b) => a.step - b.step || place(a.id) - place(b.id))
+}
+
+/** What's been made and put aside while you do a step */
+export const shelfAt = (steps: SewingStep2D[], index: number, parts?: Part[]) => haveAt(steps, index, parts).filter(({ id }) => !steps[index]?.uses?.includes(id))
+
+/**
+ * A square on the shelf. `kept`: the part lies in it. `out`: dashed with a faint picture, since the part is on the
+ * table now, or is what this step makes (`goal`). On the way: `ready`, white and empty for the part that's about to
+ * land, and `join`, white with the faint picture, about to become one with another.
+ */
+export interface Square extends PartState {
+  state: 'kept' | 'out' | 'ready' | 'join'
+  goal?: boolean
+}
+
+/** What a step puts together: the parts that stop being parts of their own, and the one they become */
+export function joinedBy(step: SewingStep2D | undefined): { from: string[]; into: string } | undefined {
+  const from = step?.uses?.filter((id) => !step.leaves?.includes(id)) ?? []
+  const into = step?.leaves?.[0]
+  return from.length && into ? { from, into } : undefined
+}
+
+/** The shelf while you do a step: what you have, then what this step makes. Parts put together become a part first when they are one */
+export function rowAt(steps: SewingStep2D[], index: number, parts: Part[] = []): Square[] {
+  const step = steps[index]
+  const have = haveAt(steps, index, parts)
+  const goals = joinedBy(step) ? [] : parts.filter(({ id }) => step?.leaves?.includes(id) && !have.some((h) => h.id === id))
+  return [
+    ...have.map((h): Square => ({ ...h, state: step?.uses?.includes(h.id) ? 'out' : 'kept' })),
+    ...goals.map(({ id }): Square => ({ id, step: index, state: 'out', goal: true })),
+  ]
+}
+
+/** The rows of a step's text: one action each */
+export const textRows = (text: string) => text.split('\n').map((row) => row.trim()).filter(Boolean)
+
+/** The parts to picture beside a step's rows: each one where the step first names it. A step about one part it doesn't name shows it on the first row */
+export function rowPictures(steps: SewingStep2D[], index: number, parts: Part[] = []): PartState[][] {
+  const rows = textRows(steps[index]?.instruction ?? '')
+  const pictures: PartState[][] = rows.map(() => [])
+  const inHand = rowAt(steps, index, parts).filter((s) => s.state === 'out')
+  for (const { id, step } of inHand) {
+    const part = parts.find((p) => p.id === id)
+    const words = [part?.name, part?.also].filter((w) => w !== undefined).map((w) => w.replace(/s$/, ''))
+    const named = rows.findIndex((row) => new RegExp(`\\b(${words.join('|')})s?\\b`, 'i').test(row))
+    pictures[named < 0 && inHand.length === 1 ? 0 : named]?.push({ id, step })
+  }
+  return pictures
 }
 
 const drawing = (step: SewingStep2D | undefined, id: string) => films[step?.films?.at(-1) ?? '']?.leaves[id]
@@ -42,3 +90,10 @@ export const partSize = (step: SewingStep2D, id: string) => drawing(step, id)?.s
 /** Where the part lies when the step's film ends, and when it begins. Nothing when it isn't in the picture then */
 export const partEnd = (step: SewingStep2D, id: string) => drawing(step, id)?.box
 export const partStart = (step: SewingStep2D, id: string): PartBox | undefined => films[step.films?.[0] ?? '']?.starts[id]
+/** Where the part lies when a step begins. A film that says nothing of its own begins just as the step before ended */
+export function startAt(steps: SewingStep2D[], index: number, id: string): PartBox | undefined {
+  const starts = films[steps[index]?.films?.[0] ?? '']?.starts
+  if (!starts || Object.keys(starts).length) return starts?.[id]
+  const before = steps[index - 1]
+  return before?.leaves?.includes(id) ? partEnd(before, id) : undefined
+}
