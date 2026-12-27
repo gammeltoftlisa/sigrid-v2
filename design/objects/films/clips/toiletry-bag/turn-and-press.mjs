@@ -5,6 +5,6 @@ export default async (size = 'M') => { const G = shape(size), B = BAG[size], Q =
   const FLIP = [.9, 2.7], ZIP = [3, 4.4], GO = 4.5, END = GO + 7.3, BACK = [END + .1, END + 1.9], SHUT = [BACK[1] + .3, BACK[1] + 1.7], ROUND = [BACK[0] + .6, SHUT[1] - .2], OUT = [SHUT[1] + .2, SHUT[1] + 1.1], DOWN = [OUT[1] + .1, OUT[1] + .9];
   return { dur: DOWN[1] + 1.8, out: S.out, draw(t) { const q = cl(t - GO, 0, 7.3), a = PI * seg(t, ...FLIP), b = PI * seg(t, ...BACK), up = moved(BX, tip(a, BX.HM));
     const P = t < GO ? up : t < END ? blend(up, BT.at(q), seg(t, GO, GO + .7)) : moved(moved(BT.at(7.3), tip(b, HI / 2)), spin(-.62 * seg(t, ...ROUND))), tall = seg(t, GO + 1, GO + 3.6) * (1 - seg(t, GO + 4.3, GO + 5.8)); Object.assign(S.view, { mm: MM * mix(1, 1.12, tall), cy: mix(40, 62, tall) });
-    const sl = t < END ? mix(-A + 78 * Q, A - 9, seg(t, ...ZIP)) : mix(A - 9, -A + 12, seg(t, ...SHUT)), turned = q > 5.6, press = PI * (.5 * seg(t, ...OUT) + .5 * seg(t, ...DOWN));
+    const sl = t < END ? mix(0, A - 9, seg(t, ...ZIP)) : mix(A - 9, -A + 12, seg(t, ...SHUT)), turned = q > 5.6, press = PI * (.5 * seg(t, ...OUT) + .5 * seg(t, ...DOWN));
     return F.frame({ draw: () => { BG.draw(P, { step: 3, sl, split: true }); if (!turned) { for (const e of [1, -1]) EB.draw({ at: () => EB.path(PI, PI), place: P.rim(e, W) }); for (const c of [[1, -1], [-1, -1], [-1, 1], [1, 1]]) CB.draw(P, c, { a1: PI, a2: PI }); }
       if (t > GO + 1.2 && P.loop) for (const e of [-1, 1]) LO.draw(e, P.loop(e, press)); }, fade: 22 }); } }; };
