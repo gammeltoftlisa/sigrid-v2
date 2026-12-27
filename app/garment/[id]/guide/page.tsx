@@ -2,6 +2,7 @@
 
 import { useState, use, useEffect, useRef } from 'react'
 import Link from 'next/link'
+import { cn } from 'cn'
 import { useRouter } from 'next/navigation'
 import { IconInfoCircle, IconListNumbers, IconNeedleThread } from '@tabler/icons-react'
 import { Button } from '@/components/ui/button'
@@ -22,7 +23,7 @@ import CompletionDialog from '@/components/sewing/CompletionDialog'
 import { clearNeedsOrder } from '@/lib/needs-order'
 import { GuideStage } from '@/components/sewing/stage/GuideStage'
 import { filmsFor } from '@/components/sewing/stage/films'
-import { GuideFilm } from '@/components/sewing/GuideFilm'
+import { GuideBench } from '@/components/sewing/GuideBench'
 import { getFilms } from '@/lib/films'
 import GuideSetup, { GuideDetails } from '@/components/sewing/GuideSetup'
 import { fillSteps } from '@/lib/guide-values'
@@ -286,13 +287,13 @@ export default function GuidePage({ params }: { params: Promise<{ id: string }> 
             />
           </div>
         )}
-        {/* The step's film, beside the card: what you do, the whole way along, then the result */}
+        {/* Beside the card: the parts put aside, and under them the step's film: what you do, the whole way along, then the result */}
         {(size || setup) && hasPicture && (
-          <div inert={!!setup} className="guide-picture md:col-span-6 lg:col-span-7 xl:col-span-8">
+          <div inert={!!setup} className={cn("guide-picture md:col-span-6 lg:col-span-7 xl:col-span-8", guide.parts && "guide-picture-parts")}>
             {stage ? (
               <GuideStage scene={stage} label={`${shown.title}: how it's done`} />
             ) : (
-              <GuideFilm key={shown.id} films={films} still={!!setup} />
+              <GuideBench key={runId} steps={steps} parts={guide.parts} viewStep={Math.min(viewStep, steps.length - 1)} still={!!setup} onPick={preview} />
             )}
           </div>
         )}

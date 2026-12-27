@@ -193,6 +193,11 @@ plaggdelar: framstycke, bakstycke, ärm, krage, linning, ficka, manschett.
 6. **Granskning** enligt del 7. Rätta och granska igen tills allt stämmer.
 7. **In i katalogen** (`lib/films/catalogue.json`) med engelskt namn, grupp och en kort text, sedan `canvas/films.py`. Commit.
 
+### En guides egna filmer: spolning och delar
+
+- Filmerna har en nyckelbild var 60:e ruta (`-g 60` i `films/render.mjs`), så att det går att dra i spelarens linje.
+- `films/parts.mjs` klipper ut varje del ur filmerna till hyllan (`public/films/<guide>/parts/`) och skriver var den ligger i filmens första och sista bild (`lib/films/parts.json`). Kör den igen när en film har ändrats. Vilka delar ett steg använder och lämnar står i `lib/guides.ts` (`uses`, `leaves`).
+
 ## 7. Godkänt eller inte
 
 **Mäts av `check.mjs`:**

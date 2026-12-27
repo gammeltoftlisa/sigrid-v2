@@ -133,6 +133,10 @@ export interface SewingStep2D {
   tip?: string
   /** The films that show how, in the order you do it: ids of the guide's own films, or of the library's until it has them (lib/films.ts) */
   films?: string[]
+  /** The parts you work with in this step, from what you've already made (ids of the guide's `parts`) */
+  uses?: string[]
+  /** The parts you have after it: put aside on the shelf until a step uses them. What was used and isn't left is part of something else now */
+  leaves?: string[]
 }
 
 export type JoinKind = 'side' | 'top' | 'layer'
@@ -141,6 +145,8 @@ export interface GarmentGuide {
   garmentId: string
   pieces: GuidePiece[]
   steps: SewingStep2D[]
+  /** What you make along the way, in the order it's kept on the shelf over the film: "Bag", "Binding" */
+  parts?: { id: string; name: string }[]
   /** Show the maker's sections exactly (patterns from the studio); built-in guides merge one-step sections */
   keepSections?: boolean
   /** The maker's icon per section title (keys of the studio's section icons) */

@@ -8,10 +8,13 @@ function Slider({
   min = 0,
   max = 100,
   thumbLabels,
+  valueText,
   ...props
 }: SliderPrimitive.Root.Props & {
   /** Accessible name for each thumb, e.g. ["Lowest price", "Highest price"] */
   thumbLabels?: string[]
+  /** How a value is read out, e.g. "0:08 of 0:29" */
+  valueText?: (value: number) => string
 }) {
   const _values = Array.isArray(value)
     ? value
@@ -46,6 +49,7 @@ function Slider({
             key={index}
             // A single slider can be named with aria-label on the root; the thumb is what gets focus
             aria-label={thumbLabels?.[index] ?? props["aria-label"]}
+            getAriaValueText={valueText && ((_, value) => valueText(value))}
             className="relative block size-5 shrink-0 rounded-full border border-foreground bg-control  transition-[background-color,box-shadow] duration-200 select-none after:absolute after:-inset-3 hover:ring-4 hover:ring-foreground/6 active:ring-6 active:ring-foreground/10 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50"
           />
         ))}
