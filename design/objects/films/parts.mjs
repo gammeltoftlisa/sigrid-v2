@@ -10,7 +10,7 @@ const root = new URL('../../../', import.meta.url).pathname, W = 1280, H = 960, 
 
 // leaves: what the step's film leaves you with. true, or a place as below = cut from its last frame. Otherwise the film and second where the part is
 // seen best; `lies` says where in the last frame it lies too. Every film ends with all the step made in the picture, so
-// each part has its place there: `true` all of it, or the pieces whose middle is inside [left, top, right, bottom]. starts: the parts that lie in the first frame.
+// each part has its place there: `true` all of it, or the pieces whose middle is inside [left, top, right, bottom]. starts: the parts that lie in the first frame, [part, place] when something else lies there too.
 const guides = {
   'toiletry-bag': {
     'cut-the-outer-pieces': { leaves: { outer: true } },
@@ -29,7 +29,7 @@ const guides = {
     'turn-the-tube': { leaves: { bag: true } },
     'fold-the-tabs': { starts: ['tabs'], leaves: { tabs: true } },
     'sew-the-tabs': { leaves: { tabs: true } },
-    'attach-the-tabs': { starts: ['bag'], leaves: { bag: true } },
+    'attach-the-tabs': { starts: [['bag', [200, 0, W - 200, H]]], leaves: { bag: true } },
     'turn-it-wrong-side-out': { leaves: { bag: true } },
     'press-the-binding': { starts: ['binding'], leaves: { binding: true } },
     'bind-the-short-sides': { starts: ['bag'], leaves: { bag: [0, 0, W, 680], binding: [0, 680, W, H] } },
@@ -56,7 +56,7 @@ function shape(dark, within = [0, 0, W, H]) {
   const outside = new Uint8Array(n); flood(0, outside, (q) => !cloth[q])
   const middle = (all) => { let x = 0, y = 0; for (const p of all) { x += p % W; y += (p / W) | 0 } x /= all.length; y /= all.length; return x >= within[0] && y >= within[1] && x < within[2] && y < within[3] }
   const seen = new Uint8Array(n)
-  for (let i = 0; i < n; i++) if (!outside[i] && !seen[i]) { const all = flood(i, seen, (q) => !outside[q]); if (all.length > 4000 && middle(all)) found.push(all) }
+  for (let i = 0; i < n; i++) if (!outside[i] && !seen[i]) { const all = flood(i, seen, (q) => !outside[q]); if (all.length > 1200 && middle(all)) found.push(all) }
   const box = [W, H, 0, 0]
   for (const all of found) for (const p of all) { out[p] = 255; const x = p % W, y = (p / W) | 0; box[0] = Math.min(box[0], x); box[1] = Math.min(box[1], y); box[2] = Math.max(box[2], x + 1); box[3] = Math.max(box[3], y + 1) }
   // Separate pieces, left to right
@@ -70,7 +70,7 @@ for (const [guide, films] of Object.entries(guides)) {
   rmSync(`${dir}/parts`, { recursive: true, force: true }); mkdirSync(`${dir}/parts`, { recursive: true })
   for (const [film, { starts = [], leaves }] of Object.entries(films)) {
     const entry = (parts[`${guide}/${film}`] = { starts: {}, leaves: {} })
-    for (const part of starts) entry.starts[part] = shape(frame(file(film, true), 0)).box
+    for (const start of starts) { const [part, within] = [start].flat(1); entry.starts[part] = shape(frame(file(film, true), 0), within).box }
     for (const [part, from] of Object.entries(leaves)) {
       const own = from === true || typeof from[0] === 'number', all = [0, 0, W, H], [source, at, { lies } = {}] = own ? [film, 'end'] : from
       const { mask, pieces, box: [left, top, width, height] } = shape(frame(file(source, true), at), from === true ? all : own ? from : undefined)
