@@ -1,7 +1,7 @@
 'use client'
 
 import { cn } from 'cn'
-import { motion } from 'motion/react'
+import { AnimatePresence, motion } from 'motion/react'
 
 import { ease } from '@/components/patterns/reveal'
 import { useDark } from '@/hooks/use-dark'
@@ -19,30 +19,35 @@ export function PartsShelf({
   parts,
   shelf,
   away,
+  landed,
   onPick,
 }: {
   steps: SewingStep2D[]
   parts: NonNullable<GarmentGuide['parts']>
   /** From left to right: the latest one you worked on is furthest to the right */
   shelf: PartState[]
-  /** Parts still in the air on their way here: their place is kept, and the square comes as they land */
+  /** Parts that aren't in their square just now: on their way here, or just taken out. The white square is there, empty */
   away?: string[]
+  /** Parts that have just landed: they give the same small bounce as a photo in the bag */
+  landed?: string[]
   onPick: (step: number) => void
 }) {
   const dark = useDark()
   const kept = shelf.map((s) => ({ ...s, name: parts.find((part) => part.id === s.id)?.name }))
   return (
     <ul aria-label="Your parts, put aside" aria-hidden={kept.length === 0 || undefined} className="parts-shelf">
+      {/* A square comes forward, white and empty, before its part hops in. When one is taken out it goes, and the others close the gap */}
+      <AnimatePresence initial={false} mode="popLayout">
       {kept.map(({ id, name, step }) => (
-        // When one is taken out, the others close the gap
-        <motion.li key={id} layout="position" transition={{ duration: 0.4, ease }} className={cn(away?.includes(id) && 'invisible')}>
+        <motion.li key={id} layout="position" initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0, transition: { duration: 0.25, ease } }} transition={{ layout: { duration: 0.4, ease }, scale: { type: 'spring', duration: 0.45, bounce: 0.22 } }}>
           <button type="button" data-control data-part={id} className="part-tile" aria-label={`${name}: see step ${step + 1}, where you last worked on it`} onClick={() => onPick(step)}>
             {/* eslint-disable-next-line @next/next/no-img-element -- small, already the right size, and the same file flies */}
-            {dark !== undefined && <img src={partSrc(steps[step], id, { dark, near: true })} alt="" className="film-on-page" />}
+            {dark !== undefined && <img src={partSrc(steps[step], id, { dark, near: true })} alt="" className={cn('film-on-page', away?.includes(id) ? 'invisible' : landed?.includes(id) && 'fly-pop')} />}
           </button>
           <span aria-hidden>{name}</span>
         </motion.li>
       ))}
+      </AnimatePresence>
     </ul>
   )
 }

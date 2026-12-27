@@ -5,6 +5,8 @@ import { createPortal } from 'react-dom'
 import { motion } from 'motion/react'
 import { cn } from 'cn'
 
+import { hop } from '@/components/patterns/hop'
+
 /**
  * Choosing a product in the wizard: its photo flies from where it is (a card, or the product's own page) into the
  * thing's row in the panel, shrinking into the small rounded square that takes the icon's place.
@@ -161,12 +163,7 @@ export function WizardFly() {
   const end = to.width / side
   const cropY = (from.height - side) / 2
   const cropX = (from.width - side) / 2
-  // The hop: up above the higher of the two ends, then down into the row
-  // Small by the top of the hop, so it never hides what's under it for long
-  const mid = Math.max(end * 2.4, 0.32)
-  const rise = Math.min(0, dy) - Math.min(110, 36 + Math.hypot(dx, dy) * 0.16)
-  // …and never above the top of the screen
-  const apex = Math.max(rise, 16 - (from.top + from.height / 2) + (from.height * mid) / 2)
+  const { keyframes, transition } = hop({ x: 0, y: 0, scale: 1 }, { x: dx, y: dy, scale: end }, { height: from.height, middle: from.top + from.height / 2 })
   const px = (v: string) => parseFloat(v) || 0
   const r0 = px(fly.fromRadius)
   const r1 = px(fly.toRadius) / end
@@ -180,19 +177,11 @@ export function WizardFly() {
       style={{ left: from.left, top: from.top, width: from.width, height: from.height, transformOrigin: '50% 50%' }}
       initial={{ x: 0, y: 0, scale: 1, rotate: 0, clipPath: clip(0, 0, r0) }}
       animate={{
-        // Lifted a little as you press, then thrown: slow up to the top of the hop, faster down into place
-        x: [0, 0, dx],
-        y: [0, -6, apex, dy],
-        scale: [1, 1.06, mid, end],
-        rotate: [0, -4, -8, 0],
+        ...keyframes,
         clipPath: [clip(0, 0, r0), clip(0, 0, r0), clip(cropY, cropX, r1)],
       }}
       transition={{
-        duration: 0.75,
-        x: { duration: 0.75, times: [0, 0.12, 1], ease: [0.45, 0, 0.3, 1] },
-        y: { duration: 0.75, times: [0, 0.12, 0.5, 1], ease: ['easeOut', [0.35, 0.1, 0.4, 1], [0.6, 0, 0.9, 0.5]] },
-        scale: { duration: 0.75, times: [0, 0.12, 0.48, 1], ease: ['easeOut', [0.15, 0.6, 0.3, 1], [0.5, 0, 0.8, 0.6]] },
-        rotate: { duration: 0.75, times: [0, 0.12, 0.5, 1], ease: 'easeInOut' },
+        ...transition,
         clipPath: { duration: 0.75, times: [0, 0.12, 1], ease: [0.22, 1, 0.36, 1] },
       }}
       onAnimationComplete={land}

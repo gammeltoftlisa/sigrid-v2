@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { animate } from 'motion/react'
 
+import { hop } from '@/components/patterns/hop'
 import { ease } from '@/components/patterns/reveal'
 import { useDark } from '@/hooks/use-dark'
 import { useMediaQuery } from '@/hooks/use-media-query'
@@ -25,18 +26,18 @@ const within = (el: HTMLElement, root: HTMLElement): Rect => {
 }
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 const inside = (el: HTMLElement): Rect => ({ x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight })
-/** The transform that puts a picture of this size in the middle of a place, as big as fits */
+/** The transform that puts a picture of this size in the middle of a place, as big as fits. It's moved by its centre */
 const fit = ([w, h]: [number, number], r: Rect) => {
   const scale = Math.min(r.w / w, r.h / h)
-  return { x: r.x + (r.w - w * scale) / 2, y: r.y + (r.h - h * scale) / 2, scale }
+  return { x: r.x + (r.w - w) / 2, y: r.y + (r.h - h) / 2, scale }
 }
 
 /**
  * The sewing table beside the step card: the parts you've put aside (PartsShelf) over the film of what you're doing.
  *
  * Going to another step moves the parts the way you would, one thing at a time. First what's done for now is put
- * aside: it shrinks from where it lies in the film up into a square of its own, furthest to the right. Only when it's
- * there is what's needed taken out: it leaves its square, comes down and lands exactly where the film begins with it.
+ * aside: a white square comes forward furthest to the right, and the part hops into it from where it lies in the film,
+ * the same hop as a photo into the bag. Only when it's there is what's needed taken out: it leaves its square, comes down and lands exactly where the film begins with it.
  * When a step puts several together they come down together, so you see what becomes one: to their places in the
  * film's first picture, or side by side when the film brings some of them in itself. Then the film plays.
  * It's the difference between two steps that moves, so it works in both directions. Nothing flies with reduced motion.
@@ -49,7 +50,7 @@ export function GuideBench({ steps, parts, viewStep, still = false, onPick }: { 
   const calm = useMediaQuery('(prefers-reduced-motion: reduce)')
   const dark = useDark()
   // The step that's drawn. It follows viewStep once the places of what's on the shelf now have been measured
-  const [shown, setShown] = useState<{ step: number; flights: Flight[]; landed: string[]; row?: PartState[]; settled?: boolean }>({ step: viewStep, flights: [], landed: [] })
+  const [shown, setShown] = useState<{ step: number; flights: Flight[]; landed: string[]; row?: PartState[]; out?: string[]; settled?: boolean }>({ step: viewStep, flights: [], landed: [] })
   const now = shown.step
   const step = steps[now]
   // While parts are put aside the row still has what's about to be taken out, with the new ones after it
@@ -72,7 +73,7 @@ export function GuideBench({ steps, parts, viewStep, still = false, onPick }: { 
       // What was already in the picture only moves when something else comes to it, and stays there while others leave
       const stays = up.length > 0 ? used.filter(({ id }) => partStart(next, id)) : []
       const down = (fetched ? used : stays).map(({ id, step }): Flight => ({ id, step, to: 'film', from: before.some((b) => b.id === id) ? tiles.get(id) : undefined }))
-      return { flights: [...up, ...down], row: up.length ? [...before, ...aside] : undefined }
+      return { flights: [...up, ...down], row: up.length || fetched ? [...before, ...aside] : undefined }
     }
     setShown({ step: viewStep, landed: [], ...plan() })
   }, [viewStep, now, steps, parts, calm, still])
@@ -89,7 +90,8 @@ export function GuideBench({ steps, parts, viewStep, still = false, onPick }: { 
     const room = inside(at)
     const video = at.querySelector('video')
     const view = { ...room, h: video?.offsetHeight ?? room.h }
-    const frame = fit([FILM.w, FILM.h], view)
+    const { scale } = fit([FILM.w, FILM.h], view)
+    const frame = { x: view.x + (view.w - FILM.w * scale) / 2, y: view.y + (view.h - FILM.h * scale) / 2, scale }
     const place = ([x, y, w, h]: PartBox): Rect => ({ x: frame.x + x * frame.scale, y: frame.y + y * frame.scale, w: w * frame.scale, h: h * frame.scale })
     // Side by side across the picture
     const beside = (i: number, n: number): Rect => {
@@ -125,27 +127,37 @@ export function GuideBench({ steps, parts, viewStep, still = false, onPick }: { 
       // What waits on the shelf stays in its square until it's its turn
       show(flights.filter((f) => !f.from))
 
-      // 1. What you made shows for a moment, then it's put aside, one after another
-      if (ups.length) await wait(spread ? 450 : 300)
+      // 1. What you made shows for a moment while its square comes forward, then it hops in, one after another
+      if (ups.length) await wait(500)
       if (off) return
       await Promise.all(ups.map(async (f, i) => {
         const node = el(f)
         const tile = box.querySelector<HTMLElement>(`[data-part="${f.id}"]`)
         if (!node || !tile) return
+        await wait(i * 180)
+        if (off) return
         const t = within(tile, box)
-        await fly(node, fit(size(f), { x: t.x + 6, y: t.y + 6, w: t.w - 12, h: t.h - 12 }), 1, i * 0.2)
+        const end = partEnd(steps[f.step], f.id)
+        const from = fit(size(f), spread || !end ? beside(ups.indexOf(f), ups.length) : place(end))
+        const [, h] = size(f)
+        const { keyframes, transition } = hop(from, fit(size(f), { x: t.x + 7, y: t.y + 7, w: t.w - 14, h: t.h - 14 }), { height: h * from.scale, middle: box.getBoundingClientRect().y + from.y + h / 2 })
+        const a = animate(node, keyframes, transition)
+        running.push(a)
+        await a
         if (off) return
         node.style.visibility = 'hidden'
         setShown((s) => ({ ...s, landed: [...s.landed, f.id] }))
       }))
       if (off) return
       // A breath, so the two are never mixed up
-      if (ups.length && downs.length) await wait(350)
+      if (ups.length && downs.length) await wait(450)
       if (off) return
 
-      // 2. Take out what's needed: it leaves its square, and the row closes
+      // 2. Take out what's needed: it leaves its square, the empty square goes and the row closes
       show(downs)
-      setShown((s) => ({ ...s, row: undefined }))
+      setShown((s) => ({ ...s, out: downs.map((f) => f.id) }))
+      if (downs.some((f) => f.from)) setTimeout(() => !off && setShown((s) => ({ ...s, row: undefined })), 120)
+      else setShown((s) => ({ ...s, row: undefined }))
       const next = steps[now]
       // All of them lie in the film's first picture: straight to their places. If not, side by side first
       const several = downs.length > 1 && downs.some((f) => !partStart(next, f.id))
@@ -195,7 +207,7 @@ export function GuideBench({ steps, parts, viewStep, still = false, onPick }: { 
   const up = shown.flights.filter((f) => f.to === 'shelf').map((f) => f.id)
   return (
     <div ref={root} className="relative flex h-full min-h-0 flex-col gap-3">
-      {parts && <PartsShelf steps={steps} parts={parts} shelf={shelf} away={up.filter((id) => !shown.landed.includes(id))} onPick={onPick} />}
+      {parts && <PartsShelf steps={steps} parts={parts} shelf={shelf} away={[...up.filter((id) => !shown.landed.includes(id)), ...(shown.row ? shown.out ?? [] : [])]} landed={shown.landed} onPick={onPick} />}
       <div ref={stage} className="flex min-h-0 flex-1 flex-col">
         <GuideFilm key={step.id} films={films} still={still} waiting={flying && !shown.settled} />
       </div>
