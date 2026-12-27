@@ -2037,6 +2037,6 @@ body:has(.auth-shell) .atmosphere { display: none; }
 .film-peek video { width: 100%; aspect-ratio: 4 / 3; border-radius: var(--thumb-radius); }
 /* The films are drawn on a container's colour. Straight on the page they're shifted those few steps to the page's own, so no edge shows */
 .film-on-page { filter: brightness(0.972); }
-:root[data-theme="dark"] .film-on-page { filter: contrast(0.94); }
+:root[data-theme="dark"] .film-on-page { filter: contrast(0.935); }
 /* In the sewing guide the step's film lies on a plain page: no cutting mat, no dots */
 body:has(.guide-page) .atmosphere { display: none; }

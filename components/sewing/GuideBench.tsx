@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { animate } from 'motion/react'
 
-import { hop } from '@/components/patterns/hop'
+import { hop, hopOut } from '@/components/patterns/hop'
 import { PhotoLabel } from '@/components/patterns/photo-label'
 import { useDark } from '@/hooks/use-dark'
 import { useMediaQuery } from '@/hooks/use-media-query'
@@ -31,7 +31,7 @@ type Shown = {
   rushed?: boolean
 }
 
-/** Out of its square: slow at first, so you see where it comes from, and softly down */
+/** From side by side to its place in the film's first picture */
 const GLIDE = [0.5, 0, 0.2, 1] as const
 const FILM = { w: 1280, h: 960 }
 /** Where a square is right now in the bench, even while the row is closing a gap */
@@ -69,9 +69,9 @@ const fit = ([w, h]: [number, number], r: Rect) => {
  * it's in the air the dashed square fades to white with a whole line. What was put together becomes one first: the
  * squares slide into one, and the new part hops into that.
  * Only then, after a breath, is what's needed taken out: its square gets an ink line, and stays so for as long as you work
- * on it; the part lifts out, glides down with its name under it, lands where the film begins with it and lies still a moment.
- * When a step puts several together they come down together, so you see what becomes one: to their places in the
- * film's first picture, or side by side when the film brings some of them in itself. Then the film plays.
+ * on it; the part hops out, the same hop backwards, lands where the film begins with it and lies still a moment with its
+ * name under it. When a step puts several together they all hop out, one after another, so you see what becomes one: to their
+ * places in the film's first picture, or side by side when the film brings some of them in itself. Then the film plays.
  * It's the difference between two steps that moves, so it works in both directions. Nothing flies with reduced motion.
  *
  * `finishing`: the last step is done. Its film winds on to the finished thing, and then `onFinished`.
@@ -240,9 +240,9 @@ export function GuideBench({ steps, parts, viewStep, still = false, finishing = 
       setShown((s) => ({ ...s, row: undefined, joining: undefined }))
       // All of them lie in the film's first picture: straight to their places. If not, side by side first
       const several = downs.length > 1 && downs.some((f) => !startAt(steps, now, f.id))
-      // The name goes with it, in the middle under it, but never out of the picture
+      // Its name comes as it lands, in the middle under it, but never out of the picture
       const tag = (f: Flight) => box.querySelector<HTMLElement>(`[data-name="${f.id}"]`)
-      taken.forEach((f) => {
+      taken.forEach((f, i) => {
         const label = tag(f)
         const node = el(f)
         if (!label || !node) return
@@ -254,18 +254,36 @@ export function GuideBench({ steps, parts, viewStep, still = false, finishing = 
           next = requestAnimationFrame(follow)
         }
         follow()
-        running.push({ stop: () => cancelAnimationFrame(next) }, animate(label, { opacity: 1 }, { duration: 0.3, delay: 0.3 }))
+        running.push({ stop: () => cancelAnimationFrame(next) }, animate(label, { opacity: 1 }, { duration: 0.3, delay: i * 0.18 + 0.65 }))
       })
-      const down = downs.map(async (f, i) => {
+      // Out of its square with the hop it made into it, backwards; what already lies in the picture only moves over
+      const out = async (f: Flight, node: HTMLElement, to: Rect) => {
+        const tile = f.shelved && box.querySelector<HTMLElement>(`[data-part="${f.id}"]`)
+        if (!tile) return fly(node, fit(size(f), to), 1.1)
+        await wait(taken.indexOf(f) * 180)
+        if (off) return
+        const [, h] = size(f)
+        const end = fit(size(f), to)
+        const { keyframes, transition } = hopOut(fit(size(f), padded(within(tile, box))), end, { height: h * end.scale, middle: box.getBoundingClientRect().y + end.y + h / 2 })
+        const a = animate(node, keyframes, transition)
+        running.push(a)
+        await a
+      }
+      const landing = downs.map(async (f, i) => {
+        const node = el(f)
+        const start = startAt(steps, now, f.id)
+        if (node && (several || start)) await out(f, node, several || !start ? beside(i, downs.length) : place(start))
+      })
+      await Promise.all(landing)
+      if (off) return
+      // All of them lie there together before anything is done with them
+      if (several) await wait(600)
+      if (off) return
+      const down = downs.map(async (f) => {
         const node = el(f)
         if (!node) return
         const start = startAt(steps, now, f.id)
-        if (several) {
-          await fly(node, fit(size(f), beside(i, downs.length)), 1.1, i * 0.06)
-          await wait(600)
-          if (off) return
-        }
-        if (start) return fly(node, fit(size(f), place(start)), several ? 0.7 : 1.1, several ? 0.2 : 0)
+        if (start) return several ? fly(node, fit(size(f), place(start)), 0.7, 0.2) : undefined
         const label = tag(f)
         if (label) running.push(animate(label, { opacity: 0 }, { duration: 0.2 }))
         // The film brings this one in itself: it's out of the way before the other settles

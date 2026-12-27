@@ -35,3 +35,27 @@ export function hop(from: At, to: At, { height, middle }: { height: number; midd
     } satisfies Transition,
   }
 }
+
+type Curve = [number, number, number, number]
+const curves: Record<string, Curve> = { easeOut: [0, 0, 0.58, 1], easeInOut: [0.42, 0, 0.58, 1] }
+const turned = (ease: string | number[]): Curve => {
+  const [a, b, c, d] = typeof ease === 'string' ? curves[ease] : ease
+  return [1 - c, 1 - d, 1 - a, 1 - b]
+}
+
+/**
+ * The very same hop played backwards: out of its square, up over the top and down to where it lies large. `from` is the
+ * square and `to` the large place; `height` and `middle` are the large one's, just as when it hops in.
+ */
+export function hopOut(from: At, to: At, size: { height: number; middle: number }) {
+  const { keyframes, transition } = hop(to, from, size)
+  const back = <T,>(list: readonly T[]) => [...list].reverse()
+  const part = ({ duration, times, ease }: { duration: number; times: number[]; ease: string | (string | number[])[] | number[] }) => {
+    const each = Array.isArray(ease) && typeof ease[0] !== 'number' ? (ease as (string | number[])[]) : times.slice(1).map(() => ease as string | number[])
+    return { duration, times: back(times).map((t) => 1 - t), ease: back(each).map(turned) }
+  }
+  return {
+    keyframes: { x: back(keyframes.x), y: back(keyframes.y), scale: back(keyframes.scale), rotate: back(keyframes.rotate) },
+    transition: { duration: transition.duration, x: part(transition.x), y: part(transition.y), scale: part(transition.scale), rotate: part(transition.rotate) } satisfies Transition,
+  }
+}
