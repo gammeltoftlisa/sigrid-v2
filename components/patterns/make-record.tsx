@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from 'react'
 import { useUser } from '@clerk/nextjs'
-import { IconCamera, IconPhoto, IconPhotoStar, IconPlus, IconTrash } from '@tabler/icons-react'
+import { IconDots, IconPhoto, IconPhotoPlus, IconPhotoStar, IconTrash } from '@tabler/icons-react'
 import { toast } from 'sonner'
 
 import { GarmentImage } from '@/components/garment/GarmentImage'
@@ -17,7 +17,7 @@ import { isCatalogGarment } from '@/lib/data'
 import { MAX_COMMENT, MAX_PHOTOS } from '@/lib/make-types'
 import { loadMake, saveMake, shrinkPhoto, useMake } from '@/lib/makes'
 import { reviewName } from '@/lib/review-types'
-import { clearStars, useReviews } from '@/lib/reviews'
+import { useReviews } from '@/lib/reviews'
 import type { Garment } from '@/lib/types'
 
 const labelClass = 'text-xs font-normal text-muted-foreground'
@@ -52,30 +52,17 @@ export const canReview = isCatalogGarment
 function ReviewFields({ garment, postInFoot, children }: { garment: Garment; postInFoot: boolean; children: React.ReactNode }) {
   const { id } = garment
   const make = useMake(id)
-  const { page, needsStars } = useReviews(id)
-  const mine = page?.mine
+  const mine = useReviews(id).page?.mine
   // Posted from another device, before this one had the draft: change it from what it says
   useEffect(() => {
     const draft = loadMake(id)
     if (mine && !draft?.rating && !draft?.comment) saveMake(id, { rating: mine.rating, comment: mine.comment })
   }, [id, mine])
-  const problem = useId()
 
   return (
     <section aria-label="Review the pattern" className="flex flex-col gap-4">
       <h3 className="title-sm">Review the pattern</h3>
-      <div className="flex flex-col gap-1">
-        <Rating
-          aria-label="Your stars"
-          aria-describedby={needsStars ? problem : undefined}
-          value={make?.rating ?? null}
-          onValueChange={(rating) => {
-            clearStars(id)
-            void saveMake(id, { rating })
-          }}
-        />
-        {needsStars && <p id={problem} role="alert" className="text-xs text-destructive">Choose your stars, then post.</p>}
-      </div>
+      <Rating aria-label="Your stars, needed to post" value={make?.rating ?? null} onValueChange={(rating) => void saveMake(id, { rating })} />
       <CommentField garmentId={id} saved={make?.comment ?? ''} />
       {children}
       {mine?.hidden && <p className="text-xs text-muted-foreground">Sigrid has taken this review down, so only you can see it.</p>}
@@ -84,7 +71,10 @@ function ReviewFields({ garment, postInFoot, children }: { garment: Garment; pos
   )
 }
 
-/** Room for three photos, always in view. An empty square adds; pressing a photo says what you can do with it. */
+/**
+ * One plain place to add photos: press it or drop them there. Once there are some they stand as small pictures, with a
+ * smaller Add beside them until there are three. Pressing a photo says what you can do with it.
+ */
 function PhotoSlots({
   garmentId,
   name,
@@ -100,6 +90,7 @@ function PhotoSlots({
   // The photo being swapped for another; null when adding
   const swapping = useRef<number | null>(null)
   const [busy, setBusy] = useState(false)
+  const [dragging, setDragging] = useState(false)
 
   const choose = (index: number | null) => {
     swapping.current = index
@@ -138,55 +129,73 @@ function PhotoSlots({
     if (saveMake(garmentId, { photos: [photos[index], ...photos.filter((_, i) => i !== index)] })) onShow?.(0)
   }
 
-  const slot = 'relative flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-(--image-radius)'
+  const adding = busy ? <Spinner /> : null
   return (
-    <div role="group" aria-label="Your photos" className="flex flex-col gap-2">
-      <LabelWithTip tip="Up to three. The first stands for the project on Home.">
+    <div
+      role="group"
+      aria-label="Your photos"
+      className="flex flex-col gap-2"
+      onDragOver={(e) => {
+        if (!e.dataTransfer.types.includes('Files')) return
+        e.preventDefault()
+        setDragging(true)
+      }}
+      onDragLeave={(e) => !e.currentTarget.contains(e.relatedTarget as Node | null) && setDragging(false)}
+      onDrop={(e) => {
+        e.preventDefault()
+        setDragging(false)
+        swapping.current = null
+        const files = [...e.dataTransfer.files]
+        if (files.length && !busy) void take(files)
+      }}
+    >
+      <LabelWithTip tip="The first photo stands for the project on Home.">
         <span className={labelClass}>Your photos, only you see them</span>
       </LabelWithTip>
-      <div className="flex gap-2">
-        {Array.from({ length: MAX_PHOTOS }, (_, i) =>
-          photos[i] ? (
+      {photos.length === 0 ? (
+        <button type="button" data-control data-dragging={dragging || undefined} disabled={busy} onClick={() => choose(null)} className="photo-add min-h-24 w-full gap-1 p-4">
+          {adding ?? <IconPhotoPlus aria-hidden className="size-5" stroke={1.5} />}
+          <span className="text-sm font-medium">Add photos</span>
+          <span className="text-xs text-muted-foreground">Up to {MAX_PHOTOS}</span>
+        </button>
+      ) : (
+        <div className="flex gap-2">
+          {photos.map((photo, i) => (
             <DropdownMenu key={i}>
-              <DropdownMenuTrigger className={slot} aria-label={`Photo ${i + 1}`} onClick={() => onShow?.(i)}>
-                <GarmentImage name={`Your ${name}`} photoSrc={photos[i]} sizes="64px" className="size-full" />
+              <DropdownMenuTrigger
+                className="relative size-20 shrink-0 overflow-hidden rounded-(--image-radius)"
+                aria-label={`Photo ${i + 1}: change or remove`}
+                onClick={() => onShow?.(i)}
+              >
+                <GarmentImage name={`Your ${name}`} photoSrc={photo} sizes="80px" className="size-full" />
+                <span aria-hidden className="absolute top-1 right-1 flex size-6 items-center justify-center rounded-full bg-control text-foreground">
+                  <IconDots className="size-4" />
+                </span>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="w-auto">
-                <DropdownMenuItem disabled={i === 0} onClick={() => makeFirst(i)}>
-                  <IconPhotoStar aria-hidden />
-                  Show first
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => choose(i)}>
-                  <IconPhoto aria-hidden />
-                  Choose another
-                </DropdownMenuItem>
-                <DropdownMenuItem variant="destructive" onClick={() => remove(i)}>
-                  <IconTrash aria-hidden />
-                  Remove
-                </DropdownMenuItem>
-              </DropdownMenuContent>
+            <DropdownMenuContent align="start" className="w-auto">
+              <DropdownMenuItem disabled={i === 0} onClick={() => makeFirst(i)}>
+                <IconPhotoStar aria-hidden />
+                Show first
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => choose(i)}>
+                <IconPhoto aria-hidden />
+                Choose another
+              </DropdownMenuItem>
+              <DropdownMenuItem variant="destructive" onClick={() => remove(i)}>
+                <IconTrash aria-hidden />
+                Remove
+              </DropdownMenuItem>
+            </DropdownMenuContent>
             </DropdownMenu>
-          ) : (
-            <button
-              key={i}
-              type="button"
-              data-control
-              aria-label="Add a photo"
-              disabled={busy}
-              onClick={() => choose(null)}
-              className={`${slot} bg-(--soft-fill) text-muted-foreground`}
-            >
-              {busy && i === photos.length ? (
-                <Spinner />
-              ) : i === 0 ? (
-                <IconCamera aria-hidden className="size-5" stroke={1.5} />
-              ) : (
-                <IconPlus aria-hidden className="size-4" stroke={1.5} />
-              )}
+          ))}
+          {photos.length < MAX_PHOTOS && (
+            <button type="button" data-control data-dragging={dragging || undefined} disabled={busy} onClick={() => choose(null)} className="photo-add size-20 shrink-0 gap-1">
+              {adding ?? <IconPhotoPlus aria-hidden className="size-5" stroke={1.5} />}
+              <span className="text-xs">Add</span>
             </button>
-          ),
-        )}
-      </div>
+          )}
+        </div>
+      )}
       <input
         ref={input}
         type="file"

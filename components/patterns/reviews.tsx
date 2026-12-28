@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useUser } from '@clerk/nextjs'
 import { IconStarFilled } from '@tabler/icons-react'
 import { toast } from 'sonner'
@@ -55,18 +55,30 @@ export function PatternBy({ garment }: { garment: Garment }) {
   return <Byline lead="Pattern by" name={maker?.handle ?? garment.credit?.name ?? 'Sigrid'} image={maker ? undefined : garment.credit?.image} />
 }
 
-/** Posts what you've written, or what you've changed since. Nothing is shown to anyone before it's pressed. */
-export function PostReviewButton({ garmentId, ...props }: { garmentId: string } & Pick<React.ComponentProps<typeof Button>, 'size' | 'variant' | 'className'>) {
+/** Posts what you've written, or what you've changed since, once there are stars; `onPosted` is where to go then. Nothing is shown to anyone before it's pressed. */
+export function PostReviewButton({ garmentId, onPosted, ...props }: { garmentId: string; onPosted?: () => void } & Pick<React.ComponentProps<typeof Button>, 'size' | 'variant' | 'className'>) {
   const { page, posting } = useReviews(garmentId)
   const { user } = useUser()
   const draft = useMake(garmentId)
   const mine = page?.mine
+  // Try again in the message can be pressed after you've gone somewhere else: then you stay there
+  const here = useRef(false)
+  useEffect(() => {
+    here.current = true
+    return () => {
+      here.current = false
+    }
+  }, [])
   const same =
     !!mine && mine.rating === (draft?.rating ?? null) && mine.comment === (draft?.comment ?? null) && mine.name === reviewName(user?.firstName, user?.lastName)
 
   const post = () =>
     postReview(garmentId)
-      .then((posted) => posted && toast.success(`Your review is on the pattern’s page, as ${reviewName(user?.firstName, user?.lastName)}.`))
+      .then((posted) => {
+        if (!posted) return
+        toast.success(`Your review is on the pattern’s page, as ${reviewName(user?.firstName, user?.lastName)}.`)
+        if (here.current) onPosted?.()
+      })
       .catch((error) => {
         const unfinished = error instanceof ReviewError && error.status === 403
         toast.error(
@@ -78,7 +90,7 @@ export function PostReviewButton({ garmentId, ...props }: { garmentId: string } 
       })
 
   return (
-    <Button {...props} disabled={posting || same} onClick={() => void post()}>
+    <Button {...props} disabled={posting || same || !draft?.rating} onClick={() => void post()}>
       {posting && <Spinner />}
       Post review
     </Button>

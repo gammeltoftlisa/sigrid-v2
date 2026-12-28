@@ -928,6 +928,13 @@ body { background: transparent !important; isolation: isolate; }
   transition: border-color 0.2s var(--ease-out-soft), background-color 0.2s var(--ease-out-soft);
 }
 .photo-drop[data-dragging] { border-color: var(--foreground); background-color: rgb(var(--tri-primary) / 0.05); }
+/* Where a finished project's photos are added: the same dashed place, small */
+.photo-add {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background-color: var(--soft-fill); border: 1px dashed color-mix(in srgb, var(--foreground) 28%, transparent); border-radius: var(--image-radius);
+  transition: border-color 0.2s var(--ease-out-soft), background-color 0.2s var(--ease-out-soft), box-shadow 0.2s var(--ease-out-soft);
+}
+.photo-add[data-dragging] { border-color: var(--foreground); background-color: rgb(var(--tri-primary) / 0.05); }
 .photo-framer { position: relative; aspect-ratio: 1; width: 100%; max-width: 18rem; margin-inline: auto; overflow: hidden; border-radius: var(--control-radius); }
 .photo-framer::after { content: ""; position: absolute; inset: 0; border-radius: 9999px; box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.45); pointer-events: none; }
 

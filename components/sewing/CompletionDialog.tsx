@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { IconX } from '@tabler/icons-react'
 import { cn } from 'cn'
@@ -39,9 +40,12 @@ const makeConfetti = (): ConfettiPiece[] =>
  *   Review the pattern
  *   ★★★★☆
  *   Your review  [                 ]
- *   Your photos, only you see them  [ ] [ ] [ ]
+ *   Your photos, only you see them
+ *   [          Add photos          ]
  *   ─────────────────────────────────
- *   [Post review] [Find a new pattern]
+ *   [Post review] [Skip]
+ *
+ * Both buttons go on to Home.
  */
 export default function CompletionDialog({ garment, open, onClose }: { garment: Garment; open: boolean; onClose: () => void }) {
   return (
@@ -59,6 +63,8 @@ function Finished({ garment, onClose }: { garment: Garment; onClose: () => void 
   const [shown, setShown] = useState(0)
   const yours = photos[shown] ?? photos[0]
   const still = useReducedMotion()
+  const router = useRouter()
+  const reviewing = canReview(garment.id)
   // Made when it opens, so it's fresh each time
   const [confetti] = useState(makeConfetti)
 
@@ -73,7 +79,7 @@ function Finished({ garment, onClose }: { garment: Garment; onClose: () => void 
           <DialogTitle>
             You <em className="display-italic">made</em> {garment.name}
           </DialogTitle>
-          {canReview(garment.id) && (
+          {reviewing && (
             <DialogDescription render={<div />}>
               <PatternBy garment={garment} />
             </DialogDescription>
@@ -112,9 +118,9 @@ function Finished({ garment, onClose }: { garment: Garment; onClose: () => void 
       </div>
 
       <footer className="divider-top flex shrink-0 flex-col gap-2 pt-4 sm:flex-row">
-        {canReview(garment.id) && <PostReviewButton garmentId={garment.id} size="lg" />}
-        <Button size="lg" variant={canReview(garment.id) ? 'outline' : 'default'} nativeButton={false} render={<Link href="/explore" />}>
-          Find a new pattern
+        {reviewing && <PostReviewButton garmentId={garment.id} size="lg" onPosted={() => router.push('/home')} />}
+        <Button size="lg" variant={reviewing ? 'outline' : 'default'} nativeButton={false} render={<Link href="/home" />}>
+          {reviewing ? 'Skip' : 'Go home'}
         </Button>
       </footer>
     </>

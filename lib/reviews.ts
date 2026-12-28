@@ -15,11 +15,9 @@ export type ReviewsState = {
   status: 'loading' | 'ready' | 'failed'
   page: ReviewPage | null
   posting: boolean
-  /** Post was pressed without stars */
-  needsStars: boolean
 }
 
-const EMPTY: ReviewsState = { status: 'loading', page: null, posting: false, needsStars: false }
+const EMPTY: ReviewsState = { status: 'loading', page: null, posting: false }
 const states = new Map<string, ReviewsState>()
 const screens = new Set<() => void>()
 
@@ -67,14 +65,11 @@ export async function loadMoreReviews(garmentId: string) {
 }
 export const hasMoreReviews = (page: ReviewPage) => page.reviews.length < page.count && page.reviews.length >= REVIEWS_PER_PAGE
 
-/** Posts your draft. False when there are no stars yet, which then shows under them. */
+/** Posts your draft. False when there are no stars yet. */
 export async function postReview(garmentId: string): Promise<boolean> {
   const draft = loadMake(garmentId)
-  if (!draft?.rating) {
-    change(garmentId, { needsStars: true })
-    return false
-  }
-  change(garmentId, { posting: true, needsStars: false })
+  if (!draft?.rating) return false
+  change(garmentId, { posting: true })
   try {
     // The server checks that the last step is done, so it has to know about it first
     await flushSewing()
@@ -112,10 +107,6 @@ export function useReviews(garmentId: string, enabled = true): ReviewsState {
     if (enabled) void loadReviews(garmentId)
   }, [garmentId, enabled])
   return state
-}
-
-export const clearStars = (garmentId: string) => {
-  if (stateOf(garmentId).needsStars) change(garmentId, { needsStars: false })
 }
 
 export const readMakerRating = (makerId: string) => ask<RatingSummary>(`?maker=${encodeURIComponent(makerId)}`)
