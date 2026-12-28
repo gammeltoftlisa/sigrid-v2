@@ -8,6 +8,7 @@ import { getProduct } from '@/lib/shop/product'
 
 import { getDb } from './db'
 import { errorMessage, logEvent } from './log'
+import { mailSigrid } from './mail'
 
 /** What the browser sends for one thing in the bag: which product, which variant, how many. Never a price. */
 export type OrderRequestItem = { sourceId: string; handle: string; variantId?: number; units: number }
@@ -169,24 +170,8 @@ export function orderText(orderId: string, number: number, order: PricedOrder, a
  */
 async function sendOrderEmail(orderId: string, number: number, order: PricedOrder, address: Address | null, email: string | null) {
   const text = orderText(orderId, number, order, address, email)
-  const key = process.env.RESEND_API_KEY
-  const to = process.env.ORDERS_EMAIL
-  if (!key || !to) {
-    logEvent('info', 'order.placed', { orderId, number, text })
-    return
-  }
-  const res = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', 'Idempotency-Key': `order-${orderId}` },
-    body: JSON.stringify({
-      from: process.env.ORDERS_FROM ?? 'Sigrid orders <orders@resend.dev>',
-      to,
-      subject: `New order #${number}: ${order.shops.map((s) => s.shop).join(', ')}`,
-      text,
-    }),
-    signal: AbortSignal.timeout(8000),
-  })
-  if (!res.ok) throw new Error(`Resend ${res.status}`)
+  const sent = await mailSigrid({ key: `order-${orderId}`, subject: `New order #${number}: ${order.shops.map((s) => s.shop).join(', ')}`, text })
+  if (!sent) logEvent('info', 'order.placed', { orderId, number, text })
 }
 
 /** One order as its buyer sees it: what, when, where to, and whether it's paid */

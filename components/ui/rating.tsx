@@ -15,11 +15,13 @@ function Rating({
   onValueChange,
   className,
   "aria-label": label,
+  "aria-describedby": describedBy,
 }: {
   value: number | null
   onValueChange: (value: number | null) => void
   className?: string
   "aria-label": string
+  "aria-describedby"?: string
 }) {
   const name = useId()
   const [hover, setHover] = useState<number | null>(null)
@@ -29,6 +31,7 @@ function Rating({
     <div
       role="radiogroup"
       aria-label={label}
+      aria-describedby={describedBy}
       data-slot="rating"
       className={cn("-ml-1 flex w-fit", className)}
       onPointerLeave={() => setHover(null)}
@@ -68,4 +71,19 @@ function Rating({
   )
 }
 
-export { Rating }
+/** Stars someone has given, to read: small, close together, filled up to the number */
+function Stars({ value, className }: { value: number; className?: string }) {
+  return (
+    <span role="img" aria-label={`${value} of 5 stars`} data-slot="stars" className={cn("flex w-fit gap-0.5", className)}>
+      {STARS.map((star) =>
+        star <= value ? (
+          <IconStarFilled key={star} aria-hidden className="size-4" />
+        ) : (
+          <IconStar key={star} aria-hidden className="size-4 text-muted-foreground" stroke={1.25} />
+        ),
+      )}
+    </span>
+  )
+}
+
+export { Rating, Stars }

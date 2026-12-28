@@ -5,6 +5,7 @@ import { clerkClient } from '@clerk/nextjs/server'
 import { consentHistory } from './consent-db'
 import { getSql } from './db'
 import { readMakes } from './makes-db'
+import { listOwnReviews } from './reviews-db'
 import { readState } from './sewing-db'
 
 type Row = Record<string, unknown>
@@ -17,9 +18,10 @@ const iso = (v: unknown) => (v ? new Date(v as string).toISOString() : null)
 export async function exportAccount(userId: string) {
   const sql = getSql()
   const user = await (await clerkClient()).users.getUser(userId)
-  const [sewing, finished, purchases, consents] = await Promise.all([
+  const [sewing, finished, reviews, purchases, consents] = await Promise.all([
     readState(userId),
     readMakes(userId),
+    listOwnReviews(userId),
     sql`SELECT garment_id, status, withdrawal_waiver, updated_at FROM entitlements WHERE user_id = ${userId} ORDER BY updated_at` as Promise<Row[]>,
     consentHistory(userId),
   ])
@@ -36,6 +38,7 @@ export async function exportAccount(userId: string) {
     },
     sewing,
     finishedProjects: finished,
+    reviews,
     purchases: purchases.map((p) => ({
       pattern: p.garment_id as string,
       status: p.status as string,
@@ -56,6 +59,8 @@ export async function deleteAccount(userId: string) {
   await sql`DELETE FROM sewing_projects WHERE user_id = ${userId}`
   await sql`DELETE FROM sewing_steps WHERE user_id = ${userId}`
   await sql`DELETE FROM sewing_makes WHERE user_id = ${userId}`
+  await sql`DELETE FROM reviews WHERE user_id = ${userId}`
+  await sql`DELETE FROM review_reports WHERE user_id = ${userId}`
   await sql`DELETE FROM sewing_profiles WHERE user_id = ${userId}`
   await sql`DELETE FROM consents WHERE user_id = ${userId}`
   await sql`UPDATE entitlements SET account_deleted_at = now() WHERE user_id = ${userId} AND account_deleted_at IS NULL`

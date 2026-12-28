@@ -7,8 +7,9 @@ import { IconX } from '@tabler/icons-react'
 import { cn } from 'cn'
 
 import { GarmentImage } from '@/components/garment/GarmentImage'
-import { MakeRecord } from '@/components/patterns/make-record'
+import { canReview, MakeRecord } from '@/components/patterns/make-record'
 import { ease } from '@/components/patterns/reveal'
+import { PostReviewButton } from '@/components/patterns/reviews'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { useMake } from '@/lib/makes'
@@ -30,16 +31,21 @@ const makeConfetti = (): ConfettiPiece[] =>
 
 /**
  * Shown over the guide when the last step is marked done. Built like a product card: what you made at the top, 8px in
- * from the white card's edges, its name under it, then your own record of it.
+ * from the white card's edges, its name under it, then your review of the pattern for its maker, and your own photos.
  *
  *   [        photo        ×]
  *   You made this.
  *   Toiletry Bag
+ *
+ *   Review the pattern
+ *   (o) studio.mia
  *   ★★★★☆
- *   Your comment  [          ]
- *   Your photos   [ ] [ ] [ ]
+ *   Your review  [          ]
+ *   Shown on the pattern's page as Lisa G.
+ *
+ *   Your photos, only you see them  [ ] [ ] [ ]
  *   ─────────────────────────
- *   [Find a new pattern] [Your patterns]
+ *   [Post review] [Find a new pattern]
  */
 export default function CompletionDialog({ garment, open, onClose }: { garment: Garment; open: boolean; onClose: () => void }) {
   return (
@@ -95,23 +101,21 @@ function Finished({ garment, onClose }: { garment: Garment; onClose: () => void 
           )}
         </div>
 
-        <div className="flex flex-col gap-3 px-2 py-4">
+        <div className="flex flex-col gap-6 px-2 py-4">
           <div className="flex flex-col gap-1">
             <DialogTitle className="title-xl">
               You <em className="display-italic">made</em> this.
             </DialogTitle>
             <DialogDescription>{garment.name}</DialogDescription>
           </div>
-          <MakeRecord garmentId={garment.id} name={garment.name} onShow={setShown} />
+          <MakeRecord garment={garment} onShow={setShown} postInFoot />
         </div>
       </div>
 
       <footer className="divider-top flex shrink-0 flex-col gap-2 px-2 pt-4 pb-2 sm:flex-row">
-        <Button size="lg" nativeButton={false} render={<Link href="/explore" />}>
+        {canReview(garment.id) && <PostReviewButton garmentId={garment.id} size="lg" />}
+        <Button size="lg" variant={canReview(garment.id) ? 'outline' : 'default'} nativeButton={false} render={<Link href="/explore" />}>
           Find a new pattern
-        </Button>
-        <Button size="lg" variant="outline" nativeButton={false} render={<Link href="/profile?tab=patterns" />}>
-          Your patterns
         </Button>
       </footer>
     </>

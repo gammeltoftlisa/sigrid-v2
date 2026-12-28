@@ -58,6 +58,18 @@ export default function TermsPage() {
         </p>
       </LegalSection>
 
+      <LegalSection title="Reviews">
+        <p>
+          Only someone who has the pattern and has marked every step of it done can review it, once per pattern. We check that when a review is
+          posted, and show good and bad reviews alike, newest first. Nobody is paid for a review.
+        </p>
+        <p>
+          Write about the pattern and how it was to sew. You’re responsible for what you write: nothing unlawful, hateful or threatening, nothing about someone’s
+          private life, no advertising, and nothing copied from others. Anyone can report a review. We read what’s reported and take down what breaks
+          these terms; you then see that it’s taken down, and can write to {business.email} if you think we were wrong.
+        </p>
+      </LegalSection>
+
       <LegalSection title="Liability">
         <p>
           We do our best to keep Sigrid accurate and available. Nothing in these terms limits your rights as a consumer under Swedish

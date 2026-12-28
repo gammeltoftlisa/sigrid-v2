@@ -13,6 +13,7 @@ import { GarmentGallery } from '@/components/garment/GarmentGallery'
 import { ProductGrid } from '@/components/patterns/product-grid'
 import { GarmentCard } from '@/components/patterns/garment-card'
 import { ProductDetail } from '@/components/patterns/product-detail'
+import { RatingLink, Reviews } from '@/components/patterns/reviews'
 import { ReadMore } from '@/components/patterns/read-more'
 import { exploreHref, kindOf, subOf } from '@/lib/pattern-types'
 import { garmentPhoto } from '@/lib/garment-photos'
@@ -21,7 +22,7 @@ import { usePurchases } from '@/hooks/use-purchases'
 import { PatternNeeds } from '@/components/patterns/pattern-needs'
 import { BuyNeedsDialog } from '@/components/patterns/buy-needs'
 import { getStepHref, loadShoppingList, saveShoppingList } from '@/lib/shopping-list'
-import { catalogGarments, creators, getCatalogItem, getGarmentById, getGuideOutline } from '@/lib/data'
+import { catalogGarments, creators, getCatalogItem, getGarmentById, getGuideOutline, isCatalogGarment } from '@/lib/data'
 import { paymentsEnabled } from '@/lib/payments'
 import { loadProject } from '@/lib/projects'
 import { isWorn, loadSavedSize } from '@/lib/sizes'
@@ -217,6 +218,7 @@ export default function GarmentDetailPage({ params }: { params: Promise<{ id: st
           kicker: creator ? <MakerByline creator={creator} /> : garment.credit && <PatternCredit credit={garment.credit} />,
           title: garment.name,
           price: `€${garment.price}`,
+          meta: isCatalogGarment(id) && <RatingLink garmentId={id} />,
         }}
         summary={summary}
         action={cta}
@@ -226,7 +228,7 @@ export default function GarmentDetailPage({ params }: { params: Promise<{ id: st
           project && (
             <Panel glass label={finished ? 'Finished' : 'Your project'} meta={`${done} / ${totalSteps}`} progress={totalSteps ? (done / totalSteps) * 100 : undefined}>
               {stepsRow}
-              {finished && <MakeRecord garmentId={id} name={garment.name} />}
+              {finished && <MakeRecord garment={garment} />}
               {guide && guide.pieces > 0 && (
                 <PanelRow
                   leading={<StepDot state="upcoming"><IconPrinter className="size-3.5" /></StepDot>}
@@ -265,7 +267,7 @@ export default function GarmentDetailPage({ params }: { params: Promise<{ id: st
         {/* What it takes, as plain lists: nothing here is included, so it never says so */}
         {/* Opens in your size: keyed, since your size is only known after mount */}
         <PatternNeeds key={project?.size ?? yourSize ?? 'none'} garment={garment} initialSize={project?.size ?? yourSize} />
-
+        {isCatalogGarment(id) && <Reviews garmentId={id} />}
       </ProductDetail>
 
       <BuyNeedsDialog

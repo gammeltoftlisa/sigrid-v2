@@ -117,5 +117,6 @@ export async function eraseSewing(userId: string) {
     sql`DELETE FROM sewing_projects WHERE user_id = ${userId}`,
     sql`DELETE FROM sewing_steps WHERE user_id = ${userId}`,
     sql`DELETE FROM sewing_makes WHERE user_id = ${userId}`,
+    sql`DELETE FROM reviews WHERE user_id = ${userId}`,
   ])
 }

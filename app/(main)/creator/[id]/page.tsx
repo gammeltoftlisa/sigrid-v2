@@ -8,6 +8,7 @@ import { ProductGrid } from '@/components/patterns/product-grid'
 import { ProfileHeader } from '@/components/patterns/profile-header'
 import { PageContainer, TopBar } from '@/components/patterns/page-header'
 import { NotFoundMessage } from '@/components/patterns/not-found-message'
+import { ratingText, useMakerRating } from '@/components/patterns/reviews'
 import { findCreator, getPatternsByCreator } from '@/lib/data'
 import type { Difficulty } from '@/lib/types'
 
@@ -37,6 +38,7 @@ function priceRange(prices: number[]) {
 export default function CreatorPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params)
   const creator = findCreator(id)
+  const rating = useMakerRating(id)
   if (!creator) {
     return (
       <NotFoundMessage
@@ -53,6 +55,8 @@ export default function CreatorPage({ params }: { params: Promise<{ id: string }
     { label: 'Patterns', value: patterns.length.toString() },
     ...(levelText ? [{ label: 'Levels', value: levelText }] : []),
     ...(priceText ? [{ label: 'Prices', value: priceText }] : []),
+    // Every review of their patterns together
+    ...(rating ? [{ label: 'Rating', value: ratingText(rating) }] : []),
   ]
 
   return (

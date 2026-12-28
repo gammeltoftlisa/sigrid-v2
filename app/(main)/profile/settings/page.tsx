@@ -91,7 +91,7 @@ export default function SettingsPage() {
 
         <SettingsSection title="Your data">
           <DownloadDataRow />
-          <SettingsRow title="Delete your sewing" tip="Removes your projects, progress and size. Your account and the patterns you’ve bought stay.">
+          <SettingsRow title="Delete your sewing" tip="Removes your projects, progress, size and the reviews you’ve posted. Your account and the patterns you’ve bought stay.">
             <AlertDialog>
               <AlertDialogTrigger render={<Button variant="destructive" />}>
                 <IconTrash data-icon="inline-start" />
@@ -101,7 +101,7 @@ export default function SettingsPage() {
                 <AlertDialogHeader>
                   <AlertDialogTitle>Delete your sewing?</AlertDialogTitle>
                   <AlertDialogDescription>
-                    Your projects, progress, size, sewing history, photos and bag on this device will be deleted, along with your projects, progress, size, sewing history and photos of what you’ve made on your account. Your login and patterns you’ve bought stay. This can’t be undone.
+                    Your projects, progress, size, sewing history, photos and bag on this device will be deleted, along with your projects, progress, size, sewing history, photos of what you’ve made and reviews on your account. Your login and patterns you’ve bought stay. This can’t be undone.
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
