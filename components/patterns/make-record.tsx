@@ -1,12 +1,13 @@
 'use client'
 
 import { useEffect, useId, useRef, useState } from 'react'
+import { useUser } from '@clerk/nextjs'
 import { IconCamera, IconPhoto, IconPhotoStar, IconPlus, IconTrash } from '@tabler/icons-react'
 import { toast } from 'sonner'
 
 import { GarmentImage } from '@/components/garment/GarmentImage'
 import { LabelWithTip } from '@/components/patterns/info-tip'
-import { PostReviewButton, PublicLine, ReviewedMaker } from '@/components/patterns/reviews'
+import { PostReviewButton } from '@/components/patterns/reviews'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Label } from '@/components/ui/label'
 import { Rating } from '@/components/ui/rating'
@@ -15,14 +16,15 @@ import { Textarea } from '@/components/ui/textarea'
 import { isCatalogGarment } from '@/lib/data'
 import { MAX_COMMENT, MAX_PHOTOS } from '@/lib/make-types'
 import { loadMake, saveMake, shrinkPhoto, useMake } from '@/lib/makes'
+import { reviewName } from '@/lib/review-types'
 import { clearStars, useReviews } from '@/lib/reviews'
 import type { Garment } from '@/lib/types'
 
 const labelClass = 'text-xs font-normal text-muted-foreground'
 
 /**
- * What you say about a finished project, in two parts that never mix: your review of the pattern, for its maker and
- * everyone who looks at the pattern, and your photos, which only you see. The same when the last step is done and on
+ * What you say about a finished project: your review of the pattern, for its maker and everyone who looks at the
+ * pattern, and your photos, which only you see (their label says so). The same when the last step is done and on
  * the pattern's page afterwards. What you write is kept as a draft as you go; it's only shown to others once you press
  * Post review (`PostReviewButton`: at the end of the review here, or in the foot of the dialog with `postInFoot`).
  * `onShow` says which photo you added or pressed, where one shows large beside it.
@@ -30,10 +32,16 @@ const labelClass = 'text-xs font-normal text-muted-foreground'
 export function MakeRecord({ garment, onShow, postInFoot = false }: { garment: Garment; onShow?: (index: number) => void; postInFoot?: boolean }) {
   const { id, name } = garment
   const make = useMake(id)
+  const photos = <PhotoSlots garmentId={id} name={name} photos={make?.photos ?? []} onShow={onShow} />
   return (
-    <div className="flex flex-col gap-6">
-      {canReview(id) && <ReviewFields garment={garment} postInFoot={postInFoot} />}
-      <PhotoSlots garmentId={id} name={name} photos={make?.photos ?? []} onShow={onShow} />
+    <div className="@container">
+      {canReview(id) ? (
+        <ReviewFields garment={garment} postInFoot={postInFoot}>
+          {photos}
+        </ReviewFields>
+      ) : (
+        photos
+      )}
     </div>
   )
 }
@@ -41,7 +49,7 @@ export function MakeRecord({ garment, onShow, postInFoot = false }: { garment: G
 /** A pattern from the studio lives in this browser alone, so there's nobody to review it for */
 export const canReview = isCatalogGarment
 
-function ReviewFields({ garment, postInFoot }: { garment: Garment; postInFoot: boolean }) {
+function ReviewFields({ garment, postInFoot, children }: { garment: Garment; postInFoot: boolean; children: React.ReactNode }) {
   const { id } = garment
   const make = useMake(id)
   const { page, needsStars } = useReviews(id)
@@ -55,10 +63,7 @@ function ReviewFields({ garment, postInFoot }: { garment: Garment; postInFoot: b
 
   return (
     <section aria-label="Review the pattern" className="flex flex-col gap-3">
-      <div className="flex flex-col gap-2">
-        <h3 className="title-sm">Review the pattern</h3>
-        <ReviewedMaker garment={garment} />
-      </div>
+      <h3 className="title-sm">Review the pattern</h3>
       <div className="flex flex-col gap-1">
         <Rating
           aria-label="Your stars"
@@ -71,8 +76,12 @@ function ReviewFields({ garment, postInFoot }: { garment: Garment; postInFoot: b
         />
         {needsStars && <p id={problem} role="alert" className="text-xs text-destructive">Choose your stars, then post.</p>}
       </div>
-      <CommentField garmentId={id} saved={make?.comment ?? ''} />
-      <PublicLine garmentId={id} />
+      {/* Beside each other where there's room */}
+      <div className="flex flex-col gap-4 @xl:flex-row">
+        <CommentField garmentId={id} saved={make?.comment ?? ''} />
+        {children}
+      </div>
+      {mine?.hidden && <p className="text-xs text-muted-foreground">Sigrid has taken this review down, so only you can see it.</p>}
       {!postInFoot && <PostReviewButton garmentId={id} variant="outline" className="w-fit" />}
     </section>
   )
@@ -225,9 +234,11 @@ function CommentField({ garmentId, saved }: { garmentId: string; saved: string }
   }, [draft])
   useEffect(() => () => saveNow.current(), [])
 
+  const { user } = useUser()
+
   return (
-    <div className="flex flex-col gap-2">
-      <LabelWithTip tip="What went well, and what’s good to know before starting. Everyone can read it once you post it.">
+    <div className="flex flex-1 flex-col gap-2">
+      <LabelWithTip tip={`What went well, and what’s good to know before starting. Once posted, everyone can read it on the pattern’s page, as ${reviewName(user?.firstName, user?.lastName)}.`}>
         <Label htmlFor={id} className={labelClass}>Your review</Label>
       </LabelWithTip>
       <Textarea

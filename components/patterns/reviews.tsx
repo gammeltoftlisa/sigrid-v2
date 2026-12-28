@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { useUser } from '@clerk/nextjs'
-import { IconCircleCheck, IconStarFilled } from '@tabler/icons-react'
+import { IconStarFilled } from '@tabler/icons-react'
 import { toast } from 'sonner'
 
 import { Byline } from '@/components/patterns/creator-avatar'
@@ -49,31 +49,10 @@ export function RatingLink({ garmentId }: { garmentId: string }) {
   )
 }
 
-/** Who a review is about: the maker, the designer the pattern comes from, or Sigrid for its own */
-export function ReviewedMaker({ garment }: { garment: Garment }) {
+/** Who made the pattern: the maker, the designer it comes from, or Sigrid for its own */
+export function PatternBy({ garment }: { garment: Garment }) {
   const maker = garment.creatorId ? creators.find((c) => c.id === garment.creatorId) : null
-  return <Byline name={maker?.handle ?? garment.credit?.name ?? 'Sigrid'} image={maker ? undefined : garment.credit?.image} />
-}
-
-/** Said right by the review while you write it: that everyone can read it, and under which name */
-export function PublicLine({ garmentId }: { garmentId: string }) {
-  const { page } = useReviews(garmentId)
-  const { user } = useUser()
-  const mine = page?.mine
-  return (
-    <p aria-live="polite" className="flex items-center gap-1.5 text-xs text-muted-foreground">
-      {mine?.hidden ? (
-        'Sigrid has taken this review down, so only you can see it.'
-      ) : mine ? (
-        <>
-          <IconCircleCheck aria-hidden className="size-4 shrink-0 text-success" />
-          Posted on the pattern’s page as {mine.name}
-        </>
-      ) : (
-        `Shown on the pattern’s page as ${reviewName(user?.firstName, user?.lastName)}`
-      )}
-    </p>
-  )
+  return <Byline lead="Pattern by" name={maker?.handle ?? garment.credit?.name ?? 'Sigrid'} image={maker ? undefined : garment.credit?.image} />
 }
 
 /** Posts what you've written, or what you've changed since. Nothing is shown to anyone before it's pressed. */
@@ -86,15 +65,17 @@ export function PostReviewButton({ garmentId, ...props }: { garmentId: string } 
     !!mine && mine.rating === (draft?.rating ?? null) && mine.comment === (draft?.comment ?? null) && mine.name === reviewName(user?.firstName, user?.lastName)
 
   const post = () =>
-    postReview(garmentId).catch((error) => {
-      const unfinished = error instanceof ReviewError && error.status === 403
-      toast.error(
-        unfinished
-          ? 'Your review isn’t posted, because we can’t see on your account that this pattern is yours and finished. What you wrote is still here.'
-          : 'Your review isn’t posted. This is usually a connection problem. What you wrote is still here.',
-        { action: { label: 'Try again', onClick: () => void post() } },
-      )
-    })
+    postReview(garmentId)
+      .then((posted) => posted && toast.success(`Your review is on the pattern’s page, as ${reviewName(user?.firstName, user?.lastName)}.`))
+      .catch((error) => {
+        const unfinished = error instanceof ReviewError && error.status === 403
+        toast.error(
+          unfinished
+            ? 'Your review isn’t posted, because we can’t see on your account that this pattern is yours and finished. What you wrote is still here.'
+            : 'Your review isn’t posted. This is usually a connection problem. What you wrote is still here.',
+          { action: { label: 'Try again', onClick: () => void post() } },
+        )
+      })
 
   return (
     <Button {...props} disabled={posting || same} onClick={() => void post()}>

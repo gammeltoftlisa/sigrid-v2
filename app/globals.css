@@ -1763,8 +1763,7 @@ body:has(.auth-shell) .atmosphere { display: none; }
 .settings-row.settings-link::before { inset-inline: 0.5rem !important; }
 /* Product tiles' white box, pop-ups, notices and empty states are containers too */
 :root:root:root:root:root :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"]) { padding: var(--container-pad); }
-/* The celebration is a product card: its photo 8px in from the edges */
-:root:root:root:root:root:root [data-slot="dialog-content"].done-card { padding: 0.5rem; max-height: calc(100svh - 2rem); }
+:root:root:root:root:root:root [data-slot="dialog-content"].done-card { max-height: calc(100svh - 2rem); }
 /* Its title is the big moment (title-xl), not a dialog's small one; and it has no gap of its own to take back over the foot */
 :root:root:root:root:root .done-card [data-slot="dialog-title"] { font-size: 2rem; line-height: 2.375rem; letter-spacing: -0.03em; }
 :root .done-card .overflow-y-auto:has(+ .divider-top) { margin-bottom: 0; }

@@ -37,9 +37,9 @@ export function CreatorAvatar({
 /**
  * Who a product is from, above its name: their picture and their name, nothing else. The same for a maker on Sigrid
  * (their page), a designer from outside (their site, in a new tab) and a shop (its logo). Without a picture, their
- * initial stands in.
+ * initial stands in. `lead` says how they belong to it where that isn't clear: "Pattern by".
  */
-export function Byline({ name, image, href, external }: { name: string; image?: string; href?: string; external?: boolean }) {
+export function Byline({ name, lead, image, href, external }: { name: string; lead?: string; image?: string; href?: string; external?: boolean }) {
   const [broken, setBroken] = useState(false)
   const body = (
     <>
@@ -50,7 +50,7 @@ export function Byline({ name, image, href, external }: { name: string; image?: 
           <AvatarFallback className="bg-background font-medium text-foreground">{name[0]}</AvatarFallback>
         )}
       </Avatar>
-      <span>{name}</span>
+      <span>{lead ? `${lead} ${name}` : name}</span>
     </>
   )
   if (!href) return <p className="byline">{body}</p>
