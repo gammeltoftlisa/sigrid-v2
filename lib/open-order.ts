@@ -53,11 +53,14 @@ export function useOpenOrder() {
     [user],
   )
 
-  const forget = useCallback(() => {
+  /** Closes the order here and on the account; false when the account couldn't be reached, so it's still open */
+  const forget = useCallback(async () => {
     removeRaw(KEY)
-    if (user?.unsafeMetadata.openOrder) {
-      void user.update({ unsafeMetadata: { ...user.unsafeMetadata, openOrder: null } }).catch(() => {})
-    }
+    if (!user?.unsafeMetadata.openOrder) return true
+    return user.update({ unsafeMetadata: { ...user.unsafeMetadata, openOrder: null } }).then(
+      () => true,
+      () => false,
+    )
   }, [user])
 
   return { order, remember, forget }

@@ -3,7 +3,9 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useState } from 'react'
+import { IconX } from '@tabler/icons-react'
 import { cn } from 'cn'
+import { toast } from 'sonner'
 
 import { GarmentImage } from '@/components/garment/GarmentImage'
 import { Panel } from '@/components/patterns/panel'
@@ -19,10 +21,11 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useMounted } from '@/hooks/use-mounted'
 import { getGarmentById } from '@/lib/data'
 import { removeFromBag } from '@/lib/fabric/bag'
-import { cancelList, restoreList, useOpenOrder } from '@/lib/open-order'
+import { cancelList, restoreList, useOpenOrder, type OpenOrder } from '@/lib/open-order'
 import { sizeLabel } from '@/lib/sizes'
 import { getStepHref, isSettled, loadShoppingList, REVIEW } from '@/lib/shopping-list'
 
@@ -55,7 +58,7 @@ export function OpenOrderBody({
   /** One under the other, for a narrow place like the bag */ stacked?: boolean
 }) {
   const mounted = useMounted()
-  const { order, forget } = useOpenOrder()
+  const { order } = useOpenOrder()
   const [asking, setAsking] = useState(false)
   const garment = order ? getGarmentById(order.garmentId) : null
   if (!mounted || !order || !garment) return null
@@ -66,16 +69,8 @@ export function OpenOrderBody({
   const next = order.items.find((s) => !list || !isSettled(list, s))
   const where =
     order.step === REVIEW || !next
-      ? 'Everything chosen. Next: paying'
+      ? 'Ready to pay'
       : `${chosen} of ${order.items.length} done. Next: ${stepName(order.garmentId, next)}`
-
-  const cancel = () => {
-    // What was chosen for it comes out of the bag; anything else in the bag stays
-    for (const id of Object.values(list?.picks ?? {})) removeFromBag(id)
-    cancelList(order.garmentId)
-    forget()
-    setAsking(false)
-  }
 
   return (
     <>
@@ -111,36 +106,74 @@ export function OpenOrderBody({
           </Button>
         </div>
       </div>
-      <AlertDialog open={asking} onOpenChange={setAsking}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Cancel this order?</AlertDialogTitle>
-            <AlertDialogDescription>
-              What you chose for the {garment.name} comes out of your bag. Nothing has been paid, and the pattern stays where it is.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogAction variant="destructive" onClick={cancel}>
-              Cancel order
-            </AlertDialogAction>
-            <AlertDialogCancel>Keep it</AlertDialogCancel>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <CancelOrderDialog order={order} open={asking} onOpenChange={setAsking} />
     </>
+  )
+}
+
+/** Asks before an order is cancelled, then cancels it: the same from the card, the bag and Home */
+function CancelOrderDialog({
+  order,
+  open,
+  onOpenChange,
+}: {
+  order: OpenOrder
+  open: boolean
+  onOpenChange: (open: boolean) => void
+}) {
+  const { forget } = useOpenOrder()
+  const [busy, setBusy] = useState(false)
+
+  const cancel = async () => {
+    setBusy(true)
+    const picks = Object.values(loadShoppingList(order.garmentId)?.picks ?? {})
+    const done = await forget()
+    setBusy(false)
+    onOpenChange(false)
+    if (!done) {
+      toast.error('We couldn’t cancel your order, probably because of the connection. Nothing changed.', {
+        action: { label: 'Try again', onClick: () => void cancel() },
+      })
+      return
+    }
+    // What was chosen for it comes out of the bag; anything else in the bag stays
+    for (const id of picks) removeFromBag(id)
+    cancelList(order.garmentId)
+    toast('Your order is cancelled.')
+  }
+
+  return (
+    <AlertDialog open={open} onOpenChange={onOpenChange}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Cancel this order?</AlertDialogTitle>
+          <AlertDialogDescription>
+            What you chose for the {getGarmentById(order.garmentId)?.name} comes out of your bag. Nothing has been paid, and the pattern
+            stays where it is.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogAction variant="destructive" disabled={busy} onClick={() => void cancel()}>
+            Cancel order
+          </AlertDialogAction>
+          <AlertDialogCancel>Keep it</AlertDialogCancel>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   )
 }
 
 /**
  * The order in progress as a small card, bottom centre on every page but the wizard's own: the pattern, how far it
- * got and Continue, so it's always one tap back. Cancel is in the bag.
+ * got, Continue, so it's always one tap back, and × to cancel it (asks first).
  *
- *   [photo] Toiletry Bag, Medium          [ Continue ]
+ *   [photo] Toiletry Bag, Medium          [ Continue ] ×
  *           2 of 4 done. Next: Zip
  */
 export function OrderDock() {
   const mounted = useMounted()
   const { order } = useOpenOrder()
+  const [asking, setAsking] = useState(false)
   const pathname = usePathname()
   const garment = order ? getGarmentById(order.garmentId) : null
   // In the wizard itself (its steps, or a product opened from it) the panel already says all this
@@ -153,7 +186,7 @@ export function OrderDock() {
     <aside
       aria-label="Your order in progress"
       data-order-dock
-      className="glass fixed inset-x-3 bottom-dock z-30 mx-auto flex max-w-sm items-center gap-3 rounded-(--radius) p-2"
+      className="glass fixed inset-x-3 bottom-dock z-30 mx-auto flex max-w-md items-center gap-3 rounded-(--radius) p-2"
     >
       <GarmentImage
         name={garment.name}
@@ -166,7 +199,7 @@ export function OrderDock() {
           {garment.name}, {sizeLabel(order.size, garment)}
         </span>
         <span className="truncate text-xs text-muted-foreground">
-          {next ? `${done} of ${order.items.length} done. Next: ${stepName(order.garmentId, next)}` : 'Everything chosen. Next: paying'}
+          {next ? `${done} of ${order.items.length} done. Next: ${stepName(order.garmentId, next)}` : 'Ready to pay'}
         </span>
       </span>
       <Button
@@ -177,6 +210,13 @@ export function OrderDock() {
       >
         Continue
       </Button>
+      <Tooltip>
+        <TooltipTrigger render={<Button variant="ghost" size="icon-sm" aria-label="Cancel order" onClick={() => setAsking(true)} />}>
+          <IconX aria-hidden />
+        </TooltipTrigger>
+        <TooltipContent>Cancel order</TooltipContent>
+      </Tooltip>
+      <CancelOrderDialog order={order} open={asking} onOpenChange={setAsking} />
     </aside>
   )
 }
