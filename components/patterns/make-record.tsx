@@ -34,7 +34,7 @@ export function MakeRecord({ garment, onShow, postInFoot = false }: { garment: G
   const make = useMake(id)
   const photos = <PhotoSlots garmentId={id} name={name} photos={make?.photos ?? []} onShow={onShow} />
   return (
-    <div className="@container">
+    <>
       {canReview(id) ? (
         <ReviewFields garment={garment} postInFoot={postInFoot}>
           {photos}
@@ -42,7 +42,7 @@ export function MakeRecord({ garment, onShow, postInFoot = false }: { garment: G
       ) : (
         photos
       )}
-    </div>
+    </>
   )
 }
 
@@ -62,7 +62,7 @@ function ReviewFields({ garment, postInFoot, children }: { garment: Garment; pos
   const problem = useId()
 
   return (
-    <section aria-label="Review the pattern" className="flex flex-col gap-3">
+    <section aria-label="Review the pattern" className="flex flex-col gap-4">
       <h3 className="title-sm">Review the pattern</h3>
       <div className="flex flex-col gap-1">
         <Rating
@@ -76,11 +76,8 @@ function ReviewFields({ garment, postInFoot, children }: { garment: Garment; pos
         />
         {needsStars && <p id={problem} role="alert" className="text-xs text-destructive">Choose your stars, then post.</p>}
       </div>
-      {/* Beside each other where there's room */}
-      <div className="flex flex-col gap-4 @xl:flex-row">
-        <CommentField garmentId={id} saved={make?.comment ?? ''} />
-        {children}
-      </div>
+      <CommentField garmentId={id} saved={make?.comment ?? ''} />
+      {children}
       {mine?.hidden && <p className="text-xs text-muted-foreground">Sigrid has taken this review down, so only you can see it.</p>}
       {!postInFoot && <PostReviewButton garmentId={id} variant="outline" className="w-fit" />}
     </section>
@@ -237,7 +234,7 @@ function CommentField({ garmentId, saved }: { garmentId: string; saved: string }
   const { user } = useUser()
 
   return (
-    <div className="flex flex-1 flex-col gap-2">
+    <div className="flex flex-col gap-2">
       <LabelWithTip tip={`What went well, and what’s good to know before starting. Once posted, everyone can read it on the pattern’s page, as ${reviewName(user?.firstName, user?.lastName)}.`}>
         <Label htmlFor={id} className={labelClass}>Your review</Label>
       </LabelWithTip>

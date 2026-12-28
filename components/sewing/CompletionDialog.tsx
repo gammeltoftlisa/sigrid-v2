@@ -38,7 +38,8 @@ const makeConfetti = (): ConfettiPiece[] =>
  *   [            photo             ]
  *   Review the pattern
  *   ★★★★☆
- *   Your review  [        ]   Your photos [ ] [ ] [ ]
+ *   Your review  [                 ]
+ *   Your photos, only you see them  [ ] [ ] [ ]
  *   ─────────────────────────────────
  *   [Post review] [Find a new pattern]
  */
