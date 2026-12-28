@@ -13,7 +13,7 @@ import { pgliteSql } from './pglite-sql'
 
 const photo = 'data:image/jpeg;base64,/9j/4AAQ'
 const at = (msAgo: number) => new Date(Date.now() - msAgo).toISOString()
-const make = (change: Partial<Make> = {}): Make => ({ garmentId: 'toiletry-bag', rating: 4, photo, updatedAt: at(60_000), ...change })
+const make = (change: Partial<Make> = {}): Make => ({ garmentId: 'toiletry-bag', rating: 4, photos: [photo], comment: 'Mind the zip', updatedAt: at(60_000), ...change })
 
 describe('a record of a finished project, on the account', () => {
   let pg: PGlite
@@ -35,6 +35,11 @@ describe('a record of a finished project, on the account', () => {
     expect(await readMake('b', 'toiletry-bag')).toBeNull()
   })
 
+  it('reads a row from before there were several photos', async () => {
+    await pg.query(`INSERT INTO sewing_makes (user_id, garment_id, rating, photo, updated_at) VALUES ('a', 'old', 3, $1, now())`, [photo])
+    expect(await readMake('a', 'old')).toMatchObject({ rating: 3, photos: [photo], comment: null })
+  })
+
   it('goes with the rest when the data is deleted, and an older copy cannot bring it back', async () => {
     await saveMakeOnAccount('a', make())
     await eraseSewing('a')
@@ -51,16 +56,27 @@ describe('a record of a finished project, on the account', () => {
 describe('a record of a finished project, in the browser', () => {
   beforeEach(() => { installFakeStorage() })
 
-  it('changes one thing and keeps the other', () => {
+  it('changes one thing and keeps the rest', () => {
     saveMake('a', { rating: 3 })
-    saveMake('a', { photo })
-    expect(loadMake('a')).toMatchObject({ rating: 3, photo })
+    saveMake('a', { photos: [photo], comment: 'Easy' })
+    expect(loadMake('a')).toMatchObject({ rating: 3, photos: [photo], comment: 'Easy' })
     saveMake('a', { rating: null })
-    expect(loadMake('a')).toMatchObject({ rating: null, photo })
+    expect(loadMake('a')).toMatchObject({ rating: null, photos: [photo], comment: 'Easy' })
+  })
+
+  it('reads one saved when there was a single photo', () => {
+    const old = { garmentId: 'toiletry-bag', rating: 4, updatedAt: at(0) }
+    expect(makeSchema.parse({ ...old, photo })).toEqual({ ...old, photos: [photo], comment: null })
+    expect(makeSchema.parse({ ...old, photo: null }).photos).toEqual([])
+  })
+
+  it('has room for three photos', () => {
+    expect(makeSchema.safeParse(make({ photos: [photo, photo, photo] })).success).toBe(true)
+    expect(makeSchema.safeParse(make({ photos: [photo, photo, photo, photo] })).success).toBe(false)
   })
 
   it.each([['data:image/svg+xml;base64,PHN2Zz4='], ['https://example.com/a.jpg'], ['data:image/jpeg;base64,"><script>']])('turns away %s as a photo', (bad) => {
-    expect(makeSchema.safeParse(make({ photo: bad })).success).toBe(false)
+    expect(makeSchema.safeParse(make({ photos: [bad] })).success).toBe(false)
   })
 })
 

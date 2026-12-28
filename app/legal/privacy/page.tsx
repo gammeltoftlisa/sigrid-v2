@@ -11,7 +11,7 @@ export const metadata = { title: 'Privacy policy' }
 // Keep in step with lib/account-data.ts (retention) and db/migrations
 const keeping = [
   { what: 'Your account (email, login, name, preferences)', how: 'Until you delete your account' },
-  { what: 'Your sewing (projects, progress, size, the days you sewed, how a project went and your photo of it)', how: 'Until you delete it, or 24 months after you last used Sigrid' },
+  { what: 'Your sewing (projects, progress, size, the days you sewed, how a project went, your comment and your photos of it)', how: 'Until you delete it, or 24 months after you last used Sigrid' },
   { what: 'Your answers to consent questions, with when you gave them', how: 'Until you delete your account' },
   { what: 'Purchases (which pattern, when, and that it was paid)', how: '7 years after the purchase year, as Swedish bookkeeping law requires, also if you delete your account' },
   { what: 'The record of payment messages from Stripe', how: '90 days' },
@@ -38,7 +38,7 @@ export default function PrivacyPage() {
             the account you asked for (GDPR art. 6.1 b).
           </li>
           <li>
-            <strong>Your sewing.</strong> Your projects, chosen size, progress through each guide, the days you mark steps done, and how a finished project went with your photo of it if you add them, so they follow you across
+            <strong>Your sewing.</strong> Your projects, chosen size, progress through each guide, the days you mark steps done, and how a finished project went with your comment and photos of it if you add them, so they follow you across
             devices. Running your account (art. 6.1 b).
           </li>
           <li>

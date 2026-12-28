@@ -90,7 +90,7 @@ export default function HomePage() {
               <div className="tiles">
                 {finished.map(({ garment }) => {
                   // Your own photo of it, once you've added one
-                  const yours = loadMake(garment.id)?.photo
+                  const yours = loadMake(garment.id)?.photos[0]
                   return <GarmentCard key={garment.id} href={`/garment/${garment.id}`} name={garment.name} difficulty={garment.difficulty} photoSrc={yours ?? garment.photo} photos={yours ? undefined : garment.photos} tag="Finished" />
                 })}
               </div>

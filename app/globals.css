@@ -541,7 +541,7 @@ body { background: transparent !important; isolation: isolate; }
 /* Every glass surface is this one material: the same fill, blur, edge and lift, from the tokens above.
    Panels, cards, bars, sheets, dialogs, the guide sheet, Clerk's cards, menus, dropdowns, selects,
    popovers, toasts, tooltips and chips on photos all list here, and none sets its own. */
-.glass-surface, .glass-panel, :root [data-slot="card"]:not([data-variant="product"]), .glass, .glass-bar, .glass-surface-soft, .done-dialog, :root [data-slot="sheet-content"], :root [data-slot="dialog-content"], :root [data-slot="alert-dialog-content"], :root [data-slot="drawer-content"], :root .cl-userProfile-root .cl-cardBox, .glass-chip, .glass-menu, :root :is( [data-sonner-toast]) {
+.glass-surface, .glass-panel, :root [data-slot="card"]:not([data-variant="product"]), .glass, .glass-bar, .glass-surface-soft, :root [data-slot="sheet-content"], :root [data-slot="dialog-content"], :root [data-slot="alert-dialog-content"], :root [data-slot="drawer-content"], :root .cl-userProfile-root .cl-cardBox, .glass-chip, .glass-menu, :root :is( [data-sonner-toast]) {
   background-color: var(--glass-fill) !important;
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
@@ -577,14 +577,14 @@ body { background: transparent !important; isolation: isolate; }
   box-shadow: none;
 }
 /* Blocks inside glass have no glass of their own: a soft fill keeps rows and tiles readable, no line */
-:is(.glass, .glass-bar, .glass-surface, .glass-surface-soft, .glass-panel, .done-dialog, [data-slot="sheet-content"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="drawer-content"], [data-slot="card"]:not([data-variant="product"])) :is(.bg-card) { background-color: var(--soft-fill) !important; }
+:is(.glass, .glass-bar, .glass-surface, .glass-surface-soft, .glass-panel, [data-slot="sheet-content"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="drawer-content"], [data-slot="card"]:not([data-variant="product"])) :is(.bg-card) { background-color: var(--soft-fill) !important; }
 /* Dialog footers are part of the same glass, with no tint of their own */
 :root :is([data-slot="dialog-footer"], [data-slot="alert-dialog-footer"]) { background: transparent; }
 /* Rows in a panel: chosen and hovered rows are a lift of the same glass, never a solid block */
 /* A row being dragged floats over other rows: it has to be solid */
 :root .bg-card.z-20 { background-color: var(--app-elev) !important; }
 /* Cards and rows sitting directly on the page (bg-card) are the same glass; inside glass they stay insets */
-:root .bg-card:not([data-variant="product"]):not(:is(.product-grid, .glass, .glass-bar, .glass-surface, .glass-surface-soft, .glass-panel, .done-dialog, .bg-card, [data-slot="sheet-content"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="drawer-content"], [data-slot="card"]:not([data-variant="product"])) *) {
+:root .bg-card:not([data-variant="product"]):not(:is(.product-grid, .glass, .glass-bar, .glass-surface, .glass-surface-soft, .glass-panel, .bg-card, [data-slot="sheet-content"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="drawer-content"], [data-slot="card"]:not([data-variant="product"])) *) {
   background-color: var(--glass-fill);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
@@ -598,7 +598,7 @@ body { background: transparent !important; isolation: isolate; }
 
 /* Reduced transparency: glass turns solid */
 @media (prefers-reduced-transparency: reduce) {
-  .glass, .glass-bar, .glass-surface, .glass-surface-soft, .glass-panel, .glass-chip, .glass-menu, .done-dialog, :root .cl-userProfile-root .cl-cardBox, :root :is( [data-slot="sheet-content"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"]), :root :is([data-slot="card"]:not([data-variant="product"]), [data-slot="alert"], [data-slot="empty"].border), :root [data-sonner-toast] {
+  .glass, .glass-bar, .glass-surface, .glass-surface-soft, .glass-panel, .glass-chip, .glass-menu, :root .cl-userProfile-root .cl-cardBox, :root :is( [data-slot="sheet-content"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"]), :root :is([data-slot="card"]:not([data-variant="product"]), [data-slot="alert"], [data-slot="empty"].border), :root [data-sonner-toast] {
     background-color: var(--app-panel) !important;
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
@@ -1392,18 +1392,6 @@ body:has(.auth-shell) .atmosphere { display: none; }
 .piece-line:focus-within { outline: 1px dashed rgb(var(--tri-primary) / 0.7); outline-offset: -1px; }
 
 /* ─── Sewing guide: the same glass language ───────────────────────────────────── */
-/* The sheet: heavy frost over the garment page, solid enough to read at arm's length */
-.done-dialog { max-height: 92vh; }
-.done-hero { background: var(--muted); }
-/* Inside the sheet, panels are insets: the sheet already frosts the page once */
-.done-dialog :is(.glass-panel, [data-slot="inset"]) {
-  background-color: var(--glass-inset) !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
-  border: 0 !important;
-  background-color: var(--soft-fill) !important;
-  box-shadow: none !important;
-}
 /* Steps: the active one is tinted with the palette, an opened one sits on the inset */
 .step-row-active { background: color-mix(in srgb, rgb(var(--tri-primary)) 12%, transparent); box-shadow: inset 0 0 0 1px rgb(var(--tri-primary) / 0.25); }
 /* The step on screen (the one you're looking at, not necessarily the one you're on):
@@ -1547,7 +1535,7 @@ body:has(.auth-shell) .atmosphere { display: none; }
 /* What floats: the rail, the tab bar, the shop bar and the action bar, a touch more lift */
 :root:root:root:root :is(.glass-bar, .shop-bar, aside .glass, nav.glass) { background-color: var(--app-panel) !important; box-shadow: var(--bar-lift) !important; }
 /* Pop-ups and the guide sheet: white with the menus' deeper lift */
-:root:root:root:root :is(.done-dialog, [data-slot="sheet-content"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="drawer-content"]) {
+:root:root:root:root :is([data-slot="sheet-content"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="drawer-content"]) {
   background-color: var(--app-panel) !important; border: 0 !important; box-shadow: var(--menu-lift) !important;
 }
 /* Menus, the search's suggestions and toasts: like every popup (Select, DropdownMenu, Popover), white with one 1px stroke and no shadow */
@@ -1775,6 +1763,11 @@ body:has(.auth-shell) .atmosphere { display: none; }
 .settings-row.settings-link::before { inset-inline: 0.5rem !important; }
 /* Product tiles' white box, pop-ups, notices and empty states are containers too */
 :root:root:root:root:root :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"]) { padding: var(--container-pad); }
+/* The celebration is a product card: its photo 8px in from the edges */
+:root:root:root:root:root:root [data-slot="dialog-content"].done-card { padding: 0.5rem; max-height: calc(100svh - 2rem); }
+/* Its title is the big moment (title-xl), not a dialog's small one; and it has no gap of its own to take back over the foot */
+:root:root:root:root:root .done-card [data-slot="dialog-title"] { font-size: 2rem; line-height: 2.375rem; letter-spacing: -0.03em; }
+:root .done-card .overflow-y-auto:has(+ .divider-top) { margin-bottom: 0; }
 :root:root:root:root:root :is([data-slot="dialog-footer"], [data-slot="alert-dialog-footer"]) { margin: 0; padding: 0; border-top: 0; }
 :root:root:root:root:root [data-slot="dialog-close"], :root:root:root:root:root [data-slot="sheet-content"] > [data-slot="sheet-close"] { top: calc(var(--container-pad) - 0.25rem); right: calc(var(--container-pad) - 0.25rem); }
 :root:root:root:root:root [data-slot="drawer-header"] { padding: var(--container-pad) var(--container-pad) 0; }

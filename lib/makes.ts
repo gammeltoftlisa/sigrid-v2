@@ -4,11 +4,11 @@ import { useSyncExternalStore } from 'react'
 
 import { openPhoto } from './avatar'
 import { announceStorageProblem, readJson, readRaw, removeRaw, storedKeys, tryWriteRaw } from './local-store'
-import { MAX_PHOTO, makeSchema, type Make } from './make-types'
+import { makeSchema, type Make } from './make-types'
 import { makeSaved } from './sewing-store'
 
 /**
- * Your own record of a finished project: how it went, and a photo. Saved in this browser at once, and on the account
+ * Your own record of a finished project: how it went, photos and a comment. Saved in this browser at once, and on the account
  * by the sewing sync, like progress. Sewing a pattern again keeps it, until you change it.
  */
 const PREFIX = 'sigrid_make_'
@@ -49,10 +49,10 @@ export function clearMakes() {
   changed()
 }
 
-/** Saves how it went or the photo, keeping the other. False when it couldn't be saved; the person has been told. */
-export function saveMake(garmentId: string, change: Partial<Pick<Make, 'rating' | 'photo'>>): boolean {
+/** Saves how it went, the photos or the comment, keeping the rest. False when it couldn't be saved; the person has been told. */
+export function saveMake(garmentId: string, change: Partial<Pick<Make, 'rating' | 'photos' | 'comment'>>): boolean {
   const now = loadMake(garmentId)
-  const ok = storeMake({ garmentId, rating: now?.rating ?? null, photo: now?.photo ?? null, ...change, updatedAt: new Date().toISOString() })
+  const ok = storeMake({ garmentId, rating: now?.rating ?? null, photos: now?.photos ?? [], comment: now?.comment ?? null, ...change, updatedAt: new Date().toISOString() })
   if (ok) makeSaved()
   else announceStorageProblem('full')
   return ok
@@ -71,6 +71,8 @@ export const useMake = (garmentId: string) => useSyncExternalStore(subscribe, ()
 
 /** Small enough to keep in the browser and on the account, sharp enough for the largest place it's shown */
 const LONG_SIDE = 1000
+/** As text. Under MAX_PHOTO, so three to a project leave room in the browser for more projects */
+const TARGET = 300_000
 
 export async function shrinkPhoto(file: File): Promise<string> {
   const photo = await openPhoto(file)
@@ -84,7 +86,7 @@ export async function shrinkPhoto(file: File): Promise<string> {
       canvas.height = Math.max(1, Math.round(photo.height * scale))
       ctx.drawImage(photo, 0, 0, canvas.width, canvas.height)
       const url = canvas.toDataURL('image/jpeg', 0.8)
-      if (url.length <= MAX_PHOTO) return url
+      if (url.length <= TARGET) return url
     }
   } finally {
     photo.close()

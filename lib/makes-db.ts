@@ -16,18 +16,20 @@ export async function listMakeStamps(userId: string): Promise<MakeStamp[]> {
 const toMake = (r: Row): Make => ({
   garmentId: r.garment_id as string,
   rating: r.rating as number | null,
-  photo: r.photo as string | null,
+  // From before there were several: only the one
+  photos: (r.photos as string[] | null) ?? (r.photo ? [r.photo as string] : []),
+  comment: r.comment as string | null,
   updatedAt: iso(r.updated_at),
 })
 
 export async function readMake(userId: string, garmentId: string): Promise<Make | null> {
-  const rows = (await getSql()`SELECT garment_id, rating, photo, updated_at FROM sewing_makes
+  const rows = (await getSql()`SELECT garment_id, rating, photo, photos, comment, updated_at FROM sewing_makes
     WHERE user_id = ${userId} AND garment_id = ${garmentId}`) as Row[]
   return rows[0] ? toMake(rows[0]) : null
 }
 
 export async function readMakes(userId: string): Promise<Make[]> {
-  return ((await getSql()`SELECT garment_id, rating, photo, updated_at FROM sewing_makes WHERE user_id = ${userId} ORDER BY updated_at`) as Row[]).map(toMake)
+  return ((await getSql()`SELECT garment_id, rating, photo, photos, comment, updated_at FROM sewing_makes WHERE user_id = ${userId} ORDER BY updated_at`) as Row[]).map(toMake)
 }
 
 /**
@@ -44,11 +46,11 @@ export async function saveMakeOnAccount(userId: string, make: Make): Promise<Mak
   await sql.transaction([
     sql`INSERT INTO sewing_profiles (user_id, last_seen_at) VALUES (${userId}, now())
       ON CONFLICT (user_id) DO UPDATE SET last_seen_at = now()`,
-    sql`INSERT INTO sewing_makes (user_id, garment_id, rating, photo, updated_at)
-      SELECT ${userId}, ${make.garmentId}::text, ${make.rating}::int, ${make.photo}::text, ${at}::timestamptz
+    sql`INSERT INTO sewing_makes (user_id, garment_id, rating, photo, photos, comment, updated_at)
+      SELECT ${userId}, ${make.garmentId}::text, ${make.rating}::int, ${make.photos[0] ?? null}::text, ${JSON.stringify(make.photos)}::jsonb, ${make.comment}::text, ${at}::timestamptz
       WHERE ${at}::timestamptz > COALESCE((SELECT erased_at FROM sewing_profiles WHERE user_id = ${userId}), '-infinity'::timestamptz)
       ON CONFLICT (user_id, garment_id) DO UPDATE
-      SET rating = excluded.rating, photo = excluded.photo, updated_at = excluded.updated_at
+      SET rating = excluded.rating, photo = excluded.photo, photos = excluded.photos, comment = excluded.comment, updated_at = excluded.updated_at
       WHERE excluded.updated_at > sewing_makes.updated_at`,
   ])
   return readMake(userId, make.garmentId)
