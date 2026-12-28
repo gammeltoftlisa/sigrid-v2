@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 
 /**
  * The piece of cloth on the cutting table, in real 3D. One WebGL canvas over the whole table draws a fine mesh,
@@ -316,8 +316,10 @@ function hexToRgb(hex: string): [number, number, number] {
   return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255]
 }
 
+let supported: boolean | undefined
 export function supportsCloth() {
-  try { return !!document.createElement('canvas').getContext('webgl2') } catch { return false }
+  if (supported === undefined) try { supported = !!document.createElement('canvas').getContext('webgl2') } catch { supported = false }
+  return supported
 }
 
 /**
@@ -354,9 +356,9 @@ export function ClothStage({ pieces, epoch, reveal, plane }: {
 }) {
   const ref = useRef<HTMLCanvasElement>(null)
   const piecesRef = useRef(pieces)
-  piecesRef.current = pieces
   const epochRef = useRef(epoch)
-  epochRef.current = epoch
+  // The drawing loop reads the latest of both; it never starts over when they change
+  useLayoutEffect(() => { piecesRef.current = pieces; epochRef.current = epoch }, [pieces, epoch])
 
   useEffect(() => {
     const canvas = ref.current

@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 
 import { ClothStage, supportsCloth, type ClothPiece, type ClothKind } from '@/components/patterns/cloth'
 
@@ -400,6 +400,9 @@ function Drawing({ id }: { id: SketchId }) {
   )
 }
 
+/** What the browser can draw never changes while the page is open */
+const never = () => () => {}
+
 /** Without WebGL 2: a cloth as a flat square of its colour, with the garment drawn on it, or a photo filling its square */
 function FlatPiece({ cell, turn, photo }: Placed) {
   if (photo) {
@@ -439,8 +442,7 @@ export function CuttingTable() {
   const revealRef = useRef<HTMLDivElement>(null)
   const planeRef = useRef<HTMLDivElement>(null)
   // Real cloth where the browser can draw it (WebGL 2), a flat square where it can't
-  const [cloth, setCloth] = useState<boolean | null>(null)
-  useEffect(() => setCloth(supportsCloth()), [])
+  const cloth = useSyncExternalStore<boolean | null>(never, supportsCloth, () => null)
   // Nothing lies on the mat until it has been laid out and the form is up (MAT_IN_MS)
   const [placed, setPlaced] = useState<Placed[]>([])
   // Bumped when the screen changes size: everything leaves the table at once
